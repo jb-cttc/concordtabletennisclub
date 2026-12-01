@@ -33,6 +33,8 @@ function boardWindow(world, tab) {
 }
 const nameOf = (world, id) => world.players.find(p => p.player_id === id).display_name;
 const boardClick = (board, selector) => board.$(selector).dispatchEvent(new board.w.MouseEvent('click', { bubbles: true }));
+// A print plays the table map tour first (tableMapTour below); clicking the chosen layout ends it, as on the projector.
+const endTour = board => { if (board.$('.tour')) boardClick(board, '[data-set="concept"] [aria-pressed="true"]'); };
 
 async function deskWith(world, count) {
   const tab = world.device().open();
@@ -98,6 +100,9 @@ const cases = {
     // Printing switches the board to scores; a group that changes afterwards is tagged, and the next print says so.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    assert.ok(board.$('.tour'), 'a print plays the table map tour');
+    endTour(board);
+    assert.ok(!board.$('.tour') && board.$('.wall'), 'clicking the layout ends it');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     assert.equal(board.$$('.stale').length, 0, 'nothing changed since printing');
     tab.addPlayer(world.players[31].player_id);
@@ -108,6 +113,7 @@ const cases = {
     assert.match(tab.window.cttcPlayerBoard.printNote(), new RegExp('Group ' + where));
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.equal(board.$$('.stale').length, 0, 'printing again clears the tags');
     assert.equal(tab.window.cttcPlayerBoard.printNote(), '');
 
@@ -162,6 +168,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     const printed = groupsNow();
 
@@ -232,6 +239,7 @@ const cases = {
     // Reprinting keeps the labels: they mark who was not on the first sheets.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     const roster = tab.window.cttcPlayerBoard.printedRoster();
     late.slice(0, 4).forEach(id => assert.ok(!roster.includes(id), 'still a late add after a reprint'));
     assert.ok(roster.includes(printed[1][0]));
@@ -256,6 +264,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.ok(control.hidden, 'a print with nothing changed since leaves no labels');
 
     // A late add marks its group Updated; taking them back off clears both labels.
@@ -304,6 +313,7 @@ const cases = {
     // Clear after a print undoes it, so the next night's worth of sign-ins is built by rating, not piled into one group.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     tab.click(tab.$('#clear-roster'));
     await run(world, 400);
     assert.match(tab.confirms[tab.confirms.length - 1], /also undoes the sheets print/);
@@ -343,6 +353,7 @@ const cases = {
 
     main.window.cttcPlayerBoard.printed();
     await run(world, 70000);
+    endTour(board);
     assert.ok(officer.window.cttcPlayerBoard.printedRoster(), 'the officer device knows the sheets printed');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/, 'and its board shows scores');
 
@@ -535,6 +546,7 @@ const cases = {
 
     main.window.cttcPlayerBoard.printed();
     await run(world, 25000);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Group stage/, 'the main desk printed: the projector shows the draw');
 
     const row = main.$('#equalizer .match.match-pending[data-eq-match]');
@@ -686,6 +698,7 @@ const cases = {
     // Before the print a sign-in draws again, as before; after it, the desk asks for a group.
     main.window.cttcPlayerBoard.printed();
     await run(world, 3000);
+    endTour(board);
     const row = main.$('#equalizer .match.match-pending[data-eq-match]');
     const scored = row.getAttribute('data-eq-match');
     main.click(row.querySelector('[data-side="0"][data-games="2"]'));
@@ -803,6 +816,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Group stage · winners go to the Finals/);
     assert.equal(board.$$('.wall .panel h2').filter(h => /^Group/.test(h.textContent)).length, 4);
     assert.ok(board.$$('.wall .panel h2').some(h => h.textContent === 'Road to the Finals'));
@@ -1063,8 +1077,8 @@ const cases = {
     [tab, other].forEach(t => assert.ok(!t.errors.length, t.errors.join('\n')));
   },
 
-  // The night's timed rules in the header, in Pacific time: a 5-minute countdown to 9:00 PM (all tables open), the
-  // red-dot notice, a countdown to 9:35 PM (new matches best of 3), and its notice for the rest of the night. A past
+  // The night's timed rules in the header, in Pacific time: a 5-minute countdown to 9:00 PM (all tables open), its
+  // red-dot notice, a countdown to 9:35 PM (best of 3) beside it, then both in force for the rest of the night. A past
   // night opened on the desk shows none of it.
   async nightRules() {
     const world = sim.createWorld({ seed: 53 });
@@ -1075,53 +1089,118 @@ const cases = {
     boardClick(board, '#choose-desk');
     const at = time => Date.parse(world.date + 'T' + time + '-07:00') - world.clock.now();
     const on = () => board.$('#board').classList.contains('rule-on');
-    const rule = () => board.$('.b-top .b-rule');
-    const head = () => rule().querySelector('strong').textContent;
-    const sub = () => rule().querySelector('small').textContent;
+    const pill = () => board.$('.b-top .b-rule');
+    const part = id => pill().querySelector('[data-rule="' + id + '"]');
+    const head = id => part(id).querySelector('strong').textContent;
+    const sub = id => part(id).querySelector('small').textContent;
+    const kinds = () => [...pill().querySelectorAll('[data-rule]')].map(r => r.getAttribute('data-rule') + ':' + r.getAttribute('data-kind')).join(' ');
     await run(world, at('20:54:50'));
     assert.ok(!on(), 'nothing before 8:55 PM');
-    assert.equal(rule(), null);
+    assert.equal(pill(), null);
     assert.match(board.$('.b-stage').textContent, /Signing in/);
     // 8:55: the countdown, every second.
     await run(world, at('20:56:00') + 300);
     assert.ok(on(), 'the countdown starts at 8:55');
-    assert.equal(rule().getAttribute('data-kind'), 'soon');
-    assert.equal(head(), 'All tables open in 4:00');
-    assert.equal(sub(), 'From 9:00 PM, play on any table');
+    assert.equal(pill().getAttribute('data-kind'), 'soon', 'gold ring while only a countdown is up');
+    assert.equal(kinds(), 'open:soon');
+    assert.equal(head('open'), 'All tables open in 4:00');
+    assert.equal(sub('open'), 'From 9:00 PM, play on any table');
     await run(world, 1000);
-    assert.equal(head(), 'All tables open in 3:59', 'it counts every second');
+    assert.equal(head('open'), 'All tables open in 3:59', 'it counts every second');
     await run(world, at('20:59:59') + 300);
-    assert.equal(head(), 'All tables open in 0:01');
+    assert.equal(head('open'), 'All tables open in 0:01');
     // 9:00: all tables open, red dot.
     await run(world, 1000);
-    assert.equal(rule().getAttribute('data-kind'), 'now');
-    assert.equal(head(), 'All tables open');
-    assert.equal(sub(), 'Play on any table');
-    assert.ok(rule().querySelector('.dot'), 'with its dot');
-    assert.ok(rule().classList.contains('arrive'), 'it grows in when the rule changes');
+    assert.equal(pill().getAttribute('data-kind'), 'now');
+    assert.equal(kinds(), 'open:now');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(sub('open'), 'Play on any table');
+    assert.ok(part('open').querySelector('.dot'), 'with its dot');
+    assert.ok(part('open').classList.contains('arrive'), 'it grows in when the rule changes');
     // A sign-in redraws the header: the notice stays, without growing in again.
     tab.addPlayer(world.players[12].player_id);
     await run(world, 1000);
     assert.equal(board.$('.b-count .num').textContent, '13');
-    assert.ok(on() && rule(), 'still up after a sign-in redraws the header');
-    assert.equal(head(), 'All tables open');
-    assert.ok(!rule().classList.contains('arrive'), 'a redraw does not replay the entrance');
-    // 9:30: the countdown to best of 3; 9:35: best of 3 for new matches, for the rest of the night.
+    assert.ok(on() && pill(), 'still up after a sign-in redraws the header');
+    assert.equal(head('open'), 'All tables open');
+    assert.ok(!part('open').classList.contains('arrive'), 'a redraw does not replay the entrance');
+    // 9:30: the countdown to best of 3, beside all tables open (which does not grow in again).
     await run(world, at('21:31:00') + 300);
-    assert.equal(rule().getAttribute('data-kind'), 'soon');
-    assert.equal(head(), 'Best of 3 in 4:00');
-    assert.equal(sub(), 'For matches starting 0–0 from 9:35 PM');
+    assert.equal(pill().getAttribute('data-kind'), 'now', 'red ring: a rule is in force');
+    assert.equal(kinds(), 'open:now bo3:soon');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(head('bo3'), 'Best of 3 in 4:00');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 from 9:35');
+    assert.ok(part('bo3').classList.contains('arrive') && !part('open').classList.contains('arrive'));
+    // 9:35: both in force, for the rest of the night.
     await run(world, at('21:35:00') + 300);
-    assert.equal(rule().getAttribute('data-kind'), 'now');
-    assert.equal(head(), 'Best of 3 for new matches');
-    assert.equal(sub(), 'Starting 0–0 after 9:35 · all tables open');
+    assert.equal(kinds(), 'open:now bo3:now');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(head('bo3'), 'Best of 3');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 after 9:35');
     await run(world, at('23:51:00'));
-    assert.equal(head(), 'Best of 3 for new matches', 'for the rest of the night');
+    assert.equal(kinds(), 'open:now bo3:now', 'for the rest of the night');
     // A past night opened on the desk is not tonight: no notice.
     tab.loadDate('2026-10-12');
     await run(world, 20000);
     assert.match(board.$('.b-title span').textContent, /Oct 12/);
-    assert.ok(!on() && !rule(), 'a past night never shows it');
+    assert.ok(!on() && !pill(), 'a past night never shows it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // Printing the sheets plays the table map: the A-Z list beside the floor, then each group beside its two tables,
+  // twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print ends it.
+  async tableMapTour() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 30);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    const groups = tab.desk().groups.map(g => g.groupNumber);
+    assert.ok(groups.length >= 3 && groups.length < 7, 'a night with ' + groups.length + ' groups');
+    const tables = { 1: 'a5 b5', 2: 'a4 b4', 3: 'a3 b3', 4: 'b1 b2', 5: 'c1 c2', 6: 'c3 c4' };
+    const title = () => board.$('.tour-map h2').textContent;
+    const lit = () => board.$$('.floor .tbl.on').map(t => t.getAttribute('data-table')).sort().join(' ');
+    const label = id => board.$('.floor [data-table="' + id + '"] text').textContent;
+    assert.equal(board.$('.tour'), null, 'no tour before printing');
+    tab.window.cttcPlayerBoard.printed();
+    await run(world, 400);
+    // Round 1 opens on the whole floor beside the A-Z list.
+    assert.ok(board.$('.tour'), 'printing starts the tour');
+    assert.equal(title(), 'Find your table');
+    assert.ok(board.$('.tour-side .index'), 'beside the A-Z list');
+    assert.equal(lit(), '', 'no group picked out on the overview');
+    groups.forEach(n => tables[n].split(' ').forEach(id => assert.equal(label(id), String(n), 'table ' + id + ' is Group ' + n + '’s')));
+    assert.equal(label('a1'), 'Open', 'the top-left pair is Open Play');
+    assert.equal(label('c5'), 'Open', 'no Group 7 tonight: Open Play');
+    assert.match(board.$('.tour-label').textContent, /round 1 of 2/i);
+    // Then each group beside its own two tables, with the path from the sheets table.
+    await run(world, 10000);
+    for (const n of groups) {
+      assert.equal(title(), 'Group ' + n + ' plays here');
+      assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
+      assert.ok(board.$('.tour-side [data-panel="g' + n + '"]'), 'beside Group ' + n + '’s players');
+      assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
+      await run(world, 8000);
+    }
+    // Round 2, then the chosen layout.
+    assert.equal(title(), 'Find your table');
+    assert.match(board.$('.tour-label').textContent, /round 2 of 2/i);
+    await run(world, 10000 + 8000 * groups.length - 500);
+    assert.equal(title(), 'Group ' + groups[groups.length - 1] + ' plays here', 'the last group, round 2');
+    await run(world, 1000);
+    assert.equal(board.$('.tour'), null, 'the tour ends');
+    assert.ok(board.$('.wall'), 'back to the chosen layout, with live scores');
+    assert.match(board.$('.b-stage').textContent, /Sheets printed/);
+    // Table map plays it again; undoing the print ends it.
+    boardClick(board, '#bc-tour');
+    await run(world, 400);
+    assert.equal(title(), 'Find your table', 'Table map in the strip replays it');
+    tab.window.cttcPlayerBoard.forgetPrint();
+    await run(world, 1000);
+    assert.equal(board.$('.tour'), null, 'undoing the print ends the tour');
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
