@@ -264,13 +264,21 @@ button.pip:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; 
   .track.picked { animation: none; }
   .fresh, .row.fresh::before, .spot-stage > .panel.enter, .spot-stage > .panel.leave, .ticker .item:first-child, .b-stage.live .dot, .pay.paid.flash-pay { animation-duration: .01s; }
 }
-/* From 9:00 PM on the night (allOpen in the page script): the red-dot notice takes the stage pill's place. */
-.b-open { display: none; }
-.board.all-open .b-stage { display: none; }
-.board.all-open .b-open { justify-self: center; display: inline-flex; align-items: center; gap: 14px; padding: 12px 26px; border-radius: 999px; background: var(--white); color: var(--desk-head); font-family: var(--font-board); font-size: 30px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 0 0 3px var(--red-hi); }
-.b-open .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--red-hi); flex-shrink: 0; animation: open-dot 1.6s infinite; }
-@keyframes open-dot { 0% { box-shadow: 0 0 0 0 rgba(224,58,47,.6); } 70% { box-shadow: 0 0 0 16px rgba(224,58,47,0); } 100% { box-shadow: 0 0 0 0 rgba(224,58,47,0); } }
-@media (prefers-reduced-motion: reduce) { .b-open .dot { animation: none; } }
+/* The night's timed rules (rules() in the page script): a gold countdown, then a red-dot notice, in the stage pill's place. */
+.b-rule { display: none; }
+.board.rule-on .b-stage { display: none; }
+.board.rule-on .b-rule { justify-self: center; display: inline-flex; align-items: center; gap: 18px; padding: 10px 30px 10px 24px; border-radius: 999px; background: var(--white); color: var(--desk-head); white-space: nowrap; box-shadow: 0 0 0 3px var(--red-hi); }
+.board.rule-on .b-rule[data-kind="soon"] { box-shadow: 0 0 0 3px var(--gold); }
+.b-rule .txt { display: grid; gap: 4px; line-height: 1; }
+.b-rule strong { font: 700 30px/1 var(--font-board); letter-spacing: .01em; }
+.b-rule small { font: 600 19px/1.1 var(--font-board); letter-spacing: .02em; color: #3d5a4b; }
+.b-rule .left { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; color: #8a5a00; }
+.b-rule .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--red-hi); flex-shrink: 0; animation: rule-dot 1.6s infinite; }
+.b-rule[data-kind="soon"] .dot { background: var(--gold); animation: none; }
+.b-rule.arrive { animation: rule-in .7s ease-out; }
+@keyframes rule-dot { 0% { box-shadow: 0 0 0 0 rgba(224,58,47,.6); } 70% { box-shadow: 0 0 0 16px rgba(224,58,47,0); } 100% { box-shadow: 0 0 0 0 rgba(224,58,47,0); } }
+@keyframes rule-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .b-rule .dot, .b-rule.arrive { animation: none; } }
 
 /* ---- Desk look: names and headings in Georgia, labels and numbers in Arial ---- */
 .board { --b-bg: var(--desk-bg); --b-bg-2: var(--desk-bg-2); --b-panel: var(--desk-panel); --b-panel-2: var(--desk-panel-2); --b-line: var(--desk-line); --b-row: var(--desk-row); --b-ink: var(--desk-ink); --b-dim: var(--desk-dim); --b-head: var(--desk-head); --b-head-ink: var(--desk-head-ink); --b-head-dim: var(--desk-head-dim); --b-green: var(--desk-green); --b-paid: var(--desk-green); --b-lead: var(--desk-lead); --b-promo: var(--desk-promo); --b-promo-bg: var(--desk-promo-bg);
@@ -870,28 +878,71 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     var s = Math.round((Date.now() - t) / 1000);
     return s < 45 ? 'Just now' : s < 90 ? '1 min ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' hr ago';
   }
-  // From 9:00 PM Pacific on the night the board shows, every table is open for any game: the header's stage pill gives
-  // way to a red-dot notice for the rest of the night. The board's own clock decides (checked on every tick), so a
-  // projector following the main desk shows it too, and a past night opened later never does.
-  var ALL_OPEN_AT = 21 * 60;
-  var ALL_OPEN = '<div class="b-open" role="status"><span class="dot" aria-hidden="true"></span>All tables open · play on any table</div>';
+  // The night's timed rules, in Pacific time on the night the board shows: each gets a 5-minute countdown (gold dot),
+  // then a red-dot notice that stays until the next. From 9:00 PM every table is open for any game; from 9:35 PM a
+  // match that starts at 0-0 is best of 3. The pill takes the stage pill's place in the header. The board's own clock
+  // decides (checked on every tick, and every second during a countdown), so a projector following the main desk shows
+  // it too, and a past night opened later never does.
+  var RULES = [
+    { at: [20, 55], kind: 'soon', head: 'All tables open in {left}', sub: 'From 9:00 PM, play on any table' },
+    { at: [21, 0], kind: 'now', head: 'All tables open', sub: 'Play on any table' },
+    { at: [21, 30], kind: 'soon', head: 'Best of 3 in {left}', sub: 'For matches starting 0–0 from 9:35 PM' },
+    { at: [21, 35], kind: 'now', head: 'Best of 3 for new matches', sub: 'Starting 0–0 after 9:35 · all tables open' }
+  ];
+  var ruleFast = null;
+  var ruleShown = -1;
   function pacificNow() {
     var p = {};
     try {
-      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
         .formatToParts(new Date()).forEach(function (part) { p[part.type] = part.value; });
     } catch (error) { return null; }
-    return { date: p.year + '-' + p.month + '-' + p.day, minutes: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+    return { date: p.year + '-' + p.month + '-' + p.day, secs: (Number(p.hour) % 24) * 3600 + Number(p.minute) * 60 + Number(p.second) };
   }
-  function allOpen() {
+  // The rule in force now (with seconds left to the next one), or null.
+  function ruleNow() {
     var now = model && model.date ? pacificNow() : null;
-    var on = !!now && now.date === model.date && now.minutes >= ALL_OPEN_AT;
-    board.classList.toggle('all-open', on);
-    var stage = parts.top.querySelector('.b-stage');
-    if (on && stage && !parts.top.querySelector('.b-open')) stage.insertAdjacentHTML('afterend', ALL_OPEN);
+    if (!now || now.date !== model.date) return null;
+    var found = null;
+    RULES.forEach(function (r, i) {
+      var from = r.at[0] * 3600 + r.at[1] * 60;
+      var next = RULES[i + 1] ? RULES[i + 1].at[0] * 3600 + RULES[i + 1].at[1] * 60 : 24 * 3600;
+      if (now.secs >= from && now.secs < next) found = { rule: r, index: i, left: next - now.secs };
+    });
+    return found;
+  }
+  function rules() {
+    var on = ruleNow();
+    board.classList.toggle('rule-on', !!on);
+    var el = parts.top.querySelector('.b-rule');
+    if (!on) { ruleShown = -1; if (el) el.remove(); }
+    else {
+      var stage = parts.top.querySelector('.b-stage');
+      if (!el && stage) {
+        stage.insertAdjacentHTML('afterend', '<div class="b-rule" role="status"><span class="dot" aria-hidden="true"></span><span class="txt"><strong></strong><small></small></span></div>');
+        el = parts.top.querySelector('.b-rule');
+      }
+      if (el) {
+        var left = Math.floor(on.left / 60) + ':' + String(on.left % 60).padStart(2, '0');
+        var head = on.rule.head.replace('{left}', '<span class="left">' + left + '</span>');
+        var strong = el.querySelector('strong');
+        if (el.getAttribute('data-rule') !== String(on.index)) {
+          el.setAttribute('data-rule', String(on.index));
+          el.setAttribute('data-kind', on.rule.kind);
+          el.querySelector('small').textContent = on.rule.sub;
+        }
+        // Grow in when the rule changes, not when a sign-in or score redraws the header.
+        if (ruleShown !== on.index) { ruleShown = on.index; el.classList.add('arrive'); }
+        if (strong.innerHTML !== head) strong.innerHTML = head;
+      }
+    }
+    // A countdown ticks every second; otherwise the board's 5-second tick is enough.
+    var counting = !!on && on.rule.kind === 'soon';
+    if (counting && !ruleFast) { ruleFast = setInterval(rules, 1000); beats.push(ruleFast); }
+    else if (!counting && ruleFast) { clearInterval(ruleFast); beats = beats.filter(function (id) { return id !== ruleFast; }); ruleFast = null; }
   }
   function tick() {
-    allOpen();
+    rules();
     var c = document.getElementById('b-clock');
     if (c) c.textContent = clock();
     parts.foot.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = ago(Number(el.getAttribute('data-t'))); });
