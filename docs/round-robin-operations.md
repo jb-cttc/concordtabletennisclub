@@ -193,6 +193,12 @@ payments.
   the desk says so: allow pop-ups for the desk and click again.
 - **Layout.** A computer that has never opened the board starts on **Wall** (every
   group at once). A layout picked in the settings strip is remembered on that computer.
+- **9:00 PM: all tables open.** From 9:00 PM Pacific, the pill in the middle of the
+  board's header becomes a white pill with a red dot: **All tables open · play on any
+  table**. From then on, players may play games on any table, not only their group's.
+  It turns on by itself (nothing to click) and stays up for the rest of the night. It
+  shows only while the board shows tonight's night, so a past night opened on the
+  desk never shows it. The board uses the laptop's clock, so keep that clock right.
 - **A second computer (follow mode).** For a projector on its own laptop, in either
   order with the main laptop: sign in to Google on the laptop, click **Organize** on
   the club site, click **Player board**, and click **Show the main laptop's desk**.

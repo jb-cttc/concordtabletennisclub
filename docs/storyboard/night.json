@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "1b5e3d5cb12b36c25f161ee7458cdf627613bfbc",
+  "commit": "227f5c35e5a405d962c7aa4277f2a2b260d2bf49",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -294,7 +294,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:437"
+       "evidence": "docs/round-robin-operations.md:439"
       }
      ],
      "screen": {
@@ -571,7 +571,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:497"
+       "evidence": "docs/round-robin-operations.md:499"
       }
      ],
      "screen": {
@@ -1187,7 +1187,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:470"
+       "evidence": "docs/round-robin-operations.md:472"
       }
      ],
      "screen": {
@@ -1249,7 +1249,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:542",
+      "docs/round-robin-operations.md:544",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1799,14 +1799,14 @@
        "happens": "The booking shows **Stuck** with the message not sent.",
        "handling": "**Run the sweep and the check** (it sends what is due), or **Resend** the email; after 3 days the sweep stops retrying and only Resend sends it.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:623"
+       "evidence": "docs/coaching-flow.md:632"
       },
       {
        "when": "A booked lesson's coach is no longer offered",
        "happens": "The lesson stays booked but leaves the desk's list for the night; a request waiting for that coach cannot be accepted and will expire.",
        "handling": "It shows **Stuck**, with what to do: offer the coach again on their card, or **Cancel for the coach**. Accept, Decline and Remind are not offered, since the coach's YES cannot be applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:591"
+       "evidence": "docs/coaching-flow.md:600"
       },
       {
        "when": "The coaching app has not got this release yet",
@@ -2155,7 +2155,7 @@
        "happens": "**No earlier Monday session found for promotions.**",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/Organizer.html:287"
+       "evidence": "apps-script/Organizer.html:294"
       },
       {
        "when": "A winner's name changed since last week",
@@ -2202,7 +2202,7 @@
        },
        {
         "file": "apps-script/Organizer.html",
-        "line": 287,
+        "line": 294,
         "symbol": "previousSameWeekday",
         "note": "Latest earlier date with the same UTC weekday."
        },
@@ -2341,7 +2341,7 @@
        "happens": "**The browser blocked the Player board window. Allow pop-ups for this page, then click Player board again.**",
        "handling": "Allow pop-ups for the desk in the browser's address bar.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1787"
+       "evidence": "apps-script/PlayerBoard.html:1817"
       },
       {
        "when": "The projector laptop opened before the main desk started the night",
@@ -2362,7 +2362,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1787,
+        "line": 1817,
         "symbol": "open",
         "note": "Opens or reuses the named window and writes the board page when its fingerprint differs."
        },
@@ -2465,7 +2465,7 @@
        "happens": "Both can sign in; standings tell them apart by id.",
        "handling": "Check the rating shown beside the name before clicking RR.",
        "status": "partial",
-       "evidence": "apps-script/Organizer.html:218"
+       "evidence": "apps-script/Organizer.html:225"
       }
      ],
      "screen": {
@@ -3009,13 +3009,13 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1809,
+        "line": 1839,
         "symbol": "printed",
         "note": "Records { at, groups, first, order } for tonight."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1879,
+        "line": 1909,
         "symbol": "sheetOrder",
         "note": "For each group, pairs of places in the printed lineup."
        }
@@ -3072,7 +3072,7 @@
        "happens": "The mark waits in the outbox and is sent when the connection returns.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1842"
+       "evidence": "apps-script/PlayerBoard.html:1872"
       }
      ],
      "screen": {
@@ -3089,7 +3089,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1842,
+        "line": 1872,
         "symbol": "fromGoogle",
         "note": "Applies Google's mark unless this device's own change is newer or still in the outbox."
        },
@@ -3170,7 +3170,7 @@
        },
        {
         "file": "apps-script/Organizer.html",
-        "line": 138,
+        "line": 141,
         "symbol": "keptPairs",
         "note": "A group that gained a player gets a fresh round robin order; one that only lost players keeps its printed order and sides."
        },
@@ -3261,13 +3261,13 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1254,
+        "line": 1283,
         "symbol": "groupsByNumber",
         "note": "Group N at index N - 1, [] for a gap: how the print mark records groups."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1261,
+        "line": 1290,
         "symbol": "changedGroups",
         "note": "Compares each group with the printed sheet of the same number; a gone group has no sheet to replace."
        }
@@ -3332,19 +3332,19 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1922,
+        "line": 1952,
         "symbol": "labels",
         "note": "Late and updated, or null."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1932,
+        "line": 1962,
         "symbol": "keepAsPrinted",
         "note": "Rewrites the mark with the current groups and order."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1941,
+        "line": 1971,
         "symbol": "forgetPrint",
         "note": "Shares { undone: true }."
        },
@@ -3402,14 +3402,14 @@
        "happens": "Panels get narrow; long names are cut off with an ellipsis: 43 of 54 names in the measurement, at every screen size.",
        "handling": "Switch to Carousel on big nights.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:624"
+       "evidence": "apps-script/PlayerBoard.html:632"
       },
       {
        "when": "Groups of 7 or 8 on Spotlight",
        "happens": "2 names cut off in the measurement.",
        "handling": "Use Wall or Carousel for big groups.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:796"
+       "evidence": "apps-script/PlayerBoard.html:804"
       }
      ],
      "screen": {
@@ -3423,25 +3423,25 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 989,
+        "line": 1018,
         "symbol": "fit",
         "note": "scale = min(w/1920, h/1080); centered."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 624,
+        "line": 632,
         "symbol": "wallFill",
         "note": "cols = n ≤ 2 ? n : n ≤ 4 ? 2 : ceil(n/2); at most two rows; .many at 4+ columns."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 542,
+        "line": 550,
         "symbol": "carouselFill",
         "note": "Two panels at a time."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 796,
+        "line": 804,
         "symbol": "spotFill",
         "note": "One panel and the index."
        }
@@ -3489,7 +3489,7 @@
        "happens": "The strip stays up over the bottom rows.",
        "handling": "Use the browser's own full screen (F11) or zoom out.",
        "status": "partial",
-       "evidence": "apps-script/PlayerBoard.html:1091"
+       "evidence": "apps-script/PlayerBoard.html:1120"
       }
      ],
      "screen": {
@@ -3503,7 +3503,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1091,
+        "line": 1120,
         "symbol": "showStrip",
         "note": "Hidden exactly while document.fullscreenElement is set."
        }
@@ -3548,14 +3548,14 @@
        "happens": "After 90 seconds: **Following the main desk: Google has not answered for N min. Showing the last picture.**",
        "handling": "Check the main desk's status bar; the projector catches up by itself.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:965"
+       "evidence": "apps-script/PlayerBoard.html:994"
       },
       {
        "when": "The projector's desk tab is closed or reloaded",
        "happens": "**Not connected to the desk. Click Player board on the desk to reconnect.**",
        "handling": "Reopen the desk tab and click Player board.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:977"
+       "evidence": "apps-script/PlayerBoard.html:1006"
       }
      ],
      "screen": {
@@ -3664,7 +3664,7 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1753,
+        "line": 1783,
         "symbol": "VERSION",
         "note": "Fingerprint of the board page; open() rewrites a window with another."
        }
@@ -3697,6 +3697,82 @@
       ],
       "simulate": "desk-sim: world.device().open({ build: \"other\" }) as the follower."
      }
+    },
+    {
+     "id": "board-5-all-open",
+     "title": "At 9:00 PM every table opens",
+     "who": "Projector laptop",
+     "when": "9:00 PM Pacific, for the rest of the night",
+     "summary": "At 9:00 PM the pill in the middle of the projector's header gives way to a white pill with a pulsing red dot: **All tables open · play on any table**. From then on players may play games on any table, not only their group's. Nobody clicks anything: the board turns it on by itself and keeps it up for the rest of the night.",
+     "subtext": "The board's own clock decides, in Pacific time, so a projector following the main desk shows it too. It shows only while the board shows tonight's night: a past night opened on the desk never does. The match count and the clock stay as they were.",
+     "caveats": [
+      "The projector laptop's clock must be right: a laptop whose clock is a few minutes off shows the notice a few minutes off."
+     ],
+     "exceptions": [
+      {
+       "when": "The board shows another night (a past night opened on the desk)",
+       "happens": "No notice, at any time.",
+       "handling": "Nothing to do; load tonight on the desk.",
+       "status": "handled",
+       "evidence": "apps-script/PlayerBoard.html:886"
+      }
+     ],
+     "screen": {
+      "kind": "board",
+      "highlight": [
+       "stage-pill"
+      ],
+      "status": "All tables open · play on any table",
+      "note": "The red-dot notice in the header from 9:00 PM."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 886,
+        "symbol": "allOpen",
+        "note": "On every tick (render and every 5 s): on when tonight in Pacific time is the board's date and it is 9:00 PM or later."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 876,
+        "symbol": "ALL_OPEN_AT",
+        "note": "21:00, in minutes."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 1754,
+        "symbol": "date",
+        "note": "The desk sends the night's date with each board picture."
+       }
+      ],
+      "state": [
+       ".board.all-open"
+      ],
+      "writes": [],
+      "reads": [
+       "The board window's clock, in America/Los_Angeles"
+      ],
+      "invariants": [
+       "From 9:00 PM Pacific on the board's night the notice is up, and it stays up through every redraw until midnight.",
+       "A night other than today in Pacific time never shows it."
+      ],
+      "limits": [
+       "Appears within 5 s of 9:00 PM (the board's tick)."
+      ],
+      "tests": [
+       {
+        "file": "apps-script/check-player-board.cjs",
+        "case": "allTablesOpen",
+        "covers": "Off at 8:59, on at 9:00, kept through a sign-in and to 11:51 PM, off on a past night."
+       }
+      ],
+      "untested": [
+       "A night that runs past midnight: the notice goes away at 12:00 AM, when the Pacific date no longer matches.",
+       "A following projector: covered by the shared tick, not asserted on its own."
+      ],
+      "simulate": "desk-sim: run the world clock to 21:00 Pacific on world.date; assert #board.all-open and .b-top .b-open."
+     }
     }
    ],
    "findings": [
@@ -3706,8 +3782,8 @@
      "title": "Wall layout cuts off names on nights with 8 or 9 groups",
      "detail": "With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show \"Dev Malh…\".",
      "evidence": [
-      "apps-script/PlayerBoard.html:624",
-      "apps-script/PlayerBoard.html:796"
+      "apps-script/PlayerBoard.html:632",
+      "apps-script/PlayerBoard.html:804"
      ],
      "confirmed": "measured in a real browser on the local preview: Playwright compared each name's full width with its box at 6 screen sizes, 3 layouts, 36 to 54 players (docs/storyboard/repro/measure-board.js).",
      "suggest": "Wrap long names to two lines or shrink the name font to fit on Wall when there are more than 4 columns; add a Playwright measurement to the test suite for 9 groups."
@@ -3744,7 +3820,7 @@
        "happens": "Choose **Forfeit** for that player, or for both if the match was never played.",
        "handling": "",
        "status": "handled",
-       "evidence": "apps-script/Organizer.html:193"
+       "evidence": "apps-script/Organizer.html:200"
       }
      ],
      "screen": {
@@ -3770,13 +3846,13 @@
        },
        {
         "file": "apps-script/Organizer.html",
-        "line": 163,
+        "line": 170,
         "symbol": "matchWinner",
         "note": "Winner from games, forfeit or wonBy."
        },
        {
         "file": "apps-script/Organizer.html",
-        "line": 193,
+        "line": 200,
         "symbol": "applyForfeit",
         "note": "A player id or both."
        }
@@ -4023,7 +4099,7 @@
        "happens": "Shows starting rating = the new rating, and a second, smaller change on top.",
        "handling": "Trust the site.",
        "status": "gap",
-       "evidence": "apps-script/Organizer.html:222"
+       "evidence": "apps-script/Organizer.html:229"
       }
      ],
      "screen": {
@@ -4038,7 +4114,7 @@
       "entry": [
        {
         "file": "apps-script/Organizer.html",
-        "line": 213,
+        "line": 220,
         "symbol": "standings",
         "note": "startRating from player(id).currentRating, not the session's starting rating."
        }
@@ -4078,7 +4154,7 @@
      "title": "A finalized night shows wrong rating changes on a fresh page",
      "detail": "After finalizing, the same tab shows Ana 2100 → 1997 (−103). A reload or another device shows Ana 1997 → 1966 (−31): it uses the new rating as the start and computes again.",
      "evidence": [
-      "apps-script/Organizer.html:222"
+      "apps-script/Organizer.html:229"
      ],
      "confirmed": "reproduced with simulator (docs/storyboard/repro/finalized-standings.cjs).",
      "suggest": "Use each player's saved starting rating (SessionPlayers) for standings when the session has one."
