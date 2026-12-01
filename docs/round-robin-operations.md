@@ -193,12 +193,28 @@ payments.
   the desk says so: allow pop-ups for the desk and click again.
 - **Layout.** A computer that has never opened the board starts on **Wall** (every
   group at once). A layout picked in the settings strip is remembered on that computer.
-- **9:00 PM: all tables open.** From 9:00 PM Pacific, the pill in the middle of the
-  board's header becomes a white pill with a red dot: **All tables open · play on any
-  table**. From then on, players may play games on any table, not only their group's.
-  It turns on by itself (nothing to click) and stays up for the rest of the night. It
-  shows only while the board shows tonight's night, so a past night opened on the
-  desk never shows it. The board uses the laptop's clock, so keep that clock right.
+- **After printing: the table map.** Printing the sheets plays a table map on the
+  board before the scores: **Find your table** (the A–Z list with each player's group,
+  beside the gym floor), then each group's players beside the floor with its two tables
+  lit and a path from the RR sheets table. It goes twice round the groups (about two
+  minutes for 6 groups), then back to the chosen layout with live scores. A following
+  projector plays it too. **Table map** in the settings strip plays it again; picking a
+  layout skips it. The floor follows the laminated map at the desk: Open Play at the
+  top left, Group 7's pair at the bottom right (Open Play on a smaller night), Group 8
+  at the top left on a big night.
+- **Late-night rules: 9:00 PM all tables open, 9:35 PM best of 3.** The pill in the
+  middle of the board's header shows them by itself (nothing to click), in Pacific
+  time, each with a 5-minute heads-up:
+  - 8:55: a gold countdown, **All tables open in 4:59**.
+  - 9:00: a red dot, **All tables open** (*Play on any table*). From then on players
+    may play games on any table, not only their group's.
+  - 9:30: beside it, a gold countdown, **Best of 3 in 4:59**.
+  - 9:35 to the end of the night: both with red dots, **All tables open** and **Best
+    of 3** (*Matches starting 0–0 after 9:35*). A match that starts at 0–0 after 9:35
+    is best of 3; record it on the desk with the **Winner** badge as usual.
+
+  They show only while the board shows tonight's night, so a past night opened on the
+  desk never shows them. The board uses the laptop's clock, so keep that clock right.
 - **A second computer (follow mode).** For a projector on its own laptop, in either
   order with the main laptop: sign in to Google on the laptop, click **Organize** on
   the club site, click **Player board**, and click **Show the main laptop's desk**.

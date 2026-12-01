@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "227f5c35e5a405d962c7aa4277f2a2b260d2bf49",
+  "commit": "880ca50f3c6861a92c94d6797301cc957f7f7615",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -294,7 +294,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:439"
+       "evidence": "docs/round-robin-operations.md:445"
       }
      ],
      "screen": {
@@ -571,7 +571,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:499"
+       "evidence": "docs/round-robin-operations.md:505"
       }
      ],
      "screen": {
@@ -1187,7 +1187,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:472"
+       "evidence": "docs/round-robin-operations.md:478"
       }
      ],
      "screen": {
@@ -1249,7 +1249,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:544",
+      "docs/round-robin-operations.md:550",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -2341,14 +2341,14 @@
        "happens": "**The browser blocked the Player board window. Allow pop-ups for this page, then click Player board again.**",
        "handling": "Allow pop-ups for the desk in the browser's address bar.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1817"
+       "evidence": "apps-script/PlayerBoard.html:2054"
       },
       {
        "when": "The projector laptop opened before the main desk started the night",
        "happens": "The board waits and starts following once the main desk saves.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/check-player-board.cjs:473"
+       "evidence": "apps-script/check-player-board.cjs:484"
       }
      ],
      "screen": {
@@ -2362,7 +2362,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1817,
+        "line": 2054,
         "symbol": "open",
         "note": "Opens or reuses the named window and writes the board page when its fingerprint differs."
        },
@@ -3009,13 +3009,13 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1839,
+        "line": 2076,
         "symbol": "printed",
         "note": "Records { at, groups, first, order } for tonight."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1909,
+        "line": 2146,
         "symbol": "sheetOrder",
         "note": "For each group, pairs of places in the printed lineup."
        }
@@ -3072,7 +3072,7 @@
        "happens": "The mark waits in the outbox and is sent when the connection returns.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1872"
+       "evidence": "apps-script/PlayerBoard.html:2109"
       }
      ],
      "screen": {
@@ -3089,7 +3089,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1872,
+        "line": 2109,
         "symbol": "fromGoogle",
         "note": "Applies Google's mark unless this device's own change is newer or still in the outbox."
        },
@@ -3148,7 +3148,7 @@
        "happens": "The group grows; nobody is passed down.",
        "handling": "Use the arrows if a group gets too big; moving someone after print changes two sheets.",
        "status": "handled",
-       "evidence": "apps-script/check-player-board.cjs:137"
+       "evidence": "apps-script/check-player-board.cjs:143"
       }
      ],
      "screen": {
@@ -3261,13 +3261,13 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1283,
+        "line": 1516,
         "symbol": "groupsByNumber",
         "note": "Group N at index N - 1, [] for a gap: how the print mark records groups."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1290,
+        "line": 1523,
         "symbol": "changedGroups",
         "note": "Compares each group with the printed sheet of the same number; a gone group has no sheet to replace."
        }
@@ -3317,7 +3317,7 @@
        "happens": "Clear also undoes the sheets print.",
        "handling": "Only clear the roster when starting over.",
        "status": "handled",
-       "evidence": "apps-script/check-player-board.cjs:244"
+       "evidence": "apps-script/check-player-board.cjs:252"
       }
      ],
      "screen": {
@@ -3332,19 +3332,19 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1952,
+        "line": 2189,
         "symbol": "labels",
         "note": "Late and updated, or null."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1962,
+        "line": 2199,
         "symbol": "keepAsPrinted",
         "note": "Rewrites the mark with the current groups and order."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1971,
+        "line": 2208,
         "symbol": "forgetPrint",
         "note": "Shares { undone: true }."
        },
@@ -3376,6 +3376,122 @@
       "untested": [],
       "simulate": "desk-sim: print, add late, call keepAsPrinted(); assert labels() is null."
      }
+    },
+    {
+     "id": "print-6-table-map",
+     "title": "The projector shows where each group plays",
+     "who": "Players",
+     "when": "Right after the sheets print",
+     "summary": "Printing the sheets plays a table map on the projector before the scores. First **Find your table**: the A–Z list with each player's group beside the gym floor, every group's two tables numbered. Then each group in turn: **Group 3 plays here**, its players in large type beside the floor with its two tables lit gold and a dotted path up the aisle from the RR sheets table. Twice round the groups (about 10 s for the floor, 8 s per group), then the board's chosen layout with live scores.",
+     "subtext": "The floor is the laminated map at the desk: three columns of tables, Open Play at the top left, and the bottom-right pair Group 7's on a 7-group night, Open Play otherwise. Group 8 takes the top-left pair; a Group 9 is told to ask at the desk. On a night of more than 32 players the A–Z list shows A–M the first time round and N–Z the second.",
+     "caveats": [
+      "A board that sees the print more than 3 minutes later (opened late, or a projector that lost Google for a while) skips the tour.",
+      "The floor is fixed in the code (FLOOR): a night in another room, or tables moved, shows the usual layout."
+     ],
+     "exceptions": [
+      {
+       "when": "The desk prints again (a reprint)",
+       "happens": "The tour plays again.",
+       "handling": "Nothing to do; pick a layout in the strip to skip it.",
+       "status": "handled",
+       "evidence": "apps-script/PlayerBoard.html:940"
+      },
+      {
+       "when": "Someone wants to show it again",
+       "happens": "**Table map** in the board's settings strip plays it again.",
+       "handling": "Press Esc on the projector laptop to bring back the strip.",
+       "status": "handled",
+       "evidence": "apps-script/PlayerBoard.html:1282"
+      },
+      {
+       "when": "The print is undone",
+       "happens": "The tour ends and the board goes back to sign-in.",
+       "handling": "Nothing to do.",
+       "status": "handled",
+       "evidence": "apps-script/PlayerBoard.html:940"
+      }
+     ],
+     "screen": {
+      "kind": "board",
+      "highlight": [
+       "panels"
+      ],
+      "status": "Sheets printed · live scores",
+      "note": "Group 3 beside the gym floor, its two tables lit."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 940,
+        "symbol": "tourCheck",
+        "note": "A print mark the board has not seen, under 3 minutes old, starts the tour; no mark ends it."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 921,
+        "symbol": "tourStart",
+        "note": "Steps: the floor, then each group, twice."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 948,
+        "symbol": "floorSVG",
+        "note": "The floor, with the focused group's tables and the path from the RR sheets table."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 902,
+        "symbol": "FLOOR",
+        "note": "Table positions and each group's two tables."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 1022,
+        "symbol": "tourFill",
+        "note": "Draws the tour in the board body in place of the layout."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 1990,
+        "symbol": "rosters",
+        "note": "Each group's sign-in list, sent with the picture after a print."
+       }
+      ],
+      "state": [
+       "tour { on, steps, i, seenAt }"
+      ],
+      "writes": [],
+      "reads": [
+       "printedAt and rosters in the board picture"
+      ],
+      "invariants": [
+       "Every print a board sees within 3 minutes plays the tour once on it, following boards too; then the chosen layout.",
+       "Each group slide lights exactly that group's two tables and shows all its players.",
+       "Picking a layout or undoing the print ends the tour at once.",
+       "The tour never changes what the desk saves: it only draws."
+      ],
+      "limits": [
+       "About (10 + 8 × groups) × 2 seconds: 116 s for 6 groups."
+      ],
+      "tests": [
+       {
+        "file": "apps-script/check-player-board.cjs",
+        "case": "tableMapTour",
+        "covers": "The floor and each group twice, the tables lit, back to the layout, Table map again, undo ends it."
+       },
+       {
+        "file": "apps-script/check-player-board.cjs",
+        "case": "roundRobinNight",
+        "covers": "A print plays the tour; clicking the layout ends it."
+       }
+      ],
+      "untested": [
+       "A following projector playing the tour (it reads the same print mark).",
+       "The floor matching the room on the night: compare with the laminated map."
+      ],
+      "simulate": "desk-sim: cttcPlayerBoard.printed(); read .tour-map h2 and .floor .tbl.on every 8 s. Real browser: the offline preview, Print, then clock.runFor."
+     }
     }
    ],
    "findings": []
@@ -3402,14 +3518,14 @@
        "happens": "Panels get narrow; long names are cut off with an ellipsis: 43 of 54 names in the measurement, at every screen size.",
        "handling": "Switch to Carousel on big nights.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:632"
+       "evidence": "apps-script/PlayerBoard.html:678"
       },
       {
        "when": "Groups of 7 or 8 on Spotlight",
        "happens": "2 names cut off in the measurement.",
        "handling": "Use Wall or Carousel for big groups.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:804"
+       "evidence": "apps-script/PlayerBoard.html:850"
       }
      ],
      "screen": {
@@ -3423,25 +3539,25 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1018,
+        "line": 1249,
         "symbol": "fit",
         "note": "scale = min(w/1920, h/1080); centered."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 632,
+        "line": 678,
         "symbol": "wallFill",
         "note": "cols = n ≤ 2 ? n : n ≤ 4 ? 2 : ceil(n/2); at most two rows; .many at 4+ columns."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 550,
+        "line": 596,
         "symbol": "carouselFill",
         "note": "Two panels at a time."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 804,
+        "line": 850,
         "symbol": "spotFill",
         "note": "One panel and the index."
        }
@@ -3489,7 +3605,7 @@
        "happens": "The strip stays up over the bottom rows.",
        "handling": "Use the browser's own full screen (F11) or zoom out.",
        "status": "partial",
-       "evidence": "apps-script/PlayerBoard.html:1120"
+       "evidence": "apps-script/PlayerBoard.html:1353"
       }
      ],
      "screen": {
@@ -3503,7 +3619,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1120,
+        "line": 1353,
         "symbol": "showStrip",
         "note": "Hidden exactly while document.fullscreenElement is set."
        }
@@ -3548,14 +3664,14 @@
        "happens": "After 90 seconds: **Following the main desk: Google has not answered for N min. Showing the last picture.**",
        "handling": "Check the main desk's status bar; the projector catches up by itself.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:994"
+       "evidence": "apps-script/PlayerBoard.html:1225"
       },
       {
        "when": "The projector's desk tab is closed or reloaded",
        "happens": "**Not connected to the desk. Click Player board on the desk to reconnect.**",
        "handling": "Reopen the desk tab and click Player board.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1006"
+       "evidence": "apps-script/PlayerBoard.html:1237"
       }
      ],
      "screen": {
@@ -3664,7 +3780,7 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1783,
+        "line": 2020,
         "symbol": "VERSION",
         "note": "Fingerprint of the board page; open() rewrites a window with another."
        }
@@ -3699,22 +3815,22 @@
      }
     },
     {
-     "id": "board-5-all-open",
-     "title": "At 9:00 PM every table opens",
+     "id": "board-5-night-rules",
+     "title": "9:00 PM all tables open; 9:35 PM best of 3",
      "who": "Projector laptop",
-     "when": "9:00 PM Pacific, for the rest of the night",
-     "summary": "At 9:00 PM the pill in the middle of the projector's header gives way to a white pill with a pulsing red dot: **All tables open · play on any table**. From then on players may play games on any table, not only their group's. Nobody clicks anything: the board turns it on by itself and keeps it up for the rest of the night.",
-     "subtext": "The board's own clock decides, in Pacific time, so a projector following the main desk shows it too. It shows only while the board shows tonight's night: a past night opened on the desk never does. The match count and the clock stay as they were.",
+     "when": "From 8:55 PM Pacific, for the rest of the night",
+     "summary": "Late in the night the pill in the middle of the projector's header gives way to the night's timed rules, each with a 5-minute heads-up. At 8:55 a gold countdown: **All tables open in 4:59** (*From 9:00 PM, play on any table*). At 9:00 a red dot: **All tables open** (*Play on any table*). At 9:30 a gold countdown appears beside it: **Best of 3 in 4:59** (*Matches starting 0–0 from 9:35*). From 9:35, for the rest of the night, both with red dots: **All tables open** and **Best of 3** (*Matches starting 0–0 after 9:35*). Nobody clicks anything.",
+     "subtext": "The board's own clock decides, in Pacific time, so a projector following the main desk shows it too. It shows only while the board shows tonight's night: a past night opened on the desk never does. The match count and the clock stay as they were. The desk itself does not enforce best of 3: a match cut short is still recorded with the **Winner** badge.",
      "caveats": [
-      "The projector laptop's clock must be right: a laptop whose clock is a few minutes off shows the notice a few minutes off."
+      "The projector laptop's clock must be right: a laptop whose clock is a few minutes off shows each rule a few minutes off."
      ],
      "exceptions": [
       {
        "when": "The board shows another night (a past night opened on the desk)",
-       "happens": "No notice, at any time.",
+       "happens": "No countdown or notice, at any time.",
        "handling": "Nothing to do; load tonight on the desk.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:886"
+       "evidence": "apps-script/PlayerBoard.html:1074"
       }
      ],
      "screen": {
@@ -3722,56 +3838,67 @@
       "highlight": [
        "stage-pill"
       ],
-      "status": "All tables open · play on any table",
-      "note": "The red-dot notice in the header from 9:00 PM."
+      "status": "All tables open · Best of 3",
+      "note": "From 9:35 PM both rules in the header, each with a red dot; gold countdowns come 5 minutes before each."
      },
      "tech": {
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 886,
-        "symbol": "allOpen",
-        "note": "On every tick (render and every 5 s): on when tonight in Pacific time is the board's date and it is 9:00 PM or later."
+        "line": 1085,
+        "symbol": "rules",
+        "note": "On every tick (render and every 5 s; every second during a countdown): shows the rules in force, or the stage pill."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 876,
-        "symbol": "ALL_OPEN_AT",
-        "note": "21:00, in minutes."
+        "line": 1057,
+        "symbol": "RULES",
+        "note": "The four steps: 20:55 open soon; 21:00 open; 21:30 open + best of 3 soon; 21:35 both."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1754,
+        "line": 1074,
+        "symbol": "ruleNow",
+        "note": "The step whose time has come on the board's night in Pacific time, and seconds to the next."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 1987,
         "symbol": "date",
         "note": "The desk sends the night's date with each board picture."
        }
       ],
       "state": [
-       ".board.all-open"
+       ".board.rule-on",
+       ".b-rule [data-rule=open|bo3][data-kind=soon|now]"
       ],
       "writes": [],
       "reads": [
        "The board window's clock, in America/Los_Angeles"
       ],
       "invariants": [
-       "From 9:00 PM Pacific on the board's night the notice is up, and it stays up through every redraw until midnight.",
-       "A night other than today in Pacific time never shows it."
+       "On the board's night, from 8:55 PM Pacific the header shows the rules: open countdown 8:55–9:00, all tables open from 9:00, best-of-3 countdown beside it 9:30–9:35, both in force from 9:35 to midnight.",
+       "Once all tables are open, the header keeps saying so, beside best of 3.",
+       "A countdown counts every second and ends at 0:01; the notice that follows is up the same second.",
+       "A redraw (sign-in, score) keeps the notice and does not replay its entrance.",
+       "A night other than today in Pacific time never shows any of it."
       ],
       "limits": [
-       "Appears within 5 s of 9:00 PM (the board's tick)."
+       "A notice can appear up to 5 s late (the board's tick); the 1-second timer runs only during a countdown.",
+       "With the widest date in the header, the two-part pill has about 36 px to spare on each side (1920 board)."
       ],
       "tests": [
        {
         "file": "apps-script/check-player-board.cjs",
-        "case": "allTablesOpen",
-        "covers": "Off at 8:59, on at 9:00, kept through a sign-in and to 11:51 PM, off on a past night."
+        "case": "nightRules",
+        "covers": "Off at 8:54; each countdown second by second; each notice; both side by side; kept through a sign-in without replaying; to 11:51 PM; off on a past night."
        }
       ],
       "untested": [
        "A night that runs past midnight: the notice goes away at 12:00 AM, when the Pacific date no longer matches.",
        "A following projector: covered by the shared tick, not asserted on its own."
       ],
-      "simulate": "desk-sim: run the world clock to 21:00 Pacific on world.date; assert #board.all-open and .b-top .b-open."
+      "simulate": "desk-sim: run the world clock to 20:55, 21:00, 21:30 and 21:35 Pacific on world.date; read .b-top .b-rule [data-rule]. Real browser: Playwright clock.install on the offline preview."
      }
     }
    ],
@@ -3782,8 +3909,8 @@
      "title": "Wall layout cuts off names on nights with 8 or 9 groups",
      "detail": "With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show \"Dev Malh…\".",
      "evidence": [
-      "apps-script/PlayerBoard.html:632",
-      "apps-script/PlayerBoard.html:804"
+      "apps-script/PlayerBoard.html:678",
+      "apps-script/PlayerBoard.html:850"
      ],
      "confirmed": "measured in a real browser on the local preview: Playwright compared each name's full width with its box at 6 screen sizes, 3 layouts, 36 to 54 players (docs/storyboard/repro/measure-board.js).",
      "suggest": "Wrap long names to two lines or shrink the name font to fit on Wall when there are more than 4 columns; add a Playwright measurement to the test suite for 9 groups."
