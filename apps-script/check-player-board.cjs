@@ -1063,6 +1063,39 @@ const cases = {
     [tab, other].forEach(t => assert.ok(!t.errors.length, t.errors.join('\n')));
   },
 
+  // At 9:00 PM Pacific on the night, the header's stage pill gives way to the red-dot "All tables open" notice, for the
+  // rest of the night; a past night opened on the desk does not show it.
+  async allTablesOpen() {
+    const world = sim.createWorld({ seed: 53 });
+    const tab = await deskWith(world, 12);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    const at = time => Date.parse(world.date + 'T' + time + '-07:00') - world.clock.now();
+    await run(world, at('20:59:30'));
+    assert.ok(!board.$('#board').classList.contains('all-open'), 'not before 9:00 PM');
+    assert.equal(board.$('.b-open'), null);
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
+    await run(world, 60000);
+    assert.ok(board.$('#board').classList.contains('all-open'), 'from 9:00 PM the notice is up');
+    assert.match(board.$('.b-top .b-open').textContent, /All tables open · play on any table/);
+    assert.ok(board.$('.b-top .b-open .dot'), 'with its red dot');
+    // The desk redraws the header on every change: the notice stays.
+    tab.addPlayer(world.players[12].player_id);
+    await run(world, 1000);
+    assert.equal(board.$('.b-count .num').textContent, '13');
+    assert.ok(board.$('#board').classList.contains('all-open') && board.$('.b-top .b-open'), 'still up after a sign-in redraws the header');
+    await run(world, 2 * 3600 * 1000 + 50 * 60 * 1000); // 11:51 PM
+    assert.ok(board.$('#board').classList.contains('all-open'), 'for the rest of the night');
+    // A past night opened on the desk is not tonight: no notice.
+    tab.loadDate('2026-10-12');
+    await run(world, 20000);
+    assert.match(board.$('.b-title span').textContent, /Oct 12/);
+    assert.ok(!board.$('#board').classList.contains('all-open'), 'a past night never shows it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
   async blockedPopup() {
     const world = sim.createWorld({ seed: 47 });
     const tab = await deskWith(world, 6);
