@@ -1202,6 +1202,113 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
+  // Club notices from the desk's Projector screen panel: suggestions from the home page's closures, worded from tonight;
+  // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
+  // following projector too, as plain text; Clear and printing stop them.
+  async clubNotices() {
+    // Tonight is Wednesday, Oct 14: 10 tables tonight, Friday and Saturday; closed all next week; closed Mon, Nov 2;
+    // Nov 6 is past the three weeks the desk suggests from.
+    const closures = { days: { '2026-10-14': 'partial', '2026-10-16': 'partial', '2026-10-17': 'partial', '2026-10-19': 'full', '2026-10-21': 'full', '2026-10-23': 'full', '2026-10-24': 'full', '2026-11-02': 'full', '2026-11-06': 'full' } };
+    const world = sim.createWorld({ seed: 61, site: url => /closures\.json/.test(url) ? closures : /sessions\.json/.test(url) ? [] : /players\.json/.test(url) ? { latestSessionDate: '2026-09-28', players: [] } : undefined });
+    const main = await deskWith(world, 8);
+    const all = selector => [...main.window.document.querySelectorAll(selector)];
+    const suggested = Array.from(main.window.cttcNotices.suggest(world.date, closures), n => n.head + ' | ' + n.sub);
+    assert.deepEqual(suggested, [
+      'Tonight, Friday and Saturday: 10 tables max | Wed, Oct 14 · Fri, Oct 16 · Sat, Oct 17 · open with a reduced play area',
+      'Closed all next week | Mon, Oct 19 · Wed, Oct 21 · Fri, Oct 23 · Sat, Oct 24',
+      'Closed Mon, Nov 2 | Mon, Nov 2'
+    ]);
+    const board = boardWindow(world, main);
+    main.click(main.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'no notices until the desk sends some');
+    // The panel lists the suggestions; tick one, type one, add the calendar, send.
+    main.click(main.$('#screen-control'));
+    await run(world, 2000);
+    const rows = () => all('#notice-list li[data-i]');
+    assert.deepEqual(rows().map(li => li.querySelector('.head').value), suggested.map(x => x.split(' | ')[0]), 'the closures suggestions, in date order');
+    assert.ok(rows().every(li => !li.querySelector('input[type=checkbox]').checked), 'none ticked until the desk picks');
+    const tick = li => { const box = li.querySelector('input[type=checkbox]'); box.checked = true; box.dispatchEvent(new main.window.Event('change', { bubbles: true })); };
+    const own = (head, sub) => {
+      main.$('#notice-head').value = head;
+      main.$('#notice-sub').value = sub || '';
+      main.$('#notice-own').dispatchEvent(new main.window.Event('submit', { bubbles: true, cancelable: true }));
+    };
+    tick(rows()[1]);
+    own('<b>Loaner</b> paddles at the desk', 'Ask a volunteer');
+    main.$('#notice-calendar').checked = true;
+    main.$('#notice-calendar').dispatchEvent(new main.window.Event('change', { bubbles: true }));
+    main.click(main.$('#notice-send'));
+    await run(world, 3000);
+    assert.match(main.$('#notice-note').textContent, /sent: 2 notices and the gym calendar/);
+    assert.ok(board.$('.notes.both'), 'a new send shows at once, notices beside the calendar');
+    const cards = () => board.$$('.nt-card').map(c => c.querySelector('strong').textContent + ' | ' + (c.querySelector('small') || { textContent: '' }).textContent);
+    assert.deepEqual(cards(), ['Closed all next week | Mon, Oct 19 · Wed, Oct 21 · Fri, Oct 23 · Sat, Oct 24', '<b>Loaner</b> paddles at the desk | Ask a volunteer']);
+    assert.equal(board.$('.nt-card b'), null, 'a typed notice is plain text');
+    assert.equal(board.$$('.nt-card')[0].getAttribute('data-kind'), 'full');
+    assert.equal(board.$$('.nc-month .nc-title').map(t => t.textContent).join(', '), 'October 2026, November 2026');
+    assert.equal(board.$('.nc-tonight').textContent, '14', 'tonight ringed');
+    assert.equal(board.$$('.nc-month')[0].querySelectorAll('.nc-full').length, 4);
+    assert.equal(board.$$('.nc-month')[0].querySelectorAll('.nc-partial').length, 3);
+    // 15 seconds, then the groups; again a minute later.
+    await run(world, 15000);
+    assert.equal(board.$('.notes'), null, 'back to the groups after 15 seconds');
+    assert.ok(board.$('.wall'));
+    await run(world, 60000);
+    assert.ok(board.$('.notes'), 'again a minute later');
+    assert.ok(!main.$('#notice-panel').textContent.includes('undefined') && !board.$('#board').textContent.includes('undefined'));
+    // A following projector shows the same notices, reading nothing but the stamps it already reads.
+    const projector = world.device().open();
+    await run(world, 15000);
+    const follow = boardWindow(world, projector);
+    projector.click(projector.$('#player-board'));
+    await run(world, 1000);
+    boardClick(follow, '#choose-follow');
+    await run(world, 20000);
+    const since = world.clock.now();
+    let seen = [];
+    for (let i = 0; i < 75 && !seen.length; i += 1) {
+      await run(world, 1000);
+      seen = follow.$$('.nt-card strong').map(el => el.textContent);
+    }
+    assert.deepEqual(seen, ['Closed all next week', '<b>Loaner</b> paddles at the desk'], 'the projector shows the notices too');
+    assert.ok(follow.$('.nc-tonight'), 'with the calendar');
+    await run(world, 60000);
+    const reads = world.traffic.filter(log => log.tab === projector && log.sentAt >= since).map(log => log.name);
+    assert.ok(reads.every(name => name === 'getDeskStamps'), 'notices read nothing else: ' + reads.join(', '));
+    // More than 4 ticked: the desk says so and sends nothing; Google refuses it too, and trims what it keeps.
+    ['Bring water', 'Doors at 6:30', 'Parking lot B'].forEach(head => own(head));
+    tick(rows()[0]);
+    main.click(main.$('#notice-send'));
+    await run(world, 1000);
+    assert.match(main.$('#notice-note').textContent, /Pick up to 4 notices: 6 are ticked/);
+    assert.throws(() => world.server.run('setFollowNotices', world.date, { items: [1, 2, 3, 4, 5].map(n => ({ head: 'N' + n })) }), /at most 4/);
+    const kept = world.server.run('setFollowNotices', world.date, { items: [{ head: ' x '.repeat(60), sub: 'y'.repeat(300), kind: 'boom' }, { head: '   ' }], calendar: 'yes' });
+    assert.equal(kept.items.length, 1, 'an empty notice is dropped');
+    assert.ok(kept.items[0].head.length <= 80 && kept.items[0].sub.length === 120 && kept.items[0].kind === 'note' && kept.calendar === false);
+    // Clear from projector: the slide goes away and does not come back.
+    main.click(main.$('#notice-clear'));
+    await run(world, 2000);
+    assert.match(main.$('#notice-note').textContent, /cleared/);
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'cleared: no more notices');
+    // Sent again, then the sheets print: the notices stop.
+    main.click(main.$('#notice-send'));
+    await run(world, 1000);
+    all('#notice-list li[data-i] input[type=checkbox]').forEach((box, i) => { if (i > 1) { box.checked = false; box.dispatchEvent(new main.window.Event('change', { bubbles: true })); } });
+    main.click(main.$('#notice-send'));
+    await run(world, 3000);
+    assert.ok(board.$('.notes'), 'sent again');
+    main.window.cttcPlayerBoard.printed();
+    await run(world, 400);
+    endTour(board);
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'printing stops the notices');
+    assert.ok(!main.errors.length, main.errors.join('\n'));
+  },
+
   async blockedPopup() {
     const world = sim.createWorld({ seed: 47 });
     const tab = await deskWith(world, 6);

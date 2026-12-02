@@ -298,6 +298,35 @@ button.pip:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; 
 @keyframes trail { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .floor .tbl.on .halo, .floor .trail, .tour-side > .enter, .tour-map .p-body.enter { animation: none; } }
 
+/* Club notices while players sign in (noteFill in the page script): notices, the gym calendar, or both side by side. */
+.notes { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 20px; gap: 14px 40px; }
+.notes.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.notes-foot { grid-column: 1 / -1; position: relative; }
+.nt-cards { display: grid; gap: 22px; padding: 26px 30px; align-content: start; min-height: 0; overflow: hidden; }
+.nt-card { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 20px; align-items: start; padding: 22px 26px; border-radius: 14px; background: var(--b-panel-2); border: 3px solid var(--b-line); }
+.nt-card strong { display: block; font: 700 40px/1.15 var(--font-board); color: var(--b-ink); overflow-wrap: anywhere; }
+.nt-card small { display: block; margin-top: 8px; font: 500 27px/1.3 var(--font-board); color: var(--b-dim); overflow-wrap: anywhere; }
+.nt-dot { width: 28px; height: 28px; margin-top: 8px; border-radius: 50%; background: var(--b-head); }
+.board[data-look="green"] .nt-dot { background: var(--b-green); }
+.nt-card[data-kind="full"] { border-color: #c0392b; } .nt-card[data-kind="full"] .nt-dot { background: #c0392b; }
+.nt-card[data-kind="partial"] { border-color: #e6a23c; } .nt-card[data-kind="partial"] .nt-dot { background: #e6a23c; }
+.nt-card[data-kind="holiday"] { border-color: #2f6b3a; } .nt-card[data-kind="holiday"] .nt-dot { background: #2f6b3a; }
+.nc-months { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding: 22px 30px 6px; }
+.nc-title { font: 700 32px/1 var(--font-board); margin-bottom: 14px; color: var(--b-ink); }
+.nc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.nc-dow { text-align: center; font: 700 20px/1 var(--font-board); color: var(--b-dim); padding-bottom: 4px; }
+.nc-day { display: grid; place-items: center; height: 54px; border-radius: 6px; font: 600 24px/1 var(--font-board); color: var(--b-dim); opacity: .7; }
+.nc-day.nc-open, .nc-key.nc-open { background: #fff; color: #1d2b24; border: 2px solid var(--b-line); opacity: 1; }
+.nc-day.nc-full, .nc-key.nc-full { background: #c0392b; color: #fff; opacity: 1; }
+.nc-day.nc-partial, .nc-key.nc-partial { background: repeating-linear-gradient(135deg, #e6a23c 0 6px, #f3c77d 6px 12px); color: #1d2b24; opacity: 1; }
+.nc-day.nc-holiday, .nc-key.nc-holiday { background: #2f6b3a; color: #fff; opacity: 1; }
+.nc-day.nc-tonight { box-shadow: 0 0 0 4px var(--gold); font-weight: 800; }
+.nc-legend { display: flex; flex-wrap: wrap; gap: 12px 26px; padding: 8px 30px 18px; margin: 0; font: 500 22px/1 var(--font-board); color: var(--b-dim); }
+.nc-legend span { display: inline-flex; align-items: center; gap: 10px; }
+.nc-key { display: inline-block; width: 26px; height: 26px; border-radius: 5px; box-sizing: border-box; }
+.notes:not(.both) .nt-cards { grid-template-columns: 1fr 1fr; }
+.notes:not(.both) .nc-months { gap: 60px; padding: 22px 60px 6px; }
+
 /* The night's timed rules (rules() in the page script), in the stage pill's place: one part per rule, each with a gold
    countdown dot, then a pulsing red dot; the ring is red once any rule is in force. */
 .b-rule { display: none; }
@@ -1025,6 +1054,51 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     } else tourShow(false);
   }
 
+  // ---- Club notices while players sign in: every minute, for 15 seconds, in place of the layout ----
+  // A new send shows at once. The notices stop when the sheets print (the desk sends none after that) or are cleared.
+  var NOTE_EVERY = 60 * 1000;
+  var NOTE_SECS = 15;
+  var note = { on: false, timer: null, at: 0, html: '' };
+  function noteShow() {
+    note.timer = null;
+    if (!model || !model.notices || tour.on) return;
+    note.on = true;
+    rebuild();
+    note.timer = setTimeout(noteHide, NOTE_SECS * 1000);
+  }
+  function noteHide() {
+    note.on = false;
+    note.timer = setTimeout(noteShow, NOTE_EVERY);
+    rebuild();
+  }
+  // After a new picture from the desk; true when the board must be rebuilt.
+  function noteCheck() {
+    var n = model.notices;
+    if (!n || tour.on) {
+      clearTimeout(note.timer);
+      note.timer = null;
+      note.at = 0;
+      if (!note.on) return false;
+      note.on = false;
+      return true;
+    }
+    if (n.at !== note.at) { note.at = n.at; clearTimeout(note.timer); note.timer = setTimeout(noteShow, 1500); }
+    else if (!note.on && !note.timer) note.timer = setTimeout(noteShow, NOTE_EVERY);
+    return false;
+  }
+  function noteFill() {
+    var box = parts.body.querySelector('.notes');
+    if (box && note.html === model.notices.html) return;
+    note.html = model.notices.html;
+    parts.body.innerHTML = '<div class="notes' + (model.notices.both ? ' both' : '') + '">' + model.notices.html + '<div class="notes-foot"><div class="timer"><i></i></div></div></div>';
+    var bar = parts.body.querySelector('.notes-foot .timer i');
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(1)';
+    void bar.offsetWidth;
+    bar.style.transition = 'transform ' + NOTE_SECS + 's linear';
+    bar.style.transform = 'scaleX(0)';
+  }
+
   // Up to 32 names in two readable columns; a bigger night shows half the alphabet at a time, turning with the slides.
   function indexHTML() {
     var ix = model.index;
@@ -1144,7 +1218,9 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     parts.top.innerHTML = model.top;
     parts.foot.innerHTML = model.foot;
     tick();
-    if (!model.panels.length) { stopTimers(); parts.body.innerHTML = model.empty; }
+    // Club notices show before the first sign-in too.
+    if (note.on && model.notices) noteFill();
+    else if (!model.panels.length) { stopTimers(); note.html = ''; parts.body.innerHTML = model.empty; }
     else if (model.finals) { stopTimers(); parts.body.innerHTML = model.finals; }
     else if (tour.on) tourFill();
     else if (!parts.body.querySelector('.carousel, .wall, .spot')) layoutBuild();
@@ -1158,6 +1234,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     fx.flying = {};
     fx.glowAt = {};
     parts.body.innerHTML = '';
+    note.html = '';
     render();
   }
 
@@ -1167,7 +1244,8 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     model = JSON.parse(json);
     notice.hidden = true;
     var touring = tourCheck();
-    if (model.key !== lastKey || touring) { lastKey = model.key; rebuild(); return; }
+    var noting = noteCheck();
+    if (model.key !== lastKey || touring || noting) { lastKey = model.key; rebuild(); return; }
     render(model.focus);
   }
   // The main desk's Projector screen choice, while this board follows it: only the settings the desk chose.
@@ -1380,6 +1458,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
   // A newer page is about to replace this one in the same window: stop everything that repeats here.
   function retire() {
     stopTimers();
+    clearTimeout(note.timer);
     clearTimeout(hideTimer);
     beats.forEach(function (id) { clearInterval(id); });
     beats = [];
@@ -1941,6 +2020,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     if (!d) return null;
     var stage = stageOf(d);
     var focus = diff(d, factsOf(d, stage));
+    var notices = stage === 'signin' && window.cttcNotices && window.cttcNotices.forBoard ? window.cttcNotices.forBoard(d.date) : null;
     var rr = d.event !== 'equalizer';
     var groups = rr ? groupArrays(d) : [];
     var push = rr ? pushes(d) : {};
@@ -1986,6 +2066,8 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
       printedAt: rr && d.printed ? Number(d.printed.at) || 0 : 0,
       // Each group's players, large, for the table map tour beside the floor (the score grid is too narrow there).
       rosters: rr && d.printed ? rrSignin(d, push, changed).map(function (p) { return { key: p.key, big: p.big }; }) : null,
+      // Club notices from the desk, only while players sign in: shown every minute (noteCheck in the page script).
+      notices: notices ? { at: notices.at, html: noticesHTML(d, notices), both: !!notices.items.length && notices.calendar } : null,
       top: top,
       foot: foot,
       panels: list,
@@ -1994,6 +2076,38 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
       focus: focus,
       index: { title: rr ? 'Find your group' : stage === 'signin' ? 'Signed in' : 'Find your name', note: rr ? '<span class="gnum">3</span> = Group 3' : '', scores: live, entries: indexEntries(d, stage, push) }
     };
+  }
+
+  // ---- Club notices while players sign in (Projector screen on the desk; window.cttcNotices in Index.html) ----
+  var CLUB_NIGHTS = { 1: true, 3: true, 5: true, 6: true };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // One month of the gym calendar, as on the home page: closed, 10 tables, holiday and club nights; tonight ringed.
+  function calendarMonth(year, month, days, tonight) {
+    var key = year + '-' + String(month + 1).padStart(2, '0');
+    var first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    var count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (w) { return '<span class="nc-dow">' + w + '</span>'; }).join('');
+    for (var i = 0; i < first; i += 1) cells += '<span></span>';
+    for (var day = 1; day <= count; day += 1) {
+      var iso = key + '-' + String(day).padStart(2, '0');
+      var state = /^(full|partial|holiday)$/.test(String(days[iso])) ? days[iso] : CLUB_NIGHTS[(first + day - 1) % 7] ? 'open' : '';
+      cells += '<span class="nc-day' + (state ? ' nc-' + state : '') + (iso === tonight ? ' nc-tonight' : '') + '">' + day + '</span>';
+    }
+    return '<div class="nc-month"><div class="nc-title">' + MONTHS[month] + ' ' + year + '</div><div class="nc-grid">' + cells + '</div></div>';
+  }
+  function noticesHTML(d, n) {
+    var cards = n.items.map(function (item) {
+      return '<div class="nt-card" data-kind="' + esc(item.kind) + '"><span class="nt-dot" aria-hidden="true"></span><div><strong>' + esc(item.head) + '</strong>' + (item.sub ? '<small>' + esc(item.sub) + '</small>' : '') + '</div></div>';
+    }).join('');
+    var html = cards ? '<section class="panel nt-list"><header class="p-head"><h2>Club notices</h2></header><div class="nt-cards">' + cards + '</div></section>' : '';
+    if (n.calendar) {
+      var y = Number(d.date.slice(0, 4));
+      var m = Number(d.date.slice(5, 7)) - 1;
+      html += '<section class="panel nt-cal"><header class="p-head"><h2>Gym calendar</h2><span class="right">from the club website</span></header><div class="nc-months">' +
+        calendarMonth(y, m, n.days, d.date) + calendarMonth(m === 11 ? y + 1 : y, (m + 1) % 12, n.days, d.date) + '</div>' +
+        '<p class="nc-legend"><span><i class="nc-key nc-open"></i>Open</span><span><i class="nc-key nc-partial"></i>Open, 10 tables max</span><span><i class="nc-key nc-full"></i>Closed</span><span><i class="nc-key nc-holiday"></i>Open on holiday</span></p></section>';
+    }
+    return html;
   }
 
   // ---- The window ----
