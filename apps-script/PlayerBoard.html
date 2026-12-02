@@ -267,7 +267,7 @@ button.pip:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; 
 /* The table map tour after the sheets print (tourFill in the page script): a group (or the A-Z list) beside the floor. */
 .tour { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: minmax(0, 1fr) 34px; gap: 14px 40px; height: 100%; min-height: 0; }
 .tour-side { position: relative; display: grid; min-height: 0; }
-.tour-side > .panel, .tour-side > .index { min-height: 0; }
+.tour-side > .panel { min-height: 0; }
 .tour-side > .enter, .tour-map .p-body.enter { animation: spot-in .9s cubic-bezier(.2,.8,.2,1) both; }
 .tour-map .p-body { padding: 14px 22px; align-items: center; justify-content: center; }
 .tour-map .p-head .right b { color: var(--b-ink); }
@@ -908,11 +908,11 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     groups: { 1: ['a5', 'b5'], 2: ['a4', 'b4'], 3: ['a3', 'b3'], 4: ['b1', 'b2'], 5: ['c1', 'c2'], 6: ['c3', 'c4'], 7: ['c5', 'c6'], 8: ['a1', 'a2'] },
     sheets: { x: 430, y: 566, w: 150, h: 40 }
   };
-  // Each print plays the tour once (twice round the groups, then the chosen layout), on every board showing that
-  // print within 3 minutes of it, following ones too. Table map in the settings strip plays it again.
+  // Each print plays the tour once: each group in turn, its players by rating beside the floor with its two tables lit,
+  // twice round, then the chosen layout. It plays on every board showing that print within 3 minutes of it,
+  // following ones too. Table map in the settings strip plays it again.
   var TOUR_FRESH = 3 * 60 * 1000;
-  var TOUR_ALL_SECS = 10;
-  var TOUR_GROUP_SECS = 8;
+  var TOUR_GROUP_SECS = 10;
   var tour = { on: false, steps: [], i: 0, timer: null, seenAt: null };
   function tourGroups() {
     var list = model && model.rosters ? model.rosters.map(function (p) { return { key: p.key, html: p.big }; }) : panels(false);
@@ -923,7 +923,6 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     if (!groups.length || special()) return false;
     tour.steps = [];
     [0, 1].forEach(function (round) {
-      tour.steps.push({ all: true, round: round });
       groups.forEach(function (p) { tour.steps.push({ key: p.key, round: round }); });
     });
     tour.i = 0;
@@ -997,19 +996,18 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     if (!side || !map) return;
     var step = tour.steps[tour.i];
     var groups = tourGroups();
-    var p = step.key ? groups.filter(function (x) { return x.key === step.key; })[0] : null;
-    if (step.key && !p) { step = { all: true, round: step.round }; }
-    var n = step.key ? step.key.slice(1) : null;
+    // A group emptied while the tour runs: show the one in its place.
+    var p = groups.filter(function (x) { return x.key === step.key; })[0] || groups[tour.i % groups.length];
+    var n = p.key.slice(1);
     var enter = animate ? ' enter' : '';
-    side.innerHTML = step.key ? p.html.replace('class="panel"', 'class="panel' + enter + '"') : indexHTML(step.round).replace('class="index"', 'class="index' + enter + '"');
-    var where = !n ? '<b>' + groups.length + '</b> groups · 2 tables each' : FLOOR.groups[n] ? 'the tables marked <b>' + n + '</b>' : 'ask at the desk';
-    map.innerHTML = '<header class="p-head"><h2>' + (n ? 'Group ' + n + ' plays here' : 'Find your table') + '</h2><span class="right">' + where + '</span></header><div class="p-body' + enter + '">' + floorSVG(n) + '</div>';
-    parts.body.querySelector('.tour-label').innerHTML = 'Table map · round ' + (step.round + 1) + ' of 2 · live scores next';
+    side.innerHTML = p.html.replace('class="panel"', 'class="panel' + enter + '"');
+    var where = FLOOR.groups[n] ? 'the tables marked <b>' + n + '</b>' : 'ask at the desk';
+    map.innerHTML = '<header class="p-head"><h2>Group ' + n + ' plays here</h2><span class="right">' + where + '</span></header><div class="p-body' + enter + '">' + floorSVG(n) + '</div>';
+    parts.body.querySelector('.tour-label').innerHTML = 'Table map · group ' + (groups.indexOf(p) + 1) + ' of ' + groups.length + ' · round ' + (step.round + 1) + ' of 2 · live scores next';
   }
   function tourSchedule() {
     clearTimeout(tour.timer);
-    var step = tour.steps[tour.i];
-    var secs = step.all ? TOUR_ALL_SECS : TOUR_GROUP_SECS;
+    var secs = TOUR_GROUP_SECS;
     tourBar(secs);
     tour.timer = setTimeout(function () {
       if (!tour.on) return;
@@ -1028,11 +1026,11 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
   }
 
   // Up to 32 names in two readable columns; a bigger night shows half the alphabet at a time, turning with the slides.
-  function indexHTML(pageAt) {
+  function indexHTML() {
     var ix = model.index;
     var all = ix.entries;
     var pages = all.length > 32 ? Math.ceil(all.length / 26) : 1;
-    var page = pages > 1 ? (pageAt == null ? spot.i : pageAt) % pages : 0;
+    var page = pages > 1 ? spot.i % pages : 0;
     var per = Math.ceil(all.length / pages);
     var list = all.slice(page * per, page * per + per);
     var cols = list.length <= 18 ? 1 : 2;

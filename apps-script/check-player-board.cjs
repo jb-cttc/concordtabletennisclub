@@ -1148,8 +1148,9 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
-  // Printing the sheets plays the table map: the A-Z list beside the floor, then each group beside its two tables,
-  // twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print ends it.
+  // Printing the sheets plays the table map: each group in turn, its players by rating beside the floor with its two
+  // tables lit, twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
+  // ends it.
   async tableMapTour() {
     const world = sim.createWorld({ seed: 59, players: 40 });
     const tab = await deskWith(world, 30);
@@ -1166,37 +1167,34 @@ const cases = {
     assert.equal(board.$('.tour'), null, 'no tour before printing');
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
-    // Round 1 opens on the whole floor beside the A-Z list.
     assert.ok(board.$('.tour'), 'printing starts the tour');
-    assert.equal(title(), 'Find your table');
-    assert.ok(board.$('.tour-side .index'), 'beside the A-Z list');
-    assert.equal(lit(), '', 'no group picked out on the overview');
+    assert.equal(board.$('.tour-side .index'), null, 'no A-Z list: one group at a time');
     groups.forEach(n => tables[n].split(' ').forEach(id => assert.equal(label(id), String(n), 'table ' + id + ' is Group ' + n + '’s')));
     assert.equal(label('a1'), 'Open', 'the top-left pair is Open Play');
     assert.equal(label('c5'), 'Open', 'no Group 7 tonight: Open Play');
-    assert.match(board.$('.tour-label').textContent, /round 1 of 2/i);
-    // Then each group beside its own two tables, with the path from the sheets table.
-    await run(world, 10000);
-    for (const n of groups) {
-      assert.equal(title(), 'Group ' + n + ' plays here');
-      assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
-      assert.ok(board.$('.tour-side [data-panel="g' + n + '"]'), 'beside Group ' + n + '’s players');
-      assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
-      await run(world, 8000);
+    // Each group beside its own two tables, its players by rating, with the path from the sheets table; twice round.
+    for (const round of [1, 2]) {
+      for (const [k, n] of groups.entries()) {
+        assert.equal(title(), 'Group ' + n + ' plays here');
+        assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
+        const g = tab.desk().groups.find(x => x.groupNumber === n);
+        const names = board.$$('.tour-side [data-panel="g' + n + '"] .row .name').map(el => el.textContent);
+        // Array.from: the desk's arrays come from the page's window, not this one.
+        assert.deepEqual(names, Array.from(g.playerIds, id => nameOf(world, id)), 'Group ' + n + '’s players, in seat order');
+        const ratings = board.$$('.tour-side [data-panel="g' + n + '"] .row .rating').map(el => Number(el.textContent));
+        assert.ok(ratings.length === names.length && ratings.every((r, i) => i === 0 || r <= ratings[i - 1]), 'highest rating first: ' + ratings.join(', '));
+        assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
+        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 2', 'i'));
+        await run(world, 10000);
+      }
     }
-    // Round 2, then the chosen layout.
-    assert.equal(title(), 'Find your table');
-    assert.match(board.$('.tour-label').textContent, /round 2 of 2/i);
-    await run(world, 10000 + 8000 * groups.length - 500);
-    assert.equal(title(), 'Group ' + groups[groups.length - 1] + ' plays here', 'the last group, round 2');
-    await run(world, 1000);
-    assert.equal(board.$('.tour'), null, 'the tour ends');
+    assert.equal(board.$('.tour'), null, 'the tour ends after two rounds');
     assert.ok(board.$('.wall'), 'back to the chosen layout, with live scores');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     // Table map plays it again; undoing the print ends it.
     boardClick(board, '#bc-tour');
     await run(world, 400);
-    assert.equal(title(), 'Find your table', 'Table map in the strip replays it');
+    assert.equal(title(), 'Group ' + groups[0] + ' plays here', 'Table map in the strip replays it');
     tab.window.cttcPlayerBoard.forgetPrint();
     await run(world, 1000);
     assert.equal(board.$('.tour'), null, 'undoing the print ends the tour');
