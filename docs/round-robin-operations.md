@@ -193,6 +193,15 @@ payments.
   the desk says so: allow pop-ups for the desk and click again.
 - **Layout.** A computer that has never opened the board starts on **Wall** (every
   group at once). A layout picked in the settings strip is remembered on that computer.
+- **Club notices while players sign in.** In **Projector screen** on the main desk,
+  **Club notices** suggests the closures from the home page for the next three weeks
+  (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*). Tick
+  any, change their words, or type your own; tick **Show the gym calendar** for the
+  home page's calendar; then **Send to projector**. Until the sheets print, the board
+  shows them every minute for 15 seconds, then goes back to the groups; a following
+  projector shows them too. Up to 4 at a time. **Clear from projector** stops them. They
+  last for the night: send them again another night (the suggestions come back by
+  themselves).
 - **After printing: the table map.** Printing the sheets plays a table map on the
   board before the scores: each group in turn, its players by rating (as on the sheet)
   beside the gym floor, with its two tables lit and a path from the RR sheets table.
