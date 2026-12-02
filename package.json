@@ -64,6 +64,7 @@
     "check:usatt-coaches": "node scripts/check-usatt-coaches.js",
     "check:nights": "node scripts/check-desk-nights.js",
     "desk:google": "node scripts/desk-google-view.js",
+    "desk:release": "node scripts/desk-release.js",
     "equalizer:desk-screenshots": "node scripts/equalizer-desk-screenshots.js",
     "sheet:read": "node scripts/sheet-read.js",
     "build:storyboard": "node scripts/build-storyboard.js",

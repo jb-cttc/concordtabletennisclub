@@ -4776,7 +4776,7 @@
      "title": "Releasing new code",
      "who": "Owner",
      "when": "Between nights, ideally",
-     "summary": "Code is reviewed in a pull request, pushed to /dev and checked, then a numbered version is made and the live /exec deployment is pointed at it. Every open desk keeps the code it loaded until it is reloaded.",
+     "summary": "Code is reviewed in a pull request, pushed to /dev and checked, then `npm run desk:release` makes a numbered version and points the live /exec deployment at it. Every open desk keeps the code it loaded until it is reloaded.",
      "subtext": "A merge on GitHub deploys nothing to Google. A release reaches a device only when that device reloads.",
      "caveats": [
       "After a release, reload every open desk, and on the projector click Player board again.",
@@ -4814,6 +4814,12 @@
         "line": 1,
         "symbol": "",
         "note": "The release procedure."
+       },
+       {
+        "file": "scripts/desk-release.js",
+        "line": 1,
+        "symbol": "",
+        "note": "Refuses all but merged main matching /dev; versions, redeploys the deployment desk.html frames, and asks Google which version it is on."
        }
       ],
       "state": [],
@@ -4823,14 +4829,15 @@
       "reads": [],
       "invariants": [
        "/exec only runs merged code.",
-       "Google HEAD equals main after a release."
+       "Google HEAD equals main after a release.",
+       "The live deployment is on the version the release created."
       ],
       "limits": [],
       "tests": [],
       "untested": [
        "Old and new code on different devices during one night."
       ],
-      "simulate": "Clone Google HEAD with clasp into a scratch folder and compare with main (see the skill)."
+      "simulate": "`npm run desk:release -- --check` runs every check (merged main, /dev equals it, the live deployment) without changing Google."
      }
     },
     {

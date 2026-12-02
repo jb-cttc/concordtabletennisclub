@@ -47,8 +47,9 @@ numbered deployment. Both URLs use the real club Sheet.
    ([cttc-storyboard skill](../cttc-storyboard/SKILL.md)). Report the preview behavior and checks in a PR to `jb-cttc/main`.
    A clasp push is not a Git commit or a PR, and a PR merge deploys neither URL.
 6. **Only after approval and merge**, push the merged commit to Google, verify
-   `/dev`, create an Apps Script version, and redeploy the *existing* `/exec`
-   deployment. Verify the live URL (`npm run desk:google -- --exec`), record the Git commit and Apps Script
+   `/dev`, then run `npm run desk:release` from the merged `main`: it creates the
+   version and redeploys the *existing* `/exec` deployment, and checks with
+   Google that it took. Verify the live URL (`npm run desk:google -- --exec`), record the Git commit and Apps Script
    version, and never deploy `/exec` from an unmerged branch. Follow
    [the maintainer release commands](../../../README.md#deploying-the-desk).
 

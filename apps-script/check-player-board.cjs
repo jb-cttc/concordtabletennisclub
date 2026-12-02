@@ -1179,8 +1179,7 @@ const cases = {
         assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
         const g = tab.desk().groups.find(x => x.groupNumber === n);
         const names = board.$$('.tour-side [data-panel="g' + n + '"] .row .name').map(el => el.textContent);
-        // Array.from: the desk's arrays come from the page's window, not this one.
-        assert.deepEqual(names, Array.from(g.playerIds, id => nameOf(world, id)), 'Group ' + n + '’s players, in seat order');
+        assert.deepEqual(names, g.playerIds.map(id => nameOf(world, id)), 'Group ' + n + '’s players, in seat order');
         const ratings = board.$$('.tour-side [data-panel="g' + n + '"] .row .rating').map(el => Number(el.textContent));
         assert.ok(ratings.length === names.length && ratings.every((r, i) => i === 0 || r <= ratings[i - 1]), 'highest rating first: ' + ratings.join(', '));
         assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
@@ -1211,7 +1210,7 @@ const cases = {
     const closures = { days: { '2026-10-14': 'partial', '2026-10-16': 'partial', '2026-10-17': 'partial', '2026-10-19': 'full', '2026-10-21': 'full', '2026-10-23': 'full', '2026-10-24': 'full', '2026-11-02': 'full', '2026-11-06': 'full' } };
     const world = sim.createWorld({ seed: 61, site: url => /closures\.json/.test(url) ? closures : /sessions\.json/.test(url) ? [] : /players\.json/.test(url) ? { latestSessionDate: '2026-09-28', players: [] } : undefined });
     const main = await deskWith(world, 8);
-    const all = selector => [...main.window.document.querySelectorAll(selector)];
+    const all = main.$$;
     const suggested = Array.from(main.window.cttcNotices.suggest(world.date, closures), n => n.head + ' | ' + n.sub);
     assert.deepEqual(suggested, [
       'Tonight, Friday and Saturday: 10 tables max | Wed, Oct 14 · Fri, Oct 16 · Sat, Oct 17 · open with a reduced play area',
