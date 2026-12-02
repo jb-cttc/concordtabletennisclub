@@ -66,7 +66,9 @@ and the Equalizer also notes which event the main desk shows, in the same cache
 (`noteDeskEvent`, one cache write per switch), so the follower shows the same one
 even when the switch moves no players. **Projector screen** on the main desk
 (`setFollowScreen`) is one cache write per choice, returned with the same stamps,
-so it adds no calls on the following desk. The desk's directory (`listPlayers` with no rows) also reads the
+so it adds no calls on the following desk. **Club notices** (`setFollowNotices`) are
+the same: one cache write per send, returned with the same stamps; the desk reads the
+site's `closures.json` from the browser, not from Google. The desk's directory (`listPlayers` with no rows) also reads the
 small `EqualizerRatings` tab for EQ ratings: one extra Sheet read per directory
 load, no new timers or mail. **Refresh projector** is one cache write per click
 (`requestFollowRefresh`), returned with the same stamps; the follower then reads

@@ -73,6 +73,30 @@ function setFollowScreen(sessionDate, choice) {
   CacheService.getScriptCache().put(deskScreenKey_(sessionDate), JSON.stringify(clean), 21600);
   return clean;
 }
+// Club notices from the main desk (Projector screen, Index.html): up to 4 short notices and whether to show the gym
+// calendar, for the Player board while players sign in. Plain text, trimmed; kind colors the notice. Sending none
+// clears them. One cache write per send, returned with the stamps, so a follower reads it with no extra call.
+var DESK_NOTICES_MAX_ = 4;
+function deskNoticesKey_(sessionDate) { return 'desk-stamp:' + sessionDate + ':notices'; }
+function cleanNotices_(notices) {
+  notices = notices && typeof notices === 'object' ? notices : {};
+  var items = (Array.isArray(notices.items) ? notices.items : []).map(function (item) {
+    item = item && typeof item === 'object' ? item : {};
+    var head = String(item.head || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var sub = String(item.sub || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    var kind = /^(full|partial|holiday|note)$/.test(String(item.kind)) ? String(item.kind) : 'note';
+    return head ? { head: head, sub: sub, kind: kind } : null;
+  }).filter(Boolean);
+  return { items: items.slice(0, DESK_NOTICES_MAX_), calendar: notices.calendar === true };
+}
+function setFollowNotices(sessionDate, notices) {
+  validateSessionDate_(sessionDate);
+  if (notices && Array.isArray(notices.items) && notices.items.length > DESK_NOTICES_MAX_) throw new Error('Club notices: at most ' + DESK_NOTICES_MAX_ + ' at a time.');
+  var clean = cleanNotices_(notices);
+  clean.at = Date.now();
+  CacheService.getScriptCache().put(deskNoticesKey_(sessionDate), JSON.stringify(clean), 21600);
+  return clean;
+}
 // After a desk action on a session id: the round robin's or the Equalizer's area (a switch between them, both).
 function touchDeskSession_(sessionId, both) {
   var day = sessionDateOf_(sessionId);
@@ -95,7 +119,7 @@ function getDeskStamps(sessionDate) {
   validateSessionDate_(sessionDate);
   var keys = DESK_STAMP_AREAS_.map(function (area) { return deskStampKey_(sessionDate, area); });
   var found;
-  try { found = CacheService.getScriptCache().getAll(keys.concat(deskEventKey_(sessionDate), deskScreenKey_(sessionDate), deskRefreshKey_(sessionDate))) || {}; } catch (error) { return null; }
+  try { found = CacheService.getScriptCache().getAll(keys.concat(deskEventKey_(sessionDate), deskScreenKey_(sessionDate), deskRefreshKey_(sessionDate), deskNoticesKey_(sessionDate))) || {}; } catch (error) { return null; }
   var out = {};
   DESK_STAMP_AREAS_.forEach(function (area, i) { out[area] = found[keys[i]] || ''; });
   var event = found[deskEventKey_(sessionDate)];
@@ -106,5 +130,8 @@ function getDeskStamps(sessionDate) {
   var refresh = null;
   try { refresh = JSON.parse(found[deskRefreshKey_(sessionDate)] || 'null'); } catch (error) { refresh = null; }
   if (refresh && Number(refresh.at)) out.refresh = { at: Number(refresh.at), build: /^[0-9a-f]{1,32}$/.test(String(refresh.build || '')) ? String(refresh.build) : '' };
+  var notices = null;
+  try { notices = JSON.parse(found[deskNoticesKey_(sessionDate)] || 'null'); } catch (error) { notices = null; }
+  if (notices && Number(notices.at)) { var sent = Number(notices.at); notices = cleanNotices_(notices); notices.at = sent; out.notices = notices; }
   return out;
 }

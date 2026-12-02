@@ -84,7 +84,9 @@ function advance(target) {
         const start = h.b === 0 ? h.a + 1 : h.a;
         if (line < start) break;
         if (h.b > 0 && line < h.a + h.b) return { line: Math.max(1, h.c), changed: 'line changed' };
-        shift = (h.c + h.d) - (h.a + h.b);
+        // The first old line after the hunk lands on the first new line after it. A pure insertion (-a,0) comes after
+        // old line a; a pure deletion (+c,0) leaves new line c before the gap.
+        shift = (h.d === 0 ? h.c + 1 : h.c + h.d) - (h.b === 0 ? h.a + 1 : h.a + h.b);
       }
       return { line: line + shift, changed: '' };
     };

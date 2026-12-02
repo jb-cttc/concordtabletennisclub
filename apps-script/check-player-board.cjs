@@ -33,6 +33,8 @@ function boardWindow(world, tab) {
 }
 const nameOf = (world, id) => world.players.find(p => p.player_id === id).display_name;
 const boardClick = (board, selector) => board.$(selector).dispatchEvent(new board.w.MouseEvent('click', { bubbles: true }));
+// A print plays the table map tour first (tableMapTour below); clicking the chosen layout ends it, as on the projector.
+const endTour = board => { if (board.$('.tour')) boardClick(board, '[data-set="concept"] [aria-pressed="true"]'); };
 
 async function deskWith(world, count) {
   const tab = world.device().open();
@@ -98,6 +100,9 @@ const cases = {
     // Printing switches the board to scores; a group that changes afterwards is tagged, and the next print says so.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    assert.ok(board.$('.tour'), 'a print plays the table map tour');
+    endTour(board);
+    assert.ok(!board.$('.tour') && board.$('.wall'), 'clicking the layout ends it');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     assert.equal(board.$$('.stale').length, 0, 'nothing changed since printing');
     tab.addPlayer(world.players[31].player_id);
@@ -108,6 +113,7 @@ const cases = {
     assert.match(tab.window.cttcPlayerBoard.printNote(), new RegExp('Group ' + where));
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.equal(board.$$('.stale').length, 0, 'printing again clears the tags');
     assert.equal(tab.window.cttcPlayerBoard.printNote(), '');
 
@@ -162,6 +168,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     const printed = groupsNow();
 
@@ -232,6 +239,7 @@ const cases = {
     // Reprinting keeps the labels: they mark who was not on the first sheets.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     const roster = tab.window.cttcPlayerBoard.printedRoster();
     late.slice(0, 4).forEach(id => assert.ok(!roster.includes(id), 'still a late add after a reprint'));
     assert.ok(roster.includes(printed[1][0]));
@@ -256,6 +264,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.ok(control.hidden, 'a print with nothing changed since leaves no labels');
 
     // A late add marks its group Updated; taking them back off clears both labels.
@@ -304,6 +313,7 @@ const cases = {
     // Clear after a print undoes it, so the next night's worth of sign-ins is built by rating, not piled into one group.
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     tab.click(tab.$('#clear-roster'));
     await run(world, 400);
     assert.match(tab.confirms[tab.confirms.length - 1], /also undoes the sheets print/);
@@ -343,6 +353,7 @@ const cases = {
 
     main.window.cttcPlayerBoard.printed();
     await run(world, 70000);
+    endTour(board);
     assert.ok(officer.window.cttcPlayerBoard.printedRoster(), 'the officer device knows the sheets printed');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/, 'and its board shows scores');
 
@@ -535,6 +546,7 @@ const cases = {
 
     main.window.cttcPlayerBoard.printed();
     await run(world, 25000);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Group stage/, 'the main desk printed: the projector shows the draw');
 
     const row = main.$('#equalizer .match.match-pending[data-eq-match]');
@@ -686,6 +698,7 @@ const cases = {
     // Before the print a sign-in draws again, as before; after it, the desk asks for a group.
     main.window.cttcPlayerBoard.printed();
     await run(world, 3000);
+    endTour(board);
     const row = main.$('#equalizer .match.match-pending[data-eq-match]');
     const scored = row.getAttribute('data-eq-match');
     main.click(row.querySelector('[data-side="0"][data-games="2"]'));
@@ -803,6 +816,7 @@ const cases = {
 
     tab.window.cttcPlayerBoard.printed();
     await run(world, 400);
+    endTour(board);
     assert.match(board.$('.b-stage').textContent, /Group stage · winners go to the Finals/);
     assert.equal(board.$$('.wall .panel h2').filter(h => /^Group/.test(h.textContent)).length, 4);
     assert.ok(board.$$('.wall .panel h2').some(h => h.textContent === 'Road to the Finals'));
@@ -1061,6 +1075,238 @@ const cases = {
     assert.equal(mark.groups.length, 3);
     assert.deepEqual(mark.groups[1], [], 'the mark keeps Group 2\u2019s place, empty');
     [tab, other].forEach(t => assert.ok(!t.errors.length, t.errors.join('\n')));
+  },
+
+  // The night's timed rules in the header, in Pacific time: a 5-minute countdown to 9:00 PM (all tables open), its
+  // red-dot notice, a countdown to 9:35 PM (best of 3) beside it, then both in force for the rest of the night. A past
+  // night opened on the desk shows none of it.
+  async nightRules() {
+    const world = sim.createWorld({ seed: 53 });
+    const tab = await deskWith(world, 12);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    const at = time => Date.parse(world.date + 'T' + time + '-07:00') - world.clock.now();
+    const on = () => board.$('#board').classList.contains('rule-on');
+    const pill = () => board.$('.b-top .b-rule');
+    const part = id => pill().querySelector('[data-rule="' + id + '"]');
+    const head = id => part(id).querySelector('strong').textContent;
+    const sub = id => part(id).querySelector('small').textContent;
+    const kinds = () => [...pill().querySelectorAll('[data-rule]')].map(r => r.getAttribute('data-rule') + ':' + r.getAttribute('data-kind')).join(' ');
+    await run(world, at('20:54:50'));
+    assert.ok(!on(), 'nothing before 8:55 PM');
+    assert.equal(pill(), null);
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
+    // 8:55: the countdown, every second.
+    await run(world, at('20:56:00') + 300);
+    assert.ok(on(), 'the countdown starts at 8:55');
+    assert.equal(pill().getAttribute('data-kind'), 'soon', 'gold ring while only a countdown is up');
+    assert.equal(kinds(), 'open:soon');
+    assert.equal(head('open'), 'All tables open in 4:00');
+    assert.equal(sub('open'), 'From 9:00 PM, play on any table');
+    await run(world, 1000);
+    assert.equal(head('open'), 'All tables open in 3:59', 'it counts every second');
+    await run(world, at('20:59:59') + 300);
+    assert.equal(head('open'), 'All tables open in 0:01');
+    // 9:00: all tables open, red dot.
+    await run(world, 1000);
+    assert.equal(pill().getAttribute('data-kind'), 'now');
+    assert.equal(kinds(), 'open:now');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(sub('open'), 'Play on any table');
+    assert.ok(part('open').querySelector('.dot'), 'with its dot');
+    assert.ok(part('open').classList.contains('arrive'), 'it grows in when the rule changes');
+    // A sign-in redraws the header: the notice stays, without growing in again.
+    tab.addPlayer(world.players[12].player_id);
+    await run(world, 1000);
+    assert.equal(board.$('.b-count .num').textContent, '13');
+    assert.ok(on() && pill(), 'still up after a sign-in redraws the header');
+    assert.equal(head('open'), 'All tables open');
+    assert.ok(!part('open').classList.contains('arrive'), 'a redraw does not replay the entrance');
+    // 9:30: the countdown to best of 3, beside all tables open (which does not grow in again).
+    await run(world, at('21:31:00') + 300);
+    assert.equal(pill().getAttribute('data-kind'), 'now', 'red ring: a rule is in force');
+    assert.equal(kinds(), 'open:now bo3:soon');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(head('bo3'), 'Best of 3 in 4:00');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 from 9:35');
+    assert.ok(part('bo3').classList.contains('arrive') && !part('open').classList.contains('arrive'));
+    // 9:35: both in force, for the rest of the night.
+    await run(world, at('21:35:00') + 300);
+    assert.equal(kinds(), 'open:now bo3:now');
+    assert.equal(head('open'), 'All tables open');
+    assert.equal(head('bo3'), 'Best of 3');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 after 9:35');
+    await run(world, at('23:51:00'));
+    assert.equal(kinds(), 'open:now bo3:now', 'for the rest of the night');
+    // A past night opened on the desk is not tonight: no notice.
+    tab.loadDate('2026-10-12');
+    await run(world, 20000);
+    assert.match(board.$('.b-title span').textContent, /Oct 12/);
+    assert.ok(!on() && !pill(), 'a past night never shows it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // Printing the sheets plays the table map: each group in turn, its players by rating beside the floor with its two
+  // tables lit, twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
+  // ends it.
+  async tableMapTour() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 30);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    const groups = tab.desk().groups.map(g => g.groupNumber);
+    assert.ok(groups.length >= 3 && groups.length < 7, 'a night with ' + groups.length + ' groups');
+    const tables = { 1: 'a5 b5', 2: 'a4 b4', 3: 'a3 b3', 4: 'b1 b2', 5: 'c1 c2', 6: 'c3 c4' };
+    const title = () => board.$('.tour-map h2').textContent;
+    const lit = () => board.$$('.floor .tbl.on').map(t => t.getAttribute('data-table')).sort().join(' ');
+    const label = id => board.$('.floor [data-table="' + id + '"] text').textContent;
+    assert.equal(board.$('.tour'), null, 'no tour before printing');
+    tab.window.cttcPlayerBoard.printed();
+    await run(world, 400);
+    assert.ok(board.$('.tour'), 'printing starts the tour');
+    assert.equal(board.$('.tour-side .index'), null, 'no A-Z list: one group at a time');
+    groups.forEach(n => tables[n].split(' ').forEach(id => assert.equal(label(id), String(n), 'table ' + id + ' is Group ' + n + '’s')));
+    assert.equal(label('a1'), 'Open', 'the top-left pair is Open Play');
+    assert.equal(label('c5'), 'Open', 'no Group 7 tonight: Open Play');
+    // Each group beside its own two tables, its players by rating, with the path from the sheets table; twice round.
+    for (const round of [1, 2]) {
+      for (const [k, n] of groups.entries()) {
+        assert.equal(title(), 'Group ' + n + ' plays here');
+        assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
+        const g = tab.desk().groups.find(x => x.groupNumber === n);
+        const names = board.$$('.tour-side [data-panel="g' + n + '"] .row .name').map(el => el.textContent);
+        // Array.from: the desk's arrays come from the page's window, not this one.
+        assert.deepEqual(names, Array.from(g.playerIds, id => nameOf(world, id)), 'Group ' + n + '’s players, in seat order');
+        const ratings = board.$$('.tour-side [data-panel="g' + n + '"] .row .rating').map(el => Number(el.textContent));
+        assert.ok(ratings.length === names.length && ratings.every((r, i) => i === 0 || r <= ratings[i - 1]), 'highest rating first: ' + ratings.join(', '));
+        assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
+        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 2', 'i'));
+        await run(world, 10000);
+      }
+    }
+    assert.equal(board.$('.tour'), null, 'the tour ends after two rounds');
+    assert.ok(board.$('.wall'), 'back to the chosen layout, with live scores');
+    assert.match(board.$('.b-stage').textContent, /Sheets printed/);
+    // Table map plays it again; undoing the print ends it.
+    boardClick(board, '#bc-tour');
+    await run(world, 400);
+    assert.equal(title(), 'Group ' + groups[0] + ' plays here', 'Table map in the strip replays it');
+    tab.window.cttcPlayerBoard.forgetPrint();
+    await run(world, 1000);
+    assert.equal(board.$('.tour'), null, 'undoing the print ends the tour');
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // Club notices from the desk's Projector screen panel: suggestions from the home page's closures, worded from tonight;
+  // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
+  // following projector too, as plain text; Clear and printing stop them.
+  async clubNotices() {
+    // Tonight is Wednesday, Oct 14: 10 tables tonight, Friday and Saturday; closed all next week; closed Mon, Nov 2;
+    // Nov 6 is past the three weeks the desk suggests from.
+    const closures = { days: { '2026-10-14': 'partial', '2026-10-16': 'partial', '2026-10-17': 'partial', '2026-10-19': 'full', '2026-10-21': 'full', '2026-10-23': 'full', '2026-10-24': 'full', '2026-11-02': 'full', '2026-11-06': 'full' } };
+    const world = sim.createWorld({ seed: 61, site: url => /closures\.json/.test(url) ? closures : /sessions\.json/.test(url) ? [] : /players\.json/.test(url) ? { latestSessionDate: '2026-09-28', players: [] } : undefined });
+    const main = await deskWith(world, 8);
+    const all = selector => [...main.window.document.querySelectorAll(selector)];
+    const suggested = Array.from(main.window.cttcNotices.suggest(world.date, closures), n => n.head + ' | ' + n.sub);
+    assert.deepEqual(suggested, [
+      'Tonight, Friday and Saturday: 10 tables max | Wed, Oct 14 · Fri, Oct 16 · Sat, Oct 17 · open with a reduced play area',
+      'Closed all next week | Mon, Oct 19 · Wed, Oct 21 · Fri, Oct 23 · Sat, Oct 24',
+      'Closed Mon, Nov 2 | Mon, Nov 2'
+    ]);
+    const board = boardWindow(world, main);
+    main.click(main.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'no notices until the desk sends some');
+    // The panel lists the suggestions; tick one, type one, add the calendar, send.
+    main.click(main.$('#screen-control'));
+    await run(world, 2000);
+    const rows = () => all('#notice-list li[data-i]');
+    assert.deepEqual(rows().map(li => li.querySelector('.head').value), suggested.map(x => x.split(' | ')[0]), 'the closures suggestions, in date order');
+    assert.ok(rows().every(li => !li.querySelector('input[type=checkbox]').checked), 'none ticked until the desk picks');
+    const tick = li => { const box = li.querySelector('input[type=checkbox]'); box.checked = true; box.dispatchEvent(new main.window.Event('change', { bubbles: true })); };
+    const own = (head, sub) => {
+      main.$('#notice-head').value = head;
+      main.$('#notice-sub').value = sub || '';
+      main.$('#notice-own').dispatchEvent(new main.window.Event('submit', { bubbles: true, cancelable: true }));
+    };
+    tick(rows()[1]);
+    own('<b>Loaner</b> paddles at the desk', 'Ask a volunteer');
+    main.$('#notice-calendar').checked = true;
+    main.$('#notice-calendar').dispatchEvent(new main.window.Event('change', { bubbles: true }));
+    main.click(main.$('#notice-send'));
+    await run(world, 3000);
+    assert.match(main.$('#notice-note').textContent, /sent: 2 notices and the gym calendar/);
+    assert.ok(board.$('.notes.both'), 'a new send shows at once, notices beside the calendar');
+    const cards = () => board.$$('.nt-card').map(c => c.querySelector('strong').textContent + ' | ' + (c.querySelector('small') || { textContent: '' }).textContent);
+    assert.deepEqual(cards(), ['Closed all next week | Mon, Oct 19 · Wed, Oct 21 · Fri, Oct 23 · Sat, Oct 24', '<b>Loaner</b> paddles at the desk | Ask a volunteer']);
+    assert.equal(board.$('.nt-card b'), null, 'a typed notice is plain text');
+    assert.equal(board.$$('.nt-card')[0].getAttribute('data-kind'), 'full');
+    assert.equal(board.$$('.nc-month .nc-title').map(t => t.textContent).join(', '), 'October 2026, November 2026');
+    assert.equal(board.$('.nc-tonight').textContent, '14', 'tonight ringed');
+    assert.equal(board.$$('.nc-month')[0].querySelectorAll('.nc-full').length, 4);
+    assert.equal(board.$$('.nc-month')[0].querySelectorAll('.nc-partial').length, 3);
+    // 15 seconds, then the groups; again a minute later.
+    await run(world, 15000);
+    assert.equal(board.$('.notes'), null, 'back to the groups after 15 seconds');
+    assert.ok(board.$('.wall'));
+    await run(world, 60000);
+    assert.ok(board.$('.notes'), 'again a minute later');
+    assert.ok(!main.$('#notice-panel').textContent.includes('undefined') && !board.$('#board').textContent.includes('undefined'));
+    // A following projector shows the same notices, reading nothing but the stamps it already reads.
+    const projector = world.device().open();
+    await run(world, 15000);
+    const follow = boardWindow(world, projector);
+    projector.click(projector.$('#player-board'));
+    await run(world, 1000);
+    boardClick(follow, '#choose-follow');
+    await run(world, 20000);
+    const since = world.clock.now();
+    let seen = [];
+    for (let i = 0; i < 75 && !seen.length; i += 1) {
+      await run(world, 1000);
+      seen = follow.$$('.nt-card strong').map(el => el.textContent);
+    }
+    assert.deepEqual(seen, ['Closed all next week', '<b>Loaner</b> paddles at the desk'], 'the projector shows the notices too');
+    assert.ok(follow.$('.nc-tonight'), 'with the calendar');
+    await run(world, 60000);
+    const reads = world.traffic.filter(log => log.tab === projector && log.sentAt >= since).map(log => log.name);
+    assert.ok(reads.every(name => name === 'getDeskStamps'), 'notices read nothing else: ' + reads.join(', '));
+    // More than 4 ticked: the desk says so and sends nothing; Google refuses it too, and trims what it keeps.
+    ['Bring water', 'Doors at 6:30', 'Parking lot B'].forEach(head => own(head));
+    tick(rows()[0]);
+    main.click(main.$('#notice-send'));
+    await run(world, 1000);
+    assert.match(main.$('#notice-note').textContent, /Pick up to 4 notices: 6 are ticked/);
+    assert.throws(() => world.server.run('setFollowNotices', world.date, { items: [1, 2, 3, 4, 5].map(n => ({ head: 'N' + n })) }), /at most 4/);
+    const kept = world.server.run('setFollowNotices', world.date, { items: [{ head: ' x '.repeat(60), sub: 'y'.repeat(300), kind: 'boom' }, { head: '   ' }], calendar: 'yes' });
+    assert.equal(kept.items.length, 1, 'an empty notice is dropped');
+    assert.ok(kept.items[0].head.length <= 80 && kept.items[0].sub.length === 120 && kept.items[0].kind === 'note' && kept.calendar === false);
+    // Clear from projector: the slide goes away and does not come back.
+    main.click(main.$('#notice-clear'));
+    await run(world, 2000);
+    assert.match(main.$('#notice-note').textContent, /cleared/);
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'cleared: no more notices');
+    // Sent again, then the sheets print: the notices stop.
+    main.click(main.$('#notice-send'));
+    await run(world, 1000);
+    all('#notice-list li[data-i] input[type=checkbox]').forEach((box, i) => { if (i > 1) { box.checked = false; box.dispatchEvent(new main.window.Event('change', { bubbles: true })); } });
+    main.click(main.$('#notice-send'));
+    await run(world, 3000);
+    assert.ok(board.$('.notes'), 'sent again');
+    main.window.cttcPlayerBoard.printed();
+    await run(world, 400);
+    endTour(board);
+    await run(world, 70000);
+    assert.equal(board.$('.notes'), null, 'printing stops the notices');
+    assert.ok(!main.errors.length, main.errors.join('\n'));
   },
 
   async blockedPopup() {

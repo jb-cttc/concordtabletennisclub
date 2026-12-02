@@ -33,6 +33,7 @@
   --gold: #c99934;
   --gold-hi: #e8c06a;
   --red: #a43831;
+  --red-hi: #e03a2f;
   --ball: #f58220;
   --ball-deep: #c95f0a;
   --ball-hi: #ffc98a;
@@ -263,6 +264,87 @@ button.pip:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; 
   .track.picked { animation: none; }
   .fresh, .row.fresh::before, .spot-stage > .panel.enter, .spot-stage > .panel.leave, .ticker .item:first-child, .b-stage.live .dot, .pay.paid.flash-pay { animation-duration: .01s; }
 }
+/* The table map tour after the sheets print (tourFill in the page script): a group (or the A-Z list) beside the floor. */
+.tour { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-rows: minmax(0, 1fr) 34px; gap: 14px 40px; height: 100%; min-height: 0; }
+.tour-side { position: relative; display: grid; min-height: 0; }
+.tour-side > .panel { min-height: 0; }
+.tour-side > .enter, .tour-map .p-body.enter { animation: spot-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.tour-map .p-body { padding: 14px 22px; align-items: center; justify-content: center; }
+.tour-map .p-head .right b { color: var(--b-ink); }
+.tour-foot { grid-column: 1 / -1; position: relative; display: flex; align-items: center; justify-content: center; }
+.tour-label { font: 600 22px/1 var(--font-board); letter-spacing: .06em; text-transform: uppercase; color: var(--b-dim); }
+.floor { width: 100%; height: 100%; display: block; }
+.floor text { font-family: var(--font-board); text-anchor: middle; }
+.floor .room { fill: none; stroke: var(--b-ink); stroke-width: 5; }
+.floor .place rect { fill: var(--b-panel-2); stroke: var(--b-dim); stroke-width: 2; }
+.floor .place text { font-size: 24px; font-weight: 600; fill: var(--b-dim); }
+.floor .tbl rect { fill: var(--b-panel-2); stroke: var(--b-line); stroke-width: 3; }
+.floor .tbl text { font-size: 44px; font-weight: 700; fill: var(--b-ink); }
+.floor .tbl.grp rect { fill: var(--b-head); stroke: var(--b-head); }
+.floor .tbl.grp text { fill: var(--white); }
+.floor .tbl.open rect { stroke-dasharray: 10 8; }
+.floor .tbl.open text { font-size: 30px; font-weight: 600; fill: var(--b-dim); }
+.floor.focused .tbl, .floor.focused .place { opacity: .38; }
+.floor.focused .place.sheets { opacity: 1; }
+.floor.focused .place.sheets rect { stroke: var(--gold); stroke-width: 4; fill: var(--white); }
+.floor.focused .place.sheets text { fill: var(--desk-head); font-weight: 700; }
+.floor.focused .tbl.on { opacity: 1; }
+.floor .tbl.on rect { fill: var(--gold-hi); stroke: var(--gold); stroke-width: 5; }
+.floor .tbl.on text { fill: var(--desk-head); font-size: 50px; }
+.floor .tbl.on .halo { fill: none; stroke: var(--gold-hi); stroke-width: 6; transform-box: fill-box; transform-origin: center; animation: halo 1.8s ease-out infinite; }
+@keyframes halo { from { transform: scale(1); opacity: .9; } to { transform: scale(1.22, 1.6); opacity: 0; } }
+.floor .trail { fill: none; stroke: var(--gold); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 16; animation: trail 1s linear infinite; }
+.floor .trail-end { fill: var(--gold); }
+@keyframes trail { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .floor .tbl.on .halo, .floor .trail, .tour-side > .enter, .tour-map .p-body.enter { animation: none; } }
+
+/* Club notices while players sign in (noteFill in the page script): notices, the gym calendar, or both side by side. */
+.notes { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 20px; gap: 14px 40px; }
+.notes.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.notes-foot { grid-column: 1 / -1; position: relative; }
+.nt-cards { display: grid; gap: 22px; padding: 26px 30px; align-content: start; min-height: 0; overflow: hidden; }
+.nt-card { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 20px; align-items: start; padding: 22px 26px; border-radius: 14px; background: var(--b-panel-2); border: 3px solid var(--b-line); }
+.nt-card strong { display: block; font: 700 40px/1.15 var(--font-board); color: var(--b-ink); overflow-wrap: anywhere; }
+.nt-card small { display: block; margin-top: 8px; font: 500 27px/1.3 var(--font-board); color: var(--b-dim); overflow-wrap: anywhere; }
+.nt-dot { width: 28px; height: 28px; margin-top: 8px; border-radius: 50%; background: var(--b-head); }
+.board[data-look="green"] .nt-dot { background: var(--b-green); }
+.nt-card[data-kind="full"] { border-color: #c0392b; } .nt-card[data-kind="full"] .nt-dot { background: #c0392b; }
+.nt-card[data-kind="partial"] { border-color: #e6a23c; } .nt-card[data-kind="partial"] .nt-dot { background: #e6a23c; }
+.nt-card[data-kind="holiday"] { border-color: #2f6b3a; } .nt-card[data-kind="holiday"] .nt-dot { background: #2f6b3a; }
+.nc-months { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding: 22px 30px 6px; }
+.nc-title { font: 700 32px/1 var(--font-board); margin-bottom: 14px; color: var(--b-ink); }
+.nc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.nc-dow { text-align: center; font: 700 20px/1 var(--font-board); color: var(--b-dim); padding-bottom: 4px; }
+.nc-day { display: grid; place-items: center; height: 54px; border-radius: 6px; font: 600 24px/1 var(--font-board); color: var(--b-dim); opacity: .7; }
+.nc-day.nc-open, .nc-key.nc-open { background: #fff; color: #1d2b24; border: 2px solid var(--b-line); opacity: 1; }
+.nc-day.nc-full, .nc-key.nc-full { background: #c0392b; color: #fff; opacity: 1; }
+.nc-day.nc-partial, .nc-key.nc-partial { background: repeating-linear-gradient(135deg, #e6a23c 0 6px, #f3c77d 6px 12px); color: #1d2b24; opacity: 1; }
+.nc-day.nc-holiday, .nc-key.nc-holiday { background: #2f6b3a; color: #fff; opacity: 1; }
+.nc-day.nc-tonight { box-shadow: 0 0 0 4px var(--gold); font-weight: 800; }
+.nc-legend { display: flex; flex-wrap: wrap; gap: 12px 26px; padding: 8px 30px 18px; margin: 0; font: 500 22px/1 var(--font-board); color: var(--b-dim); }
+.nc-legend span { display: inline-flex; align-items: center; gap: 10px; }
+.nc-key { display: inline-block; width: 26px; height: 26px; border-radius: 5px; box-sizing: border-box; }
+.notes:not(.both) .nt-cards { grid-template-columns: 1fr 1fr; }
+.notes:not(.both) .nc-months { gap: 60px; padding: 22px 60px 6px; }
+
+/* The night's timed rules (rules() in the page script), in the stage pill's place: one part per rule, each with a gold
+   countdown dot, then a pulsing red dot; the ring is red once any rule is in force. */
+.b-rule { display: none; }
+.board.rule-on .b-stage { display: none; }
+.board.rule-on .b-rule { justify-self: center; display: inline-flex; align-items: center; gap: 22px; padding: 10px 28px 10px 22px; border-radius: 999px; background: var(--white); color: var(--desk-head); white-space: nowrap; box-shadow: 0 0 0 3px var(--red-hi); }
+.board.rule-on .b-rule[data-kind="soon"] { box-shadow: 0 0 0 3px var(--gold); }
+.b-rule .rule { display: inline-flex; align-items: center; gap: 14px; }
+.b-rule .rule-gap { align-self: stretch; width: 2px; margin: 4px 0; background: #d9d4c7; }
+.b-rule .txt { display: grid; gap: 4px; line-height: 1; }
+.b-rule strong { font: 700 29px/1 var(--font-board); letter-spacing: .01em; }
+.b-rule small { font: 600 18px/1.1 var(--font-board); letter-spacing: .02em; color: #3d5a4b; }
+.b-rule .left { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; color: #8a5a00; }
+.b-rule .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--red-hi); flex-shrink: 0; animation: rule-dot 1.6s infinite; }
+.b-rule .rule[data-kind="soon"] .dot { background: var(--gold); animation: none; }
+.b-rule .rule.arrive { animation: rule-in .7s ease-out; }
+@keyframes rule-dot { 0% { box-shadow: 0 0 0 0 rgba(224,58,47,.6); } 70% { box-shadow: 0 0 0 14px rgba(224,58,47,0); } 100% { box-shadow: 0 0 0 0 rgba(224,58,47,0); } }
+@keyframes rule-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .b-rule .dot, .b-rule .rule.arrive { animation: none; } }
 
 /* ---- Desk look: names and headings in Georgia, labels and numbers in Arial ---- */
 .board { --b-bg: var(--desk-bg); --b-bg-2: var(--desk-bg-2); --b-panel: var(--desk-panel); --b-panel-2: var(--desk-panel-2); --b-line: var(--desk-line); --b-row: var(--desk-row); --b-ink: var(--desk-ink); --b-dim: var(--desk-dim); --b-head: var(--desk-head); --b-head-ink: var(--desk-head-ink); --b-head-dim: var(--desk-head-dim); --b-green: var(--desk-green); --b-paid: var(--desk-green); --b-lead: var(--desk-lead); --b-promo: var(--desk-promo); --b-promo-bg: var(--desk-promo-bg);
@@ -495,6 +577,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
 .bc .awake { color: #dce9e1; font-size: 12px; }
 .bc .awake.warn { color: #ffc98a; font-weight: 700; }
 .bc .full { border: 0; border-radius: 4px; background: #e8c06a; color: #17211b; padding: 6px 11px; font: 700 12px Arial, Helvetica, sans-serif; cursor: pointer; }
+.bc .tour-btn { border: 1px solid rgba(255, 255, 255, .5); border-radius: 4px; background: transparent; color: #fff; padding: 5px 10px; font: 700 12px Arial, Helvetica, sans-serif; cursor: pointer; }
 .bc button:focus-visible, .bc input:focus-visible { outline: 2px solid #e8c06a; outline-offset: 2px; }
 .board-notice { position: fixed; left: 50%; top: 16px; z-index: 11; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 16px; border: 1px solid #c99934; border-radius: 6px; background: #fff3d9; color: #5a3d00; font: 700 15px/1.35 Arial, Helvetica, sans-serif; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 
@@ -841,6 +924,181 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     spotFill(true);
     spotSchedule();
   }
+  // ---- After the sheets print: the table map tour ----
+  // The gym floor, as on the laminated map at the desk: three columns of tables, each group on two of them. The two
+  // top-left tables are Open Play; the two bottom-right ones are Group 7's on a night with 7 groups, Open Play
+  // otherwise. Group 8 (a big night) takes the top-left pair. Drawn on a 960 x 710 grid.
+  var FLOOR = {
+    tables: [
+      { id: 'a1', x: 140, y: 100 }, { id: 'a2', x: 140, y: 185 }, { id: 'a3', x: 140, y: 270 }, { id: 'a4', x: 140, y: 355 }, { id: 'a5', x: 140, y: 440 },
+      { id: 'b1', x: 395, y: 100 }, { id: 'b2', x: 395, y: 185 }, { id: 'b3', x: 395, y: 270 }, { id: 'b4', x: 395, y: 355 }, { id: 'b5', x: 395, y: 440 },
+      { id: 'c1', x: 660, y: 92, h: 62 }, { id: 'c2', x: 660, y: 172, h: 62 }, { id: 'c3', x: 660, y: 252, h: 62 }, { id: 'c4', x: 660, y: 332, h: 62 }, { id: 'c5', x: 660, y: 412, h: 62 }, { id: 'c6', x: 660, y: 492, h: 62 }
+    ],
+    groups: { 1: ['a5', 'b5'], 2: ['a4', 'b4'], 3: ['a3', 'b3'], 4: ['b1', 'b2'], 5: ['c1', 'c2'], 6: ['c3', 'c4'], 7: ['c5', 'c6'], 8: ['a1', 'a2'] },
+    sheets: { x: 430, y: 566, w: 150, h: 40 }
+  };
+  // Each print plays the tour once: each group in turn, its players by rating beside the floor with its two tables lit,
+  // twice round, then the chosen layout. It plays on every board showing that print within 3 minutes of it,
+  // following ones too. Table map in the settings strip plays it again.
+  var TOUR_FRESH = 3 * 60 * 1000;
+  var TOUR_GROUP_SECS = 10;
+  var tour = { on: false, steps: [], i: 0, timer: null, seenAt: null };
+  function tourGroups() {
+    var list = model && model.rosters ? model.rosters.map(function (p) { return { key: p.key, html: p.big }; }) : panels(false);
+    return list.filter(function (p) { return /^g\d+$/.test(p.key); });
+  }
+  function tourStart() {
+    var groups = tourGroups();
+    if (!groups.length || special()) return false;
+    tour.steps = [];
+    [0, 1].forEach(function (round) {
+      groups.forEach(function (p) { tour.steps.push({ key: p.key, round: round }); });
+    });
+    tour.i = 0;
+    tour.on = true;
+    return true;
+  }
+  function tourEnd() {
+    if (!tour.on) return false;
+    tour.on = false;
+    clearTimeout(tour.timer);
+    return true;
+  }
+  // A new print mark starts the tour; an undone print ends it. True when the board must be rebuilt.
+  function tourCheck() {
+    var at = Number(model.printedAt) || 0;
+    if (!at) { tour.seenAt = 0; return tourEnd(); }
+    if (at === tour.seenAt) return false;
+    tour.seenAt = at;
+    var age = Date.now() - at;
+    return age < TOUR_FRESH && age > -TOUR_FRESH && tourStart();
+  }
+  function floorSVG(focus) {
+    var tonight = {};
+    tourGroups().forEach(function (p) { tonight[p.key.slice(1)] = true; });
+    var owner = {};
+    Object.keys(FLOOR.groups).forEach(function (g) { if (tonight[g]) FLOOR.groups[g].forEach(function (id) { owner[id] = g; }); });
+    var mine = focus && FLOOR.groups[focus] && tonight[focus] ? FLOOR.groups[focus] : [];
+    var svg = '<svg class="floor' + (focus ? ' focused' : '') + '" viewBox="0 0 960 710" role="img" aria-label="' + (focus ? 'Group ' + focus + ' tables' : 'Where each group plays') + '">' +
+      '<rect class="room" x="90" y="60" width="840" height="630" rx="6"/>' +
+      '<g class="place"><rect x="96" y="22" width="96" height="40" rx="4"/><text x="144" y="49">Enter</text></g>' +
+      '<g class="place"><rect x="826" y="22" width="96" height="40" rx="4"/><text x="874" y="49">Door</text></g>' +
+      '<g class="place"><rect x="18" y="210" width="56" height="150" rx="4"/><text transform="translate(54 285) rotate(-90)">Storage</text></g>' +
+      '<g class="place"><rect x="18" y="400" width="56" height="200" rx="4"/><text transform="translate(54 500) rotate(-90)">Restrooms</text></g>' +
+      '<g class="place" transform="translate(112 590) rotate(24)"><rect x="0" y="-22" width="150" height="44" rx="4"/><text x="75" y="9">Sign in</text></g>' +
+      '<g class="place sheets"><rect x="' + FLOOR.sheets.x + '" y="' + FLOOR.sheets.y + '" width="' + FLOOR.sheets.w + '" height="' + FLOOR.sheets.h + '" rx="4"/><text x="' + (FLOOR.sheets.x + FLOOR.sheets.w / 2) + '" y="' + (FLOOR.sheets.y + 28) + '">RR sheets</text></g>' +
+      '<g class="place"><rect x="250" y="628" width="470" height="44" rx="4"/><text x="485" y="658">Seating / bleachers</text></g>';
+    FLOOR.tables.forEach(function (t) {
+      var h = t.h || 66;
+      var g = owner[t.id];
+      var on = mine.indexOf(t.id) >= 0;
+      svg += '<g class="tbl' + (g ? ' grp' : ' open') + (on ? ' on' : '') + '" data-table="' + t.id + '">' +
+        (on ? '<rect class="halo" x="' + t.x + '" y="' + t.y + '" width="200" height="' + h + '" rx="8"/>' : '') +
+        '<rect x="' + t.x + '" y="' + t.y + '" width="200" height="' + h + '" rx="8"/>' +
+        '<text x="' + (t.x + 100) + '" y="' + (t.y + h / 2 + (g ? 15 : 10)) + '">' + (g || 'Open') + '</text></g>';
+    });
+    if (mine.length) {
+      // From the RR sheets table, where players pick up their sheet, up the aisle beside their two tables: the aisle
+      // between the left and middle columns, or between the middle and right ones for the right column.
+      var pos = mine.map(function (id) { return FLOOR.tables.filter(function (t) { return t.id === id; })[0]; });
+      var right = pos.some(function (t) { return t.id.charAt(0) === 'c'; });
+      var ax = right ? 627 : 367;
+      var ty = pos.reduce(function (sum, t) { return sum + t.y + (t.h || 66) / 2; }, 0) / pos.length;
+      var sy = FLOOR.sheets.y + FLOOR.sheets.h / 2;
+      var sx = right ? FLOOR.sheets.x + FLOOR.sheets.w : FLOOR.sheets.x;
+      svg += '<path class="trail" d="M' + sx + ' ' + sy + ' H' + ax + ' V' + ty + '"/><circle class="trail-end" cx="' + ax + '" cy="' + ty + '" r="10"/>';
+    }
+    return svg + '</svg>';
+  }
+  function tourBar(secs) {
+    var bar = parts.body.querySelector('.tour-foot .timer i');
+    if (!bar) return;
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(1)';
+    void bar.offsetWidth;
+    bar.style.transition = 'transform ' + secs + 's linear';
+    bar.style.transform = 'scaleX(0)';
+  }
+  function tourShow(animate) {
+    var side = parts.body.querySelector('.tour-side');
+    var map = parts.body.querySelector('.tour-map');
+    if (!side || !map) return;
+    var step = tour.steps[tour.i];
+    var groups = tourGroups();
+    // A group emptied while the tour runs: show the one in its place.
+    var p = groups.filter(function (x) { return x.key === step.key; })[0] || groups[tour.i % groups.length];
+    var n = p.key.slice(1);
+    var enter = animate ? ' enter' : '';
+    side.innerHTML = p.html.replace('class="panel"', 'class="panel' + enter + '"');
+    var where = FLOOR.groups[n] ? 'the tables marked <b>' + n + '</b>' : 'ask at the desk';
+    map.innerHTML = '<header class="p-head"><h2>Group ' + n + ' plays here</h2><span class="right">' + where + '</span></header><div class="p-body' + enter + '">' + floorSVG(n) + '</div>';
+    parts.body.querySelector('.tour-label').innerHTML = 'Table map · group ' + (groups.indexOf(p) + 1) + ' of ' + groups.length + ' · round ' + (step.round + 1) + ' of 2 · live scores next';
+  }
+  function tourSchedule() {
+    clearTimeout(tour.timer);
+    var secs = TOUR_GROUP_SECS;
+    tourBar(secs);
+    tour.timer = setTimeout(function () {
+      if (!tour.on) return;
+      tour.i += 1;
+      if (tour.i >= tour.steps.length) { tourEnd(); rebuild(); return; }
+      tourShow(true);
+      tourSchedule();
+    }, secs * 1000);
+  }
+  function tourFill() {
+    if (!parts.body.querySelector('.tour')) {
+      parts.body.innerHTML = '<div class="tour"><div class="tour-side"></div><section class="panel tour-map"></section><div class="tour-foot"><span class="tour-label"></span><div class="timer"><i></i></div></div></div>';
+      tourShow(true);
+      tourSchedule();
+    } else tourShow(false);
+  }
+
+  // ---- Club notices while players sign in: every minute, for 15 seconds, in place of the layout ----
+  // A new send shows at once. The notices stop when the sheets print (the desk sends none after that) or are cleared.
+  var NOTE_EVERY = 60 * 1000;
+  var NOTE_SECS = 15;
+  var note = { on: false, timer: null, at: 0, html: '' };
+  function noteShow() {
+    note.timer = null;
+    if (!model || !model.notices || tour.on) return;
+    note.on = true;
+    rebuild();
+    note.timer = setTimeout(noteHide, NOTE_SECS * 1000);
+  }
+  function noteHide() {
+    note.on = false;
+    note.timer = setTimeout(noteShow, NOTE_EVERY);
+    rebuild();
+  }
+  // After a new picture from the desk; true when the board must be rebuilt.
+  function noteCheck() {
+    var n = model.notices;
+    if (!n || tour.on) {
+      clearTimeout(note.timer);
+      note.timer = null;
+      note.at = 0;
+      if (!note.on) return false;
+      note.on = false;
+      return true;
+    }
+    if (n.at !== note.at) { note.at = n.at; clearTimeout(note.timer); note.timer = setTimeout(noteShow, 1500); }
+    else if (!note.on && !note.timer) note.timer = setTimeout(noteShow, NOTE_EVERY);
+    return false;
+  }
+  function noteFill() {
+    var box = parts.body.querySelector('.notes');
+    if (box && note.html === model.notices.html) return;
+    note.html = model.notices.html;
+    parts.body.innerHTML = '<div class="notes' + (model.notices.both ? ' both' : '') + '">' + model.notices.html + '<div class="notes-foot"><div class="timer"><i></i></div></div></div>';
+    var bar = parts.body.querySelector('.notes-foot .timer i');
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(1)';
+    void bar.offsetWidth;
+    bar.style.transition = 'transform ' + NOTE_SECS + 's linear';
+    bar.style.transform = 'scaleX(0)';
+  }
+
   // Up to 32 names in two readable columns; a bigger night shows half the alphabet at a time, turning with the slides.
   function indexHTML() {
     var ix = model.index;
@@ -862,12 +1120,84 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     var s = Math.round((Date.now() - t) / 1000);
     return s < 45 ? 'Just now' : s < 90 ? '1 min ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' hr ago';
   }
+  // The night's timed rules, in Pacific time on the night the board shows, each with a 5-minute countdown (gold dot)
+  // before its red-dot notice: from 9:00 PM every table is open for any game; from 9:35 PM a match that starts at 0-0
+  // is best of 3. Both stay up, side by side in one pill, for the rest of the night. The pill takes the stage pill's
+  // place in the header. The board's own clock decides (checked on every tick, and every second during a countdown),
+  // so a projector following the main desk shows it too, and a past night opened later never does.
+  var OPEN_NOW = { id: 'open', kind: 'now', head: 'All tables open', sub: 'Play on any table' };
+  var RULES = [
+    { at: [20, 55], parts: [{ id: 'open', kind: 'soon', head: 'All tables open in {left}', sub: 'From 9:00 PM, play on any table' }] },
+    { at: [21, 0], parts: [OPEN_NOW] },
+    { at: [21, 30], parts: [OPEN_NOW, { id: 'bo3', kind: 'soon', head: 'Best of 3 in {left}', sub: 'Matches starting 0–0 from 9:35' }] },
+    { at: [21, 35], parts: [OPEN_NOW, { id: 'bo3', kind: 'now', head: 'Best of 3', sub: 'Matches starting 0–0 after 9:35' }] }
+  ];
+  var ruleFast = null;
+  var ruleShown = {};
+  function pacificNow() {
+    var p = {};
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach(function (part) { p[part.type] = part.value; });
+    } catch (error) { return null; }
+    return { date: p.year + '-' + p.month + '-' + p.day, secs: (Number(p.hour) % 24) * 3600 + Number(p.minute) * 60 + Number(p.second) };
+  }
+  // The rules in force now (with seconds left to the next step), or null.
+  function ruleNow() {
+    var now = model && model.date ? pacificNow() : null;
+    if (!now || now.date !== model.date) return null;
+    var found = null;
+    RULES.forEach(function (r, i) {
+      var from = r.at[0] * 3600 + r.at[1] * 60;
+      var next = RULES[i + 1] ? RULES[i + 1].at[0] * 3600 + RULES[i + 1].at[1] * 60 : 24 * 3600;
+      if (now.secs >= from && now.secs < next) found = { step: r, index: i, left: next - now.secs };
+    });
+    return found;
+  }
+  function rules() {
+    var on = ruleNow();
+    board.classList.toggle('rule-on', !!on);
+    var el = parts.top.querySelector('.b-rule');
+    if (!on) { ruleShown = {}; if (el) el.remove(); }
+    else {
+      var stage = parts.top.querySelector('.b-stage');
+      if (!el && stage) {
+        stage.insertAdjacentHTML('afterend', '<div class="b-rule" role="status"></div>');
+        el = parts.top.querySelector('.b-rule');
+      }
+      if (el) {
+        var left = Math.floor(on.left / 60) + ':' + String(on.left % 60).padStart(2, '0');
+        if (el.getAttribute('data-step') !== String(on.index)) {
+          el.setAttribute('data-step', String(on.index));
+          el.setAttribute('data-kind', on.step.parts.some(function (r) { return r.kind === 'now'; }) ? 'now' : 'soon');
+          el.innerHTML = on.step.parts.map(function (r) {
+            return '<span class="rule" data-rule="' + r.id + '" data-kind="' + r.kind + '"><span class="dot" aria-hidden="true"></span><span class="txt"><strong></strong><small>' + r.sub + '</small></span></span>';
+          }).join('<span class="rule-gap" aria-hidden="true"></span>');
+        }
+        on.step.parts.forEach(function (r) {
+          var part = el.querySelector('[data-rule="' + r.id + '"]');
+          var strong = part.querySelector('strong');
+          var head = r.head.replace('{left}', '<span class="left">' + left + '</span>');
+          if (strong.innerHTML !== head) strong.innerHTML = head;
+          // Grow in when a rule arrives or changes, not when a sign-in or score redraws the header.
+          if (ruleShown[r.id] !== r.kind) { ruleShown[r.id] = r.kind; part.classList.add('arrive'); }
+        });
+        Object.keys(ruleShown).forEach(function (id) { if (!on.step.parts.some(function (r) { return r.id === id; })) delete ruleShown[id]; });
+      }
+    }
+    // A countdown ticks every second; otherwise the board's 5-second tick is enough.
+    var counting = !!on && on.step.parts.some(function (r) { return r.kind === 'soon'; });
+    if (counting && !ruleFast) { ruleFast = setInterval(rules, 1000); beats.push(ruleFast); }
+    else if (!counting && ruleFast) { clearInterval(ruleFast); beats = beats.filter(function (id) { return id !== ruleFast; }); ruleFast = null; }
+  }
   function tick() {
+    rules();
     var c = document.getElementById('b-clock');
     if (c) c.textContent = clock();
     parts.foot.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = ago(Number(el.getAttribute('data-t'))); });
   }
   function stopTimers() {
+    clearTimeout(tour.timer);
     clearTimeout(car.timer);
     clearTimeout(spot.timer);
     car.sliding = false;
@@ -888,8 +1218,11 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     parts.top.innerHTML = model.top;
     parts.foot.innerHTML = model.foot;
     tick();
-    if (!model.panels.length) { stopTimers(); parts.body.innerHTML = model.empty; }
+    // Club notices show before the first sign-in too.
+    if (note.on && model.notices) noteFill();
+    else if (!model.panels.length) { stopTimers(); note.html = ''; parts.body.innerHTML = model.empty; }
     else if (model.finals) { stopTimers(); parts.body.innerHTML = model.finals; }
+    else if (tour.on) tourFill();
     else if (!parts.body.querySelector('.carousel, .wall, .spot')) layoutBuild();
     else if (S.concept === 'carousel') { carouselFill(); if (focus) carouselShow(focus); }
     else if (S.concept === 'wall') wallFill();
@@ -901,6 +1234,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     fx.flying = {};
     fx.glowAt = {};
     parts.body.innerHTML = '';
+    note.html = '';
     render();
   }
 
@@ -909,7 +1243,9 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
   function show(json) {
     model = JSON.parse(json);
     notice.hidden = true;
-    if (model.key !== lastKey) { lastKey = model.key; rebuild(); return; }
+    var touring = tourCheck();
+    var noting = noteCheck();
+    if (model.key !== lastKey || touring || noting) { lastKey = model.key; rebuild(); return; }
     render(model.focus);
   }
   // The main desk's Projector screen choice, while this board follows it: only the settings the desk chose.
@@ -1016,8 +1352,10 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     S[key] = button.getAttribute('data-value');
     saveSettings();
     syncControls();
-    if (key === 'concept') rebuild(); else render();
+    // Picking a layout ends the table map tour.
+    if (key === 'concept') { tourEnd(); rebuild(); } else render();
   });
+  document.getElementById('bc-tour').addEventListener('click', function () { if (model && tourStart()) rebuild(); });
   document.getElementById('bc-secs').addEventListener('input', function (event) {
     S.secs = Number(event.target.value);
     saveSettings();
@@ -1120,6 +1458,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
   // A newer page is about to replace this one in the same window: stop everything that repeats here.
   function retire() {
     stopTimers();
+    clearTimeout(note.timer);
     clearTimeout(hideTimer);
     beats.forEach(function (id) { clearInterval(id); });
     beats = [];
@@ -1681,6 +2020,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     if (!d) return null;
     var stage = stageOf(d);
     var focus = diff(d, factsOf(d, stage));
+    var notices = stage === 'signin' && window.cttcNotices && window.cttcNotices.forBoard ? window.cttcNotices.forBoard(d.date) : null;
     var rr = d.event !== 'equalizer';
     var groups = rr ? groupArrays(d) : [];
     var push = rr ? pushes(d) : {};
@@ -1722,6 +2062,12 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     var empty = '<div class="empty-board">No players yet<small>Names appear here as the desk signs players in.</small></div>';
     return {
       key: d.key + ':' + stage + ':' + (rr ? '' : d.eq ? d.eq.event.format : ''),
+      date: d.date,
+      printedAt: rr && d.printed ? Number(d.printed.at) || 0 : 0,
+      // Each group's players, large, for the table map tour beside the floor (the score grid is too narrow there).
+      rosters: rr && d.printed ? rrSignin(d, push, changed).map(function (p) { return { key: p.key, big: p.big }; }) : null,
+      // Club notices from the desk, only while players sign in: shown every minute (noteCheck in the page script).
+      notices: notices ? { at: notices.at, html: noticesHTML(d, notices), both: !!notices.items.length && notices.calendar } : null,
       top: top,
       foot: foot,
       panels: list,
@@ -1730,6 +2076,38 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
       focus: focus,
       index: { title: rr ? 'Find your group' : stage === 'signin' ? 'Signed in' : 'Find your name', note: rr ? '<span class="gnum">3</span> = Group 3' : '', scores: live, entries: indexEntries(d, stage, push) }
     };
+  }
+
+  // ---- Club notices while players sign in (Projector screen on the desk; window.cttcNotices in Index.html) ----
+  var CLUB_NIGHTS = { 1: true, 3: true, 5: true, 6: true };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // One month of the gym calendar, as on the home page: closed, 10 tables, holiday and club nights; tonight ringed.
+  function calendarMonth(year, month, days, tonight) {
+    var key = year + '-' + String(month + 1).padStart(2, '0');
+    var first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+    var count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (w) { return '<span class="nc-dow">' + w + '</span>'; }).join('');
+    for (var i = 0; i < first; i += 1) cells += '<span></span>';
+    for (var day = 1; day <= count; day += 1) {
+      var iso = key + '-' + String(day).padStart(2, '0');
+      var state = /^(full|partial|holiday)$/.test(String(days[iso])) ? days[iso] : CLUB_NIGHTS[(first + day - 1) % 7] ? 'open' : '';
+      cells += '<span class="nc-day' + (state ? ' nc-' + state : '') + (iso === tonight ? ' nc-tonight' : '') + '">' + day + '</span>';
+    }
+    return '<div class="nc-month"><div class="nc-title">' + MONTHS[month] + ' ' + year + '</div><div class="nc-grid">' + cells + '</div></div>';
+  }
+  function noticesHTML(d, n) {
+    var cards = n.items.map(function (item) {
+      return '<div class="nt-card" data-kind="' + esc(item.kind) + '"><span class="nt-dot" aria-hidden="true"></span><div><strong>' + esc(item.head) + '</strong>' + (item.sub ? '<small>' + esc(item.sub) + '</small>' : '') + '</div></div>';
+    }).join('');
+    var html = cards ? '<section class="panel nt-list"><header class="p-head"><h2>Club notices</h2></header><div class="nt-cards">' + cards + '</div></section>' : '';
+    if (n.calendar) {
+      var y = Number(d.date.slice(0, 4));
+      var m = Number(d.date.slice(5, 7)) - 1;
+      html += '<section class="panel nt-cal"><header class="p-head"><h2>Gym calendar</h2><span class="right">from the club website</span></header><div class="nc-months">' +
+        calendarMonth(y, m, n.days, d.date) + calendarMonth(m === 11 ? y + 1 : y, (m + 1) % 12, n.days, d.date) + '</div>' +
+        '<p class="nc-legend"><span><i class="nc-key nc-open"></i>Open</span><span><i class="nc-key nc-partial"></i>Open, 10 tables max</span><span><i class="nc-key nc-full"></i>Closed</span><span><i class="nc-key nc-holiday"></i>Open on holiday</span></p></section>';
+    }
+    return html;
   }
 
   // ---- The window ----
@@ -1741,6 +2119,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     '<label><input id="bc-pay" type="checkbox"> Payment checks</label><label><input id="bc-rating" type="checkbox"> Ratings</label>' +
     '<label title="For a second computer: this board shows the changes made on the main desk, checking every 10 seconds"><input id="bc-follow" type="checkbox"> Follow the main desk</label><span class="note" id="bc-follow-note"></span>' +
     '<span class="awake" id="bc-awake" role="status"></span>' +
+    '<button type="button" class="tour-btn" id="bc-tour" title="Show where each group plays: twice round the groups, then back to this layout">Table map</button>' +
     '<button type="button" class="full" id="bc-full">Full screen</button>';
   var CHOOSER = '<div class="chooser" id="board-chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title" hidden><div class="chooser-card">' +
     '<h1 id="chooser-title">What is this screen for?</h1>' +
