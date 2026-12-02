@@ -103,12 +103,16 @@ never commit, post, or quote member names or rows.
   checks or disposable data, never real-session finalization. Follow the
   [CTTC dev preview skill](.github/skills/cttc-dev-preview/SKILL.md).
   After PR approval and merge, push the merged commit, verify `/dev`, then
-  version and redeploy the existing `/exec` deployment. Never deploy `/exec`
+  release with `npm run desk:release` (it versions and redeploys the existing
+  `/exec` deployment, and refuses anything but merged code). Never deploy `/exec`
   from an unmerged branch. See [Prototype at `/dev`](README.md#prototype-at-dev-release-at-exec)
   and [Deploying the desk](README.md#deploying-the-desk).
 - After every `/dev` push and every `/exec` release, look at the changed page
   with `npm run desk:google` (see below) at a wide and a phone width before
   reporting the change as working.
+- Edit code with the Edit tool; for a longer script, Write it to the scratchpad
+  and run that file. No heredocs containing code: the shell's quoting and the
+  safety check misread them.
 - These are collaboration instructions, not a technical restriction on a
   person signed in to the shared Google account. Avoid claiming a PR merge
   automatically updates Google.

@@ -325,10 +325,13 @@ club account:
 ```sh
 cd apps-script
 npx --no-install @google/clasp push   # updates the test (/dev) version
-# test at the /dev URL, then release to the live link:
-npx --no-install @google/clasp version "what changed"
-npx --no-install @google/clasp redeploy <live-deployment-id> -V <version> -d "what changed"
+# test at the /dev URL, then, from the merged main, release to the live link:
+cd .. && npm run desk:release          # add -- --check to only check
 ```
+
+`desk:release` refuses unless the checkout is `origin/main` with no local changes in `apps-script/` and Google's
+`/dev` code matches it. It creates the version, redeploys the deployment `desk.html` frames, and asks Google that the
+live deployment is on the new version.
 
 See [round-robin operations](docs/round-robin-operations.md) for details.
 

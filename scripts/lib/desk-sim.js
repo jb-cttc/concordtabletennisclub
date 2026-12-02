@@ -560,13 +560,17 @@ function tabHelpers(tab) {
     element.dispatchEvent(new tab.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     return true;
   };
+  // The page's objects and arrays come from its own window: assert.deepStrictEqual calls them different from this
+  // file's even when they hold the same values. desk() and roster() copy them into plain ones.
+  const plain = value => JSON.parse(JSON.stringify(value));
   return {
     $,
+    $$: selector => [...doc().querySelectorAll(selector)],
     status: () => ($('#status') || {}).textContent || '',
     notice: () => { const el = $('#draft-recovery'); return el && !el.hidden ? $('#draft-message').textContent : ''; },
     syncNote: () => { const el = $('#sync-note'); return el && !el.hidden ? el.textContent : ''; },
-    desk: () => tab.window.cttcDesk.print(),
-    roster: () => [].concat.apply([], tab.window.cttcDesk.print().groups.map(group => group.playerIds)),
+    desk: () => plain(tab.window.cttcDesk.print()),
+    roster: () => plain([].concat.apply([], tab.window.cttcDesk.print().groups.map(group => group.playerIds))),
     click,
     addPlayer(playerId) {
       const search = $('#search');
