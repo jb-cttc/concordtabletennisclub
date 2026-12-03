@@ -1,0 +1,203 @@
+<style>
+.correct-result .player-editor-card select{display:block;width:100%;margin-top:4px;border:1px solid #aeb7b1;padding:9px 10px;border-radius:4px;color:var(--ink);background:#fff;font:14px Arial,sans-serif}
+.correct-result-games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.correct-result-games[hidden]{display:none}
+.correct-result .hint{margin:0 0 12px}
+</style>
+<script>
+// Correct a result (ResultCorrections.js): on a finalized round robin, the button beside the lock opens this window to
+// correct one match's score, even after the club site shows the night. Only the latest finalized night can be
+// corrected; Google refuses any other, saying why. Nothing changes until the second step, which shows the score and
+// both ratings before and after, and Confirm sends exactly what that step showed.
+(function () {
+  var button = document.getElementById('correct-result');
+  if (!button) return;
+  var box = document.createElement('div');
+  box.className = 'player-editor correct-result';
+  box.hidden = true;
+  box.innerHTML = '<form class="player-editor-card" role="dialog" aria-modal="true" aria-labelledby="correct-result-title" novalidate>' +
+    '<h2 id="correct-result-title">Correct a result</h2>' +
+    '<div data-step="pick">' +
+      '<p class="hint">For a score entered wrong on a finalized night. The night stays finalized: the match is rescored, the two players’ ratings move by the difference, and the club site is updated. Only the latest finalized night can be corrected.</p>' +
+      '<label>Match<select name="match"></select></label>' +
+      '<div class="correct-result-games" hidden><label data-games="one"><span></span><select name="one"></select></label><label data-games="two"><span></span><select name="two"></select></label></div>' +
+      '<p class="player-editor-error" role="alert"></p>' +
+      '<footer><button type="button" class="secondary" data-correct-cancel>Cancel</button><button type="submit" class="primary" data-correct-review>Review</button></footer>' +
+    '</div>' +
+    '<div data-step="confirm" hidden>' +
+      '<p class="player-editor-lead"></p>' +
+      '<ul class="player-editor-changes"></ul>' +
+      '<ul class="player-editor-notes"></ul>' +
+      '<p class="player-editor-error" role="alert"></p>' +
+      '<footer><button type="button" class="secondary" data-correct-back>Back</button><button type="submit" class="primary" data-correct-confirm>Confirm correction</button></footer>' +
+    '</div>' +
+  '</form>';
+  document.body.appendChild(box);
+  var form = box.querySelector('form');
+  var pickStep = box.querySelector('[data-step="pick"]');
+  var confirmStep = box.querySelector('[data-step="confirm"]');
+  var matchSelect = form.elements.match;
+  var gamesBox = box.querySelector('.correct-result-games');
+  var reviewButton = box.querySelector('[data-correct-review]');
+  var confirmButton = box.querySelector('[data-correct-confirm]');
+  var backButton = box.querySelector('[data-correct-back]');
+  var night = null;
+  var review = null;
+  var sent = null;
+  var busy = false;
+
+  function tag(name, className, text) { var node = document.createElement(name); if (className) node.className = className; if (text != null) node.textContent = text; return node; }
+  function error(step, message) { step.querySelector('.player-editor-error').textContent = message || ''; }
+  function showStep(name) {
+    pickStep.hidden = name !== 'pick';
+    confirmStep.hidden = name !== 'confirm';
+  }
+  function name(id) { return night.player(id).name; }
+  function scoreText(match, one, two) { return name(match.playerOneId) + ' ' + one + '–' + two + ' ' + name(match.playerTwoId); }
+  function longDate(value) {
+    return new Date(value + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  function chosen() {
+    return night && night.session.matches.filter(function (match) { return match.matchId === matchSelect.value; })[0] || null;
+  }
+  function fillGames() {
+    var match = chosen();
+    gamesBox.hidden = !match;
+    if (!match) return;
+    [['one', match.playerOneId, match.playerOneGames], ['two', match.playerTwoId, match.playerTwoGames]].forEach(function (side) {
+      box.querySelector('[data-games="' + side[0] + '"] span').textContent = 'Games won by ' + name(side[1]);
+      var select = form.elements[side[0]];
+      select.replaceChildren();
+      [0, 1, 2, 3].forEach(function (games) { select.appendChild(new Option(String(games), String(games), false, games === side[2])); });
+    });
+  }
+  function open() {
+    night = window.cttcDesk.finalizedRoundRobin();
+    if (!night || !night.session) return;
+    review = null;
+    matchSelect.replaceChildren(new Option('Choose the match', ''));
+    var groups = {};
+    night.session.matches.forEach(function (match) {
+      var group = groups[match.groupNumber];
+      if (!group) {
+        group = groups[match.groupNumber] = document.createElement('optgroup');
+        group.label = 'Group ' + match.groupNumber;
+      }
+      var forfeit = match.forfeit || match.forfeitedBy;
+      var option = new Option(forfeit ? name(match.playerOneId) + ' v ' + name(match.playerTwoId) + ' (forfeit, cannot be corrected here)' : scoreText(match, match.playerOneGames, match.playerTwoGames), match.matchId);
+      option.disabled = !!forfeit;
+      group.appendChild(option);
+    });
+    Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (number) { matchSelect.appendChild(groups[number]); });
+    fillGames();
+    error(pickStep, '');
+    error(confirmStep, '');
+    showStep('pick');
+    box.hidden = false;
+    matchSelect.focus();
+  }
+  function close() {
+    if (busy) return;
+    box.hidden = true;
+    night = null;
+    review = null;
+    button.focus();
+  }
+  function change() {
+    var match = chosen();
+    var games = {};
+    games[match.playerOneId] = Number(form.elements.one.value);
+    games[match.playerTwoId] = Number(form.elements.two.value);
+    return { matchId: match.matchId, games: games };
+  }
+
+  function askReview() {
+    var match = chosen();
+    if (!match) { error(pickStep, 'Choose the match to correct.'); return; }
+    var wanted = change();
+    if (wanted.games[match.playerOneId] === match.playerOneGames && wanted.games[match.playerTwoId] === match.playerTwoGames) {
+      error(pickStep, 'That is the score already recorded. Change the games won, then Review.');
+      return;
+    }
+    busy = true;
+    reviewButton.disabled = true;
+    reviewButton.textContent = 'Checking…';
+    error(pickStep, '');
+    window.cttcRequest('previewResultCorrection', night.session.sessionId, night.session.revision, wanted).then(function (result) {
+      review = result;
+      sent = wanted;
+      showReview(match);
+    }).catch(function (failure) {
+      error(pickStep, failure && failure.message || String(failure));
+    }).finally(function () {
+      busy = false;
+      reviewButton.disabled = false;
+      reviewButton.textContent = 'Review';
+    });
+  }
+  function showReview(match) {
+    confirmStep.querySelector('.player-editor-lead').textContent = 'Correct this result from ' + longDate(review.sessionDate) + ' (Group ' + review.groupNumber + ')?';
+    var list = confirmStep.querySelector('.player-editor-changes');
+    list.replaceChildren();
+    var one = review.players[0];
+    var two = review.players[1];
+    var row = function (label, before, after) {
+      var li = tag('li');
+      li.append(tag('strong', '', label), tag('del', '', before), document.createTextNode(' → '), tag('ins', '', after));
+      list.appendChild(li);
+    };
+    row('Score', one.name + ' ' + one.gamesBefore + '–' + two.gamesBefore + ' ' + two.name, one.name + ' ' + one.gamesAfter + '–' + two.gamesAfter + ' ' + two.name);
+    if (review.winnerBefore !== review.winnerAfter) row('Winner', review.winnerBefore, review.winnerAfter);
+    review.ratings.forEach(function (entry) { row('Rating: ' + entry.name, String(entry.before), String(entry.after)); });
+    var notes = confirmStep.querySelector('.player-editor-notes');
+    notes.replaceChildren();
+    if (!review.ratings.length) notes.appendChild(tag('li', '', 'No rating changes: the same player still wins.'));
+    notes.appendChild(tag('li', '', 'The night stays finalized. The club site shows the correction a few minutes after you confirm; the results email is not sent again.'));
+    (review.openLater || []).forEach(function (date) {
+      notes.appendChild(tag('li', '', 'The ' + longDate(date) + ' session is still open: it uses the corrected ratings from its next save, and the desk saves before finalizing.'));
+    });
+    notes.appendChild(tag('li', '', 'Recorded in the ResultCorrections and AuditLog tabs: who, when, and the score and ratings before and after.'));
+    error(confirmStep, '');
+    showStep('confirm');
+    confirmButton.focus();
+  }
+  function confirmCorrection() {
+    if (!review || busy) return;
+    busy = true;
+    confirmButton.disabled = true;
+    backButton.disabled = true;
+    confirmButton.textContent = 'Correcting…';
+    error(confirmStep, '');
+    // Exactly what the confirm step showed: the change it was built from and the ratings it listed.
+    var confirmed = { ratings: {} };
+    review.ratings.forEach(function (entry) { confirmed.ratings[entry.playerId] = entry.after; });
+    var reviewed = review;
+    window.cttcRequest('correctResult', reviewed.sessionId, reviewed.revision, sent, confirmed).then(function (done) {
+      busy = false;
+      var message = 'Result corrected: ' + reviewed.winnerAfter + ' won (' + reviewed.players.map(function (p) { return p.name + ' ' + p.gamesAfter; }).join(', ') + '). ' + done.publish.message;
+      close();
+      return Promise.resolve(window.cttcDesk.reload()).then(function () { window.cttcDesk.setStatus(message); });
+    }).catch(function (failure) {
+      busy = false;
+      error(confirmStep, (failure && failure.message || String(failure)) + (navigator.onLine === false ? ' The device is offline: try again once it is connected.' : ''));
+    }).finally(function () {
+      confirmButton.disabled = false;
+      backButton.disabled = false;
+      confirmButton.textContent = 'Confirm correction';
+    });
+  }
+
+  button.addEventListener('click', open);
+  matchSelect.addEventListener('change', function () { error(pickStep, ''); fillGames(); });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (!pickStep.hidden) askReview();
+    else confirmCorrection();
+  });
+  box.querySelector('[data-correct-cancel]').addEventListener('click', close);
+  backButton.addEventListener('click', function () { if (!busy) { error(confirmStep, ''); showStep('pick'); } });
+  box.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') { event.preventDefault(); close(); }
+  });
+})();
+</script>

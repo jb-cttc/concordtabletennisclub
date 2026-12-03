@@ -682,8 +682,8 @@ every rating change from that session is reversed from the ledger, the ledger
 rows are removed, and the session is editable again. Finalize again after the
 correction. Reopening is refused when
 
-- the club site already lists the session (the site will not change a
-  published session),
+- the club site already lists the session (use **Correct a result** below
+  to fix a score instead),
 - publishing has started and the site does not list it yet (the workflow may
   already have read it; reopening then would keep the old version on the site
   and stop every later night from publishing). This lasts until the site lists
@@ -692,6 +692,41 @@ correction. Reopening is refused when
 - a player's rating changed after the session was finalized.
 
 The audit log records each reopen with the ratings it reversed.
+
+### Correcting a result after finalizing
+
+For a score entered wrong on a finalized round robin, including one the club
+site already shows, click **Correct a result** beside the lock. Choose the
+match, set the games each player won (3 to 0, 1 or 2; or 2 to 0 or 1 for a
+match cut to best of 3), and click **Review**. The review shows the score,
+the winner, and both players' ratings before and after; nothing changes until
+**Confirm correction**. Then:
+
+- the night stays finalized; the match is rescored, the night's rating ledger
+  is rewritten from the same starting ratings, and the two players' ratings
+  move by the difference (no one else's rating depends on that match);
+- the correction is recorded in the private `ResultCorrections` tab (who,
+  when, the score and ratings before and after) and the AuditLog;
+- the desk starts publishing at once, or, if the night's own 2-minute hold is
+  still running, that publication carries it. The results email is not sent
+  again. Without a GitHub token, the next scheduled run publishes it;
+- an open later night (tonight's draft, say) uses the corrected ratings from
+  its next save, and the desk always saves before finalizing.
+
+Only the **latest finalized night** can be corrected, so no later night's
+ratings ever started from the wrong result. If the next night is already
+finalized but not on the club site yet, reopen it with its lock, correct the
+earlier result, and finalize the next night again. Once the next night is on
+the club site, the earlier night is settled. The publisher
+(`scripts/publish-finalized-sessions.js`) enforces the same rule: it accepts a
+changed published night only when `ResultCorrections` leads from the revision
+the site shows to the revision the Sheet holds, the same players are in the
+same groups, and no later night is on the site.
+
+A correction is refused, changing nothing, when the match was a forfeit (not
+handled here yet), the night is an Equalizer (not handled here yet), the night
+is being published right now (wait a few minutes), a player's rating changed
+after the night was finalized, or the score is the one already recorded.
 
 ### When finalizing or reopening fails
 
