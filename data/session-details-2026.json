@@ -3,7 +3,7 @@
     "date": "2026-12-02",
     "sessionId": "session-2026-12-02",
     "source": "app",
-    "revision": 172,
+    "revision": 173,
     "finalizedAt": "12/2/2026",
     "groups": [
       {
@@ -746,62 +746,14 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Niyousha Pourzand",
-            "wins": 3,
-            "losses": 2,
-            "gamesWon": 11,
-            "gamesLost": 7,
-            "ratingBefore": 1168,
-            "ratingAfter": 1170,
-            "ratingAdj": 2,
-            "matches": [
-              {
-                "opponent": "Arash Meshksar",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 8,
-                "forfeit": false
-              },
-              {
-                "opponent": "Creig Murtha",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 0,
-                "forfeit": false
-              },
-              {
-                "opponent": "John Leaf",
-                "gamesWon": 0,
-                "gamesLost": 3,
-                "adj": -7,
-                "forfeit": false
-              },
-              {
-                "opponent": "Kevin Situ",
-                "gamesWon": 2,
-                "gamesLost": 3,
-                "adj": -7,
-                "forfeit": false
-              },
-              {
-                "opponent": "Bryan O",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 8,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
             "name": "Bryan O",
-            "wins": 1,
-            "losses": 4,
-            "gamesWon": 6,
-            "gamesLost": 12,
+            "wins": 2,
+            "losses": 3,
+            "gamesWon": 8,
+            "gamesLost": 10,
             "ratingBefore": 1163,
-            "ratingAfter": 1133,
-            "ratingAdj": -30,
+            "ratingAfter": 1149,
+            "ratingAdj": -14,
             "matches": [
               {
                 "opponent": "Kevin Situ",
@@ -833,6 +785,54 @@
               },
               {
                 "opponent": "Niyousha Pourzand",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 8,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Niyousha Pourzand",
+            "wins": 2,
+            "losses": 3,
+            "gamesWon": 9,
+            "gamesLost": 9,
+            "ratingBefore": 1168,
+            "ratingAfter": 1154,
+            "ratingAdj": -14,
+            "matches": [
+              {
+                "opponent": "Arash Meshksar",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Creig Murtha",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Kevin Situ",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Bryan O",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -8,
