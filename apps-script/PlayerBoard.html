@@ -327,24 +327,34 @@ button.pip:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; 
 .notes:not(.both) .nt-cards { grid-template-columns: 1fr 1fr; }
 .notes:not(.both) .nc-months { gap: 60px; padding: 22px 60px 6px; }
 
-/* The night's timed rules (rules() in the page script), in the stage pill's place: one part per rule, each with a gold
-   countdown dot, then a pulsing red dot; the ring is red once any rule is in force. */
+/* The night's timed rules (rules() in the page script), in the stage pill's place, big enough to read across the gym:
+   one part per rule, each with a gold countdown dot, then a red dot; the ring is red once any rule is in force. For its
+   first 2 minutes in force a rule flashes (red and white, the ring pulsing), then holds steady. While a rule is up the
+   header's date line steps aside to give the pill the room. */
 .b-rule { display: none; }
 .board.rule-on .b-stage { display: none; }
-.board.rule-on .b-rule { justify-self: center; display: inline-flex; align-items: center; gap: 22px; padding: 10px 28px 10px 22px; border-radius: 999px; background: var(--white); color: var(--desk-head); white-space: nowrap; box-shadow: 0 0 0 3px var(--red-hi); }
-.board.rule-on .b-rule[data-kind="soon"] { box-shadow: 0 0 0 3px var(--gold); }
-.b-rule .rule { display: inline-flex; align-items: center; gap: 14px; }
-.b-rule .rule-gap { align-self: stretch; width: 2px; margin: 4px 0; background: #d9d4c7; }
-.b-rule .txt { display: grid; gap: 4px; line-height: 1; }
-.b-rule strong { font: 700 29px/1 var(--font-board); letter-spacing: .01em; }
-.b-rule small { font: 600 18px/1.1 var(--font-board); letter-spacing: .02em; color: #3d5a4b; }
+.board.rule-on .b-title span { display: none; }
+.board.rule-on .b-rule { justify-self: center; display: inline-flex; align-items: center; gap: 10px; padding: 5px; border-radius: 999px; background: var(--white); color: var(--desk-head); white-space: nowrap; box-shadow: 0 0 0 6px var(--red-hi), 0 8px 22px rgba(0,0,0,.35); }
+.board.rule-on .b-rule[data-kind="soon"] { box-shadow: 0 0 0 6px var(--gold), 0 8px 22px rgba(0,0,0,.35); }
+.b-rule .rule { display: inline-flex; align-items: center; gap: 16px; padding: 6px 28px 6px 18px; border-radius: 999px; }
+.b-rule .rule-gap { align-self: stretch; width: 3px; margin: 10px 0; background: #d9d4c7; }
+.b-rule .txt { display: grid; gap: 6px; line-height: 1; }
+.b-rule strong { font: 800 44px/1 var(--font-board); letter-spacing: .005em; }
+.b-rule small { font: 700 23px/1.1 var(--font-board); letter-spacing: .01em; color: #3d5a4b; }
 .b-rule .left { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; color: #8a5a00; }
-.b-rule .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--red-hi); flex-shrink: 0; animation: rule-dot 1.6s infinite; }
-.b-rule .rule[data-kind="soon"] .dot { background: var(--gold); animation: none; }
+.b-rule .dot { width: 34px; height: 34px; border-radius: 50%; background: var(--red-hi); flex-shrink: 0; }
+.b-rule .rule[data-kind="soon"] .dot { background: var(--gold); }
 .b-rule .rule.arrive { animation: rule-in .7s ease-out; }
-@keyframes rule-dot { 0% { box-shadow: 0 0 0 0 rgba(224,58,47,.6); } 70% { box-shadow: 0 0 0 14px rgba(224,58,47,0); } 100% { box-shadow: 0 0 0 0 rgba(224,58,47,0); } }
+.b-rule .rule.flash, .b-rule .rule.flash small, .b-rule .rule.flash .dot, .board.rule-on .b-rule.flashing { animation: rule-flash 1s infinite; animation-delay: var(--flash-delay, 0s); }
+.b-rule .rule.flash small { animation-name: rule-flash-ink; }
+.b-rule .rule.flash .dot { animation-name: rule-flash-dot; }
+.board.rule-on .b-rule.flashing { animation-name: rule-ring; }
+@keyframes rule-flash { 0%, 50% { background: var(--red-hi); color: var(--white); } 51%, 100% { background: transparent; color: var(--desk-head); } }
+@keyframes rule-flash-ink { 0%, 50% { color: var(--white); } 51%, 100% { color: #3d5a4b; } }
+@keyframes rule-flash-dot { 0%, 50% { background: var(--white); } 51%, 100% { background: var(--red-hi); } }
+@keyframes rule-ring { 0%, 50% { box-shadow: 0 0 0 11px var(--red-hi), 0 8px 22px rgba(0,0,0,.35); } 51%, 100% { box-shadow: 0 0 0 6px var(--red-hi), 0 8px 22px rgba(0,0,0,.35); } }
 @keyframes rule-in { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .b-rule .dot, .b-rule .rule.arrive { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .b-rule .rule.arrive { animation: none; } }
 
 /* ---- Desk look: names and headings in Georgia, labels and numbers in Arial ---- */
 .board { --b-bg: var(--desk-bg); --b-bg-2: var(--desk-bg-2); --b-panel: var(--desk-panel); --b-panel-2: var(--desk-panel-2); --b-line: var(--desk-line); --b-row: var(--desk-row); --b-ink: var(--desk-ink); --b-dim: var(--desk-dim); --b-head: var(--desk-head); --b-head-ink: var(--desk-head-ink); --b-head-dim: var(--desk-head-dim); --b-green: var(--desk-green); --b-paid: var(--desk-green); --b-lead: var(--desk-lead); --b-promo: var(--desk-promo); --b-promo-bg: var(--desk-promo-bg);
@@ -1121,17 +1131,25 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     return s < 45 ? 'Just now' : s < 90 ? '1 min ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' hr ago';
   }
   // The night's timed rules, in Pacific time on the night the board shows, each with a 5-minute countdown (gold dot)
-  // before its red-dot notice: from 9:00 PM every table is open for any game; from 9:35 PM a match that starts at 0-0
-  // is best of 3. Both stay up, side by side in one pill, for the rest of the night. The pill takes the stage pill's
-  // place in the header. The board's own clock decides (checked on every tick, and every second during a countdown),
-  // so a projector following the main desk shows it too, and a past night opened later never does.
-  var OPEN_NOW = { id: 'open', kind: 'now', head: 'All tables open', sub: 'Play on any table' };
-  var RULES = [
-    { at: [20, 55], parts: [{ id: 'open', kind: 'soon', head: 'All tables open in {left}', sub: 'From 9:00 PM, play on any table' }] },
-    { at: [21, 0], parts: [OPEN_NOW] },
-    { at: [21, 30], parts: [OPEN_NOW, { id: 'bo3', kind: 'soon', head: 'Best of 3 in {left}', sub: 'Matches starting 0–0 from 9:35' }] },
-    { at: [21, 35], parts: [OPEN_NOW, { id: 'bo3', kind: 'now', head: 'Best of 3', sub: 'Matches starting 0–0 after 9:35' }] }
-  ];
+  // before its red-dot notice: every table is open for any game from 9:00 PM, and a match that starts at 0-0 is best of 3
+  // from 9:25 PM; on a Saturday (play 3 to 6 PM) the same at 5:00 and 5:25 PM. Both stay up, side by side in one pill,
+  // for the rest of the night. Each notice flashes for its first 2 minutes in force, then holds steady. The pill takes
+  // the stage pill's place in the header. The board's own clock decides (checked on every tick, and every second during
+  // a countdown or a flash), so a projector following the main desk shows it too, and a past night opened later never does.
+  var RULE_FLASH_SECS = 120;
+  function ruleSteps(date) {
+    var saturday = new Date(date + 'T12:00:00Z').getUTCDay() === 6;
+    var open = (saturday ? 17 : 21) * 60;
+    var bo3 = open + 25;
+    function label(mins, pm) { return (Math.floor(mins / 60) % 12 || 12) + ':' + String(mins % 60).padStart(2, '0') + (pm ? ' PM' : ''); }
+    var openNow = { id: 'open', kind: 'now', since: open * 60, head: 'All tables open', sub: 'Play on any table' };
+    return [
+      { at: open - 5, parts: [{ id: 'open', kind: 'soon', head: 'All tables open in {left}', sub: 'From ' + label(open, true) + ', play on any table' }] },
+      { at: open, parts: [openNow] },
+      { at: bo3 - 5, parts: [openNow, { id: 'bo3', kind: 'soon', head: 'Best of 3 in {left}', sub: 'Matches starting 0–0 from ' + label(bo3) }] },
+      { at: bo3, parts: [openNow, { id: 'bo3', kind: 'now', since: bo3 * 60, head: 'Best of 3', sub: 'Matches starting 0–0 after ' + label(bo3) }] }
+    ];
+  }
   var ruleFast = null;
   var ruleShown = {};
   function pacificNow() {
@@ -1142,15 +1160,16 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     } catch (error) { return null; }
     return { date: p.year + '-' + p.month + '-' + p.day, secs: (Number(p.hour) % 24) * 3600 + Number(p.minute) * 60 + Number(p.second) };
   }
-  // The rules in force now (with seconds left to the next step), or null.
+  // The rules in force now (with seconds left to the next step, and the time now in seconds), or null.
   function ruleNow() {
     var now = model && model.date ? pacificNow() : null;
     if (!now || now.date !== model.date) return null;
+    var steps = ruleSteps(model.date);
     var found = null;
-    RULES.forEach(function (r, i) {
-      var from = r.at[0] * 3600 + r.at[1] * 60;
-      var next = RULES[i + 1] ? RULES[i + 1].at[0] * 3600 + RULES[i + 1].at[1] * 60 : 24 * 3600;
-      if (now.secs >= from && now.secs < next) found = { step: r, index: i, left: next - now.secs };
+    steps.forEach(function (r, i) {
+      var from = r.at * 60;
+      var next = steps[i + 1] ? steps[i + 1].at * 60 : 24 * 3600;
+      if (now.secs >= from && now.secs < next) found = { step: r, index: i, left: next - now.secs, secs: now.secs };
     });
     return found;
   }
@@ -1158,6 +1177,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     var on = ruleNow();
     board.classList.toggle('rule-on', !!on);
     var el = parts.top.querySelector('.b-rule');
+    var flashing = false;
     if (!on) { ruleShown = {}; if (el) el.remove(); }
     else {
       var stage = parts.top.querySelector('.b-stage');
@@ -1181,12 +1201,22 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
           if (strong.innerHTML !== head) strong.innerHTML = head;
           // Grow in when a rule arrives or changes, not when a sign-in or score redraws the header.
           if (ruleShown[r.id] !== r.kind) { ruleShown[r.id] = r.kind; part.classList.add('arrive'); }
+          // A rule's first 2 minutes in force: it flashes, in step with the wall clock so a redraw does not jump it.
+          var flash = r.kind === 'now' && on.secs - r.since < RULE_FLASH_SECS;
+          if (flash !== part.classList.contains('flash')) part.style.setProperty('--flash-delay', flash ? -(Date.now() % 1000) / 1000 + 's' : '0s');
+          part.classList.toggle('flash', flash);
+          flashing = flashing || flash;
         });
         Object.keys(ruleShown).forEach(function (id) { if (!on.step.parts.some(function (r) { return r.id === id; })) delete ruleShown[id]; });
       }
     }
-    // A countdown ticks every second; otherwise the board's 5-second tick is enough.
-    var counting = !!on && on.step.parts.some(function (r) { return r.kind === 'soon'; });
+    el = parts.top.querySelector('.b-rule');
+    if (el && flashing !== el.classList.contains('flashing')) {
+      el.style.setProperty('--flash-delay', flashing ? -(Date.now() % 1000) / 1000 + 's' : '0s');
+      el.classList.toggle('flashing', flashing);
+    }
+    // A countdown or a flash ticks every second; otherwise the board's 5-second tick is enough.
+    var counting = !!on && (flashing || on.step.parts.some(function (r) { return r.kind === 'soon'; }));
     if (counting && !ruleFast) { ruleFast = setInterval(rules, 1000); beats.push(ruleFast); }
     else if (!counting && ruleFast) { clearInterval(ruleFast); beats = beats.filter(function (id) { return id !== ruleFast; }); ruleFast = null; }
   }
