@@ -1078,8 +1078,8 @@ const cases = {
   },
 
   // The night's timed rules in the header, in Pacific time: a 5-minute countdown to 9:00 PM (all tables open), its
-  // red-dot notice, a countdown to 9:35 PM (best of 3) beside it, then both in force for the rest of the night. A past
-  // night opened on the desk shows none of it.
+  // red-dot notice, a countdown to 9:25 PM (best of 3) beside it, then both in force for the rest of the night. Each
+  // notice flashes for its first 2 minutes, then holds steady. A past night opened on the desk shows none of it.
   async nightRules() {
     const world = sim.createWorld({ seed: 53 });
     const tab = await deskWith(world, 12);
@@ -1117,6 +1117,7 @@ const cases = {
     assert.equal(sub('open'), 'Play on any table');
     assert.ok(part('open').querySelector('.dot'), 'with its dot');
     assert.ok(part('open').classList.contains('arrive'), 'it grows in when the rule changes');
+    assert.ok(part('open').classList.contains('flash') && pill().classList.contains('flashing'), 'it flashes as the countdown ends');
     // A sign-in redraws the header: the notice stays, without growing in again.
     tab.addPlayer(world.players[12].player_id);
     await run(world, 1000);
@@ -1124,20 +1125,29 @@ const cases = {
     assert.ok(on() && pill(), 'still up after a sign-in redraws the header');
     assert.equal(head('open'), 'All tables open');
     assert.ok(!part('open').classList.contains('arrive'), 'a redraw does not replay the entrance');
-    // 9:30: the countdown to best of 3, beside all tables open (which does not grow in again).
-    await run(world, at('21:31:00') + 300);
+    assert.ok(part('open').classList.contains('flash'), 'and keeps flashing through a redraw');
+    await run(world, at('21:01:59') + 300);
+    assert.ok(part('open').classList.contains('flash'), 'still flashing at 1:59');
+    await run(world, 1000);
+    assert.ok(!part('open').classList.contains('flash') && !pill().classList.contains('flashing'), 'steady after 2 minutes');
+    // 9:20: the countdown to best of 3, beside all tables open (which does not grow in or flash again).
+    await run(world, at('21:21:00') + 300);
     assert.equal(pill().getAttribute('data-kind'), 'now', 'red ring: a rule is in force');
     assert.equal(kinds(), 'open:now bo3:soon');
     assert.equal(head('open'), 'All tables open');
     assert.equal(head('bo3'), 'Best of 3 in 4:00');
-    assert.equal(sub('bo3'), 'Matches starting 0–0 from 9:35');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 from 9:25');
     assert.ok(part('bo3').classList.contains('arrive') && !part('open').classList.contains('arrive'));
-    // 9:35: both in force, for the rest of the night.
-    await run(world, at('21:35:00') + 300);
+    assert.ok(!part('open').classList.contains('flash') && !part('bo3').classList.contains('flash'), 'a countdown does not flash');
+    // 9:25: both in force, for the rest of the night; best of 3 flashes for 2 minutes, all tables open stays steady.
+    await run(world, at('21:25:00') + 300);
     assert.equal(kinds(), 'open:now bo3:now');
     assert.equal(head('open'), 'All tables open');
     assert.equal(head('bo3'), 'Best of 3');
-    assert.equal(sub('bo3'), 'Matches starting 0–0 after 9:35');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 after 9:25');
+    assert.ok(part('bo3').classList.contains('flash') && !part('open').classList.contains('flash'));
+    await run(world, at('21:27:00') + 300);
+    assert.ok(!part('bo3').classList.contains('flash') && !pill().classList.contains('flashing'), 'steady after 2 minutes');
     await run(world, at('23:51:00'));
     assert.equal(kinds(), 'open:now bo3:now', 'for the rest of the night');
     // A past night opened on the desk is not tonight: no notice.
@@ -1145,6 +1155,46 @@ const cases = {
     await run(world, 20000);
     assert.match(board.$('.b-title span').textContent, /Oct 12/);
     assert.ok(!on() && !pill(), 'a past night never shows it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // A Saturday (play 3 to 6 PM): the same rules at 5:00 and 5:25 PM, with countdowns from 4:55 and 5:20.
+  async nightRulesSaturday() {
+    const world = sim.createWorld({ seed: 54, date: '2026-10-17', start: '14:45' });
+    const tab = await deskWith(world, 12);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    const at = time => Date.parse(world.date + 'T' + time + '-07:00') - world.clock.now();
+    const pill = () => board.$('.b-top .b-rule');
+    const part = id => pill().querySelector('[data-rule="' + id + '"]');
+    const head = id => part(id).querySelector('strong').textContent;
+    const sub = id => part(id).querySelector('small').textContent;
+    const kinds = () => [...pill().querySelectorAll('[data-rule]')].map(r => r.getAttribute('data-rule') + ':' + r.getAttribute('data-kind')).join(' ');
+    await run(world, at('16:54:50'));
+    assert.equal(pill(), null, 'nothing before 4:55 PM');
+    await run(world, at('16:56:00') + 300);
+    assert.equal(kinds(), 'open:soon');
+    assert.equal(head('open'), 'All tables open in 4:00');
+    assert.equal(sub('open'), 'From 5:00 PM, play on any table');
+    await run(world, at('17:00:00') + 300);
+    assert.equal(kinds(), 'open:now');
+    assert.ok(part('open').classList.contains('flash'), 'it flashes at 5:00');
+    await run(world, at('17:02:00') + 300);
+    assert.ok(!part('open').classList.contains('flash'), 'steady from 5:02');
+    await run(world, at('17:21:00') + 300);
+    assert.equal(kinds(), 'open:now bo3:soon');
+    assert.equal(head('bo3'), 'Best of 3 in 4:00');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 from 5:25');
+    await run(world, at('17:25:00') + 300);
+    assert.equal(kinds(), 'open:now bo3:now');
+    assert.equal(sub('bo3'), 'Matches starting 0–0 after 5:25');
+    assert.ok(part('bo3').classList.contains('flash'), 'best of 3 flashes at 5:25');
+    await run(world, at('17:27:00') + 300);
+    assert.ok(!part('bo3').classList.contains('flash'), 'steady from 5:27');
+    await run(world, at('21:30:00'));
+    assert.equal(kinds(), 'open:now bo3:now', 'a Saturday never waits for the weeknight times');
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 

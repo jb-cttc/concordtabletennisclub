@@ -615,7 +615,8 @@ function tabHelpers(tab) {
 // A world: one Google, any number of devices, a synthetic directory, and the club site's public JSON.
 function createWorld(options) {
   options = options || {};
-  const startAt = Date.parse((options.date || '2026-10-14') + 'T18:45:00-07:00');
+  // options.start ('HH:MM', Pacific daylight time) starts the clock earlier or later than 6:45 PM, e.g. a Saturday afternoon.
+  const startAt = Date.parse((options.date || '2026-10-14') + 'T' + (options.start || '18:45') + ':00-07:00');
   const clock = createClock(startAt);
   const rand = random(options.seed || 1);
   const world = { clock, random: rand, date: options.date || '2026-10-14', traffic: [], devices: [] };
