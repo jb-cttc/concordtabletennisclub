@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "839427fbf792f90be01aa4320ad4f79b67a5f5c9",
+  "commit": "c01ab31b5b50f1387f097df69eccff19feb0f46a",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -152,6 +152,13 @@
     "Results not on the site; next week's promotions missing"
    ],
    [
+    "Desk (Correct a result)",
+    "GitHub workflow → Club site",
+    "The corrected night and ratings, accepted only through its ResultCorrections record (no second email)",
+    "At once after Confirm",
+    "The site keeps the old score until the next scheduled run; a changed night with no record stops publication"
+   ],
+   [
     "Clover, Zeffy",
     "Desk",
     "Card payments and monthly passes",
@@ -294,7 +301,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:461"
+       "evidence": "docs/round-robin-operations.md:470"
       }
      ],
      "screen": {
@@ -571,7 +578,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:521"
+       "evidence": "docs/round-robin-operations.md:530"
       }
      ],
      "screen": {
@@ -1187,7 +1194,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:494"
+       "evidence": "docs/round-robin-operations.md:503"
       }
      ],
      "screen": {
@@ -1213,7 +1220,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4615,
+        "line": 4620,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -1249,7 +1256,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:566",
+      "docs/round-robin-operations.md:575",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1263,7 +1270,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:24",
-      "apps-script/Index.html:4615"
+      "apps-script/Index.html:4620"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -1655,7 +1662,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4433"
+       "evidence": "apps-script/Index.html:4438"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -1669,7 +1676,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4466"
+       "evidence": "apps-script/Index.html:4471"
       }
      ],
      "screen": {
@@ -1695,7 +1702,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4413,
+        "line": 4418,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -1933,7 +1940,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4466"
+      "apps-script/Index.html:4471"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -1963,7 +1970,7 @@
        "happens": "After about 10 seconds the /desk page covers the frame with a sign-in card whose button opens the desk directly.",
        "handling": "Click the button, sign in with the club account, then reopen /desk.",
        "status": "handled",
-       "evidence": "README.md:373"
+       "evidence": "README.md:376"
       },
       {
        "when": "Someone opened the /dev link by mistake",
@@ -2003,7 +2010,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2499,
+        "line": 2504,
         "symbol": "DESK_BUILD",
         "note": "The page keeps its own fingerprint for Refresh projector."
        }
@@ -2162,7 +2169,7 @@
        "happens": "Winners are matched by exact display name, so a renamed winner is not promoted.",
        "handling": "Move them up by hand. A desk control to link old and new names would fix it for good.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:1525"
+       "evidence": "apps-script/Index.html:1527"
       }
      ],
      "screen": {
@@ -2178,7 +2185,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1532,
+        "line": 1534,
         "symbol": "load",
         "note": "Starts fetchHistory in parallel, calls getAppState, then setGroups."
        },
@@ -2190,13 +2197,13 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1479,
+        "line": 1481,
         "symbol": "syncRatings",
         "note": "Calls syncRatingsFromPublicSite once per page; failures are silent."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1500,
+        "line": 1502,
         "symbol": "fetchHistory",
         "note": "sessions.json then session-details-YYYY.json from the site."
        },
@@ -2208,7 +2215,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1511,
+        "line": 1513,
         "symbol": "loadHistory",
         "note": "Group winners by name: byName[name] (line 1515)."
        }
@@ -2368,7 +2375,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2514,
+        "line": 2519,
         "symbol": "startFollow",
         "note": "Follow mode on the projector's desk."
        }
@@ -2427,7 +2434,7 @@
      "title": "Promotions match last week's winners by display name",
      "detail": "If last week's Group 3 winner \"Dev M.\" is renamed \"Dev Malhotra\" in the directory, the promotion silently does not happen.",
      "evidence": [
-      "apps-script/Index.html:1525"
+      "apps-script/Index.html:1527"
      ],
      "confirmed": "read code only",
      "suggest": "Publish player ids with session details and match by id, falling back to name and aliases."
@@ -2780,7 +2787,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4046,
+        "line": 4051,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
@@ -2966,14 +2973,14 @@
        "happens": "**Pick up to 4 notices: N are ticked.** Nothing is sent.",
        "handling": "Untick some.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2853"
+       "evidence": "apps-script/Index.html:2858"
       },
       {
        "when": "The website cannot be reached",
        "happens": "No suggestions and no calendar; typed notices still send.",
        "handling": "Type the notice.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2754"
+       "evidence": "apps-script/Index.html:2759"
       },
       {
        "when": "The sheets print",
@@ -2995,25 +3002,25 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2754,
+        "line": 2759,
         "symbol": "suggestNotices",
         "note": "One suggestion per week and kind of night, in the next 21 days, worded from tonight."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2853,
+        "line": 2858,
         "symbol": "sendNotices",
         "note": "Checks the count, then setFollowNotices."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2877,
+        "line": 2882,
         "symbol": "noticesFor",
         "note": "What this desk's board shows: what it sent, or what the main desk sent when following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2888,
+        "line": 2893,
         "symbol": "followNotices",
         "note": "A following desk takes the main desk's notices from the stamps."
        },
@@ -3104,7 +3111,7 @@
        "happens": "The print waits for a save; offline, the device copy is used.",
        "handling": "Reconnect and print again if the sheets must carry records.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:1989"
+       "evidence": "apps-script/Index.html:1991"
       },
       {
        "when": "The print dialog is cancelled",
@@ -3816,7 +3823,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2536,
+        "line": 2541,
         "symbol": "followCheck",
         "note": "Reads getDeskStamps, then only the changed areas."
        },
@@ -3882,7 +3889,7 @@
        "happens": "Older pages keep running until reloaded and may not carry the new field when they save.",
        "handling": "Reload every device right after a release.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:2499"
+       "evidence": "apps-script/Index.html:2504"
       }
      ],
      "screen": {
@@ -3903,7 +3910,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2499,
+        "line": 2504,
         "symbol": "DESK_BUILD",
         "note": "Compared with refresh.build."
        },
@@ -4069,7 +4076,7 @@
        "happens": "Tap the right numbers on both lines; the last value wins.",
        "handling": "Watch the standings change as you enter.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2137"
+       "evidence": "apps-script/Index.html:2142"
       },
       {
        "when": "A player did not play a match",
@@ -4096,7 +4103,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2137,
+        "line": 2142,
         "symbol": "(click handler)",
         "note": "Reads state.matches[Number(dataset.score)]."
        },
@@ -4158,14 +4165,14 @@
        "happens": "**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**",
        "handling": "Reconnect, wait for \"Changes saved to Google Sheets\", then finalize.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:3540"
+       "evidence": "apps-script/Index.html:3545"
       },
       {
        "when": "Finalize stopped partway (Google timed out)",
        "happens": "On the next load: **An earlier finalize or reopen of this session did not finish. Check the scores, then click Finalize RR Results: it repairs the earlier attempt, so no rating change counts twice.**",
        "handling": "Do as it says.",
        "status": "handled",
-       "evidence": "apps-script/SessionService.js:447"
+       "evidence": "apps-script/SessionService.js:453"
       },
       {
        "when": "An earlier night is finalized after a later one",
@@ -4199,13 +4206,13 @@
        },
        {
         "file": "apps-script/SessionService.js",
-        "line": 738,
+        "line": 754,
         "symbol": "validateCompleteRoundRobin_",
         "note": "Every pair played or forfeited."
        },
        {
         "file": "apps-script/SessionService.js",
-        "line": 447,
+        "line": 453,
         "symbol": "finalizeLeftovers_",
         "note": "Repairs an interrupted finalize."
        }
@@ -4249,15 +4256,15 @@
      "summary": "The desk shows a countdown; after about 2 minutes (or at once with **Publish now**) Google starts the GitHub workflow, which reads the finalized night from the Sheet, commits the site's data files (\"Update session data\"), and the results and new ratings appear on the site. The results email follows.",
      "subtext": "The 2-minute hold is the window to catch a mistake and reopen before the world sees it.",
      "caveats": [
-      "Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good."
+      "Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good: a wrong score is then fixed with **Correct a result**."
      ],
      "exceptions": [
       {
        "when": "Someone clicks the lock while publishing is running",
        "happens": "Refused: **This night is being published to the club site right now, so it can no longer be reopened here...** (Before Nov 11, 2026 it was allowed, and every later publication then failed.)",
-       "handling": "Wait for the site to list the night; corrections after publication need a separate fix. If the run failed and the site never lists it, the lock works again 30 minutes after publishing started.",
+       "handling": "Wait for the site to list the night, then fix a score with **Correct a result** (step finish-5-correct). If the run failed and the site never lists it, the lock works again 30 minutes after publishing started.",
        "status": "handled",
-       "evidence": "apps-script/SessionService.js:632"
+       "evidence": "apps-script/SessionService.js:638"
       },
       {
        "when": "The GitHub token is missing or expired",
@@ -4296,13 +4303,13 @@
        },
        {
         "file": "apps-script/SessionService.js",
-        "line": 620,
+        "line": 626,
         "symbol": "sessionOnSite_",
         "note": "Reopen guard: is it on the site yet?"
        },
        {
         "file": "apps-script/SessionService.js",
-        "line": 632,
+        "line": 638,
         "symbol": "reopenBlockedByPublish_",
         "note": "Reopen guard: is it being published (dispatched in the last 30 minutes, or past the site step)?"
        }
@@ -4318,7 +4325,8 @@
       ],
       "invariants": [
        "A night cannot be reopened from the moment publishing starts.",
-       "What the site shows equals the finalized rows."
+       "What the site shows equals the finalized rows.",
+       "A night the site already shows changes only through a recorded correction (ResultCorrections), and only while no later night is on the site."
       ],
       "limits": [
        "Publish check every 3 minutes; GitHub Actions run time."
@@ -4328,6 +4336,11 @@
         "file": "apps-script/check-publish-timer.cjs",
         "case": "",
         "covers": "The hold, Publish now, the timer."
+       },
+       {
+        "file": "scripts/check-finalized-publication.js",
+        "case": "",
+        "covers": "A changed published night is refused unless ResultCorrections leads to it and no later night is published."
        },
        {
         "file": "apps-script/check-reopen-session.cjs",
@@ -4390,6 +4403,145 @@
       ],
       "simulate": "docs/storyboard/repro/finalized-standings.cjs."
      }
+    },
+    {
+     "id": "finish-5-correct",
+     "title": "Correct a result after finalizing",
+     "who": "Owner",
+     "when": "Until the next night is finalized",
+     "summary": "A score was entered wrong, and the night is finalized or already on the club site. Beside the lock, **Correct a result** opens a window: choose the match, set the games each player won, and **Review** shows the score, the winner and both ratings before and after. **Confirm correction** rescores the match, rewrites the night's rating ledger from the same starting ratings, moves the two ratings, and republishes: **Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.** The results email is not sent again.",
+     "subtext": "Only the latest finalized night can be corrected, so no later night ever started from the wrong ratings.",
+     "caveats": [
+      "If the next night is finalized but not on the site yet, reopen it with its lock, correct the earlier result, then finalize the next night again. Once the next night is on the site, the earlier night is settled.",
+      "Tonight's open night uses the corrected ratings from its next save; the desk saves before finalizing."
+     ],
+     "exceptions": [
+      {
+       "when": "The next night is already finalized",
+       "happens": "Refused, naming it: **The 2026-12-02 session is already finalized, and its ratings started from this night's results...** Nothing changes.",
+       "handling": "Reopen that night with its lock if the site does not list it yet, correct, then finalize it again.",
+       "status": "handled",
+       "evidence": "apps-script/ResultCorrections.js:110"
+      },
+      {
+       "when": "The match was a forfeit, or the night is an Equalizer",
+       "happens": "Refused: a forfeit is listed but cannot be chosen; an Equalizer has no button.",
+       "handling": "Not handled yet: a later desk control.",
+       "status": "gap",
+       "evidence": "apps-script/ResultCorrections.js:110"
+      },
+      {
+       "when": "Something changed between Review and Confirm",
+       "happens": "**Something changed since this correction was reviewed. Review it again before confirming.** Nothing changes.",
+       "handling": "Review again.",
+       "status": "handled",
+       "evidence": "apps-script/ResultCorrections.js:37"
+      },
+      {
+       "when": "Google stops partway through",
+       "happens": "**Google Sheets stopped partway through the correction (...). Nothing was changed. Try again.** Every write is put back, the record included.",
+       "handling": "Try again.",
+       "status": "handled",
+       "evidence": "apps-script/ResultCorrections.js:267"
+      }
+     ],
+     "screen": {
+      "kind": "desk",
+      "highlight": [
+       "finalize-button"
+      ],
+      "status": "Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.",
+      "note": "Correct a result sits beside the lock on a finalized round robin."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/ResultCorrections.js",
+        "line": 24,
+        "symbol": "previewResultCorrection",
+        "note": "Review: the plan, nothing written."
+       },
+       {
+        "file": "apps-script/ResultCorrections.js",
+        "line": 37,
+        "symbol": "correctResultLocked_",
+        "note": "Under the desk lock: same plan as reviewed, then ledger, match, ratings, record, revision."
+       },
+       {
+        "file": "apps-script/ResultCorrections.js",
+        "line": 110,
+        "symbol": "resultCorrectionPlan_",
+        "note": "Latest finalized night only; ratings unchanged since finalize; ledger agrees with the starting ratings."
+       },
+       {
+        "file": "apps-script/ResultCorrections.js",
+        "line": 294,
+        "symbol": "publishCorrection_",
+        "note": "Rides the night's own hold if still waiting, otherwise starts the workflow; no email."
+       },
+       {
+        "file": "apps-script/CorrectResultWindow.html",
+        "line": 164,
+        "symbol": "confirmCorrection",
+        "note": "Sends exactly the change and ratings the confirm step showed."
+       },
+       {
+        "file": "scripts/publish-finalized-sessions.js",
+        "line": 134,
+        "symbol": "correctedAtDesk",
+        "note": "The publisher accepts the changed night only through ResultCorrections."
+       }
+      ],
+      "state": [
+       "Sessions.revision"
+      ],
+      "writes": [
+       "Matches row (games, won_by)",
+       "RatingLedger rows of the night",
+       "Players.current_rating (the two players)",
+       "ResultCorrections row",
+       "Sessions row (revision)",
+       "GitHub: workflow dispatch"
+      ],
+      "reads": [
+       "Sessions",
+       "SessionPlayers",
+       "Matches",
+       "RatingLedger",
+       "Players",
+       "CTTC_PENDING_PUBLISH"
+      ],
+      "invariants": [
+       "Only the most recent finalized night can be corrected.",
+       "A correction starts from the night's own starting ratings and moves only the two players in the match.",
+       "Confirm changes exactly what Review showed, or nothing.",
+       "The ResultCorrections record is written before the new revision, so the publisher never sees an unexplained change."
+      ],
+      "limits": [
+       "Script lock 30 s; one GitHub call per correction."
+      ],
+      "tests": [
+       {
+        "file": "apps-script/check-result-correction.cjs",
+        "case": "",
+        "covers": "Review, Confirm, every refusal, rollback at each step, a lost reply, the hold and a refused GitHub call."
+       },
+       {
+        "file": "apps-script/check-correct-result.cjs",
+        "case": "",
+        "covers": "The real window on the desk simulator: what the confirm step shows is what Google holds."
+       },
+       {
+        "file": "scripts/check-finalized-publication.js",
+        "case": "",
+        "covers": "Republishing a corrected night, and refusing one without a record or after a later night."
+       }
+      ],
+      "untested": [
+       "The real GitHub run republishing a corrected night end to end (the publisher is tested on its own)."
+      ],
+      "simulate": "desk-sim: finalize a 3-player night, click #correct-result, swap a score, Review, Confirm (apps-script/check-correct-result.cjs)."
+     }
     }
    ],
    "findings": [
@@ -4439,7 +4591,7 @@
        "happens": "**The desk is still finishing another change (from this or another device). Wait a few seconds, then try again.**",
        "handling": "It retries by itself.",
        "status": "handled",
-       "evidence": "apps-script/SessionService.js:580"
+       "evidence": "apps-script/SessionService.js:586"
       }
      ],
      "screen": {
@@ -4467,7 +4619,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1645,
+        "line": 1647,
         "symbol": "save",
         "note": "saveSessionDraft with the revision."
        },
@@ -4479,7 +4631,7 @@
        },
        {
         "file": "apps-script/SessionService.js",
-        "line": 583,
+        "line": 589,
         "symbol": "withDeskLock_",
         "note": "Script lock, 30 s wait."
        }
@@ -4528,7 +4680,7 @@
        "happens": "**Checking Google Sheets before saving again...** then it either confirms or merges.",
        "handling": "Keep going.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1755"
+       "evidence": "apps-script/Index.html:1757"
       }
      ],
      "screen": {
@@ -4543,19 +4695,19 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1733,
+        "line": 1735,
         "symbol": "withSaveTimeout",
         "note": "Slow-reply message."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1755,
+        "line": 1757,
         "symbol": "reconcile",
         "note": "Asks Google what it holds before sending again."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1748,
+        "line": 1750,
         "symbol": "contentKey",
         "note": "Compares groups and matches ignoring order."
        },
@@ -4632,7 +4784,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2450,
+        "line": 2455,
         "symbol": "quietForRefresh",
         "note": "The once-a-minute refresh."
        },
@@ -4680,7 +4832,7 @@
      "evidence": [
       "apps-script/SessionService.js:235",
       "apps-script/SessionService.js:188",
-      "apps-script/Index.html:1748"
+      "apps-script/Index.html:1750"
      ],
      "confirmed": "read code only",
      "suggest": "Accept, or save the match order with the matches once printed."
@@ -4817,7 +4969,7 @@
        },
        {
         "file": "scripts/desk-release.js",
-        "line": 1,
+        "line": 67,
         "symbol": "",
         "note": "Refuses all but merged main matching /dev; versions, redeploys the deployment desk.html frames, and asks Google which version it is on."
        }

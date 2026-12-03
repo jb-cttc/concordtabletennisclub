@@ -23,7 +23,10 @@ const ADDED_COLUMNS = { Matches: ['forfeited_by', 'won_by'] };
 const OPTIONAL_HEADERS = {
   NameChanges: ['player_id', 'old_name', 'new_name', 'changed_at'],
   Brackets: ['session_id', 'rule_version', 'format', 'play', 'best_of', 'odd_player', 'sit_out_id', 'draw_json', 'drawn_at', 'updated_at'],
-  BracketMatches: ['match_id', 'session_id', 'stage', 'side_one_id', 'side_two_id', 'head_start_side_id', 'head_start_points', 'best_of', 'side_one_games', 'side_two_games', 'won_by', 'forfeited_by', 'table_number', 'called_at', 'finished_at', 'updated_at']
+  BracketMatches: ['match_id', 'session_id', 'stage', 'side_one_id', 'side_two_id', 'head_start_side_id', 'head_start_points', 'best_of', 'side_one_games', 'side_two_games', 'won_by', 'forfeited_by', 'table_number', 'called_at', 'finished_at', 'updated_at'],
+  // A result corrected at the desk after finalizing (apps-script/ResultCorrections.js). Only the session and revision
+  // columns are read here; nothing from this tab is published.
+  ResultCorrections: ['correction_id', 'session_id', 'match_id', 'revision_before', 'revision_after', 'score_before', 'score_after', 'ratings_json', 'corrected_by', 'corrected_at']
 };
 const isEqualizer = function (session) { return /-equalizer$/.test(String(session.session_id || session.sessionId || '')); };
 
@@ -124,6 +127,32 @@ function fixEqualizerNames(block, fix) {
   };
 }
 
+// A published round robin may change only through results corrected at the desk: ResultCorrections must lead, one
+// correction after another, from the revision the site shows to the revision the Sheet holds now; the night must still
+// be the newest the site shows (no later night's ratings started from it); and the same players must be in the same
+// groups (a correction changes scores and ratings, never who played).
+function correctedAtDesk(published, replacement, corrections, publishedLater) {
+  if (isEqualizer(published) || published.date !== replacement.date || published.finalizedAt !== replacement.finalizedAt) return false;
+  if (publishedLater.some(function (other) {
+    return other.sessionId !== published.sessionId && (other.date > published.date || (other.date === published.date && isEqualizer(other)));
+  })) return false;
+  const own = corrections.filter(function (row) { return String(row.session_id) === published.sessionId; });
+  let revision = Number(published.revision);
+  const target = Number(replacement.revision);
+  for (let steps = 0; revision !== target && steps <= own.length; steps += 1) {
+    const next = own.find(function (row) { return Number(row.revision_before) === revision; });
+    if (!next) return false;
+    revision = Number(next.revision_after);
+  }
+  if (revision !== target || target === Number(published.revision)) return false;
+  const lineup = function (session) {
+    return JSON.stringify(session.groups.map(function (group) {
+      return [group.name, group.players.map(function (player) { return player.name; }).sort()];
+    }));
+  };
+  return lineup(published) === lineup(replacement);
+}
+
 function buildPublication(existing, tables, startDate) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) throw new Error('Set a valid CTTC_LIVE_START_DATE before publishing');
   // A name corrected at the desk is corrected in every session the site already shows, so a player's history stays
@@ -175,6 +204,7 @@ function buildPublication(existing, tables, startDate) {
   const publishedById = new Map(live.map(function (session) { return [session.sessionId, session]; }));
   later.forEach(function (session) {
     const replacement = publishedById.get(session.sessionId);
+    if (replacement && correctedAtDesk(session, replacement, tables.ResultCorrections || [], later)) return;
     if (!replacement || JSON.stringify(session) !== JSON.stringify(replacement)) {
       if (isEqualizer(session) && skipped.some(function (entry) { return entry.sessionId === session.sessionId; })) return;
       throw new Error('Previously published session missing or changed: ' + session.date);
@@ -245,4 +275,4 @@ if (require.main === module) {
   main().catch(function (error) { console.error(error.stack || error.message); process.exitCode = 1; });
 }
 
-module.exports = { HEADERS, parseTable, readDatabase, loadPublished, buildPublication, publish };
+module.exports = { HEADERS, OPTIONAL_HEADERS, parseTable, readDatabase, loadPublished, buildPublication, publish };

@@ -406,19 +406,7 @@ function finalizeLocked_(sessionId, expectedRevision) {
     starts[playerId] = startingRating;
     adjustments[playerId] = 0;
   });
-
-  matches.forEach(function (match) {
-    var first = String(match.player_one_id);
-    var second = String(match.player_two_id);
-    var by = String(match.forfeited_by || '');
-    if (by === 'both') return;
-    var firstWon = match.player_one_games === '' ? by === second : Number(match.player_one_games) > Number(match.player_two_games);
-    var winner = firstWon ? first : second;
-    var loser = firstWon ? second : first;
-    var points = ratingAdjustment_(starts[winner], starts[loser], asBoolean_(match.forfeit));
-    adjustments[winner] += points;
-    adjustments[loser] -= points;
-  });
+  addMatchAdjustments_(matches, starts, adjustments);
 
   var now = new Date();
   var ledger = Object.keys(adjustments).map(function (playerId) {
@@ -437,6 +425,24 @@ function finalizeLocked_(sessionId, expectedRevision) {
   });
   commitFinalize_(session, sessionId, sessionDate, ledger, finalizeRatingWrites_(ledger, restored, adjustments, players), startFixes, leftovers, now);
   return getSession(sessionId);
+}
+
+// Adds each match's rating points to adjustments ({ playerId: points }), from the session's starting ratings (starts).
+// Shared by finalizing and by correcting a result afterwards (ResultCorrections.js), so both count the same way.
+function addMatchAdjustments_(matches, starts, adjustments) {
+  matches.forEach(function (match) {
+    var first = String(match.player_one_id);
+    var second = String(match.player_two_id);
+    var by = String(match.forfeited_by || '');
+    if (by === 'both') return;
+    var firstWon = match.player_one_games === '' ? by === second : Number(match.player_one_games) > Number(match.player_two_games);
+    var winner = firstWon ? first : second;
+    var loser = firstWon ? second : first;
+    var points = ratingAdjustment_(starts[winner], starts[loser], asBoolean_(match.forfeit));
+    adjustments[winner] += points;
+    adjustments[loser] -= points;
+  });
+  return adjustments;
 }
 
 // Ledger rows from an earlier finalize of this session that did not finish. Each player is either still at
@@ -633,10 +639,10 @@ function reopenBlockedByPublish_(sessionId) {
   var pending = pendingPublish_();
   if (!pending || pending.sessionId !== String(sessionId)) return '';
   if (/^email_/.test(String(pending.state)) || pending.state === 'emailed') {
-    return 'The club site already lists this session, so it can no longer be reopened here. Corrections after publication need a separate fix.';
+    return 'The club site already lists this session, so it can no longer be reopened here. To fix a score, use Correct a result.';
   }
   if (pending.state !== 'dispatched' || Date.now() - (Number(pending.dispatchedAt) || 0) >= REOPEN_PUBLISH_WAIT_MS_) return '';
-  return 'This night is being published to the club site right now, so it can no longer be reopened here: the site would keep the version it is publishing, and later nights would stop publishing. Wait for the site to list it; corrections after publication need a separate fix. (If the site has not listed it 30 minutes after publishing started, the lock reopens it again.)';
+  return 'This night is being published to the club site right now, so it can no longer be reopened here: the site would keep the version it is publishing, and later nights would stop publishing. Wait for the site to list it; to fix a score after that, use Correct a result. (If the site has not listed it 30 minutes after publishing started, the lock reopens it again.)';
 }
 
 // Reopens the most recent finalized session: restores each player's rating from the ledger, makes the session
@@ -661,20 +667,14 @@ function reopenLocked_(sessionId, expectedRevision) {
   }
   if (Number(session.revision) !== Number(expectedRevision)) throw new Error(CHANGED_ELSEWHERE_MESSAGE);
   var sessionDate = displayDate_(session.session_date);
-  // The most recent first, also between a round robin and an Equalizer on the same date (by when each was finalized).
-  var finalizedAt = new Date(session.finalized_at).getTime() || 0;
-  var later = rows_('Sessions').filter(function (row) {
-    if (String(row.status) !== 'finalized' || String(row.session_id) === sessionId) return false;
-    var date = displayDate_(row.session_date);
-    return date > sessionDate || (date === sessionDate && (new Date(row.finalized_at).getTime() || 0) > finalizedAt);
-  });
-  if (later.length) throw new Error('The ' + displayDate_(later[0].session_date) + (isEqualizerSessionId_(later[0].session_id) ? ' Equalizer' : ' session') + ' is already finalized. Reopen the most recent session first.');
+  var later = laterFinalizedSessions_(session);
+  if (later.length) throw new Error('The ' + laterSessionLabel_(later[0]) + ' is already finalized. Reopen the most recent session first.');
   // Publishing has started: the workflow may already have read the finalized night, so the site would get that version
   // and every later publication would stop at "Previously published session missing or changed". Checked before the
   // site, which does not list the night until the workflow has finished.
   var publishing = reopenBlockedByPublish_(sessionId);
   if (publishing) throw new Error(publishing);
-  if (sessionOnSite_(sessionDate, sessionId)) throw new Error('The club site already lists this session, so it can no longer be reopened here. Corrections after publication need a separate fix.');
+  if (sessionOnSite_(sessionDate, sessionId)) throw new Error('The club site already lists this session, so it can no longer be reopened here. To fix a score, use Correct a result.');
 
   var ledger = rows_('RatingLedger').filter(function (row) { return String(row.session_id) === sessionId; });
   // An Equalizer's ledger moved EQ ratings, so reopening one puts back EQ ratings and never a round robin rating.
@@ -733,6 +733,22 @@ function reopenLocked_(sessionId, expectedRevision) {
     reversed: ledger.map(function (row) { return [String(row.player_id), Number(row.rating_after), Number(row.rating_before)]; })
   });
   return getSession(sessionId);
+}
+
+// Sessions finalized after this one: a later date, or the same date finalized later (a round robin and an Equalizer
+// share a date). Reopening and correcting a result both work only on the most recent finalized session.
+function laterFinalizedSessions_(session) {
+  var sessionId = String(session.session_id);
+  var sessionDate = displayDate_(session.session_date);
+  var finalizedAt = new Date(session.finalized_at).getTime() || 0;
+  return rows_('Sessions').filter(function (row) {
+    if (String(row.status) !== 'finalized' || String(row.session_id) === sessionId) return false;
+    var date = displayDate_(row.session_date);
+    return date > sessionDate || (date === sessionDate && (new Date(row.finalized_at).getTime() || 0) > finalizedAt);
+  });
+}
+function laterSessionLabel_(row) {
+  return displayDate_(row.session_date) + (isEqualizerSessionId_(row.session_id) ? ' Equalizer' : ' session');
 }
 
 function validateCompleteRoundRobin_(sessionPlayers, matches) {

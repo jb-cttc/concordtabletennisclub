@@ -69,6 +69,47 @@ async function main() {
     assert.throws(function () {
       buildPublication(result.details, { ...corrections, Players: corrections.Players.concat({ player_id: 'new', display_name: 'Alice' }) }, '2026-09-23');
     }, /missing or changed/);
+    // A result corrected at the desk (ResultCorrections) republishes the night it belongs to, and nothing else does.
+    const swapped = {
+      ...tables,
+      Sessions: [{ ...tables.Sessions[0], revision: 3 }, tables.Sessions[1]],
+      Matches: [{ ...tables.Matches[0], player_one_games: 1, player_two_games: 3 }],
+      RatingLedger: [
+        { ...tables.RatingLedger[0], adjustment: -ratings.adjustment(1100, 1000, false), rating_after: 1000 - ratings.adjustment(1100, 1000, false) },
+        { ...tables.RatingLedger[1], adjustment: ratings.adjustment(1100, 1000, false), rating_after: 1100 + ratings.adjustment(1100, 1000, false) }
+      ],
+      ResultCorrections: [{ correction_id: 'c1', session_id: 'live-1', match_id: 'm', revision_before: 2, revision_after: 3 }]
+    };
+    const fixed = buildPublication(result.details, swapped, '2026-09-23');
+    const bob = fixed.live[0].groups[0].players.find(function (player) { return player.name === 'Bob'; });
+    assert.deepEqual([bob.wins, bob.ratingAfter], [1, 1100 + ratings.adjustment(1100, 1000, false)], 'the corrected winner and ratings are published');
+    assert.equal(fixed.live[0].revision, 3);
+    assert.equal(JSON.stringify(buildPublication(fixed.details, swapped, '2026-09-23').details), JSON.stringify(fixed.details), 'a corrected night publishes again unchanged');
+    assert.throws(function () { buildPublication(result.details, { ...swapped, ResultCorrections: [] }, '2026-09-23'); }, /missing or changed/, 'no record, no change');
+    assert.throws(function () {
+      buildPublication(result.details, { ...swapped, ResultCorrections: [{ ...swapped.ResultCorrections[0], revision_before: 1 }] }, '2026-09-23');
+    }, /missing or changed/, 'the record must start from the revision the site shows');
+    assert.throws(function () {
+      buildPublication(result.details, { ...swapped, Sessions: [{ ...swapped.Sessions[0], revision: 4 }, tables.Sessions[1]] }, '2026-09-23');
+    }, /missing or changed/, 'every revision since the site\'s must be a recorded correction');
+    // Two corrections in a row, the site still at the first revision.
+    const twice = { ...swapped, Sessions: [{ ...swapped.Sessions[0], revision: 4 }, tables.Sessions[1]], ResultCorrections: swapped.ResultCorrections.concat({ correction_id: 'c2', session_id: 'live-1', revision_before: 3, revision_after: 4 }) };
+    assert.equal(buildPublication(result.details, twice, '2026-09-23').live[0].revision, 4);
+    // Once a later night is on the site, the earlier night is settled: a correction to it stops publication.
+    const laterNight = function (source) {
+      const copy = function (row) { return { ...row, session_id: 'live-2' }; };
+      return {
+        ...source,
+        Sessions: source.Sessions.concat({ ...tables.Sessions[0], session_id: 'live-2', session_date: '2026-09-25' }),
+        SessionPlayers: source.SessionPlayers.concat(tables.SessionPlayers.map(copy)),
+        Matches: source.Matches.concat(tables.Matches.map(copy)),
+        RatingLedger: source.RatingLedger.concat(tables.RatingLedger.map(copy))
+      };
+    };
+    const bothNights = buildPublication(result.details, laterNight(tables), '2026-09-23');
+    assert.throws(function () { buildPublication(bothNights.details, laterNight(swapped), '2026-09-23'); }, /missing or changed: 2026-09-23/);
+    // The corrected night and a new later night can go out together, as when the next night finalizes after a correction.
+    assert.deepEqual(buildPublication(result.details, laterNight(swapped), '2026-09-23').live.map(function (session) { return session.revision; }), [3, 2]);
     assert.throws(function () { buildPublication([historical, { date: '2026-09-23', fileId: 'old' }], tables, '2026-09-23'); }, /old Drive/);
     assert.throws(function () { buildPublication([historical], { ...tables, RatingLedger: [] }, '2026-09-23'); }, /ledger/);
     const nextYearTables = {
