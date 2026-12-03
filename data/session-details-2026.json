@@ -3,7 +3,7 @@
     "date": "2026-11-30",
     "sessionId": "session-2026-11-30",
     "source": "app",
-    "revision": 128,
+    "revision": 129,
     "finalizedAt": "11/30/2026",
     "groups": [
       {
@@ -865,62 +865,14 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Constantine Dinkov",
+            "name": "Behnam Behjoo",
             "wins": 3,
             "losses": 2,
-            "gamesWon": 12,
-            "gamesLost": 8,
-            "ratingBefore": 1126,
-            "ratingAfter": 1071,
-            "ratingAdj": -55,
-            "matches": [
-              {
-                "opponent": "Sibel Yildiz",
-                "gamesWon": 3,
-                "gamesLost": 2,
-                "adj": 5,
-                "forfeit": false
-              },
-              {
-                "opponent": "Ernie Olatunji",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 10,
-                "forfeit": false
-              },
-              {
-                "opponent": "Ryan Beavers",
-                "gamesWon": 2,
-                "gamesLost": 3,
-                "adj": -30,
-                "forfeit": false
-              },
-              {
-                "opponent": "Behnam Behjoo",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 10,
-                "forfeit": false
-              },
-              {
-                "opponent": "Andy A Chen",
-                "gamesWon": 1,
-                "gamesLost": 2,
-                "adj": -50,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
-            "name": "Behnam Behjoo",
-            "wins": 2,
-            "losses": 3,
-            "gamesWon": 7,
-            "gamesLost": 9,
+            "gamesWon": 9,
+            "gamesLost": 7,
             "ratingBefore": 1152,
-            "ratingAfter": 1090,
-            "ratingAdj": -62,
+            "ratingAfter": 1107,
+            "ratingAdj": -45,
             "matches": [
               {
                 "opponent": "Andy A Chen",
@@ -945,9 +897,9 @@
               },
               {
                 "opponent": "Constantine Dinkov",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": -10,
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 7,
                 "forfeit": false
               },
               {
@@ -1004,6 +956,54 @@
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 16,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Constantine Dinkov",
+            "wins": 2,
+            "losses": 3,
+            "gamesWon": 10,
+            "gamesLost": 10,
+            "ratingBefore": 1126,
+            "ratingAfter": 1054,
+            "ratingAdj": -72,
+            "matches": [
+              {
+                "opponent": "Sibel Yildiz",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ernie Olatunji",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 10,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ryan Beavers",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -30,
+                "forfeit": false
+              },
+              {
+                "opponent": "Behnam Behjoo",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Andy A Chen",
+                "gamesWon": 1,
+                "gamesLost": 2,
+                "adj": -50,
                 "forfeit": false
               }
             ],
