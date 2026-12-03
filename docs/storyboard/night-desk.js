@@ -19,11 +19,11 @@ const phases = [
       subtext: 'Both /dev and /exec use the same real Sheet. Only /exec is the released code; /dev is whatever was last pushed from a branch.',
       caveats: ['A tab titled "DEV - CTTC Desk" with an amber /dev pill is the test copy. Do not run a night from it.', 'Each page carries a fingerprint of its code, made when Google serves it. A page stays on the code it opened with until it is reloaded.'],
       exceptions: [
-        X('The laptop is not signed in to the club Google account', 'After about 10 seconds the /desk page covers the frame with a sign-in card whose button opens the desk directly.', 'Click the button, sign in with the club account, then reopen /desk.', 'handled', 'README.md:373'),
+        X('The laptop is not signed in to the club Google account', 'After about 10 seconds the /desk page covers the frame with a sign-in card whose button opens the desk directly.', 'Click the button, sign in with the club account, then reopen /desk.', 'handled', 'README.md:376'),
         X('Someone opened the /dev link by mistake', 'It works, on the real Sheet, with untested code. The header pill and tab title say DEV.', 'Close it and open the /exec bookmark. Changes already made are in the real Sheet either way.', 'partial', 'apps-script/Code.js:167')],
       screen: { kind: 'desk', highlight: ['header-date'], status: 'Loading player directory...', note: 'The header, with the /exec pill and the date picker.' },
       tech: {
-        entry: [E('apps-script/Code.js', 147, 'doGet', 'Routes ?view=cash|clover|volunteers, otherwise the desk.'), E('apps-script/Code.js', 154, 'deskPage_', 'Builds the page from Index.html, passing initialDate, deskMode and deskBuild.'), E('apps-script/Code.js', 175, 'deskBuild_', 'MD5 of Index.html plus every included file, 12 hex characters.'), E(I, 2499, 'DESK_BUILD', 'The page keeps its own fingerprint for Refresh projector.')],
+        entry: [E('apps-script/Code.js', 147, 'doGet', 'Routes ?view=cash|clover|volunteers, otherwise the desk.'), E('apps-script/Code.js', 154, 'deskPage_', 'Builds the page from Index.html, passing initialDate, deskMode and deskBuild.'), E('apps-script/Code.js', 175, 'deskBuild_', 'MD5 of Index.html plus every included file, 12 hex characters.'), E(I, 2504, 'DESK_BUILD', 'The page keeps its own fingerprint for Refresh projector.')],
         state: ['deskMode: dev | live | unknown', 'DESK_BUILD (this page\'s code fingerprint)'], writes: ['None.'], reads: ['ScriptApp.getService().getUrl() to tell /dev from /exec'],
         invariants: ['The main desk on a night runs /exec.', 'A page\'s DESK_BUILD equals deskBuild_ of the code that served it; it never changes without a reload.'],
         limits: ['Google web app: executes as the club account, access MYSELF.'],
@@ -53,10 +53,10 @@ const phases = [
       exceptions: [
         X('The club site cannot be reached', 'The line reads **Promotion history unavailable:** with the error. Ratings stay as the desk last had them; the next load tries again.', 'Carry on: groups build by rating without promotions. Move last week\'s winners up by hand with the arrows if needed.', 'partial', 'apps-script/Index.html:1410'),
         X('This is the first time this weekday has been played', '**No earlier Monday session found for promotions.**', 'Nothing to do.', 'handled', 'apps-script/Organizer.html:294'),
-        X('A winner\'s name changed since last week', 'Winners are matched by exact display name, so a renamed winner is not promoted.', 'Move them up by hand. A desk control to link old and new names would fix it for good.', 'gap', 'apps-script/Index.html:1525')],
+        X('A winner\'s name changed since last week', 'Winners are matched by exact display name, so a renamed winner is not promoted.', 'Move them up by hand. A desk control to link old and new names would fix it for good.', 'gap', 'apps-script/Index.html:1527')],
       screen: { kind: 'desk', highlight: ['toolbar', 'status-bar'], status: 'Session loaded. Changes are stored in Google Sheets.', note: 'The workspace header with "ratings current through" and the promotions line.' },
       tech: {
-        entry: [E(I, 1532, 'load', 'Starts fetchHistory in parallel, calls getAppState, then setGroups.'), E(S, 161, 'getAppState', 'players, session, ratingsSyncedThrough, ratingsFinalizedThrough, print and move marks.'), E(I, 1479, 'syncRatings', 'Calls syncRatingsFromPublicSite once per page; failures are silent.'), E(I, 1500, 'fetchHistory', 'sessions.json then session-details-YYYY.json from the site.'), E(O, 294, 'previousSameWeekday', 'Latest earlier date with the same UTC weekday.'), E(I, 1511, 'loadHistory', 'Group winners by name: byName[name] (line 1515).')],
+        entry: [E(I, 1534, 'load', 'Starts fetchHistory in parallel, calls getAppState, then setGroups.'), E(S, 161, 'getAppState', 'players, session, ratingsSyncedThrough, ratingsFinalizedThrough, print and move marks.'), E(I, 1481, 'syncRatings', 'Calls syncRatingsFromPublicSite once per page; failures are silent.'), E(I, 1502, 'fetchHistory', 'sessions.json then session-details-YYYY.json from the site.'), E(O, 294, 'previousSameWeekday', 'Latest earlier date with the same UTC weekday.'), E(I, 1513, 'loadHistory', 'Group winners by name: byName[name] (line 1515).')],
         state: ['state.players, state.session, state.winners, state.previousDate, state.ratingsSyncedThrough'], writes: ['Players.current_rating when the site has newer results (RatingSync).'], reads: ['getAppState', 'syncRatingsFromPublicSite', 'site: data/sessions.json, data/session-details-YYYY.json, data/players.json'],
         invariants: ['A winner of group N (N > 1) last week starts tonight in group N-1 or higher, unless absent.', 'Starting ratings equal the latest finalized results.'],
         limits: ['RatingSync also runs hourly on a timer.'],
@@ -88,7 +88,7 @@ const phases = [
         X('The projector laptop opened before the main desk started the night', 'The board waits and starts following once the main desk saves.', 'Nothing to do.', 'handled', 'apps-script/check-player-board.cjs:484')],
       screen: { kind: 'board', highlight: ['chooser'], note: 'The one-time question on a new computer.' },
       tech: {
-        entry: [E(B, 2166, 'open', 'Opens or reuses the named window and writes the board page when its fingerprint differs.'), E(I, 2514, 'startFollow', 'Follow mode on the projector\'s desk.')],
+        entry: [E(B, 2166, 'open', 'Opens or reuses the named window and writes the board page when its fingerprint differs.'), E(I, 2519, 'startFollow', 'Follow mode on the projector\'s desk.')],
         state: ['board settings in localStorage (cttc-player-board-settings-v1): concept, follow, asked'], writes: ['None (following is read-only).'], reads: ['getDeskStamps every 10 s, getFollowState when a stamp moves'],
         invariants: ['A following desk never writes the session.', 'The board window\'s code matches its desk page after a Player board click.'],
         limits: ['Follow checks every 10 s, once a minute after 20 quiet minutes, end at finalize or after 6 hours (docs/round-robin-operations.md).'],
@@ -98,7 +98,7 @@ const phases = [
   ],
   findings: [
     { severity: 'low', kind: 'fragile', title: 'The default date depends on the laptop, and an open page never rolls over', detail: 'today() uses the browser\'s own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday\'s players to Monday\'s night if Monday was not finalized.', evidence: [I + ':568', I + ':1030'], confirmed: 'read code only', suggest: 'Default the picker with the Pacific formatter at line 1003, and warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago.' },
-    { severity: 'low', kind: 'design-gap', title: 'Promotions match last week\'s winners by display name', detail: 'If last week\'s Group 3 winner "Dev M." is renamed "Dev Malhotra" in the directory, the promotion silently does not happen.', evidence: [I + ':1525'], confirmed: 'read code only', suggest: 'Publish player ids with session details and match by id, falling back to name and aliases.' }
+    { severity: 'low', kind: 'design-gap', title: 'Promotions match last week\'s winners by display name', detail: 'If last week\'s Group 3 winner "Dev M." is renamed "Dev Malhotra" in the directory, the promotion silently does not happen.', evidence: [I + ':1527'], confirmed: 'read code only', suggest: 'Publish player ids with session details and match by id, falling back to name and aliases.' }
   ]
 },
 {
@@ -164,7 +164,7 @@ const phases = [
         X('A paid player is removed or moves to Open Play', 'unconfirmed: the payment stays recorded for the player and night.', 'Check the payment still shows where they now are.', 'partial', '')],
       screen: { kind: 'desk', highlight: ['clover', 'zeffy', 'group-row'], note: 'A row\'s Payment button beside the Clover and Zeffy lists.' },
       tech: {
-        entry: [E('apps-script/CloverPayments.js', 345, 'cloverMatchNight_', 'Matches the night\'s card payments to players.'), E('apps-script/CloverPayments.js', 268, 'cloverByName_', 'Name match, with learned card links first.'), E('apps-script/NightFees.js', 1, '', 'Night fees and the Friday/Saturday special.'), E(I, 4046, 'arrivalsOf', 'Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open.'), E('apps-script/CloverPayments.js', 423, 'cloverCreditClues_', 'Credit marked by hand as the clue for payments no card fits: likely player, pairs, and the one case matched by itself.'), E('apps-script/CloverPayments.js', 968, 'cloverPaysForOffers_', 'Offers to save "X pays for Y" once a card has covered the same player twice.'), E('apps-script/CloverPayments.js', 1001, 'addCloverPaysFor', 'Saves the offer after Confirm, with the pencil window\'s link checks.'), E('apps-script/CloverPayments.js', 1440, 'unlinkCloverCard', 'The Clover page\'s Unlink, after Review and Confirm: forgets a card and undoes the ticked matches made through it.'), E('apps-script/LinkedNames.js', 115, 'linkPlan_', 'Junior and pays-for links from the pencil window: one active player per name, a junior on one account.')],
+        entry: [E('apps-script/CloverPayments.js', 345, 'cloverMatchNight_', 'Matches the night\'s card payments to players.'), E('apps-script/CloverPayments.js', 268, 'cloverByName_', 'Name match, with learned card links first.'), E('apps-script/NightFees.js', 1, '', 'Night fees and the Friday/Saturday special.'), E(I, 4051, 'arrivalsOf', 'Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open.'), E('apps-script/CloverPayments.js', 423, 'cloverCreditClues_', 'Credit marked by hand as the clue for payments no card fits: likely player, pairs, and the one case matched by itself.'), E('apps-script/CloverPayments.js', 968, 'cloverPaysForOffers_', 'Offers to save "X pays for Y" once a card has covered the same player twice.'), E('apps-script/CloverPayments.js', 1001, 'addCloverPaysFor', 'Saves the offer after Confirm, with the pencil window\'s link checks.'), E('apps-script/CloverPayments.js', 1440, 'unlinkCloverCard', 'The Clover page\'s Unlink, after Review and Confirm: forgets a card and undoes the ticked matches made through it.'), E('apps-script/LinkedNames.js', 115, 'linkPlan_', 'Junior and pays-for links from the pencil window: one active player per name, a junior on one account.')],
         state: ['window.cttcPayments.status(id)'], writes: ['Payment rows (PrivatePayments.js); CloverLinks', 'NameLinks pays_for rows (the offer, or the pencil window)'], reads: ['Clover API through the desk (token in Script Properties)'],
         invariants: ['A payment belongs to a player id and a date, not to a group or a position.', 'Adding a card payer from Clover only puts them in this device\'s draft or Open Play, as the directory\'s buttons do; it changes nothing on Clover, and only a payment the desk knows the player for (matched, or a payer whose amount needs a look) suggests anyone.', 'A payment made ahead online matches only the player whose name or alias is exactly the one picked, and only at that player\'s fee; the picked name comes before any card the desk knows.', 'A Credit marked by hand matches a card payment by itself only when each is the only one at that amount, within 15 minutes, on a payment the organizer never undid; no card is learned from it.', 'A card is remembered only for the person the organizer says it is (the one player ticked, or Whose card?), and forgotten only by Undo or by Unlink after Confirm.', 'A card\'s history and who usually pays by card only order and tick suggestions; neither matches a payment by itself.'],
         limits: ['Clover requests: at most 3 at once, 4 retries.'],
@@ -189,12 +189,12 @@ const phases = [
       subtext: 'A new send shows at once. A following projector shows the same within about 10 seconds. Up to 4 notices; plain text only. This computer remembers what it sent for the night and the last notices typed here; the suggestions come from the website each time.',
       caveats: ['The notices last for the night (6 hours on Google): send them again on another night.', 'Closures are suggested only when the home page lists them (data/closures.json).'],
       exceptions: [
-        X('More than 4 notices ticked', '**Pick up to 4 notices: N are ticked.** Nothing is sent.', 'Untick some.', 'handled', I + ':2853'),
-        X('The website cannot be reached', 'No suggestions and no calendar; typed notices still send.', 'Type the notice.', 'handled', I + ':2754'),
+        X('More than 4 notices ticked', '**Pick up to 4 notices: N are ticked.** Nothing is sent.', 'Untick some.', 'handled', I + ':2858'),
+        X('The website cannot be reached', 'No suggestions and no calendar; typed notices still send.', 'Type the notice.', 'handled', I + ':2759'),
         X('The sheets print', 'The notices stop: the table map, then the scores.', 'Nothing to do.', 'handled', B + ':1075')],
       screen: { kind: 'board', highlight: ['panels'], status: 'Signing in · groups can still change', note: 'Club notices beside the gym calendar, while players sign in.' },
       tech: {
-        entry: [E(I, 2754, 'suggestNotices', 'One suggestion per week and kind of night, in the next 21 days, worded from tonight.'), E(I, 2853, 'sendNotices', 'Checks the count, then setFollowNotices.'), E(I, 2877, 'noticesFor', 'What this desk\'s board shows: what it sent, or what the main desk sent when following.'), E(I, 2888, 'followNotices', 'A following desk takes the main desk\'s notices from the stamps.'), E(ID, 92, 'setFollowNotices', 'Up to 4, trimmed, plain text; one cache write for 6 hours.'), E(ID, 81, 'cleanNotices_', 'Also run on the way out with the stamps.'), E(B, 2098, 'noticesHTML', 'The cards and the calendar, escaped.'), E(B, 1075, 'noteCheck', 'Every minute for 15 s while the picture carries notices; a new send at once.')],
+        entry: [E(I, 2759, 'suggestNotices', 'One suggestion per week and kind of night, in the next 21 days, worded from tonight.'), E(I, 2858, 'sendNotices', 'Checks the count, then setFollowNotices.'), E(I, 2882, 'noticesFor', 'What this desk\'s board shows: what it sent, or what the main desk sent when following.'), E(I, 2893, 'followNotices', 'A following desk takes the main desk\'s notices from the stamps.'), E(ID, 92, 'setFollowNotices', 'Up to 4, trimmed, plain text; one cache write for 6 hours.'), E(ID, 81, 'cleanNotices_', 'Also run on the way out with the stamps.'), E(B, 2098, 'noticesHTML', 'The cards and the calendar, escaped.'), E(B, 1075, 'noteCheck', 'Every minute for 15 s while the picture carries notices; a new send at once.')],
         state: ['cttc-club-notices-v1 (this computer: the night\'s list and what it sent)', 'cttc-club-notices-own-v1 (the last 6 typed here)', 'desk-stamp:<date>:notices (Google cache, 6 h)'], writes: ['setFollowNotices: one cache write per send'], reads: ['site data/closures.json (when Projector screen opens, and for the calendar)', 'getDeskStamps (a following desk, as before)'],
         invariants: ['Notices show only while players sign in: never after the sheets print.', 'A typed notice is plain text on the board: no markup from the desk reaches the page.', 'At most 4 notices; Google refuses more and trims each to 80 and 120 characters.', 'A following projector reads nothing new: the notices come with the stamps it already reads.', 'Clear from projector stops the slide on every board within about 10 seconds.'],
         limits: ['One cache write per send; no Sheet, no timer on Google.', 'Every 60 s for 15 s on the board; a new send within 1.5 s on this desk\'s board, about 10 s on a following one.'],
@@ -213,7 +213,7 @@ const phases = [
       subtext: 'Printing makes the **print mark**: who was in which group, and the match order on each sheet. Everything after the print is placed relative to it.',
       caveats: ['Records that take longer than 8 seconds print as --/--. The sheet is still correct for play.', 'A group of 7 (21 matches) uses tighter rows to fit one page.'],
       exceptions: [
-        X('The save before printing fails', 'The print waits for a save; offline, the device copy is used.', 'Reconnect and print again if the sheets must carry records.', 'partial', 'apps-script/Index.html:1989'),
+        X('The save before printing fails', 'The print waits for a save; offline, the device copy is used.', 'Reconnect and print again if the sheets must carry records.', 'partial', 'apps-script/Index.html:1991'),
         X('The print dialog is cancelled', 'unconfirmed: whether the mark is made before or after the dialog.', 'If no sheets came out, use **Undo the print** in Print labels.', 'partial', 'apps-script/Print.html:294')],
       screen: { kind: 'sheet', highlight: ['register', 'schedule'], note: 'One table\'s sheet: players on the left, the match schedule on the right.' },
       tech: {
@@ -340,7 +340,7 @@ const phases = [
         X('The projector\'s desk tab is closed or reloaded', '**Not connected to the desk. Click Player board on the desk to reconnect.**', 'Reopen the desk tab and click Player board.', 'handled', 'apps-script/PlayerBoard.html:1313')],
       screen: { kind: 'board', highlight: ['stage-pill', 'panels'], status: 'Sheets printed · live scores', note: 'Live standings on the projector.' },
       tech: {
-        entry: [E(I, 2536, 'followCheck', 'Reads getDeskStamps, then only the changed areas.'), E(ID, 118, 'getDeskStamps', 'Stamps s, p, e, d plus ev, screen, refresh, notices.'), E(ID, 101, 'touchDeskSession_', 'Bumped on every session save.')],
+        entry: [E(I, 2541, 'followCheck', 'Reads getDeskStamps, then only the changed areas.'), E(ID, 118, 'getDeskStamps', 'Stamps s, p, e, d plus ev, screen, refresh, notices.'), E(ID, 101, 'touchDeskSession_', 'Bumped on every session save.')],
         state: ['follow { on, lastOk, lastCheck, refreshAt, screenAt }'], writes: ['logFollowMode stats'], reads: ['getDeskStamps every 10 s', 'getFollowState / getAppState on change'],
         invariants: ['The projector never shows a state the main desk has not saved.', 'Worst case lag ≈ autosave delay + 10 s beat + one read.'],
         limits: ['10 s beat; 60 s after 20 quiet minutes; ends at finalize or 6 h.'],
@@ -350,10 +350,10 @@ const phases = [
       summary: '**Refresh projector** on the main desk makes the projector read the night again; if its code is older it says **This laptop is running an older version of the desk than the main desk. Reload this page on this laptop...** Someone must reload the desk page on the projector laptop, then click **Player board**: the open board window is rewritten with the new code.',
       subtext: 'Nothing on the main desk can reload the projector laptop. Until Monday\'s fix, a board window left open kept its old code even after that reload.',
       caveats: ['Avoid releasing during play. If you must, reload every open desk afterwards: main, projector, phones.'],
-      exceptions: [X('The release changes what the desk saves (a new field)', 'Older pages keep running until reloaded and may not carry the new field when they save.', 'Reload every device right after a release.', 'partial', 'apps-script/Index.html:2499')],
+      exceptions: [X('The release changes what the desk saves (a new field)', 'Older pages keep running until reloaded and may not carry the new field when they save.', 'Reload every device right after a release.', 'partial', 'apps-script/Index.html:2504')],
       screen: { kind: 'board', highlight: ['notice'], status: 'This laptop is running an older version of the desk than the main desk. Reload this page on this laptop, then click Player board.', note: 'The older-code notice on the projector.' },
       tech: {
-        entry: [E(ID, 61, 'requestFollowRefresh', 'Stores { at, build }.'), E(I, 2499, 'DESK_BUILD', 'Compared with refresh.build.'), E(B, 2132, 'VERSION', 'Fingerprint of the board page; open() rewrites a window with another.')],
+        entry: [E(ID, 61, 'requestFollowRefresh', 'Stores { at, build }.'), E(I, 2504, 'DESK_BUILD', 'Compared with refresh.build.'), E(B, 2132, 'VERSION', 'Fingerprint of the board page; open() rewrites a window with another.')],
         state: ['follow.oldCode'], writes: ['desk-stamp:<date>:refresh'], reads: [],
         invariants: ['After a reload and a Player board click, the board window runs the same code as its desk page.'],
         limits: [], tests: [T(PB, 'followRefresh', 'Refresh and the older-code message.'), T(PB, 'boardLeftOpenAcrossRelease', 'A board window is rewritten on new code.')], untested: ['Old and new code saving the same night at once.'],
@@ -386,11 +386,11 @@ const phases = [
       subtext: 'Each score saves within seconds, first to the laptop, then to Google.',
       caveats: ['A match cut short (best of 3 when time runs out) is entered as 2 games to the winner.', 'Check the player on the left of the screen is the player on the top line of the paper.'],
       exceptions: [
-        X('A score is entered on the wrong line', 'Tap the right numbers on both lines; the last value wins.', 'Watch the standings change as you enter.', 'handled', 'apps-script/Index.html:2137'),
+        X('A score is entered on the wrong line', 'Tap the right numbers on both lines; the last value wins.', 'Watch the standings change as you enter.', 'handled', 'apps-script/Index.html:2142'),
         X('A player did not play a match', 'Choose **Forfeit** for that player, or for both if the match was never played.', '', 'handled', 'apps-script/Organizer.html:200')],
       screen: { kind: 'desk', highlight: ['scoring'], note: 'The scoring section: games-won balls for each player.' },
       tech: {
-        entry: [E(I, 1383, 'data-score', 'Each ball carries the match\'s index in state.matches.'), E(I, 2137, '(click handler)', 'Reads state.matches[Number(dataset.score)].'), E(O, 170, 'matchWinner', 'Winner from games, forfeit or wonBy.'), E(O, 200, 'applyForfeit', 'A player id or both.')],
+        entry: [E(I, 1383, 'data-score', 'Each ball carries the match\'s index in state.matches.'), E(I, 2142, '(click handler)', 'Reads state.matches[Number(dataset.score)].'), E(O, 170, 'matchWinner', 'Winner from games, forfeit or wonBy.'), E(O, 200, 'applyForfeit', 'A player id or both.')],
         state: ['state.matches'], writes: ['autosave'], reads: [],
         invariants: ['A tap changes the match drawn under the finger: every rebuild of state.matches re-renders before the next tap.'],
         limits: [], tests: [T('apps-script/check-forfeit.cjs', '', 'Forfeits.'), T('apps-script/check-best-of-3.cjs', '', 'Short matches.')],
@@ -401,12 +401,12 @@ const phases = [
       subtext: 'Finalize is the one step that changes ratings. Later nights start from them.',
       caveats: ['Finalize in date order. The desk does not stop you finalizing an earlier night after a later one (see findings).'],
       exceptions: [
-        X('The latest changes are not confirmed on Google', '**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**', 'Reconnect, wait for "Changes saved to Google Sheets", then finalize.', 'handled', 'apps-script/Index.html:3540'),
-        X('Finalize stopped partway (Google timed out)', 'On the next load: **An earlier finalize or reopen of this session did not finish. Check the scores, then click Finalize RR Results: it repairs the earlier attempt, so no rating change counts twice.**', 'Do as it says.', 'handled', 'apps-script/SessionService.js:447'),
+        X('The latest changes are not confirmed on Google', '**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**', 'Reconnect, wait for "Changes saved to Google Sheets", then finalize.', 'handled', 'apps-script/Index.html:3545'),
+        X('Finalize stopped partway (Google timed out)', 'On the next load: **An earlier finalize or reopen of this session did not finish. Check the scores, then click Finalize RR Results: it repairs the earlier attempt, so no rating change counts twice.**', 'Do as it says.', 'handled', 'apps-script/SessionService.js:453'),
         X('An earlier night is finalized after a later one', 'Allowed. Its rating changes are applied on top of the later night\'s ratings.', 'Do not do it; reopen the later night first.', 'gap', 'apps-script/SessionService.js:378')],
       screen: { kind: 'desk', highlight: ['finalize-button'], status: 'Session finalized. Ratings are now authoritative.', note: 'The Finalize RR Results button.' },
       tech: {
-        entry: [E(S, 361, 'finalizeSession', 'Under the desk lock.'), E(S, 368, 'finalizeLocked_', 'Revision check, synced-through check, completeness, ledger, ratings.'), E(S, 738, 'validateCompleteRoundRobin_', 'Every pair played or forfeited.'), E(S, 447, 'finalizeLeftovers_', 'Repairs an interrupted finalize.')],
+        entry: [E(S, 361, 'finalizeSession', 'Under the desk lock.'), E(S, 368, 'finalizeLocked_', 'Revision check, synced-through check, completeness, ledger, ratings.'), E(S, 754, 'validateCompleteRoundRobin_', 'Every pair played or forfeited.'), E(S, 453, 'finalizeLeftovers_', 'Repairs an interrupted finalize.')],
         state: ['Sessions.status'], writes: ['RatingLedger rows', 'Players.current_rating', 'Sessions row (status, revision)', 'record archive events', 'CTTC_PENDING_PUBLISH'], reads: [],
         invariants: ['Each night\'s rating changes start from the ratings left by the previous night in date order.', 'A finalize applies each rating change exactly once, even when retried.'],
         limits: ['Script lock 30 s; Apps Script 6 minute execution limit.'],
@@ -416,17 +416,17 @@ const phases = [
     { id: 'finish-3-publish', title: 'Results publish to the club site', who: 'Timer', when: 'About 2 minutes after finalize',
       summary: 'The desk shows a countdown; after about 2 minutes (or at once with **Publish now**) Google starts the GitHub workflow, which reads the finalized night from the Sheet, commits the site\'s data files ("Update session data"), and the results and new ratings appear on the site. The results email follows.',
       subtext: 'The 2-minute hold is the window to catch a mistake and reopen before the world sees it.',
-      caveats: ['Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good.'],
+      caveats: ['Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good: a wrong score is then fixed with **Correct a result**.'],
       exceptions: [
-        X('Someone clicks the lock while publishing is running', 'Refused: **This night is being published to the club site right now, so it can no longer be reopened here...** (Before Nov 11, 2026 it was allowed, and every later publication then failed.)', 'Wait for the site to list the night; corrections after publication need a separate fix. If the run failed and the site never lists it, the lock works again 30 minutes after publishing started.', 'handled', 'apps-script/SessionService.js:632'),
+        X('Someone clicks the lock while publishing is running', 'Refused: **This night is being published to the club site right now, so it can no longer be reopened here...** (Before Nov 11, 2026 it was allowed, and every later publication then failed.)', 'Wait for the site to list the night, then fix a score with **Correct a result** (step finish-5-correct). If the run failed and the site never lists it, the lock works again 30 minutes after publishing started.', 'handled', 'apps-script/SessionService.js:638'),
         X('The GitHub token is missing or expired', 'The publish panel shows GitHub\'s error.', 'Owner renews the token in Script Properties.', 'partial', 'apps-script/PublishTimer.js:85')],
       screen: { kind: 'desk', highlight: ['publish-panel'], note: 'The publish countdown with Publish now.' },
       tech: {
-        entry: [E('apps-script/PublishTimer.js', 7, 'PUBLISH_HOLD_MS', '2 minutes.'), E('apps-script/PublishTimer.js', 98, 'dispatchWorkflow_', 'Starts update-data.yml.'), E('apps-script/PublishTimer.js', 191, 'advancePublish_', 'scheduled → dispatched → done.'), E(S, 620, 'sessionOnSite_', 'Reopen guard: is it on the site yet?'), E(S, 632, 'reopenBlockedByPublish_', 'Reopen guard: is it being published (dispatched in the last 30 minutes, or past the site step)?')],
+        entry: [E('apps-script/PublishTimer.js', 7, 'PUBLISH_HOLD_MS', '2 minutes.'), E('apps-script/PublishTimer.js', 98, 'dispatchWorkflow_', 'Starts update-data.yml.'), E('apps-script/PublishTimer.js', 191, 'advancePublish_', 'scheduled → dispatched → done.'), E(S, 626, 'sessionOnSite_', 'Reopen guard: is it on the site yet?'), E(S, 638, 'reopenBlockedByPublish_', 'Reopen guard: is it being published (dispatched in the last 30 minutes, or past the site step)?')],
         state: ['CTTC_PENDING_PUBLISH { state, dispatchedAt }'], writes: ['GitHub: data/*.json commits'], reads: ['site data/sessions.json'],
-        invariants: ['A night cannot be reopened from the moment publishing starts.', 'What the site shows equals the finalized rows.'],
+        invariants: ['A night cannot be reopened from the moment publishing starts.', 'What the site shows equals the finalized rows.', 'A night the site already shows changes only through a recorded correction (ResultCorrections), and only while no later night is on the site.'],
         limits: ['Publish check every 3 minutes; GitHub Actions run time.'],
-        tests: [T('apps-script/check-publish-timer.cjs', '', 'The hold, Publish now, the timer.'), T('apps-script/check-reopen-session.cjs', '', 'Reopen guards, including each publishing state: refused while dispatched or emailing, allowed in the hold, after a failed run (30 min) and for another night.')],
+        tests: [T('apps-script/check-publish-timer.cjs', '', 'The hold, Publish now, the timer.'), T('scripts/check-finalized-publication.js', '', 'A changed published night is refused unless ResultCorrections leads to it and no later night is published.'), T('apps-script/check-reopen-session.cjs', '', 'Reopen guards, including each publishing state: refused while dispatched or emailing, allowed in the hold, after a failed run (30 min) and for another night.')],
         untested: [],
         simulate: '`node docs/storyboard/repro/reopen-while-publishing.cjs` prints FIXED: the reopen is refused while dispatched.' } },
     { id: 'finish-4-review', title: 'Look back at a finalized night', who: 'Second device', when: 'After finalize',
@@ -440,7 +440,25 @@ const phases = [
         state: [], writes: [], reads: ['getAppState'],
         invariants: ['A finalized night shows the same rating column on every device and after reload.'],
         limits: [], tests: [], untested: ['Standings of a finalized night on a fresh page.'],
-        simulate: 'docs/storyboard/repro/finalized-standings.cjs.' } }
+        simulate: 'docs/storyboard/repro/finalized-standings.cjs.' } },
+    { id: 'finish-5-correct', title: 'Correct a result after finalizing', who: 'Owner', when: 'Until the next night is finalized',
+      summary: 'A score was entered wrong, and the night is finalized or already on the club site. Beside the lock, **Correct a result** opens a window: choose the match, set the games each player won, and **Review** shows the score, the winner and both ratings before and after. **Confirm correction** rescores the match, rewrites the night\'s rating ledger from the same starting ratings, moves the two ratings, and republishes: **Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.** The results email is not sent again.',
+      subtext: 'Only the latest finalized night can be corrected, so no later night ever started from the wrong ratings.',
+      caveats: ['If the next night is finalized but not on the site yet, reopen it with its lock, correct the earlier result, then finalize the next night again. Once the next night is on the site, the earlier night is settled.', 'Tonight\'s open night uses the corrected ratings from its next save; the desk saves before finalizing.'],
+      exceptions: [
+        X('The next night is already finalized', 'Refused, naming it: **The 2026-12-02 session is already finalized, and its ratings started from this night\'s results...** Nothing changes.', 'Reopen that night with its lock if the site does not list it yet, correct, then finalize it again.', 'handled', 'apps-script/ResultCorrections.js:110'),
+        X('The match was a forfeit, or the night is an Equalizer', 'Refused: a forfeit is listed but cannot be chosen; an Equalizer has no button.', 'Not handled yet: a later desk control.', 'gap', 'apps-script/ResultCorrections.js:110'),
+        X('Something changed between Review and Confirm', '**Something changed since this correction was reviewed. Review it again before confirming.** Nothing changes.', 'Review again.', 'handled', 'apps-script/ResultCorrections.js:37'),
+        X('Google stops partway through', '**Google Sheets stopped partway through the correction (...). Nothing was changed. Try again.** Every write is put back, the record included.', 'Try again.', 'handled', 'apps-script/ResultCorrections.js:267')],
+      screen: { kind: 'desk', highlight: ['finalize-button'], status: 'Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.', note: 'Correct a result sits beside the lock on a finalized round robin.' },
+      tech: {
+        entry: [E('apps-script/ResultCorrections.js', 24, 'previewResultCorrection', 'Review: the plan, nothing written.'), E('apps-script/ResultCorrections.js', 37, 'correctResultLocked_', 'Under the desk lock: same plan as reviewed, then ledger, match, ratings, record, revision.'), E('apps-script/ResultCorrections.js', 110, 'resultCorrectionPlan_', 'Latest finalized night only; ratings unchanged since finalize; ledger agrees with the starting ratings.'), E('apps-script/ResultCorrections.js', 294, 'publishCorrection_', 'Rides the night\'s own hold if still waiting, otherwise starts the workflow; no email.'), E('apps-script/CorrectResultWindow.html', 164, 'confirmCorrection', 'Sends exactly the change and ratings the confirm step showed.'), E('scripts/publish-finalized-sessions.js', 134, 'correctedAtDesk', 'The publisher accepts the changed night only through ResultCorrections.')],
+        state: ['Sessions.revision'], writes: ['Matches row (games, won_by)', 'RatingLedger rows of the night', 'Players.current_rating (the two players)', 'ResultCorrections row', 'Sessions row (revision)', 'GitHub: workflow dispatch'], reads: ['Sessions', 'SessionPlayers', 'Matches', 'RatingLedger', 'Players', 'CTTC_PENDING_PUBLISH'],
+        invariants: ['Only the most recent finalized night can be corrected.', 'A correction starts from the night\'s own starting ratings and moves only the two players in the match.', 'Confirm changes exactly what Review showed, or nothing.', 'The ResultCorrections record is written before the new revision, so the publisher never sees an unexplained change.'],
+        limits: ['Script lock 30 s; one GitHub call per correction.'],
+        tests: [T('apps-script/check-result-correction.cjs', '', 'Review, Confirm, every refusal, rollback at each step, a lost reply, the hold and a refused GitHub call.'), T('apps-script/check-correct-result.cjs', '', 'The real window on the desk simulator: what the confirm step shows is what Google holds.'), T('scripts/check-finalized-publication.js', '', 'Republishing a corrected night, and refusing one without a record or after a later night.')],
+        untested: ['The real GitHub run republishing a corrected night end to end (the publisher is tested on its own).'],
+        simulate: 'desk-sim: finalize a 3-player night, click #correct-result, swap a score, Review, Confirm (apps-script/check-correct-result.cjs).' } }
   ],
   findings: [
     { severity: 'medium', kind: 'bug', title: 'An earlier night can be finalized after a later one', detail: 'Monday Oct 12 is finalized; Monday Oct 5 was left open. Finalizing Oct 5 now is allowed, and its rating changes are applied on top of the ratings after Oct 12, while the site takes ratings from the latest-dated night.', evidence: [S + ':378'], confirmed: 'reproduced with simulator: latest finalized 2026-10-12, 2026-10-05 finalized; ledger 2100→2067, 2006→2039 (docs/storyboard/repro/out-of-order-finalize.cjs).', suggest: 'Refuse finalizing a date before latestFinalizedSessionDate_ with a message naming the later night.' },
@@ -455,10 +473,10 @@ const phases = [
       summary: 'Each change is kept on the laptop at once and sent to Google a moment later. The status bar reads **Changes saved to Google Sheets at** a time. **Save to Sheets** forces a save now.',
       subtext: 'Google accepts a save only if it is based on the latest version (the revision). That is what stops two devices overwriting each other.',
       caveats: ['The print mark, moved-up marks and payments travel by their own routes, not with the session save.'],
-      exceptions: [X('Google is busy with another change', '**The desk is still finishing another change (from this or another device). Wait a few seconds, then try again.**', 'It retries by itself.', 'handled', 'apps-script/SessionService.js:580')],
+      exceptions: [X('Google is busy with another change', '**The desk is still finishing another change (from this or another device). Wait a few seconds, then try again.**', 'It retries by itself.', 'handled', 'apps-script/SessionService.js:586')],
       screen: { kind: 'desk', highlight: ['status-bar', 'save-button'], status: 'Changes saved to Google Sheets at 7:42 PM.', note: 'The status bar after a save.' },
       tech: {
-        entry: [E(I, 687, 'persistDeviceDraft', 'localStorage first.'), E(I, 634, 'canAutoSync', 'When autosave may run.'), E(I, 1645, 'save', 'saveSessionDraft with the revision.'), E(S, 276, 'saveSessionDraft', 'Under withDeskLock_; writes only this session\'s rows.'), E(S, 583, 'withDeskLock_', 'Script lock, 30 s wait.')],
+        entry: [E(I, 687, 'persistDeviceDraft', 'localStorage first.'), E(I, 634, 'canAutoSync', 'When autosave may run.'), E(I, 1647, 'save', 'saveSessionDraft with the revision.'), E(S, 276, 'saveSessionDraft', 'Under withDeskLock_; writes only this session\'s rows.'), E(S, 589, 'withDeskLock_', 'Script lock, 30 s wait.')],
         state: ['state.session.revision', 'saveInFlight', 'unconfirmedSaves'], writes: ['Sessions, SessionPlayers, Matches rows'], reads: [],
         invariants: ['A save based on an older revision is never written over a newer one.', 'The device copy holds every change not yet confirmed by Google.'],
         limits: ['Script lock wait 30 s.'], tests: [T('scripts/check-desk-nights.js', '', 'Whole nights with slow Google, drops, reloads and a second tab.')], untested: [],
@@ -467,10 +485,10 @@ const phases = [
       summary: 'The desk keeps working on the laptop: **Draft saved on this device only. It will sync to Google Sheets automatically when the connection returns.** Slow replies say **Google Sheets is slow to answer; still saving. Your changes are kept on this device, so keep entering scores.**',
       subtext: 'The projector and other devices see nothing new until the main desk reconnects.',
       caveats: ['Do not close the tab while it says device only.', 'Finalize needs a confirmed save.'],
-      exceptions: [X('A save was sent but no answer came back', '**Checking Google Sheets before saving again...** then it either confirms or merges.', 'Keep going.', 'handled', 'apps-script/Index.html:1755')],
+      exceptions: [X('A save was sent but no answer came back', '**Checking Google Sheets before saving again...** then it either confirms or merges.', 'Keep going.', 'handled', 'apps-script/Index.html:1757')],
       screen: { kind: 'desk', highlight: ['status-bar'], status: 'Draft saved on this device only. It will sync to Google Sheets automatically when the connection returns.', note: 'Offline status.' },
       tech: {
-        entry: [E(I, 1733, 'withSaveTimeout', 'Slow-reply message.'), E(I, 1755, 'reconcile', 'Asks Google what it holds before sending again.'), E(I, 1748, 'contentKey', 'Compares groups and matches ignoring order.'), E(I, 324, 'AUTO_RETRY_LIMIT', 'Autosave retries before stopping.'), E(I, 275, 'cttcOutbox', 'Print mark, moves and similar small writes, retried across reloads.')],
+        entry: [E(I, 1735, 'withSaveTimeout', 'Slow-reply message.'), E(I, 1757, 'reconcile', 'Asks Google what it holds before sending again.'), E(I, 1750, 'contentKey', 'Compares groups and matches ignoring order.'), E(I, 324, 'AUTO_RETRY_LIMIT', 'Autosave retries before stopping.'), E(I, 275, 'cttcOutbox', 'Print mark, moves and similar small writes, retried across reloads.')],
         state: ['unconfirmedSaves', 'syncFailures'], writes: [], reads: ['getAppState'],
         invariants: ['A save that may have arrived is never sent again blindly.'],
         limits: [], tests: [T('apps-script/check-offline-draft.cjs', '', 'Offline drafts.'), T('apps-script/check-offline-actions.cjs', '', 'Offline adds and outbox.')], untested: [],
@@ -482,14 +500,14 @@ const phases = [
       exceptions: [X('Finalized elsewhere while this page had edits', '**This session was finalized in Google Sheets (on another device or tab) before these edits were saved. Nothing was overwritten...**', 'Reload and check; reopen only if the edits matter and the site does not list the night yet.', 'handled', 'apps-script/Index.html')],
       screen: { kind: 'devices', highlight: ['main-desk', 'phone', 'google'], note: 'Two desks saving to the same night.' },
       tech: {
-        entry: [E(I, 2450, 'quietForRefresh', 'The once-a-minute refresh.'), E(I, 869, 'applyCopy', 'Applies Google\'s version.')],
+        entry: [E(I, 2455, 'quietForRefresh', 'The once-a-minute refresh.'), E(I, 869, 'applyCopy', 'Applies Google\'s version.')],
         state: ['syncConflict', 'saveNeedsReload'], writes: [], reads: ['getAppState'],
         invariants: ['No device\'s confirmed change is silently reverted by another\'s save.'],
         limits: ['Refresh about once a minute.'], tests: [T('scripts/check-desk-nights.js', '', 'Second tab scenarios.')], untested: ['The print mark changed on one device while the other has unsaved group changes.'],
         simulate: 'desk-sim: two devices, both add players within the same minute.' } }
   ],
   findings: [
-    { severity: 'low', kind: 'design-gap', title: 'The printed play order is saved only with the print mark', detail: 'Matches are saved without an order; the printed order lives in the print mark (a document property kept 21 days). Undo the print, or a lost mark, puts every group back to the plain order. Reasonable, but nothing records which order the paper had if the mark is lost.', evidence: [S + ':235', S + ':188', I + ':1748'], confirmed: 'read code only', suggest: 'Accept, or save the match order with the matches once printed.' }
+    { severity: 'low', kind: 'design-gap', title: 'The printed play order is saved only with the print mark', detail: 'Matches are saved without an order; the printed order lives in the print mark (a document property kept 21 days). Undo the print, or a lost mark, puts every group back to the plain order. Reasonable, but nothing records which order the paper had if the mark is lost.', evidence: [S + ':235', S + ':188', I + ':1750'], confirmed: 'read code only', suggest: 'Accept, or save the match order with the matches once printed.' }
   ]
 },
 {
@@ -515,7 +533,7 @@ const phases = [
       exceptions: [X('Released while a night is running', 'Devices run mixed versions until reloaded.', 'Release between nights. If it cannot wait, reload every device at once.', 'partial', 'apps-script/Code.js:175')],
       screen: { kind: 'devices', highlight: ['github', 'google', 'main-desk', 'projector'], note: 'Code goes GitHub → Google; each device picks it up on reload.' },
       tech: {
-        entry: [E('apps-script/Code.js', 175, 'deskBuild_', 'Fingerprint used to spot old pages.'), E('.github/skills/cttc-dev-preview/SKILL.md', 1, '', 'The release procedure.'), E('scripts/desk-release.js', 1, '', 'Refuses all but merged main matching /dev; versions, redeploys the deployment desk.html frames, and asks Google which version it is on.')],
+        entry: [E('apps-script/Code.js', 175, 'deskBuild_', 'Fingerprint used to spot old pages.'), E('.github/skills/cttc-dev-preview/SKILL.md', 1, '', 'The release procedure.'), E('scripts/desk-release.js', 67, '', 'Refuses all but merged main matching /dev; versions, redeploys the deployment desk.html frames, and asks Google which version it is on.')],
         state: [], writes: ['Apps Script versions and the /exec deployment'], reads: [],
         invariants: ['/exec only runs merged code.', 'Google HEAD equals main after a release.', 'The live deployment is on the version the release created.'],
         limits: [], tests: [], untested: ['Old and new code on different devices during one night.'],
@@ -541,7 +559,7 @@ const phases = [
 ];
 
 const meta = {
-  commit: '839427fbf792f90be01aa4320ad4f79b67a5f5c9',
+  commit: 'c01ab31b5b50f1387f097df69eccff19feb0f46a',
   intro: 'A round robin night at the club, from opening the desk to results on the site: what each person does, what the screen shows, what can go wrong at each step, and the code underneath.',
   source: 'Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked "reproduced" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.',
   findingsNote: 'Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement.'
