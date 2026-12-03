@@ -24,6 +24,13 @@ const run = (world, ms) => world.clock.run(ms);
   await run(world, 60000);
   assert.equal(sim.googleSession(world, DATE).status, 'finalized');
   assert.equal(button.hidden, false, 'the button shows beside the lock on a finalized round robin');
+  // A finalized night dims the workspace and stops clicks on it (.locked); the button must be exempt, as the lock is.
+  // pointer-events is inherited from .locked; the page's styles decide what a person can click.
+  const clickable = node => tab.window.getComputedStyle(node).pointerEvents !== 'none';
+  assert.ok(tab.$('.workspace').classList.contains('locked'), 'the finalized night is locked');
+  assert.equal(clickable(tab.$('#finalize')), true, 'the lock can be clicked');
+  assert.equal(clickable(button), true, 'Correct a result can be clicked on a locked night');
+  assert.equal(clickable(tab.$('#save')), false, 'while Save to Sheets cannot (the check sees the lock)');
 
   const box = tab.$('.correct-result');
   tab.click(button);
