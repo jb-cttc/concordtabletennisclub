@@ -3,7 +3,7 @@
     "date": "2026-12-05",
     "sessionId": "session-2026-12-05",
     "source": "app",
-    "revision": 38,
+    "revision": 39,
     "finalizedAt": "12/5/2026",
     "groups": [
       {
@@ -220,43 +220,42 @@
         "name": "Group 2",
         "players": [
           {
-            "name": "Alex Hwang",
+            "name": "Enver Sedolli",
             "wins": 3,
             "losses": 1,
             "gamesWon": 9,
-            "gamesLost": 3,
-            "ratingBefore": 1072,
-            "ratingAfter": 1076,
-            "ratingAdj": 4,
+            "gamesLost": 4,
+            "ratingBefore": 834,
+            "ratingAfter": 952,
+            "ratingAdj": 118,
             "matches": [
               {
-                "opponent": "Enver Sedolli",
+                "opponent": "Alex Hwang",
                 "gamesWon": 3,
                 "gamesLost": 1,
-                "adj": 0,
+                "adj": 50,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 50,
                 "forfeit": false
               },
               {
                 "opponent": "Barry Tesar",
                 "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 3,
+                "gamesLost": 0,
+                "adj": 25,
                 "forfeit": false
               },
               {
                 "opponent": "Damon Duncan",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 1,
-                "forfeit": false
-              },
-              {
-                "opponent": "Iman Mukherjee",
                 "gamesWon": 0,
-                "gamesLost": 0,
-                "adj": 0,
-                "forfeit": true,
-                "forfeitedBy": "Alex Hwang"
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
               }
             ],
             "matchesUnavailable": false
@@ -303,47 +302,6 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Enver Sedolli",
-            "wins": 2,
-            "losses": 2,
-            "gamesWon": 7,
-            "gamesLost": 6,
-            "ratingBefore": 834,
-            "ratingAfter": 902,
-            "ratingAdj": 68,
-            "matches": [
-              {
-                "opponent": "Alex Hwang",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": 0,
-                "forfeit": false
-              },
-              {
-                "opponent": "Iman Mukherjee",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 50,
-                "forfeit": false
-              },
-              {
-                "opponent": "Barry Tesar",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 25,
-                "forfeit": false
-              },
-              {
-                "opponent": "Damon Duncan",
-                "gamesWon": 0,
-                "gamesLost": 3,
-                "adj": -7,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
             "name": "Iman Mukherjee",
             "wins": 2,
             "losses": 1,
@@ -377,6 +335,48 @@
               },
               {
                 "opponent": "Alex Hwang",
+                "gamesWon": 0,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": true,
+                "forfeitedBy": "Alex Hwang"
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Alex Hwang",
+            "wins": 2,
+            "losses": 2,
+            "gamesWon": 7,
+            "gamesLost": 5,
+            "ratingBefore": 1072,
+            "ratingAfter": 1026,
+            "ratingAdj": -46,
+            "matches": [
+              {
+                "opponent": "Enver Sedolli",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -50,
+                "forfeit": false
+              },
+              {
+                "opponent": "Barry Tesar",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
                 "gamesWon": 0,
                 "gamesLost": 0,
                 "adj": 0,
