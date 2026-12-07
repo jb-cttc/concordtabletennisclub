@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "f9111f0356d09b6a69a28ca60e7006975b0fd361",
+  "commit": "53158e639ce5d87cb07db6fafe26b4d0e1dc5feb",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -393,7 +393,7 @@
       "entry": [
        {
         "file": "index.html",
-        "line": 340,
+        "line": 359,
         "symbol": "prefetchBoard",
         "note": "Asks for the calendar once the home page has loaded; the app's page picks it up."
        },
@@ -1009,7 +1009,7 @@
      "who": "Google (server)",
      "when": "Within a minute or five",
      "summary": "When automatic answers are on, a text whose Voice contact name is exactly one player gets **Received - you're on the list, Ana Reyes! See you tonight.** Anyone else gets **We're glad to have you! This number isn't linked to anyone in our club directory yet. Reply with your name and we'll add you.**",
-     "subtext": "One automatic answer per person per day, only until sign-up closes (7:15 PM, or 3:15 PM on Saturday), and never on a closed day.",
+     "subtext": "One automatic answer per person per day, only until sign-up closes (7:15 PM, or 3:15 PM on Saturday). On a day the site lists as closed the answer says so instead: **Thanks, Ana Reyes! Heads up: the gym is closed today, so there's no round robin tonight. The next one is Saturday, Dec 12 (sign-up 2:45 to 3:15 PM).**",
      "caveats": [
       "Off until the owner turns it on (`enableVoiceAutoReply`), because the mail job runs whatever code was pushed last, including a /dev preview.",
       "Someone with a coaching lesson that day is left for a person."
@@ -1020,7 +1020,14 @@
        "happens": "They get the \"isn't linked\" answer.",
        "handling": "Link the name with the pencil's **Other names** in the directory (not by editing the Sheet), or set their Voice contact name.",
        "status": "handled",
-       "evidence": "apps-script/VoiceAutoReply.js:20"
+       "evidence": "apps-script/VoiceAutoReply.js:21"
+      },
+      {
+       "when": "The gym is closed today (closures.json lists the day as full)",
+       "happens": "They get the closed-day answer, naming the next round robin day the site does not list as closed (none named if there is none in three weeks).",
+       "handling": "Nothing: keep the closures list on the site current.",
+       "status": "handled",
+       "evidence": "apps-script/VoiceAutoReply.js:125"
       }
      ],
      "screen": {
@@ -1034,21 +1041,27 @@
       "entry": [
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 55,
+        "line": 60,
         "symbol": "answerVoiceSignups_",
         "note": "Runs after each read that brought a new text."
        },
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 24,
+        "line": 29,
         "symbol": "VOICE_REPLY_DAYS",
         "note": "Days and times answers run."
        },
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 116,
-        "symbol": "voiceClubClosed_",
+        "line": 151,
+        "symbol": "voiceClosures_",
         "note": "Reads closures.json."
+       },
+       {
+        "file": "apps-script/VoiceAutoReply.js",
+        "line": 125,
+        "symbol": "voiceClosedReply_",
+        "note": "The closed-day answer and the next round robin."
        }
       ],
       "state": [
@@ -1064,7 +1077,8 @@
       ],
       "invariants": [
        "At most one automatic answer per person per day.",
-       "No answer after sign-up closes or on a closed day."
+       "No answer after sign-up closes.",
+       "On a closed day nobody is told they are on the list; the day named as the next round robin is not one the site lists as closed."
       ],
       "limits": [
        "At most 20 answers per run."
@@ -1256,7 +1270,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:579",
+      "docs/round-robin-operations.md:587",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1269,7 +1283,7 @@
      "detail": "NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk's automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.",
      "evidence": [
       "turnout.js:30",
-      "apps-script/VoiceAutoReply.js:24",
+      "apps-script/VoiceAutoReply.js:29",
       "apps-script/Index.html:4620"
      ],
      "confirmed": "read code only",
@@ -1287,7 +1301,7 @@
      "id": "coach-1-offer",
      "title": "A coach offers times",
      "who": "Owner",
-     "when": "Up to 28 days ahead",
+     "when": "Up to the end of the month after next",
      "summary": "A club coach picks times on the coaching page (Fridays 7–10 PM, Saturdays 3–6 PM, 30 or 60 minutes, on table 1 to 3) and confirms them by replying YES to *Confirm your coaching times*. Only then are the times published on the booking board. In **Your lesson rates (optional)** at the top of the page the coach can also list what they charge for a 50- and a 25-minute lesson; rates go in the same list (*Confirm your coaching times and rates*, or *Confirm your lesson rates*) and the same YES publishes them. A coach's button shows a green **✓** only when they are fully set up (an email answered from, a mobile texted from, both rates published); otherwise *Coach D · 2 steps left*, and picking the name shows **Your setup** with a button for each step left: **Send me a test email** (reply YES), **Text COACH now** (opens Messages with the club number filled in) and **Set my rates**.",
      "subtext": "Which coaches can offer is set by the club site's coaching page (USATT certified, or the club's exception); the desk copies that list to its Sheet every hour for the coaching app to read. Coach Admin shows each coach's USATT status and, for a coach not offered, why.",
      "caveats": [
@@ -1299,7 +1313,7 @@
        "happens": "The hourly sweep disables them and hides their times. Their card on **Coach Admin** moves under *Not offered on the coaching page* and says why: *USATT certification pending*, not on the club's coach list, or not in the coaching page's table.",
        "handling": "For a Pending coach the club wants offered: **Offer while pending** (Review, then Confirm). GitHub's data update lists them on the coaching page as Pending in about 10 minutes; **Sync now** then offers them at once. **Stop offering until certified** ends it, and the exception ends by itself once USATT certifies them; **Re-check USATT now** picks up a new certification without waiting. A coach off the club's coach list (CLUB_COACHES and coaching.html) comes back only by a reviewed pull request, never through the Sheet.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:575"
+       "evidence": "docs/coaching-flow.md:577"
       },
       {
        "when": "A coach has a new mobile number",
@@ -1320,25 +1334,25 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 92,
+        "line": 95,
         "symbol": "CLUB_COACHES",
         "note": "The club's coaches."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1668,
+        "line": 1676,
         "symbol": "coachPropose",
         "note": "Times and rates, sent to the coach to confirm."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1387,
+        "line": 1395,
         "symbol": "cleanRate_",
         "note": "A rate is whole dollars, $1 to $500, or none."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2642,
+        "line": 2650,
         "symbol": "syncClubCoaches_",
         "note": "Matches the CoachList tab the desk writes."
        },
@@ -1350,19 +1364,19 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 125,
+        "line": 128,
         "symbol": "Availability",
         "note": "avail_id, coach_id, date, start, minutes, confirmed, table."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1462,
+        "line": 1470,
         "symbol": "setupSteps_",
         "note": "The setup checklist behind the green ✓."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 974,
+        "line": 982,
         "symbol": "adminPhone_",
         "note": "Coach Admin sets a mobile number, after a preview."
        },
@@ -1414,7 +1428,8 @@
        "Coach Admin starts one data update at a time (GitHub keeps one waiting run), and a change the coaching page still does not show after 30 minutes is shown as skipped, to be asked again."
       ],
       "limits": [
-       "HORIZON_DAYS 28."
+       "MONTHS_AHEAD 2: the current month and the next two, like the volunteer calendar.",
+       "MAX_SLOTS_PER_COACH 200."
       ],
       "tests": [
        {
@@ -1489,14 +1504,14 @@
        "happens": "Their *Lesson confirmed* email tells them to reply and the club will cancel it.",
        "handling": "**Cancel for the coach** on Coach Admin: the student gets *Lesson cancelled by your coach* (and a text if they get texts), the coach a note that it is done, and the time opens again. (Until late November 2026 the club had no control for this.)",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:1313"
+       "evidence": "coaching-app/Code.js:1321"
       },
       {
        "when": "The coach changes a rate while the student is booking",
        "happens": "Nothing is sent. The page says *Coach …'s rate for a 50 minute lesson is now $… Nothing was sent. Please check it and press Send request again.* and shows the new rate; a request already made keeps the rate its student agreed to.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:754"
+       "evidence": "coaching-app/Code.js:762"
       },
       {
        "when": "The student cancels or moves",
@@ -1536,7 +1551,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 713,
+        "line": 721,
         "symbol": "requestSlot",
         "note": "Saves the request as pending, with the rate the student confirmed, and asks the coach."
        },
@@ -1548,13 +1563,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1443,
+        "line": 1451,
         "symbol": "rateRow_",
         "note": "The Rate row in the student's emails."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 570,
+        "line": 578,
         "symbol": "openTime_",
         "note": "An open time by its key: one slot, or two back-to-back 30-minute slots joined by + as one hour (new requests and moves)."
        },
@@ -1572,7 +1587,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2427,
+        "line": 2435,
         "symbol": "sweep",
         "note": "Hourly: expiries, reminders, retries, the public Sheet."
        }
@@ -1669,7 +1684,7 @@
        "happens": "Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.",
        "handling": "Coach Admin's control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.",
        "status": "partial",
-       "evidence": "coaching-app/Code.js:1155"
+       "evidence": "coaching-app/Code.js:1163"
       },
       {
        "when": "The coaching Sheet cannot be read",
@@ -1770,7 +1785,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 125,
+        "line": 128,
         "symbol": "Availability.table",
         "note": "The table is stored here."
        }
@@ -1806,14 +1821,14 @@
        "happens": "The booking shows **Stuck** with the message not sent.",
        "handling": "**Run the sweep and the check** (it sends what is due), or **Resend** the email; after 3 days the sweep stops retrying and only Resend sends it.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:632"
+       "evidence": "docs/coaching-flow.md:634"
       },
       {
        "when": "A booked lesson's coach is no longer offered",
        "happens": "The lesson stays booked but leaves the desk's list for the night; a request waiting for that coach cannot be accepted and will expire.",
        "handling": "It shows **Stuck**, with what to do: offer the coach again on their card, or **Cancel for the coach**. Accept, Decline and Remind are not offered, since the coach's YES cannot be applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:600"
+       "evidence": "docs/coaching-flow.md:602"
       },
       {
        "when": "The coaching app has not got this release yet",
@@ -1831,31 +1846,31 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 1020,
+        "line": 1028,
         "symbol": "adminOverview_",
         "note": "Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1086,
+        "line": 1094,
         "symbol": "lessonOverview_",
         "note": "One booking's steps, what is stuck, and the controls that fit."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1183,
+        "line": 1191,
         "symbol": "adminAct_",
         "note": "A control: preview, then done, logged as club-action:<kind>."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2482,
+        "line": 2490,
         "symbol": "dayCounts_",
         "note": "The day counts shared with the daily summary."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 3374,
+        "line": 3382,
         "symbol": "answer_",
         "note": "A coach's YES or NO; channel club for one the club applies."
        },
@@ -1929,7 +1944,7 @@
      "detail": "A lesson is booked on table 1, 2 or 3 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
      "evidence": [
       "apps-script/Coaching.js:29",
-      "coaching-app/Code.js:125"
+      "coaching-app/Code.js:128"
      ],
      "confirmed": "read code only",
      "suggest": "Carry the table into coachingLessons_ and show \"Table 2, 3:30–4:30 PM\" on the desk; on Saturdays, note lesson tables beside Print RR Sheets."

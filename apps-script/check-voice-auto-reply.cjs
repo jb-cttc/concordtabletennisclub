@@ -151,11 +151,37 @@ clock = at('05:59');
 assert.deepEqual(run(), { skipped: 'not now' });
 clock = Date.parse('2026-10-27T17:00:00Z');
 assert.deepEqual(run(), { skipped: 'not now' }, 'Tuesday');
-clock = Date.parse('2026-11-02T17:00:00Z');
-closuresBody = { days: { '2026-11-02': 'full' } };
+// A closed day: people who say they are coming are told so, with the next round robin the gym is open for (the closed
+// Wednesday is skipped; Saturday's sign-up hours differ). Still once a day, with the same who-is-answered checks.
+clock = Date.parse('2026-12-07T17:30:00Z'); // Monday December 7, mid-morning (the fake clock keeps PDT)
+closuresBody = { days: { '2026-12-07': 'full', '2026-12-09': 'full', '2026-12-25': 'holiday' } };
 cache = {};
-assert.deepEqual(run(), { skipped: 'closed' });
+inbox = [
+  text('Ada Every', '(925) 555-0101', 'I\'ll join CTTC\'s RR today', Date.parse('2026-12-07T17:26:00Z')),
+  text('', '(925) 555-0103', 'I\'ll join CTTC\'s RR tonight', Date.parse('2026-12-07T17:27:00Z')),
+  text('Hal Asks', '(925) 555-0107', 'Is RR on tonight?', Date.parse('2026-12-07T17:28:00Z'))
+];
+const closedRun = run();
+assert.deepEqual(closedRun, { sent: ['linked', 'unlinked'], closed: true });
+const closedSaid = Object.fromEntries(replies.slice(-2).map(item => [item.to, item.reply]));
+assert.equal(closedSaid['Ada Every'], 'Thanks, Ada Every! Heads up: the gym is closed today, so there\'s no round robin tonight. The next one is Saturday, Dec 12 (sign-up 2:45 to 3:15 PM).');
+assert.equal(closedSaid['(925) 555-0103'], 'Thanks for the text! Heads up: the gym is closed today, so there\'s no round robin tonight. The next one is Saturday, Dec 12 (sign-up 2:45 to 3:15 PM).');
+assert.equal(closedSaid['Hal Asks'], undefined, 'a question is still left for a person');
+assert.equal(audits[audits.length - 1][3].closed, true, 'the log says it was the closed-day answer');
+const closedCount = replies.length;
+inbox.push(text('Ada Every', '(925) 555-0101', 'oh! ok', Date.parse('2026-12-07T17:31:00Z')));
+clock = Date.parse('2026-12-07T17:32:00Z');
+assert.deepEqual(run(), { sent: [], closed: true });
+assert.equal(replies.length, closedCount, 'once a day on a closed day too');
+assert.equal(context.voiceNextRoundRobin_('2026-12-09', closuresBody.days), 'Saturday, Dec 12 (sign-up 2:45 to 3:15 PM)');
+assert.equal(context.voiceNextRoundRobin_('2026-12-12', closuresBody.days), 'Monday, Dec 14 (sign-up 6:45 to 7:15 PM)');
+assert.equal(context.voiceNextRoundRobin_('2026-10-26', {}), 'Wednesday, Oct 28 (sign-up 6:45 to 7:15 PM)', 'no Saturday before the pilot');
+const allClosed = {};
+for (let i = 1; i <= 21; i++) allClosed[new Date(Date.parse('2026-12-07T12:00:00Z') + i * 86400000).toISOString().slice(0, 10)] = 'full';
+assert.equal(context.voiceClosedReply_(null, { when: 'today' }, '2026-12-07', allClosed),
+  'Thanks for the text! Heads up: the gym is closed today, so there\'s no round robin today.', 'no next day listed: no promise');
 // The next round robin day starts a fresh list, and another run holding the lock means this one waits for the next minute.
+clock = Date.parse('2026-11-02T17:00:00Z');
 closuresBody = { days: {} };
 cache = {};
 lockFree = false;

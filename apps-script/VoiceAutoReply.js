@@ -1,7 +1,8 @@
 // Automatic answers to round robin texts (GitHub PR #75). On a round robin day, until sign-up closes, the desk's mail job
 // (MailReader.js) runs these after every read that brought new texts, and answers each person once:
 //   - a contact name that is exactly one desk player (or an alias of one): VOICE_LINKED_REPLY with their directory name;
-//   - anyone else (a number with no contact name, a name that is no one or several people): VOICE_UNLINKED_REPLY.
+//   - anyone else (a number with no contact name, a name that is no one or several people): VOICE_UNLINKED_REPLY;
+//   - on a day the club site lists as closed, either of them: VOICE_CLOSED_REPLY, naming the next round robin.
 // Linked and "says they are coming" are the same checks as the ✓ in Voice signups (voiceValidation_ in VoiceSuggestions.js).
 // Questions, "can't make it", commands for the coaching and volunteer apps, and anyone with a coaching lesson that day are
 // left for a person. The organizer still adds people to the round robin from Voice signups; a reply already in the thread
@@ -18,13 +19,17 @@ var VOICE_ANSWER_CHECKED_KEY = 'CTTC_VOICE_ANSWER_CHECKED';
 var VOICE_AUTO_REPLY_HANDLER = 'answerVoiceSignups';
 var VOICE_LINKED_REPLY = 'Received - you\'re on the list, {name}! See you {when}.';
 var VOICE_UNLINKED_REPLY = 'We\'re glad to have you! This number isn\'t linked to anyone in our club directory yet. Reply with your name and we\'ll add you.';
+// On a day the club site lists as closed, the same texts get this instead ({next} is the next round robin the gym is open
+// for, or nothing when none is listed in the next three weeks). Linked people are greeted by name.
+var VOICE_CLOSED_REPLY = '{thanks} Heads up: the gym is closed today, so there\'s no round robin {when}.{next}';
 // Round robin days (0 is Sunday), from 6 AM until sign-up closes, Pacific: 7:15 PM on Monday and Wednesday nights, 3:15 PM
 // for the Saturday afternoon pilot (from October 31, 2026), whose linked answer says "today". The same days and times as
 // the Tonight page (NIGHTS in turnout.js). A text before 6 AM is answered at 6.
+// signup is how the closed-day answer describes a day as the next round robin.
 var VOICE_REPLY_DAYS = {
-  1: { until: 19 * 60 + 15, when: 'tonight' },
-  3: { until: 19 * 60 + 15, when: 'tonight' },
-  6: { until: 15 * 60 + 15, when: 'today', from: '2026-10-31' }
+  1: { until: 19 * 60 + 15, when: 'tonight', signup: '6:45 to 7:15 PM' },
+  3: { until: 19 * 60 + 15, when: 'tonight', signup: '6:45 to 7:15 PM' },
+  6: { until: 15 * 60 + 15, when: 'today', from: '2026-10-31', signup: '2:45 to 3:15 PM' }
 };
 var VOICE_REPLY_FROM = 6 * 60;
 var VOICE_REPLIES_PER_RUN = 20;
@@ -48,7 +53,7 @@ function answerNewTexts_(now) {
   checked = checked || { newest: 0, date: '' };
   if (newest <= checked.newest && checked.date === date) return { skipped: 'nothing new' };
   var result = guardDesk_('voice_auto_reply', function () { return answerVoiceSignups_(now); });
-  if (!result.skipped || result.skipped === 'closed') properties.setProperty(VOICE_ANSWER_CHECKED_KEY, JSON.stringify({ newest: newest, date: date }));
+  if (!result.skipped) properties.setProperty(VOICE_ANSWER_CHECKED_KEY, JSON.stringify({ newest: newest, date: date }));
   return result;
 }
 
@@ -60,7 +65,8 @@ function answerVoiceSignups_(now) {
   var minutes = Number(Utilities.formatDate(now, zone, 'H')) * 60 + Number(Utilities.formatDate(now, zone, 'm'));
   var day = VOICE_REPLY_DAYS[new Date(date + 'T12:00:00Z').getUTCDay()];
   if (!day || (day.from && date < day.from) || minutes < VOICE_REPLY_FROM || minutes >= day.until) return { skipped: 'not now' };
-  if (voiceClubClosed_(date)) return { skipped: 'closed' };
+  var closures = voiceClosures_();
+  var closed = closures[date] === 'full';
   // The document lock, like sendVoiceConfirmation: score saves wait on the script lock and must not wait on Gmail.
   var lock = LockService.getDocumentLock() || LockService.getScriptLock();
   if (!lock.tryLock(1000)) return { skipped: 'busy' };
@@ -95,11 +101,14 @@ function answerVoiceSignups_(now) {
       properties.setProperty(VOICE_AUTO_REPLIED_KEY, JSON.stringify(done));
       if (replied) return;
       var player = check.player;
-      latest.message.reply(player ? VOICE_LINKED_REPLY.replace('{name}', player.name).replace('{when}', day.when) : VOICE_UNLINKED_REPLY);
-      appendAudit_('voice_auto_reply', 'player', player ? player.playerId : '', { sessionDate: date, linked: !!player });
+      latest.message.reply(closed ? voiceClosedReply_(player, day, date, closures)
+        : player ? VOICE_LINKED_REPLY.replace('{name}', player.name).replace('{when}', day.when) : VOICE_UNLINKED_REPLY);
+      var detail = { sessionDate: date, linked: !!player };
+      if (closed) detail.closed = true;
+      appendAudit_('voice_auto_reply', 'player', player ? player.playerId : '', detail);
       sent.push(player ? 'linked' : 'unlinked');
     });
-    return { sent: sent };
+    return closed ? { sent: sent, closed: true } : { sent: sent };
   } finally {
     lock.releaseLock();
   }
@@ -112,8 +121,34 @@ function voiceAnswered_(properties, date) {
   return done && done.date === date && Array.isArray(done.keys) ? done : { date: date, keys: [] };
 }
 
-// True when the club site lists date as a full closure. If the site cannot be read, the night is assumed open.
-function voiceClubClosed_(date) {
+// The closed-day answer: thanks (by directory name when linked), the gym is closed, and the next round robin day.
+function voiceClosedReply_(player, day, date, closures) {
+  var next = voiceNextRoundRobin_(date, closures);
+  return VOICE_CLOSED_REPLY
+    .replace('{thanks}', player ? 'Thanks, ' + player.name + '!' : 'Thanks for the text!')
+    .replace('{when}', day.when)
+    .replace('{next}', next ? ' The next one is ' + next + '.' : '');
+}
+
+// The next round robin day after date that the club site does not list as closed, within three weeks, as
+// "Saturday, Dec 12 (sign-up 2:45 to 3:15 PM)", or '' when there is none.
+function voiceNextRoundRobin_(date, closures) {
+  var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var noon = new Date(date + 'T12:00:00Z').getTime();
+  for (var ahead = 1; ahead <= 21; ahead++) {
+    var when = new Date(noon + ahead * 86400000);
+    var day = when.toISOString().slice(0, 10);
+    var hours = VOICE_REPLY_DAYS[when.getUTCDay()];
+    if (!hours || (hours.from && day < hours.from) || closures[day] === 'full') continue;
+    return weekdays[when.getUTCDay()] + ', ' + months[when.getUTCMonth()] + ' ' + when.getUTCDate() + ' (sign-up ' + hours.signup + ')';
+  }
+  return '';
+}
+
+// The club site's closures (data/closures.json) as { 'yyyy-MM-dd': 'full' | 'partial' | 'holiday' }, cached for an hour.
+// If the site cannot be read, every night is assumed open.
+function voiceClosures_() {
   var cache = CacheService.getScriptCache();
   var days = null;
   try { days = JSON.parse(cache.get('voice-closures') || 'null'); } catch (error) { days = null; }
@@ -126,7 +161,7 @@ function voiceClubClosed_(date) {
       days = {};
     }
   }
-  return days[date] === 'full';
+  return days;
 }
 
 // Owner only, from the editor or the desk: turns automatic answers on. They run with the mail job, so this makes sure its

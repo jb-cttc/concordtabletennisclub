@@ -33,9 +33,12 @@ var RELEASE_BEFORE_HOURS = 12;
 // A coach always gets at least this long to answer: when 12 hours before the lesson would leave less, the request waits
 // until the lesson starts instead.
 var MIN_ANSWER_MS = 2 * 60 * 60 * 1000;
-var HORIZON_DAYS = 28;
+// Times can be offered and requested from today to the end of the month after next, Pacific time: the current month and the
+// next two, the same months as the volunteer calendar (MONTHS_SHOWN in staffing-app/Code.js). On December 1st, February opens.
+var MONTHS_AHEAD = 2;
 var MAX_OPEN_REQUESTS_PER_STUDENT = 2;
-var MAX_SLOTS_PER_COACH = 60;
+// A coach's whole list of upcoming times: one table every Friday and Saturday for three months in 30 minute times is about 160.
+var MAX_SLOTS_PER_COACH = 200;
 // The third table is only handed out once the first two are taken at that time.
 var TABLES = 3;
 var MAX_WAITERS_PER_SLOT = 10;
@@ -440,6 +443,11 @@ function weekday_(date) { return new Date(dateUtc_(date)).getUTCDay(); }
 
 function addDays_(date, days) { return new Date(dateUtc_(date) + days * 86400000).toISOString().slice(0, 10); }
 
+// The last day times can be offered or requested when today is today: the end of the month MONTHS_AHEAD after this one.
+function lastBookable_(today) {
+  return new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) + MONTHS_AHEAD, 0)).toISOString().slice(0, 10);
+}
+
 function wallMinutes_(date, time) { return dateUtc_(date) / 60000 + toMinutes_(time); }
 
 function nowMinutes_() { var now = pacificNow_(); return wallMinutes_(now.date, now.time); }
@@ -540,12 +548,12 @@ function heldBy_(entry, requests, now) {
   })[0] || null;
 }
 
-// Every bookable slot in the next four weeks that a coach offered, that has not started yet (Pacific time) and nobody is holding.
+// Every bookable slot up to lastBookable_ that a coach offered, that has not started yet (Pacific time) and nobody is holding.
 function openSlots_(coaches, availability, requests, now) {
   var byId = {};
   coaches.filter(active_).forEach(function (coach) { byId[coach.coach_id] = coach; });
   var today = pacificNow_().date;
-  var last = addDays_(today, HORIZON_DAYS);
+  var last = lastBookable_(today);
   var current = nowMinutes_();
   return availability.filter(function (entry) {
     return byId[entry.coach_id] && entry.confirmed === 'yes' && entry.date >= today && entry.date <= last &&
@@ -596,7 +604,7 @@ function board_(coaches, availability, requests, now) {
   var byId = {};
   coaches.filter(active_).forEach(function (coach) { byId[coach.coach_id] = coach; });
   var today = pacificNow_().date;
-  var last = addDays_(today, HORIZON_DAYS);
+  var last = lastBookable_(today);
   var current = nowMinutes_();
   var entries = availability.filter(function (entry) {
     return byId[entry.coach_id] && entry.confirmed === 'yes' && entry.date >= today && entry.date <= last && wallMinutes_(entry.date, entry.start) > current;
@@ -1640,15 +1648,15 @@ function coachBoard(coachId) {
   var today = pacificNow_().date;
   var current = nowMinutes_();
   var days = [];
-  for (var offset = 0; offset <= HORIZON_DAYS; offset += 1) {
-    var date = addDays_(today, offset);
+  var last = lastBookable_(today);
+  for (var date = today; date <= last; date = addDays_(date, 1)) {
     var window = WINDOWS[weekday_(date)];
     if (window && wallMinutes_(date, window.end) > current) days.push({ date: date, day: dayLabel_(date), start: window.start, end: window.end });
   }
   var pending = proposalOf_(coach, now);
   return {
     ok: true, id: coach.coach_id, label: coach.label, name: coachName_(coach), ready: ready_(coach), email: !!cleanEmail_(coach.email), text: !!phoneDigits_(coach.phone),
-    tables: TABLES, days: days, textNumber: TEXT_NUMBER,
+    tables: TABLES, days: days, textNumber: TEXT_NUMBER, until: MONTHS[Number(last.slice(5, 7)) - 1],
     board: board_(rows_('Coaches'), rows_('Availability'), rows_('Requests'), now).map(function (entry) {
       return { date: entry.date, start: entry.start, slot: entry.slot, table: entry.table, coach: entry.coach, mine: entry.coachId === coach.coach_id, status: entry.status, student: entry.student, waiting: entry.waiting,
         change: entry.change };
@@ -1677,7 +1685,7 @@ function coachPropose(coachId, slots, rates) {
     }
   }
   var current = nowMinutes_();
-  var last = addDays_(pacificNow_().date, HORIZON_DAYS);
+  var last = lastBookable_(pacificNow_().date);
   var wanted = [];
   for (var i = 0; i < slots.length; i += 1) {
     var slot = slots[i] || {};
@@ -1688,7 +1696,7 @@ function coachPropose(coachId, slots, rates) {
     var window = validDate_(date) ? WINDOWS[weekday_(date)] : null;
     if (!window || !TIME_PATTERN.test(start) || SLOT_MINUTES.indexOf(minutes) < 0 || table !== Math.floor(table) || table < 1 || table > TABLES || date > last ||
       toMinutes_(start) < toMinutes_(window.start) || toMinutes_(start) + minutes > toMinutes_(window.end)) {
-      return fail_('Coaching is on Fridays 7 to 10 PM and Saturdays 3 to 6 PM, in 30 or 60 minute times, up to four weeks ahead.');
+      return fail_('Coaching is on Fridays 7 to 10 PM and Saturdays 3 to 6 PM, in 30 or 60 minute times, up to the end of ' + MONTHS[Number(last.slice(5, 7)) - 1] + '.');
     }
     if (wallMinutes_(date, start) > current) wanted.push({ date: date, start: start, minutes: minutes, table: table });
   }
