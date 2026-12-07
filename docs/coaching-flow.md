@@ -522,7 +522,9 @@ offered again`, `late, taken` or `late, no`.
 
 Students can only request times that are confirmed, **have not started yet**
 (Pacific time; until November 2026 they had to be at least 24 hours away) and
-are **at most 28 days ahead** (`HORIZON_DAYS`), on Fridays 7 to 10 PM or
+are **no later than the end of the month after next** (the current month and
+the next two, like the volunteer calendar; `MONTHS_AHEAD`, until December 2026
+28 days), on Fridays 7 to 10 PM or
 Saturdays 3 to 6 PM Pacific. Emails ask students to cancel or move at least 24
 hours ahead when they can (`CANCEL_NOTICE_HOURS`); that is not enforced.
 
@@ -721,7 +723,8 @@ screen, so a refused request looked like nothing happened.
 | `RELEASE_BEFORE_HOURS` | 12 hours | a waiting request expires this long before the lesson |
 | `MIN_ANSWER_MS` | 2 hours | when 12 hours before the lesson would leave the coach less than this, the request waits until the lesson starts |
 | `CANCEL_NOTICE_HOURS` | 24 hours | the notice emails ask for before a cancel or move (not enforced) |
-| `HORIZON_DAYS` | 28 days | how far ahead times can be offered or requested |
+| `MONTHS_AHEAD` | 2 | times can be offered or requested through the end of the month this many after the current one (on December 1st, February opens) |
+| `MAX_SLOTS_PER_COACH` | 200 | a coach's whole list of upcoming times |
 | `ASK_TTL_MS` | 48 hours | a coach's submitted list of times lapses |
 | `CHANGE_WAIT_MS` | 10 minutes | gap between move requests for one lesson |
 | `UNDO_MS` | 3 days | how long a student can reply UNDO to a lesson cancelled on the page (never after the lesson starts) |

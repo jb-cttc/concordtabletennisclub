@@ -540,8 +540,12 @@ for (const [date, start, minutes, why] of [
   ['2026-10-09', '18:30', 30, 'before Friday 7 PM'], ['2026-10-09', '21:30', 60, 'a Friday hour ending after 10 PM'], ['2026-10-09', '22:00', 30, 'at 10 PM'],
   ['2026-10-09', '19:15', 30, 'a quarter hour'], ['2026-10-09', '19:00', 45, '45 minutes'], ['2026-10-09', '19:00', 90, '90 minutes'], ['2026-10-09', '19:00', 'x', 'junk length'],
   ['2026-10-10', '14:30', 30, 'before Saturday 3 PM'], ['2026-10-10', '17:30', 60, 'a Saturday hour ending after 6 PM'], ['2026-10-10', '18:00', 30, 'at 6 PM'],
-  ['2026-02-30', '19:00', 30, 'not a date'], ['2026-11-06', '19:00', 30, 'beyond four weeks'], ['', '', 30, 'nothing']
+  ['2026-02-30', '19:00', 30, 'not a date'], ['2027-01-01', '19:00', 30, 'past the end of the month after next'], ['', '', 30, 'nothing']
 ]) assert.equal(propose(annId, [slot(date, start, minutes)]).ok, false, 'refused: ' + why);
+// The current month and the next two, Pacific time: on October 2 that is through December 31; on December 1, February opens.
+assert.deepEqual(['2026-10-02', '2026-12-01', '2026-12-31', '2027-11-15'].map(day => context.lastBookable_(day)), ['2026-12-31', '2027-02-28', '2027-02-28', '2028-01-31']);
+assert.equal(context.coachBoard(annId).until, 'December', 'the coach page says how far ahead');
+assert.equal(context.coachBoard(annId).days.slice(-1)[0].date, '2026-12-26', 'the coach board runs to the last Saturday of December');
 assert.equal(propose(annId, [slot('2026-10-09', '19:00', 30, 4)]).ok, false, 'there are three tables');
 assert.equal(propose(annId, 'nonsense').ok, false);
 assert.equal(propose(annId, [slot('2026-10-09', '19:00', 60), slot('2026-10-09', '19:30', 30)]).ok, false, 'times cannot overlap');
@@ -577,7 +581,8 @@ assert.equal(ann().length, 2);
 
 let view = run('coachBoard', annId);
 assert.deepEqual(view.days.map(day => weekday(day.date)).filter(day => day !== 5 && day !== 6), [], 'only Fridays and Saturdays can be offered');
-assert.deepEqual(view.days.map(day => day.date), ['2026-10-02', '2026-10-03', '2026-10-09', '2026-10-10', '2026-10-16', '2026-10-17', '2026-10-23', '2026-10-24', '2026-10-30']);
+assert.deepEqual(view.days.slice(0, 9).map(day => day.date), ['2026-10-02', '2026-10-03', '2026-10-09', '2026-10-10', '2026-10-16', '2026-10-17', '2026-10-23', '2026-10-24', '2026-10-30']);
+assert.equal(view.days.length, 26, 'every Friday and Saturday from October 2 through December');
 assert.deepEqual(view.days.slice(0, 2).map(day => [day.start, day.end]), [['19:00', '22:00'], ['15:00', '18:00']]);
 assert.deepEqual([view.label, view.ready, view.tables, view.textNumber], ['Coach A', true, 3, '(925) 238-3505']);
 assert.equal(view.board.filter(entry => entry.mine).length, 8);

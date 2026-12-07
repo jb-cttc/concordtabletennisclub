@@ -264,6 +264,25 @@
 
   // Closures come from data/closures.json, which the volunteer sign-up app reads too, so a closed night asks for no
   // volunteers. The list is the text version; the calendar shows the same days.
+  // The calendar shows the current month and the next two, Pacific time ("2026-12", ...), the same months as the volunteer
+  // and coaching calendars, so it moves on by itself on the 1st.
+  function calendarMonths(now) {
+    var year = now.getFullYear(), month = now.getMonth() + 1;
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit" }).formatToParts(now);
+      parts.forEach(function (part) {
+        if (part.type === "year") year = Number(part.value);
+        if (part.type === "month") month = Number(part.value);
+      });
+    } catch (error) {}
+    var keys = [];
+    for (var i = 0; i < 3; i += 1) {
+      var each = month - 1 + i;
+      keys.push((year + Math.floor(each / 12)) + "-" + String(each % 12 + 1).padStart(2, "0"));
+    }
+    return keys;
+  }
+
   function drawClosures(data) {
     var list = document.getElementById("closure-list");
     var root = document.getElementById("closure-calendar");
@@ -280,7 +299,7 @@
     var names = ["January", "February", "March", "April", "May", "June", "July",
                  "August", "September", "October", "November", "December"];
     var openDays = { 1: true, 3: true, 5: true, 6: true }; // Mon, Wed, Fri, Sat
-    (data.months || []).forEach(function (key) {
+    calendarMonths(new Date()).forEach(function (key) {
       var parts = /^(\d{4})-(\d{2})$/.exec(key);
       if (!parts) return;
       var year = Number(parts[1]), month = Number(parts[2]) - 1;
