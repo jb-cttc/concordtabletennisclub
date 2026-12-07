@@ -1,5 +1,5 @@
 {
-  "about": "Gym closures and special hours, shown on the home page (list and calendar) and read by the volunteer sign-up app (staffing-app/), which asks for no volunteers on a closed night. Edit this file only; days: full = closed, partial = open with a reduced play area, holiday = open on a holiday.",
+  "about": "Gym closures and special hours, shown on the home page (list and calendar) and read by the volunteer sign-up app (staffing-app/), which asks for no volunteers on a closed night, and by the desk's automatic text answers, which tell texters the gym is closed. Edit this file only; days: full = closed, partial = open with a reduced play area, holiday = open on a holiday.",
   "months": ["2026-11", "2026-12", "2027-01"],
   "notices": [
     { "when": "Fri, Nov 13", "text": "Closed" },

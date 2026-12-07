@@ -1009,7 +1009,7 @@
      "who": "Google (server)",
      "when": "Within a minute or five",
      "summary": "When automatic answers are on, a text whose Voice contact name is exactly one player gets **Received - you're on the list, Ana Reyes! See you tonight.** Anyone else gets **We're glad to have you! This number isn't linked to anyone in our club directory yet. Reply with your name and we'll add you.**",
-     "subtext": "One automatic answer per person per day, only until sign-up closes (7:15 PM, or 3:15 PM on Saturday), and never on a closed day.",
+     "subtext": "One automatic answer per person per day, only until sign-up closes (7:15 PM, or 3:15 PM on Saturday). On a day the site lists as closed the answer says so instead: **Thanks, Ana Reyes! Heads up: the gym is closed today, so there's no round robin tonight. The next one is Saturday, Dec 12 (sign-up 2:45 to 3:15 PM).**",
      "caveats": [
       "Off until the owner turns it on (`enableVoiceAutoReply`), because the mail job runs whatever code was pushed last, including a /dev preview.",
       "Someone with a coaching lesson that day is left for a person."
@@ -1020,7 +1020,14 @@
        "happens": "They get the \"isn't linked\" answer.",
        "handling": "Link the name with the pencil's **Other names** in the directory (not by editing the Sheet), or set their Voice contact name.",
        "status": "handled",
-       "evidence": "apps-script/VoiceAutoReply.js:20"
+       "evidence": "apps-script/VoiceAutoReply.js:21"
+      },
+      {
+       "when": "The gym is closed today (closures.json lists the day as full)",
+       "happens": "They get the closed-day answer, naming the next round robin day the site does not list as closed (none named if there is none in three weeks).",
+       "handling": "Nothing: keep the closures list on the site current.",
+       "status": "handled",
+       "evidence": "apps-script/VoiceAutoReply.js:125"
       }
      ],
      "screen": {
@@ -1034,21 +1041,27 @@
       "entry": [
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 55,
+        "line": 60,
         "symbol": "answerVoiceSignups_",
         "note": "Runs after each read that brought a new text."
        },
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 24,
+        "line": 29,
         "symbol": "VOICE_REPLY_DAYS",
         "note": "Days and times answers run."
        },
        {
         "file": "apps-script/VoiceAutoReply.js",
-        "line": 116,
-        "symbol": "voiceClubClosed_",
+        "line": 151,
+        "symbol": "voiceClosures_",
         "note": "Reads closures.json."
+       },
+       {
+        "file": "apps-script/VoiceAutoReply.js",
+        "line": 125,
+        "symbol": "voiceClosedReply_",
+        "note": "The closed-day answer and the next round robin."
        }
       ],
       "state": [
@@ -1064,7 +1077,8 @@
       ],
       "invariants": [
        "At most one automatic answer per person per day.",
-       "No answer after sign-up closes or on a closed day."
+       "No answer after sign-up closes.",
+       "On a closed day nobody is told they are on the list; the day named as the next round robin is not one the site lists as closed."
       ],
       "limits": [
        "At most 20 answers per run."

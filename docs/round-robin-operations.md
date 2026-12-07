@@ -559,8 +559,8 @@ here they count as playing tonight like anyone signed in.
 
 When switched on, the desk answers round robin texts by itself
 (`apps-script/VoiceAutoReply.js`), on Mondays and Wednesdays from 6 AM until
-sign-up closes at 7:15 PM Pacific, and on Saturdays from 6 AM until 3:15 PM,
-except on days the club site lists as closed. They have no timer of their own:
+sign-up closes at 7:15 PM Pacific, and on Saturdays from 6 AM until 3:15 PM.
+They have no timer of their own:
 the mail job runs them after each read that brought a new text (within a
 minute in the last 4 hours of sign-up, within 5 minutes earlier in the day),
 and once when sign-up opens, so a text from the night is answered by 6:05 AM. Each person gets at most one automatic answer a day:
@@ -569,6 +569,14 @@ and once when sign-up opens, so a text from the night is answered by 6:05 AM. Ea
 | --- | --- |
 | exactly one active player, or an `Aliases` name of one | "Received - you're on the list, *directory name*! See you tonight." ("today" on a Saturday) |
 | anything else: no contact name, several players, part of a name, someone not in the directory | "We're glad to have you! This number isn't linked to anyone in our club directory yet. Reply with your name and we'll add you." |
+
+On a day the club site lists as closed (`data/closures.json`, `full`), the
+same texts get one closed-day answer instead: "Thanks, *directory name*!
+Heads up: the gym is closed today, so there's no round robin tonight. The
+next one is Saturday, Dec 12 (sign-up 2:45 to 3:15 PM)." ("Thanks for the
+text!" when the number is not linked). The next one is the next Monday,
+Wednesday or Saturday the site does not list as closed, within three weeks;
+with none, that sentence is left out. The log entry says `closed`.
 
 Only texts that plainly say the person is coming are answered (the Tonight
 page's tap-to-text fills in "I'll join CTTC's RR tonight"). Questions, "can't
