@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "f9111f0356d09b6a69a28ca60e7006975b0fd361",
+  "commit": "6f436149413c268fc0d4ce31871901ca9a3a3e77",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -1270,7 +1270,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:579",
+      "docs/round-robin-operations.md:587",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1283,7 +1283,7 @@
      "detail": "NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk's automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.",
      "evidence": [
       "turnout.js:30",
-      "apps-script/VoiceAutoReply.js:24",
+      "apps-script/VoiceAutoReply.js:29",
       "apps-script/Index.html:4620"
      ],
      "confirmed": "read code only",
