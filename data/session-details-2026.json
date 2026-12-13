@@ -3,7 +3,7 @@
     "date": "2026-12-12",
     "sessionId": "session-2026-12-12",
     "source": "app",
-    "revision": 74,
+    "revision": 75,
     "finalizedAt": "12/12/2026",
     "groups": [
       {
@@ -714,69 +714,14 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Creig Murtha",
+            "name": "Simon He",
             "wins": 4,
             "losses": 2,
-            "gamesWon": 14,
+            "gamesWon": 13,
             "gamesLost": 7,
-            "ratingBefore": 662,
-            "ratingAfter": 667,
-            "ratingAdj": 5,
-            "matches": [
-              {
-                "opponent": "Miles Rafe",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 1,
-                "forfeit": false
-              },
-              {
-                "opponent": "Simon He",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 7,
-                "forfeit": false
-              },
-              {
-                "opponent": "Sacha Simpson",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": -4,
-                "forfeit": false
-              },
-              {
-                "opponent": "Reyan Mukherjee",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 0,
-                "forfeit": false
-              },
-              {
-                "opponent": "Vince Rafe",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 2,
-                "forfeit": false
-              },
-              {
-                "opponent": "Damon Duncan",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": -1,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
-            "name": "Simon He",
-            "wins": 3,
-            "losses": 3,
-            "gamesWon": 11,
-            "gamesLost": 9,
             "ratingBefore": 641,
-            "ratingAfter": 635,
-            "ratingAdj": -6,
+            "ratingAfter": 652,
+            "ratingAdj": 11,
             "matches": [
               {
                 "opponent": "Vince Rafe",
@@ -787,9 +732,9 @@
               },
               {
                 "opponent": "Creig Murtha",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": -7,
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 10,
                 "forfeit": false
               },
               {
@@ -818,6 +763,61 @@
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 1,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Creig Murtha",
+            "wins": 3,
+            "losses": 3,
+            "gamesWon": 12,
+            "gamesLost": 9,
+            "ratingBefore": 662,
+            "ratingAfter": 650,
+            "ratingAdj": -12,
+            "matches": [
+              {
+                "opponent": "Miles Rafe",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Simon He",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -10,
+                "forfeit": false
+              },
+              {
+                "opponent": "Sacha Simpson",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Reyan Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Vince Rafe",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 2,
+                "forfeit": false
+              },
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -1,
                 "forfeit": false
               }
             ],
