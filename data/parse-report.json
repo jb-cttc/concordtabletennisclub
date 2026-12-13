@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-11",
-  "dataBuiltAt": "2026-12-11",
-  "latestSessionDate": "2026-12-05",
-  "sessionsTotal": 290,
-  "sessionsParsed": 290,
+  "generatedAt": "2026-12-13",
+  "dataBuiltAt": "2026-12-13",
+  "latestSessionDate": "2026-12-12",
+  "sessionsTotal": 291,
+  "sessionsParsed": 291,
   "sessionsFailed": 0,
   "sessionsNoGroups": 0,
-  "groupsTotal": 1466,
-  "uniquePlayers": 435,
+  "groupsTotal": 1469,
+  "uniquePlayers": 436,
   "matchesUnavailableCount": 46,
   "suspiciousRatings": [
     {
