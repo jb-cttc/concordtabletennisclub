@@ -3,7 +3,7 @@
     "date": "2026-12-16",
     "sessionId": "session-2026-12-16",
     "source": "app",
-    "revision": 139,
+    "revision": 140,
     "finalizedAt": "12/16/2026",
     "groups": [
       {
@@ -562,13 +562,13 @@
           },
           {
             "name": "John Leaf",
-            "wins": 4,
-            "losses": 1,
-            "gamesWon": 13,
-            "gamesLost": 5,
+            "wins": 3,
+            "losses": 2,
+            "gamesWon": 10,
+            "gamesLost": 8,
             "ratingBefore": 1068,
-            "ratingAfter": 1120,
-            "ratingAdj": 52,
+            "ratingAfter": 1092,
+            "ratingAdj": 24,
             "matches": [
               {
                 "opponent": "Constantine Dinkov",
@@ -593,9 +593,9 @@
               },
               {
                 "opponent": "Damon Duncan",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 3,
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -25,
                 "forfeit": false
               },
               {
@@ -603,54 +603,6 @@
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 8,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
-            "name": "Simon Davis",
-            "wins": 3,
-            "losses": 2,
-            "gamesWon": 11,
-            "gamesLost": 11,
-            "ratingBefore": 1212,
-            "ratingAfter": 1174,
-            "ratingAdj": -38,
-            "matches": [
-              {
-                "opponent": "Damon Duncan",
-                "gamesWon": 3,
-                "gamesLost": 2,
-                "adj": 0,
-                "forfeit": false
-              },
-              {
-                "opponent": "John Leaf",
-                "gamesWon": 0,
-                "gamesLost": 3,
-                "adj": -30,
-                "forfeit": false
-              },
-              {
-                "opponent": "Iman Mukherjee",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 3,
-                "forfeit": false
-              },
-              {
-                "opponent": "Behnam Behjoo",
-                "gamesWon": 3,
-                "gamesLost": 2,
-                "adj": 5,
-                "forfeit": false
-              },
-              {
-                "opponent": "Constantine Dinkov",
-                "gamesWon": 2,
-                "gamesLost": 3,
-                "adj": -16,
                 "forfeit": false
               }
             ],
@@ -699,6 +651,54 @@
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 1,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Simon Davis",
+            "wins": 3,
+            "losses": 2,
+            "gamesWon": 11,
+            "gamesLost": 11,
+            "ratingBefore": 1212,
+            "ratingAfter": 1174,
+            "ratingAdj": -38,
+            "matches": [
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -30,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Behnam Behjoo",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Constantine Dinkov",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -16,
                 "forfeit": false
               }
             ],
@@ -754,13 +754,13 @@
           },
           {
             "name": "Damon Duncan",
-            "wins": 0,
-            "losses": 5,
-            "gamesWon": 3,
-            "gamesLost": 15,
+            "wins": 1,
+            "losses": 4,
+            "gamesWon": 6,
+            "gamesLost": 12,
             "ratingBefore": 942,
-            "ratingAfter": 934,
-            "ratingAdj": -8,
+            "ratingAfter": 962,
+            "ratingAdj": 20,
             "matches": [
               {
                 "opponent": "Simon Davis",
@@ -785,9 +785,9 @@
               },
               {
                 "opponent": "John Leaf",
-                "gamesWon": 0,
-                "gamesLost": 3,
-                "adj": -3,
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 25,
                 "forfeit": false
               },
               {
