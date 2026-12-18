@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "53158e639ce5d87cb07db6fafe26b4d0e1dc5feb",
+  "commit": "0e0caa9cd39154ca9a048b725ff9da0f3341c511",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -814,14 +814,14 @@
        "happens": "*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why.",
        "handling": "Pay at the desk.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:37"
+       "evidence": "turnout-app/Prepay.js:40"
       },
       {
        "when": "The page was left open from another day, or shows an old price",
        "happens": "*This page is out of date* / *Tonight's price is $10. Reload the page and try again.*",
        "handling": "Reload.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:37"
+       "evidence": "turnout-app/Prepay.js:40"
       }
      ],
      "screen": {
@@ -838,13 +838,13 @@
        },
        {
         "file": "pay.js",
-        "line": 217,
+        "line": 232,
         "symbol": "Card, ahead of time",
         "note": "The pilot option: name picker, review, the request."
        },
        {
         "file": "pay.js",
-        "line": 167,
+        "line": 181,
         "symbol": "returned",
         "note": "Back from Clover: paid, cancelled, declined."
        },
@@ -856,19 +856,19 @@
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 37,
+        "line": 40,
         "symbol": "prepay_",
         "note": "Checks, price, the Clover checkout, the log."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 107,
+        "line": 110,
         "symbol": "prepayOpen_",
         "note": "Round robin day or Friday, open, before 8:30 PM."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 112,
+        "line": 122,
         "symbol": "prepayFee_",
         "note": "The desk's fees and specials."
        }
@@ -1340,19 +1340,19 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1676,
+        "line": 1677,
         "symbol": "coachPropose",
         "note": "Times and rates, sent to the coach to confirm."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1395,
+        "line": 1396,
         "symbol": "cleanRate_",
         "note": "A rate is whole dollars, $1 to $500, or none."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2650,
+        "line": 2651,
         "symbol": "syncClubCoaches_",
         "note": "Matches the CoachList tab the desk writes."
        },
@@ -1364,19 +1364,19 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 128,
+        "line": 129,
         "symbol": "Availability",
         "note": "avail_id, coach_id, date, start, minutes, confirmed, table."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1470,
+        "line": 1471,
         "symbol": "setupSteps_",
         "note": "The setup checklist behind the green ✓."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 982,
+        "line": 983,
         "symbol": "adminPhone_",
         "note": "Coach Admin sets a mobile number, after a preview."
        },
@@ -1504,14 +1504,14 @@
        "happens": "Their *Lesson confirmed* email tells them to reply and the club will cancel it.",
        "handling": "**Cancel for the coach** on Coach Admin: the student gets *Lesson cancelled by your coach* (and a text if they get texts), the coach a note that it is done, and the time opens again. (Until late November 2026 the club had no control for this.)",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:1321"
+       "evidence": "coaching-app/Code.js:1322"
       },
       {
        "when": "The coach changes a rate while the student is booking",
        "happens": "Nothing is sent. The page says *Coach …'s rate for a 50 minute lesson is now $… Nothing was sent. Please check it and press Send request again.* and shows the new rate; a request already made keeps the rate its student agreed to.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:762"
+       "evidence": "coaching-app/Code.js:763"
       },
       {
        "when": "The student cancels or moves",
@@ -1551,7 +1551,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 721,
+        "line": 722,
         "symbol": "requestSlot",
         "note": "Saves the request as pending, with the rate the student confirmed, and asks the coach."
        },
@@ -1563,13 +1563,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1451,
+        "line": 1452,
         "symbol": "rateRow_",
         "note": "The Rate row in the student's emails."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 578,
+        "line": 579,
         "symbol": "openTime_",
         "note": "An open time by its key: one slot, or two back-to-back 30-minute slots joined by + as one hour (new requests and moves)."
        },
@@ -1587,7 +1587,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2435,
+        "line": 2436,
         "symbol": "sweep",
         "note": "Hourly: expiries, reminders, retries, the public Sheet."
        }
@@ -1684,7 +1684,7 @@
        "happens": "Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.",
        "handling": "Coach Admin's control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.",
        "status": "partial",
-       "evidence": "coaching-app/Code.js:1163"
+       "evidence": "coaching-app/Code.js:1164"
       },
       {
        "when": "The coaching Sheet cannot be read",
@@ -1785,7 +1785,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 128,
+        "line": 129,
         "symbol": "Availability.table",
         "note": "The table is stored here."
        }
@@ -1846,31 +1846,31 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 1028,
+        "line": 1029,
         "symbol": "adminOverview_",
         "note": "Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1094,
+        "line": 1095,
         "symbol": "lessonOverview_",
         "note": "One booking's steps, what is stuck, and the controls that fit."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1191,
+        "line": 1192,
         "symbol": "adminAct_",
         "note": "A control: preview, then done, logged as club-action:<kind>."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2490,
+        "line": 2491,
         "symbol": "dayCounts_",
         "note": "The day counts shared with the daily summary."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 3382,
+        "line": 3383,
         "symbol": "answer_",
         "note": "A coach's YES or NO; channel club for one the club applies."
        },
@@ -1944,7 +1944,7 @@
      "detail": "A lesson is booked on table 1, 2 or 3 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
      "evidence": [
       "apps-script/Coaching.js:29",
-      "coaching-app/Code.js:128"
+      "coaching-app/Code.js:129"
      ],
      "confirmed": "read code only",
      "suggest": "Carry the table into coachingLessons_ and show \"Table 2, 3:30–4:30 PM\" on the desk; on Saturdays, note lesson tables beside Print RR Sheets."
@@ -2733,35 +2733,35 @@
        "happens": "Marked Credit at the desk, the player is ticked for the payment no card fits (\"Likely ...\"). A card the desk knows (the cardholder's) is asked about instead, with the cardholder ticked.",
        "handling": "Tick the right player and Match. When the same card has paid for them twice, save the offered \"pays for\" link.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:423"
+       "evidence": "apps-script/CloverPayments.js:424"
       },
       {
        "when": "A Zeffy pass holder pays for someone else (their junior, a friend)",
        "happens": "The holder's fee never counts. With a junior or pays-for link that adds up, the other player is matched by itself. Otherwise: \"{holder} has a Zeffy play pass, so their card paid for someone else. Who?\", with the holder shown as whose card it is, never ticked.",
        "handling": "Tick who it was for and Match: the card is remembered as the holder's. After a second time, save the offered \"pays for\" link.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:320"
+       "evidence": "apps-script/CloverPayments.js:321"
       },
       {
        "when": "One person pays for two",
        "happens": "A $20 payment from a card the desk does not know: **For two?** offers pairs whose fees add up, those marked Credit (or linked) first. Ticking two asks **Whose card?**.",
        "handling": "Press the pair, choose whose card, Match. The card is remembered as theirs; after a second time the desk offers to save that they pay for the other.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:968"
+       "evidence": "apps-script/CloverPayments.js:969"
       },
       {
        "when": "A card was remembered for the wrong person (a match made by mistake)",
        "happens": "Each time that card pays, the desk marks the wrong player **Credit ✓** by itself.",
        "handling": "Tonight's match: **Undo** it under Matched (the card is forgotten). Any night: the player's pencil window shows **Clover cards** when they have one, or **Every night** opens the Clover payments page, where **Cards linked to players** lists every card the desk knows. **Unlink…** shows what changes and the matches made through the card (ticked to undo too), and **Confirm and unlink** does it and records it.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:1440"
+       "evidence": "apps-script/CloverPayments.js:1441"
       },
       {
        "when": "A player paid ahead online with the wrong fee, or a name the desk does not have",
        "happens": "The payment waits: \"Paid ahead online as “Dana Chen” (Member): paid $10, Dana Chen’s fee is $15. Check it, then Match.\" with the player ticked; or \"… no player has that name yet. Add them, then tick who it is for.\"",
        "handling": "Collect the difference or add the new player, then tick and Match.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:354"
+       "evidence": "apps-script/CloverPayments.js:355"
       },
       {
        "when": "A paid player is removed or moves to Open Play",
@@ -2784,13 +2784,13 @@
       "entry": [
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 345,
+        "line": 346,
         "symbol": "cloverMatchNight_",
         "note": "Matches the night's card payments to players."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 268,
+        "line": 269,
         "symbol": "cloverByName_",
         "note": "Name match, with learned card links first."
        },
@@ -2808,25 +2808,25 @@
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 423,
+        "line": 424,
         "symbol": "cloverCreditClues_",
         "note": "Credit marked by hand as the clue for payments no card fits: likely player, pairs, and the one case matched by itself."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 968,
+        "line": 969,
         "symbol": "cloverPaysForOffers_",
         "note": "Offers to save \"X pays for Y\" once a card has covered the same player twice."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1001,
+        "line": 1002,
         "symbol": "addCloverPaysFor",
         "note": "Saves the offer after Confirm, with the pencil window's link checks."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1440,
+        "line": 1441,
         "symbol": "unlinkCloverCard",
         "note": "The Clover page's Unlink, after Review and Confirm: forgets a card and undoes the ticked matches made through it."
        },
