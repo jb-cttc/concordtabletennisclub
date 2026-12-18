@@ -3,7 +3,7 @@
     "date": "2026-12-16",
     "sessionId": "session-2026-12-16",
     "source": "app",
-    "revision": 140,
+    "revision": 141,
     "finalizedAt": "12/16/2026",
     "groups": [
       {
@@ -304,13 +304,13 @@
         "players": [
           {
             "name": "Bob Zandipour",
-            "wins": 3,
-            "losses": 1,
-            "gamesWon": 8,
-            "gamesLost": 5,
+            "wins": 4,
+            "losses": 0,
+            "gamesWon": 11,
+            "gamesLost": 2,
             "ratingBefore": 1410,
-            "ratingAfter": 1424,
-            "ratingAdj": 14,
+            "ratingAfter": 1440,
+            "ratingAdj": 30,
             "matches": [
               {
                 "opponent": "Defrim Zejnullahi",
@@ -328,9 +328,9 @@
               },
               {
                 "opponent": "Brandon Van Buskirk",
-                "gamesWon": 0,
-                "gamesLost": 3,
-                "adj": -8,
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 8,
                 "forfeit": false
               },
               {
@@ -427,13 +427,13 @@
           },
           {
             "name": "Brandon Van Buskirk",
-            "wins": 2,
-            "losses": 2,
-            "gamesWon": 8,
-            "gamesLost": 7,
+            "wins": 1,
+            "losses": 3,
+            "gamesWon": 5,
+            "gamesLost": 10,
             "ratingBefore": 1401,
-            "ratingAfter": 1396,
-            "ratingAdj": -5,
+            "ratingAfter": 1380,
+            "ratingAdj": -21,
             "matches": [
               {
                 "opponent": "Defrim Zejnullahi",
@@ -458,9 +458,9 @@
               },
               {
                 "opponent": "Bob Zandipour",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 8,
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -8,
                 "forfeit": false
               }
             ],
