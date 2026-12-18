@@ -163,7 +163,7 @@
         '<div class="pay-card-review" hidden>' +
           '<p class="pay-card-who"></p>' +
           '<button type="button" class="pay-card-go"></button>' +
-          '<p class="pay-note">You pay on Clover&rsquo;s secure page, then come back here. Works on round robin days until 8:30 PM.</p>' +
+          '<p class="pay-note">You pay on Clover&rsquo;s secure page, then come back here. Works on round robin days and Fridays until 8:30 PM.</p>' +
         '</div>' +
         '<p class="pay-card-error" role="alert" hidden></p>' +
       '</div>' +
