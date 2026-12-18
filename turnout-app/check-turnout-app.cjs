@@ -400,7 +400,7 @@ let n = startedCount();
 clock = at('20:29');
 assert.equal(prepay(ada).ok, true, '8:29 PM is still open');
 clock = at('20:30');
-assert.deepEqual(prepay(ada), { ok: false, reason: 'closed', error: 'Paying ahead works on round robin days until 8:30 PM. You can pay at the desk.' });
+assert.deepEqual(prepay(ada), { ok: false, reason: 'closed', error: 'Paying ahead works on round robin days and Fridays until 8:30 PM. You can pay at the desk.' });
 clock = Date.parse('2026-10-27T17:00:00Z');
 assert.equal(prepay(Object.assign({}, ada, { date: '2026-10-27' })).reason, 'closed', 'Tuesday has no round robin');
 clock = at('10:00');
@@ -420,6 +420,24 @@ assert.equal(checkouts[checkouts.length - 1].payload.shoppingCart.lineItems[0].n
 assert.deepEqual(Object.keys(properties).filter(key => /^PREPAY_COUNT_/.test(key)), ['PREPAY_COUNT_2026-11-14'], 'yesterday\'s counter is removed');
 clock = Date.parse('2026-11-15T02:05:00Z'); // Saturday 6:05 PM Pacific
 assert.equal(prepay(Object.assign({}, saturday, { amount: '5' })).reason, 'closed', 'after Saturday\'s round robin has ended');
+// A Friday: open play, no round robin, and paying ahead works the same, until 8:30 PM, unless the gym is closed.
+clock = Date.parse('2026-11-27T18:00:00Z'); // Friday 10:00 AM Pacific, a special night
+const openPlayFriday = Object.assign({}, ada, { date: '2026-11-27', amount: '5' });
+assert.equal(prepay(openPlayFriday).ok, true, 'Friday morning is open');
+assert.equal(checkouts[checkouts.length - 1].payload.shoppingCart.lineItems[0].name, 'CTTC open play, Fri Nov 27');
+clock = Date.parse('2026-11-28T04:29:00Z'); // Friday 8:29 PM
+assert.equal(prepay(openPlayFriday).ok, true, 'Friday 8:29 PM is still open');
+clock = Date.parse('2026-11-28T04:30:00Z'); // Friday 8:30 PM
+assert.equal(prepay(openPlayFriday).reason, 'closed', 'Friday 8:30 PM');
+clock = Date.parse('2026-11-27T18:00:00Z');
+cache = {};
+closures = { days: { '2026-11-27': 'full' } };
+assert.equal(prepay(openPlayFriday).reason, 'closed', 'a closed Friday');
+closures = { days: {} };
+cache = {};
+clock = Date.parse('2027-01-08T18:00:00Z'); // a Friday after the special: the usual fees
+assert.equal(prepay(Object.assign({}, ada, { kind: 'visitor', date: '2027-01-08', amount: '15' })).ok, true, 'a Friday at the usual fee');
+assert.equal(checkouts[checkouts.length - 1].payload.shoppingCart.lineItems[0].price, 1500);
 
 // Trouble with Clover or the setup: a short message for the page, an error in the log, and no address.
 clock = at('11:00');
@@ -458,8 +476,11 @@ const deskReader = {};
 vm.runInNewContext(/var CLOVER_PREPAY_LINE_ = [^\n]+\nvar CLOVER_PREPAY_NOTE_ = [^\n]+\nfunction cloverPrepayOf_\([\s\S]*?\n}\n/.exec(deskSource)[0], deskReader);
 Object.keys(context.PREPAY_KINDS).forEach(kind => {
   ['Ada Every', 'José Núñez', "Mary-Kate O'Neil", 'Prince'].forEach(name => {
-    const line = JSON.parse(JSON.stringify(context.prepayCheckout_(name, kind, '2026-11-23', 10))).shoppingCart.lineItems[0];
-    assert.deepEqual(JSON.parse(JSON.stringify(deskReader.cloverPrepayOf_({ lineItems: { elements: [line] } }))), { kind: context.PREPAY_KINDS[kind], name }, kind + ' ' + name + ' reads back at the desk');
+    // A round robin Monday and an open play Friday.
+    ['2026-11-23', '2026-11-27'].forEach(date => {
+      const line = JSON.parse(JSON.stringify(context.prepayCheckout_(name, kind, date, 10))).shoppingCart.lineItems[0];
+      assert.deepEqual(JSON.parse(JSON.stringify(deskReader.cloverPrepayOf_({ lineItems: { elements: [line] } }))), { kind: context.PREPAY_KINDS[kind], name }, kind + ' ' + name + ' on ' + date + ' reads back at the desk');
+    });
   });
 });
 

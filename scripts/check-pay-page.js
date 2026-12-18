@@ -273,12 +273,34 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   await settle();
   assert.equal(win.document.querySelector('.pay-card-panel').hidden, false);
 
-  // 8:30 PM, a closed night, or a Friday: no card. A Saturday special: $5.
-  for (const [when, days, why] of [['2026-11-23T20:30:00-08:00', {}, '8:30 PM'], [MONDAY, { '2026-11-23': 'full' }, 'closed'], ['2026-11-27T10:00:00-08:00', {}, 'Friday']]) {
+  // 8:30 PM, a closed night, a closed Friday, or a Friday at 8:30 PM: no card. A Saturday special: $5.
+  const FRIDAY = '2026-11-27T10:00:00-08:00';
+  for (const [when, days, why] of [['2026-11-23T20:30:00-08:00', {}, '8:30 PM'], [MONDAY, { '2026-11-23': 'full' }, 'closed'],
+    [FRIDAY, { '2026-11-27': 'full' }, 'closed Friday'], ['2026-11-27T20:30:00-08:00', {}, 'Friday 8:30 PM']]) {
     win = open(payPage, when, { closures: { days } });
     await settle();
     assert.equal(win.document.querySelector('.pay-card').hidden, true, why);
   }
+  // A Friday (open play, no round robin): the card works the same, and says open play.
+  win = open(payPage, FRIDAY, { closures: { days: { '2026-11-27': 'holiday' } } });
+  win.localStorage.setItem('cttc-pay-name', 'Ada Every');
+  await settle();
+  assert.equal(win.document.querySelector('.pay-card').hidden, false, 'Friday: the card shows');
+  win.document.querySelector('.pay-card').click();
+  assert.equal(win.document.querySelector('.pay-card-go').textContent, 'Pay $5 by card');
+  assert.match(win.document.querySelector('.pay-card-who').textContent, /Tonight’s special · open play Fri, Nov 27/);
+  // But not the small links in the round robin's "Want to be included?": on a Friday they are about the next round robin.
+  for (const [html, url] of [[rr, 'https://concordtabletennisclub.com/roundrobins.html'], [home, 'https://concordtabletennisclub.com/']]) {
+    win = open(html, FRIDAY, { url });
+    await settle();
+    assert.equal(win.document.querySelector('[data-prepay-link]').hidden, true, 'no round robin link on a Friday: ' + url);
+  }
+  assert.equal(win.document.querySelector('#pay .pay-card').hidden, false, 'Pay now on the home page has the card on a Friday');
+  // Back from Clover on a Friday: no text reminder (that counts for the round robin).
+  win = open(payPage, FRIDAY, { url: 'https://concordtabletennisclub.com/pay.html?paid=2026-11-27' });
+  await settle();
+  assert.match(win.document.querySelector('.pay-back-paid').textContent, /^Paid for tonight by card\./);
+  assert.equal(win.document.querySelector('.pay-back-paid a'), null, 'no text reminder on a Friday');
   win = open(payPage, '2026-11-28T10:00:00-08:00');
   win.localStorage.setItem('cttc-pay-name', 'Ada Every');
   await settle();

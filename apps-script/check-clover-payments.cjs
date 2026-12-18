@@ -123,6 +123,7 @@ assert.equal(rows[0].state, 'needs-action', 'an overpayment waits for the organi
 const prepayOrder = (name, note) => ({ id: 'ORD-P', lineItems: { elements: [{ name: 'Something else', note: '' }, { name, note }] } });
 assert.deepEqual(plain(context.cloverPrepayOf_(prepayOrder('CTTC round robin, Wed Oct 7', 'Member: Avery Park'))), { kind: 'Member', name: 'Avery Park' });
 assert.deepEqual(plain(context.cloverPrepayOf_(prepayOrder('CTTC round robin, Wed Oct 7', 'First visit:  Zed  Newcomer '))), { kind: 'First visit', name: 'Zed  Newcomer' });
+assert.deepEqual(plain(context.cloverPrepayOf_(prepayOrder('CTTC open play, Fri Nov 27', 'Visitor: Avery Park'))), { kind: 'Visitor', name: 'Avery Park' }, 'a Friday, paid ahead for open play');
 assert.equal(context.cloverPrepayOf_(prepayOrder('T-shirt', 'Member: Avery Park')), null, 'only the round robin line');
 assert.equal(context.cloverPrepayOf_(prepayOrder('CTTC round robin, Wed Oct 7', 'Avery Park')), null, 'the note must say the fee');
 assert.equal(context.cloverPrepayOf_({ id: 'X' }), null);

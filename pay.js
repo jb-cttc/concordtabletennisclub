@@ -2,7 +2,7 @@
 // Drawn into every [data-pay] element: the page the front desk QR code opens (pay.html) and the collapsible "Pay now"
 // under Fees on the home page (index.html).
 //
-// Card, ahead of time: on a round robin day until 8:30 PM, the player picks their name from the club's published player
+// Card, ahead of time: on a round robin day or a Friday (open play) until 8:30 PM, the player picks their name from the club's published player
 // list (data/player-index.json, the desk's directory) or types it if they are new, sees what they are about to pay, and
 // confirms. The public turnout app (turnout-app/Prepay.js) checks the day and works out the price itself, then answers a
 // Clover checkout page; Clover sends the player back here with ?paid=<date> (or ?prepay=cancelled / failed). The desk
@@ -33,15 +33,25 @@
   var PREPAY_URL = "https://script.google.com/macros/s/AKfycbyhCXunOPJi54n5HQTTiRuvyTs-pSUvmirVHk7sxqS4WAlxvLmSHfdqCrI0fYimh6dXPQ/exec";
   // Paying ahead closes at 8:30 PM (turnout-app/Prepay.js PREPAY_CLOSES, which decides; this only hides the button).
   var PREPAY_CLOSES = 20 * 60 + 30;
+  // Fridays: open play, no round robin, so turnout.js has no Friday night; paying ahead works then too
+  // (turnout-app/Prepay.js PREPAY_OPEN_PLAY_DAYS).
+  var OPEN_PLAY_DAYS = [5];
   var TEXT_LINK = "sms:+19252383505?&body=I'll%20join%20CTTC's%20RR%20today";
 
   // Today in Pacific time, as the desk counts nights.
   function today() {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).slice(0, 10);
   }
+  function weekdayOf(date) {
+    return new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10))).getUTCDay();
+  }
   function special(date) {
-    var weekday = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10))).getUTCDay();
+    var weekday = weekdayOf(date);
     return SPECIAL_NIGHTS.filter(function (s) { return date >= s.from && date <= s.to && s.weekdays.indexOf(weekday) >= 0; })[0] || null;
+  }
+  // "open play" on a Friday, else "round robin": what a night paid ahead is for.
+  function nightOf(date) {
+    return OPEN_PLAY_DAYS.indexOf(weekdayOf(date)) >= 0 ? "open play" : "round robin";
   }
   function stored() { try { return localStorage.getItem(KIND_KEY); } catch (e) { return null; } }
   function store(kind) { try { localStorage.setItem(KIND_KEY, kind); } catch (e) { /* private window: not remembered */ } }
@@ -62,16 +72,20 @@
   function esc(text) {
     return String(text).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
-  // Whether paying ahead is open now: a round robin day the gym is open (turnout.js and closures.json), before 8:30 PM.
-  // Without turnout.js on the page, the card shows and the turnout app decides.
+  // Whether paying ahead is open now, as nightOf() names it ("round robin" or "open play"), or "" when closed: a round
+  // robin day (turnout.js) or a Friday, the gym open (closures.json), before 8:30 PM. Without turnout.js on the page, the
+  // card shows and the turnout app decides.
   var openToday = (function () {
     var T = window.CTTCTurnout;
-    if (!T || !window.fetch) return Promise.resolve(true);
+    var night = nightOf(today());
+    if (!T || !window.fetch) return Promise.resolve(night);
     return fetch("data/closures.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; })
       .then(function (closures) {
         var clock = { date: today(), minutes: minutesNow() };
-        var night = T.sessionNight(clock, closures);
-        return !!night && night.date === clock.date && clock.minutes < PREPAY_CLOSES;
+        if (clock.minutes >= PREPAY_CLOSES) return "";
+        if (night === "open play") return ((closures && closures.days) || {})[clock.date] === "full" ? "" : night;
+        var session = T.sessionNight(clock, closures);
+        return session && session.date === clock.date ? night : "";
       });
   })();
   var directory = null;
@@ -170,7 +184,8 @@
     if (paid) {
       return '<div class="pay-back pay-back-paid" role="status"><p><strong>Paid' + (paid[1] === today() ? ' for tonight' : ' for ' + longDay(paid[1])) +
         ' by card.</strong> Just check in at the desk. We&rsquo;re piloting this, so if the desk doesn&rsquo;t show you as paid, show them this page or Clover&rsquo;s receipt.</p>' +
-        (paid[1] === today() ? '<p class="pay-note">Haven&rsquo;t texted yet? <a href="' + TEXT_LINK + '">Text CTTC: I&rsquo;ll join today</a> so you count on the Tonight page.</p>' : '') + '</div>';
+        // The text counts players for tonight's round robin (the Tonight page); an open play night has none.
+        (paid[1] === today() && nightOf(paid[1]) === "round robin" ? '<p class="pay-note">Haven&rsquo;t texted yet? <a href="' + TEXT_LINK + '">Text CTTC: I&rsquo;ll join today</a> so you count on the Tonight page.</p>' : '') + '</div>';
     }
     if (/[?&]prepay=cancelled(&|$)/.test(search)) return '<div class="pay-back" role="status"><p><strong>Card payment cancelled.</strong> Nothing was charged.</p></div>';
     if (/[?&]prepay=failed(&|$)/.test(search)) return '<div class="pay-back" role="status"><p><strong>The card payment did not go through,</strong> so nothing was charged. Try again, or pay at the desk.</p></div>';
@@ -230,7 +245,7 @@
       review.hidden = !chosen;
       if (!chosen) return;
       one(".pay-card-who").innerHTML = "<strong>" + esc(chosen) + "</strong> &middot; " + (tonight ? "Tonight&rsquo;s special" : esc(KINDS.filter(function (k) { return k[0] === kind; })[0][1])) +
-        " &middot; round robin " + esc(longDay(today())) + ' <button type="button" class="pay-card-change">Change</button>';
+        " &middot; " + nightOf(today()) + " " + esc(longDay(today())) + ' <button type="button" class="pay-card-change">Change</button>';
       one(".pay-card-change").addEventListener("click", function () {
         chosen = "";
         input.value = "";
@@ -363,9 +378,9 @@
   }
 
   // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) show only
-  // while paying ahead is open.
+  // while paying ahead is open for a round robin: on a Friday that box is about the next round robin, not tonight.
   openToday.then(function (open) {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { link.hidden = !open; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { link.hidden = open !== "round robin"; });
   });
 
   var accounts = unlock();

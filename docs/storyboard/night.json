@@ -793,12 +793,12 @@
      "id": "text-1-prepay",
      "title": "A player pays for tonight ahead, by card",
      "who": "Player",
-     "when": "Round robin day, until 8:30 PM",
-     "summary": "A pilot (November 2026), kept quiet on purpose. In the **Want to be included?** box on the home and Round Robins pages (and on the text page, seen after sending), a small **PILOT Or pay ahead by card** link opens **PILOT Pay ahead by card**, below Venmo and Zelle: on the home page in its own **Pay now: Venmo or Zelle** under Fees (which the **Pay in advance** tip also opens), elsewhere on the pay page, with *We're trying out paying online before you arrive. If anything looks off, pay at the desk as usual.* The player chooses who's playing (Member $10, Visitor $15, First visit $10, Under 18 $5, or the night's special), picks their name from the club's player list or types it with **Not in the list? I'm new**, checks the line *Ada Every · Member · round robin Mon, Nov 23* and presses **Pay $10 by card**. They pay on Clover's page and come back to **Paid for tonight by card. Just check in at the desk.**, which asks them to show the page or Clover's receipt if the desk does not show them as paid.",
+     "when": "Round robin day or Friday, until 8:30 PM",
+     "summary": "A pilot (November 2026), kept quiet on purpose. In the **Want to be included?** box on the home and Round Robins pages (and on the text page, seen after sending), a small **PILOT Or pay ahead by card** link opens **PILOT Pay ahead by card**, below Venmo and Zelle: on the home page in its own **Pay now: Venmo or Zelle** under Fees (which the **Pay in advance** tip also opens), elsewhere on the pay page, with *We're trying out paying online before you arrive. If anything looks off, pay at the desk as usual.* The player chooses who's playing (Member $10, Visitor $15, First visit $10, Under 18 $5, or the night's special), picks their name from the club's player list or types it with **Not in the list? I'm new**, checks the line *Ada Every · Member · round robin Mon, Nov 23* (on a Friday, *open play Fri, Nov 27*) and presses **Pay $10 by card**. They pay on Clover's page and come back to **Paid for tonight by card. Just check in at the desk.**, which asks them to show the page or Clover's receipt if the desk does not show them as paid.",
      "subtext": "The turnout app works out the price itself and asks Clover for the checkout, writing the night, the fee and the name picked on the order. The desk reads that line with tonight's Clover payments and matches the payment to exactly that player, before any card it knows: they show under **Paid, not checked in** with RR and Open until signed in, then Credit ✓.",
      "caveats": [
-      "Only on a round robin day the gym is open, until 8:30 PM (6 PM on Saturday, when the round robin ends); the links in the Want to be included? box show only then.",
-      "Paying does not count them on the Tonight page; the Paid message offers the text for that.",
+      "Only on a round robin day or a Friday (open play, December 2026) the gym is open, until 8:30 PM (6 PM on Saturday, when the round robin ends). The links in the Want to be included? box show only on a round robin day: on a Friday that box is about the next round robin, so the card is in Pay now under Fees, on the pay page and on the text page.",
+      "Paying does not count them on the Tonight page; the Paid message offers the text for that (not on a Friday, which has no round robin to count for).",
       "A Zeffy pass holder or a volunteer playing free has nothing to pay."
      ],
      "exceptions": [
@@ -864,7 +864,7 @@
         "file": "turnout-app/Prepay.js",
         "line": 107,
         "symbol": "prepayOpen_",
-        "note": "Round robin day, open, before 8:30 PM."
+        "note": "Round robin day or Friday, open, before 8:30 PM."
        },
        {
         "file": "turnout-app/Prepay.js",
@@ -888,7 +888,7 @@
        "What the checkout writes on the order is what the desk reads back, for every fee and name.",
        "The amount charged is the turnout app's own price from the desk's fees; a page showing another amount, or another day, is refused and nothing is started.",
        "What the page sends is what the player confirmed: the name, the fee, today and the amount on the button.",
-       "Paying ahead starts only on an open round robin day before 8:30 PM.",
+       "Paying ahead starts only on an open round robin day or Friday before 8:30 PM.",
        "No card number reaches the site or Google, and the app answers only a Clover address.",
        "The turnout log never holds a name or the token.",
        "At most 150 checkouts are started a day."
