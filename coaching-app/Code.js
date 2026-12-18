@@ -96,7 +96,8 @@ var CLUB_COACHES = [
   ['Dominic Chan', 'dominicchan@sbcglobal.net'],
   ['Fuqun (Bill) Xing', 'xfqslw@gmail.com'],
   ['Tom (Xiaoyun) Zeng', 'xiaoyunzeng64@gmail.com'],
-  ['Raymond Trinh', 'trinhray@gmail.com']
+  ['Raymond Trinh', 'trinhray@gmail.com'],
+  ['Piotr Zajac', 'piotrkzajac@yahoo.com']
 ];
 
 var EMAIL_PATTERN = /^[a-z0-9][a-z0-9._%+'-]{0,63}@(?:[a-z0-9-]+\.)+[a-z]{2,24}$/i;
