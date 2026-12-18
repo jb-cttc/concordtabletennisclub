@@ -354,8 +354,8 @@ assert.equal(created.length, 2, 'setup is safe to run again');
 assert.deepEqual(grids.Coaches.slice(1).map(line => [line[0], line[1], line[2], line[5]]), [
   ['Dominic Chan', 'dominicchan@sbcglobal.net', '', 'Coach D'],
   ['Fuqun (Bill) Xing', 'xfqslw@gmail.com', '', 'Coach F'], ['Tom (Xiaoyun) Zeng', 'xiaoyunzeng64@gmail.com', '', 'Coach T'],
-  ['Raymond Trinh', 'trinhray@gmail.com', '', 'Coach R']
-], 'the four club coaches are listed once, with no phone numbers in the code');
+  ['Raymond Trinh', 'trinhray@gmail.com', '', 'Coach R'], ['Piotr Zajac', 'piotrkzajac@yahoo.com', '', 'Coach P']
+], 'the five club coaches are listed once, with no phone numbers in the code');
 assert.equal(run('coachList').coaches.filter(coach => coach.registered).length, 0, 'nobody starts with a green check');
 // ---- The hourly sweep keeps the Coaches tab in line with the club list ----
 {
