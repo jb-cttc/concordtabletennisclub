@@ -2025,10 +2025,12 @@ tr.hof-gold td:nth-child(2) {
   white-space: nowrap;
 }
 
-/* The pay-ahead pilot's link (pay.js: it works on round robin days until 8:30 PM, and is grayed out otherwise). */
+/* The pay-ahead pilot's link, to the right of Text us (pay.js: it works on round robin days and Fridays until 8:30 PM,
+   and is grayed out otherwise). On a narrow phone it drops to the next line whole. */
 .tonight-text-box .tonight-pilot {
-  display: block;
-  margin-top: 4px;
+  display: inline-block;
+  margin-left: 10px;
+  white-space: nowrap;
   font-size: 0.9rem;
   font-weight: 400;
   text-decoration: none;
@@ -3232,8 +3234,7 @@ button.ball.zero.on { background: #e4ece6; border: 2px solid #1f6b3a; color: #1f
 }
 
 .tonight-text-box .tonight-pilot.is-off {
-  width: fit-content;
-  padding: 3px 10px;
+  padding: 2px 10px;
   border-radius: 8px;
 }
 

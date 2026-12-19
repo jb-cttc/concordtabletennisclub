@@ -313,14 +313,18 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   win.document.querySelector('.pay-card').click();
   assert.equal(win.document.querySelector('.pay-card-go').textContent, 'Pay $5 by card');
   assert.match(win.document.querySelector('.pay-card-who').textContent, /Tonight’s special · open play Fri, Nov 27/);
-  // But the small links in the round robin's "Want to be included?" are grayed out: on a Friday that box is about the next
-  // round robin, so they say where open play is paid ahead.
-  for (const [html, url, where] of [[rr, 'https://concordtabletennisclub.com/roundrobins.html', 'on the pay page.'], [home, 'https://concordtabletennisclub.com/', 'under Fees, in Pay now.']]) {
+  // And the small links in "Want to be included?" work on a Friday too; on the home page it opens the card in Pay now.
+  for (const [html, url] of [[rr, 'https://concordtabletennisclub.com/roundrobins.html'], [home, 'https://concordtabletennisclub.com/']]) {
     win = open(html, FRIDAY, { url });
     await settle();
-    assert.equal(whyOff(win.document.querySelector('[data-prepay-link]')), 'Tonight is open play, not a round robin. Pay ahead for it ' + where, url);
+    assert.equal(whyOff(win.document.querySelector('[data-prepay-link]')), '', 'the link works on a Friday: ' + url);
   }
   assert.equal(whyOff(win.document.querySelector('#pay .pay-card')), '', 'Pay now on the home page has the card working on a Friday');
+  win.document.querySelector('[data-prepay-link]').click();
+  assert.equal(win.document.querySelector('#pay .pay-card-panel').hidden, false, 'the Friday link opens the card');
+  // The link reads PILOT Pay ahead by card, with no Or.
+  for (const html of [home, rr]) assert.match(html, /<span class="pay-pilot-tag">Pilot<\/span> <span class="tonight-pilot-text">Pay ahead by card<\/span><\/a>/);
+  assert.match(site.read('text.html'), /<span class="pay-pilot-tag">Pilot<\/span> Pay ahead by card<\/a>/);
   // Back from Clover on a Friday: no text reminder (that counts for the round robin).
   win = open(payPage, FRIDAY, { url: 'https://concordtabletennisclub.com/pay.html?paid=2026-11-27' });
   await settle();

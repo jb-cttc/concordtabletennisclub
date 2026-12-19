@@ -414,17 +414,10 @@
     render();
   }
 
-  // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) work only
-  // while paying ahead is open for a round robin, and are grayed out, saying why, otherwise. On a Friday that box is about
-  // the next round robin, not tonight, so they point to where open play is paid ahead.
+  // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) work while
+  // paying ahead is open (Fridays too), and are grayed out, saying why, otherwise.
   openToday.then(function (open) {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) {
-      var why = open.why;
-      if (open.night === "open play") {
-        why = "Tonight is open play, not a round robin. Pay ahead for it " + (link.hasAttribute("data-open-pay") ? "under Fees, in Pay now." : "on the pay page.");
-      }
-      setOff(link, why);
-    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { setOff(link, open.why); });
   });
 
   var accounts = unlock();
