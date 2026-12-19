@@ -106,9 +106,10 @@ function cloverList_(config, path, filters, expand) {
 }
 
 // Paying ahead on the site (turnout-app/Prepay.js, prepayCheckout_) puts one line on its Clover order: the name
-// 'CTTC round robin, Mon Nov 23' and the note '<fee>: <name picked>', the name as the round robin results show it (or
-// typed by a new player). check-turnout-app.cjs checks that what Prepay.js sends reads back here.
-var CLOVER_PREPAY_LINE_ = /^CTTC round robin, /;
+// 'CTTC round robin, Mon Nov 23' (or 'CTTC open play, Fri Nov 27') and the note '<fee>: <name picked>', the name as the
+// round robin results show it (or typed by a new player). check-turnout-app.cjs checks that what Prepay.js sends reads
+// back here.
+var CLOVER_PREPAY_LINE_ = /^CTTC (round robin|open play), /;
 var CLOVER_PREPAY_NOTE_ = /^(Member|Visitor|First visit|Under 18): (.+)$/;
 function cloverPrepayOf_(order) {
   var lines = (order && order.lineItems && order.lineItems.elements) || [];

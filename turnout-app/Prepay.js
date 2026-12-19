@@ -19,6 +19,9 @@ var PREPAY_KINDS = { member: 'Member', visitor: 'Visitor', intro: 'First visit',
 // Paying ahead closes at 8:30 PM on a round robin day (executive committee, November 2026), or when the night ends if
 // that is sooner (Saturday's ends at 6 PM).
 var PREPAY_CLOSES = 20 * 60 + 30;
+// Fridays have open play and coaching, no round robin (index.html), so CTTCTurnout has no Friday night; paying ahead
+// works then too, the same way and until the same 8:30 PM (open play is free after 9). pay.js OPEN_PLAY_DAYS is the same.
+var PREPAY_OPEN_PLAY_DAYS = [5];
 // At most this many checkouts a day, with a warning in the log first: each one is a call to Clover from the club's
 // shared Google allowance (docs/google-limits.md), and a public page can be pressed by anyone.
 var PREPAY_DAILY_CAP = 150;
@@ -27,7 +30,7 @@ var PREPAY_COUNT_PREFIX = 'PREPAY_COUNT_';
 var PREPAY_CLOVER = 'https://api.clover.com/invoicingcheckoutservice/v1/checkouts';
 var PREPAY_SORRY = {
   invalid: 'Something on the page was missing. Reload the page and try again.',
-  closed: 'Paying ahead works on round robin days until 8:30 PM. You can pay at the desk.',
+  closed: 'Paying ahead works on round robin days and Fridays until 8:30 PM. You can pay at the desk.',
   changed: 'This page is out of date. Reload it and try again.',
   busy: 'Paying ahead is not available right now. You can pay at the desk.',
   unavailable: 'Card payment is not available right now. You can pay at the desk.'
@@ -103,10 +106,17 @@ function prepayName_(value) {
   return name;
 }
 
-// Open on a round robin day the gym is not closed, until 8:30 PM or the night's end.
+// Open on a round robin day or a Friday the gym is not closed, until 8:30 PM or the round robin's end.
 function prepayOpen_(clock) {
-  var night = CTTCTurnout.sessionNight(clock, siteJson_('/data/closures.json'));
+  var closures = siteJson_('/data/closures.json');
+  if (prepayOpenPlay_(clock.date)) return ((closures && closures.days) || {})[clock.date] !== 'full' && clock.minutes < PREPAY_CLOSES;
+  var night = CTTCTurnout.sessionNight(clock, closures);
   return !!night && night.date === clock.date && clock.minutes < PREPAY_CLOSES;
+}
+
+// Whether date ('YYYY-MM-DD') is an open play night (PREPAY_OPEN_PLAY_DAYS) rather than a round robin.
+function prepayOpenPlay_(date) {
+  return PREPAY_OPEN_PLAY_DAYS.indexOf(new Date(date + 'T12:00:00Z').getUTCDay()) >= 0;
 }
 
 function prepayFee_(kind, date) {
@@ -117,7 +127,8 @@ function prepayFee_(kind, date) {
   return special ? special.fee : PREPAY_FEES[kind];
 }
 
-// What Clover is asked for: one line with the night, the fee and the name picked, which is what the desk matches on.
+// What Clover is asked for: one line with the night ('CTTC round robin, Mon Nov 23', or 'CTTC open play, Fri Nov 27'),
+// the fee and the name picked, which is what the desk matches on.
 // No customer is sent: Clover's page locks a customer name it is given, and the name the desk knows a player by can
 // differ from the name on their card, so the player fills in their own details on Clover's page.
 function prepayCheckout_(name, kind, date, dollars) {
@@ -125,7 +136,7 @@ function prepayCheckout_(name, kind, date, dollars) {
   var day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][noon.getUTCDay()] + ' ' +
     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][noon.getUTCMonth()] + ' ' + noon.getUTCDate();
   return {
-    shoppingCart: { lineItems: [{ name: 'CTTC round robin, ' + day, price: dollars * 100, unitQty: 1, note: PREPAY_KINDS[kind] + ': ' + name }] },
+    shoppingCart: { lineItems: [{ name: (prepayOpenPlay_(date) ? 'CTTC open play, ' : 'CTTC round robin, ') + day, price: dollars * 100, unitQty: 1, note: PREPAY_KINDS[kind] + ': ' + name }] },
     redirectUrls: { success: SITE + '/pay.html?paid=' + date, failure: SITE + '/pay.html?prepay=failed', cancel: SITE + '/pay.html?prepay=cancelled' }
   };
 }

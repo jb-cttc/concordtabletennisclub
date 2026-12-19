@@ -208,17 +208,25 @@ minutes. The tab keeps the latest 2,000 rows.
 
 ## 7. Paying ahead by card
 
-On a round robin day, until 8:30 PM (or the end of Saturday's round robin, 6
-PM, if sooner), a player can pay tonight's fee by card before they arrive.
+On a round robin day or a Friday (open play, added December 2026), until 8:30
+PM (or the end of Saturday's round robin, 6 PM, if sooner), a player can pay
+tonight's fee by card before they arrive. A Friday works the same way, at the
+same fees; the **Want to be included?** links stay hidden then, because on a
+Friday that box is about the next round robin, not tonight.
 It starts as a **pilot** (November 2026), kept quiet on purpose: the **Want to
 be included?** box on the home and Round Robins pages has a small **PILOT Or
-pay ahead by card** link (shown only while paying ahead is open; on the home
+pay ahead by card** link (working only while paying ahead is open; on the home
 page it opens **Pay now: Venmo or Zelle** under Fees with the card open, as
 the **Pay in advance** tip does), so does the text page (seen after sending the
 text), and the pay page (`pay.html`, and **Pay now** under Fees on the home
 page) has an outlined **PILOT Pay ahead by card** option below Venmo and
 Zelle, with *We're trying out paying online before you arrive. If anything
-looks off, pay at the desk as usual.* On other days it is not shown at all.
+looks off, pay at the desk as usual.* While paying ahead is off (another day,
+after 8:30 PM, a closed day, or the round robin links on a Friday) the button
+and links stay in view in a gray box, do nothing when pressed, and say why in a
+tip on hover, keyboard focus or a tap, for example *The gym is closed today.*
+or *Tonight is open play, not a round robin. Pay ahead for it under Fees, in
+Pay now.* (December 2026; before, they were hidden).
 
 1. The player chooses who's playing (Member, Visitor, First visit, Under 18,
    or the night's special), as for Venmo.
@@ -229,20 +237,22 @@ looks off, pay at the desk as usual.* On other days it is not shown at all.
 3. They check what they are paying (name, fee, night) and press **Pay $10 by
    card**. The page sends the name, the fee, today's date and the amount
    shown to this app (`?prepay=1`).
-4. `Prepay.js` checks it: a round robin day the gym is open, before 8:30 PM,
+4. `Prepay.js` checks it: a round robin day or a Friday
+   (`PREPAY_OPEN_PLAY_DAYS`) the gym is open, before 8:30 PM,
    the page's date is today, and the amount is the price it works out itself
    from the desk's fees (`PREPAY_FEES`, checked against
    `apps-script/NightFees.js`). Anything else is refused with a short reason,
    and the page says so. Then it asks Clover's Hosted Checkout
    (`api.clover.com/invoicingcheckoutservice/v1/checkouts`) for a checkout
-   with one line, *CTTC round robin, Mon Nov 23*, noted with the fee and the
+   with one line, *CTTC round robin, Mon Nov 23* (*CTTC open play, Fri Nov
+   27* on a Friday), noted with the fee and the
    name, and answers only Clover's page address. It sends no customer: Clover
    locks a customer name it is given, and a player's card name can differ from
    how the desk knows them, so they type their own details on Clover's page.
 5. The player pays on Clover's page (no card number reaches the site or
    Google) and Clover sends them back to `pay.html?paid=<date>`: *Paid for
    tonight by card. Just check in at the desk*, with a link to text the club
-   so they count on the Tonight page. Cancelled or declined, the page says
+   so they count on the Tonight page (not on a Friday). Cancelled or declined, the page says
    nothing was charged.
 6. The checkout's one line carries the night, the fee and the name picked
    (*CTTC round robin, Mon Nov 23*, *Member: Ada Every*). The desk's Clover
@@ -275,5 +285,5 @@ page lasts 15 minutes; one never paid costs nothing.
 | Symptom | Likely cause |
 | --- | --- |
 | *Card payment is not available right now* | `prepay_not_set_up` or `prepay_failed` in the log: the properties, the token (401) or Clover itself. |
-| No Card button on a round robin day | After 8:30 PM, a closed night in `closures.json`, or the page could not read `closures.json` (then the button shows and the app decides). |
+| Card button grayed out on a round robin day or Friday | Its tip says why: after 8:30 PM, a closed night in `closures.json`, or Saturday's round robin has ended. If the page could not read `closures.json`, the button works and the app decides. |
 | A player who paid ahead is not Credit ✓ | The name they picked or typed is not exactly one player (or alias), or the fee they chose is not theirs: the payment is waiting in the desk's Clover section. |
