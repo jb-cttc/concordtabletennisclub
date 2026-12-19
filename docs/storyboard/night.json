@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "0e0caa9cd39154ca9a048b725ff9da0f3341c511",
+  "commit": "5fd4ace089b7f685be56a49c43b7c8f6df524181",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -839,13 +839,13 @@
        },
        {
         "file": "pay.js",
-        "line": 232,
+        "line": 268,
         "symbol": "Card, ahead of time",
         "note": "The pilot option: name picker, review, the request."
        },
        {
         "file": "pay.js",
-        "line": 181,
+        "line": 217,
         "symbol": "returned",
         "note": "Back from Clover: paid, cancelled, declined."
        },
