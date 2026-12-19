@@ -211,22 +211,21 @@ minutes. The tab keeps the latest 2,000 rows.
 On a round robin day or a Friday (open play, added December 2026), until 8:30
 PM (or the end of Saturday's round robin, 6 PM, if sooner), a player can pay
 tonight's fee by card before they arrive. A Friday works the same way, at the
-same fees; the **Want to be included?** links stay hidden then, because on a
-Friday that box is about the next round robin, not tonight.
+same fees, links included.
 It starts as a **pilot** (November 2026), kept quiet on purpose: the **Want to
-be included?** box on the home and Round Robins pages has a small **PILOT Or
-pay ahead by card** link (working only while paying ahead is open; on the home
+be included?** box on the home and Round Robins pages has a small **PILOT Pay
+ahead by card** link to the right of *Text us* (working only while paying ahead is open; on the home
 page it opens **Pay now: Venmo or Zelle** under Fees with the card open, as
 the **Pay in advance** tip does), so does the text page (seen after sending the
 text), and the pay page (`pay.html`, and **Pay now** under Fees on the home
 page) has an outlined **PILOT Pay ahead by card** option below Venmo and
 Zelle, with *We're trying out paying online before you arrive. If anything
 looks off, pay at the desk as usual.* While paying ahead is off (another day,
-after 8:30 PM, a closed day, or the round robin links on a Friday) the button
+after 8:30 PM, a closed day, or Saturday after its round robin) the button
 and links stay in view in a gray box, do nothing when pressed, and say why in a
 tip on hover, keyboard focus or a tap, for example *The gym is closed today.*
-or *Tonight is open play, not a round robin. Pay ahead for it under Fees, in
-Pay now.* (December 2026; before, they were hidden).
+or *Paying ahead closed at 8:30 PM. You can pay at the desk.* (December 2026;
+before, they were hidden).
 
 1. The player chooses who's playing (Member, Visitor, First visit, Under 18,
    or the night's special), as for Venmo.
