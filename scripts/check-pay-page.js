@@ -172,11 +172,29 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   assert.match(home, /<a class="tonight-pilot" href="#pay" data-open-pay data-open-card data-prepay-link hidden>/);
   assert.match(rr, /<a class="tonight-pilot" href="pay\.html#card" data-prepay-link hidden>/);
   for (const html of [home, rr]) assert.match(html, /<script src="turnout\.js"><\/script>\s*<script src="pay\.js\?v=\d+"><\/script>/);
-  for (const [when, shown] of [[SUNDAY, false], ['2026-11-23T10:00:00-08:00', true], ['2026-11-23T20:30:00-08:00', false]]) {
+  // Off, a control stays in view, grayed out (is-off), and says why in its tip.
+  const whyOff = control => {
+    assert.equal(control.hidden, false, 'still in view');
+    const off = control.classList.contains('is-off');
+    assert.equal(control.getAttribute('aria-disabled'), off ? 'true' : null);
+    assert.equal(!!control.querySelector('.pay-why'), off, 'a tip only while off');
+    return off ? control.querySelector('.pay-why').textContent : '';
+  };
+  for (const [when, why] of [[SUNDAY, /^No round robin or open play today\. Paying ahead works on round robin days \(Mon, Wed, Sat\) and Fridays, until 8:30 PM\.$/],
+    ['2026-11-23T10:00:00-08:00', /^$/], ['2026-11-23T20:30:00-08:00', /^Paying ahead closed at 8:30 PM/]]) {
     win = open(rr, when, { url: 'https://concordtabletennisclub.com/roundrobins.html' });
     await settle();
-    assert.equal(win.document.querySelector('[data-prepay-link]').hidden, !shown, 'Round Robins page at ' + when);
+    assert.match(whyOff(win.document.querySelector('[data-prepay-link]')), why, 'Round Robins page at ' + when);
   }
+  // Pressing it then does nothing but show why (phones have no hover); pressing elsewhere hides it.
+  win = open(home, SUNDAY, { url: 'https://concordtabletennisclub.com/' });
+  await settle();
+  const offLink = win.document.querySelector('[data-prepay-link]');
+  offLink.click();
+  assert.equal(win.document.getElementById('pay').open, false, 'an off link does not open Pay now');
+  assert.equal(offLink.classList.contains('show-why'), true, 'it shows why');
+  win.document.body.click();
+  assert.equal(offLink.classList.contains('show-why'), false, 'and hides it on a press elsewhere');
   win = open(home, '2026-11-23T10:00:00-08:00', { url: 'https://concordtabletennisclub.com/' });
   await settle();
   assert.equal(win.document.querySelector('[data-prepay-link]').hidden, false, 'home page on a round robin morning');
@@ -186,11 +204,14 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   assert.equal(win.document.querySelector('#pay .pay-card-panel').hidden, false, 'with the card open');
 
 
-  // Not a round robin day: no card button, just when it works.
+  // Not a round robin day: the card button grayed out, saying when it works, and pressing it opens nothing.
   win = open(payPage, SUNDAY);
   await settle();
-  assert.equal(win.document.querySelector('.pay-card').hidden, true);
+  assert.match(whyOff(win.document.querySelector('.pay-card')), /^No round robin or open play today\./);
   assert.equal(win.document.querySelector('.pay-card-pilot').hidden, true, 'and no pilot note');
+  win.document.querySelector('.pay-card').click();
+  assert.equal(win.document.querySelector('.pay-card-panel').hidden, true, 'an off card does not open');
+  assert.equal(win.document.querySelector('.pay-card').classList.contains('show-why'), true, 'it shows why');
 
   // Monday morning: pick a name from the directory, see what you pay, confirm.
   const MONDAY = '2026-11-23T10:00:00-08:00';
@@ -273,29 +294,33 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   await settle();
   assert.equal(win.document.querySelector('.pay-card-panel').hidden, false);
 
-  // 8:30 PM, a closed night, a closed Friday, or a Friday at 8:30 PM: no card. A Saturday special: $5.
+  // 8:30 PM, a closed night, a closed Friday, a Friday at 8:30 PM, or Saturday after its round robin: the card grayed
+  // out, saying why. A Saturday special: $5.
   const FRIDAY = '2026-11-27T10:00:00-08:00';
-  for (const [when, days, why] of [['2026-11-23T20:30:00-08:00', {}, '8:30 PM'], [MONDAY, { '2026-11-23': 'full' }, 'closed'],
-    [FRIDAY, { '2026-11-27': 'full' }, 'closed Friday'], ['2026-11-27T20:30:00-08:00', {}, 'Friday 8:30 PM']]) {
+  for (const [when, days, label, why] of [['2026-11-23T20:30:00-08:00', {}, '8:30 PM', /^Paying ahead closed at 8:30 PM\. You can pay at the desk\.$/],
+    [MONDAY, { '2026-11-23': 'full' }, 'closed', /^The gym is closed today\./], [FRIDAY, { '2026-11-27': 'full' }, 'closed Friday', /^The gym is closed today\./],
+    ['2026-11-27T20:30:00-08:00', {}, 'Friday 8:30 PM', /^Paying ahead closed at 8:30 PM/],
+    ['2026-11-28T18:30:00-08:00', {}, 'Saturday 6:30 PM', /^Today’s round robin has ended\./]]) {
     win = open(payPage, when, { closures: { days } });
     await settle();
-    assert.equal(win.document.querySelector('.pay-card').hidden, true, why);
+    assert.match(whyOff(win.document.querySelector('.pay-card')), why, label);
   }
   // A Friday (open play, no round robin): the card works the same, and says open play.
   win = open(payPage, FRIDAY, { closures: { days: { '2026-11-27': 'holiday' } } });
   win.localStorage.setItem('cttc-pay-name', 'Ada Every');
   await settle();
-  assert.equal(win.document.querySelector('.pay-card').hidden, false, 'Friday: the card shows');
+  assert.equal(whyOff(win.document.querySelector('.pay-card')), '', 'Friday: the card works');
   win.document.querySelector('.pay-card').click();
   assert.equal(win.document.querySelector('.pay-card-go').textContent, 'Pay $5 by card');
   assert.match(win.document.querySelector('.pay-card-who').textContent, /Tonight’s special · open play Fri, Nov 27/);
-  // But not the small links in the round robin's "Want to be included?": on a Friday they are about the next round robin.
-  for (const [html, url] of [[rr, 'https://concordtabletennisclub.com/roundrobins.html'], [home, 'https://concordtabletennisclub.com/']]) {
+  // But the small links in the round robin's "Want to be included?" are grayed out: on a Friday that box is about the next
+  // round robin, so they say where open play is paid ahead.
+  for (const [html, url, where] of [[rr, 'https://concordtabletennisclub.com/roundrobins.html', 'on the pay page.'], [home, 'https://concordtabletennisclub.com/', 'under Fees, in Pay now.']]) {
     win = open(html, FRIDAY, { url });
     await settle();
-    assert.equal(win.document.querySelector('[data-prepay-link]').hidden, true, 'no round robin link on a Friday: ' + url);
+    assert.equal(whyOff(win.document.querySelector('[data-prepay-link]')), 'Tonight is open play, not a round robin. Pay ahead for it ' + where, url);
   }
-  assert.equal(win.document.querySelector('#pay .pay-card').hidden, false, 'Pay now on the home page has the card on a Friday');
+  assert.equal(whyOff(win.document.querySelector('#pay .pay-card')), '', 'Pay now on the home page has the card working on a Friday');
   // Back from Clover on a Friday: no text reminder (that counts for the round robin).
   win = open(payPage, FRIDAY, { url: 'https://concordtabletennisclub.com/pay.html?paid=2026-11-27' });
   await settle();

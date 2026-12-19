@@ -2025,7 +2025,7 @@ tr.hof-gold td:nth-child(2) {
   white-space: nowrap;
 }
 
-/* The pay-ahead pilot's link (pay.js shows it on round robin days until 8:30 PM). */
+/* The pay-ahead pilot's link (pay.js: it works on round robin days until 8:30 PM, and is grayed out otherwise). */
 .tonight-text-box .tonight-pilot {
   display: block;
   margin-top: 4px;
@@ -3218,6 +3218,73 @@ button.ball.zero.on { background: #e4ece6; border: 2px solid #1f6b3a; color: #1f
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* Paying ahead when it is off (pay.js, setOff): the card button and the pilot links stay, in a gray box, do nothing when
+   pressed, and say why in a tip on hover, keyboard focus or a tap (.show-why). */
+.pay-card.is-off,
+.tonight-text-box .tonight-pilot.is-off {
+  position: relative;
+  background: #e6e6e6;
+  border: 1px solid #c8c8c8;
+  color: #6e6e6e;
+  cursor: not-allowed;
+}
+
+.tonight-text-box .tonight-pilot.is-off {
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+
+.tonight-text-box .tonight-pilot.is-off .tonight-pilot-text {
+  text-decoration: none;
+}
+
+.is-off .pay-pilot-tag {
+  background: #f2f2f2;
+  border-color: #c8c8c8;
+  color: #6e6e6e;
+}
+
+.pay-why {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.pay-why::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: #1a1a1a;
+}
+
+.is-off:hover .pay-why,
+.is-off:focus-visible .pay-why,
+.is-off.show-why .pay-why {
+  opacity: 1;
 }
 
 .pay-card-panel {

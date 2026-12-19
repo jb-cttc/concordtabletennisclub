@@ -72,22 +72,58 @@
   function esc(text) {
     return String(text).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
-  // Whether paying ahead is open now, as nightOf() names it ("round robin" or "open play"), or "" when closed: a round
-  // robin day (turnout.js) or a Friday, the gym open (closures.json), before 8:30 PM. Without turnout.js on the page, the
-  // card shows and the turnout app decides.
+  // Whether paying ahead is open now: {night, why}. night is what nightOf() names ("round robin" or "open play") while
+  // open, else "", and why then says why not (shown on the grayed-out button and links). Open on a round robin day
+  // (turnout.js) or a Friday, the gym open (closures.json), before 8:30 PM. Without turnout.js on the page, the card is on
+  // and the turnout app decides.
+  var WHEN_OPEN = "Paying ahead works on round robin days (Mon, Wed, Sat) and Fridays, until 8:30 PM.";
   var openToday = (function () {
     var T = window.CTTCTurnout;
     var night = nightOf(today());
-    if (!T || !window.fetch) return Promise.resolve(night);
+    if (!T || !window.fetch) return Promise.resolve({ night: night, why: "" });
+    var off = function (why) { return { night: "", why: why }; };
     return fetch("data/closures.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }, function () { return {}; })
       .then(function (closures) {
         var clock = { date: today(), minutes: minutesNow() };
-        if (clock.minutes >= PREPAY_CLOSES) return "";
-        if (night === "open play") return ((closures && closures.days) || {})[clock.date] === "full" ? "" : night;
+        // A round robin weekday, whatever the hour or closures.
+        var roundRobinDay = (T.sessionNight({ date: clock.date, minutes: 0 }, {}) || {}).date === clock.date;
+        if (night === "round robin" && !roundRobinDay) return off("No round robin or open play today. " + WHEN_OPEN);
+        if (((closures && closures.days) || {})[clock.date] === "full") return off("The gym is closed today. " + WHEN_OPEN);
+        if (clock.minutes >= PREPAY_CLOSES) return off("Paying ahead closed at 8:30 PM. You can pay at the desk.");
+        if (night === "open play") return { night: night, why: "" };
         var session = T.sessionNight(clock, closures);
-        return session && session.date === clock.date ? night : "";
+        return session && session.date === clock.date ? { night: night, why: "" } : off("Today\u2019s round robin has ended. " + WHEN_OPEN);
       });
   })();
+  // Grays out a pay-ahead control that is off, with why in a tip shown on hover, focus or a tap; or turns it back on.
+  function setOff(control, why) {
+    control.hidden = false;
+    control.classList.toggle("is-off", !!why);
+    var tip = control.querySelector(".pay-why");
+    if (!why) {
+      control.removeAttribute("aria-disabled");
+      if (tip) tip.parentNode.removeChild(tip);
+      return;
+    }
+    control.setAttribute("aria-disabled", "true");
+    if (!tip) {
+      tip = document.createElement("span");
+      tip.className = "pay-why";
+      tip.setAttribute("role", "tooltip");
+      control.appendChild(tip);
+    }
+    tip.textContent = why;
+  }
+  // A click or tap on a control that is off does nothing but show (or hide) why; a click elsewhere hides it. Caught on the
+  // way down, before the control's own handlers (index.html's Pay now link, the card button).
+  document.addEventListener("click", function (event) {
+    var off = event.target.closest ? event.target.closest(".pay-card.is-off, [data-prepay-link].is-off") : null;
+    Array.prototype.forEach.call(document.querySelectorAll(".show-why"), function (shown) { if (shown !== off) shown.classList.remove("show-why"); });
+    if (!off) return;
+    event.preventDefault();
+    event.stopPropagation();
+    off.classList.toggle("show-why");
+  }, true);
   var directory = null;
   function loadDirectory() {
     if (!directory) {
@@ -324,13 +360,14 @@
     // The home page's pilot link opens Pay now (index.html, which shows its top: who's playing and the fee come first)
     // and then this: the card option open, below.
     document.addEventListener("cttc-pay-card", function () {
-      if (root !== document.querySelector("[data-pay]") || card.hidden) return;
+      if (root !== document.querySelector("[data-pay]") || card.hidden || card.classList.contains("is-off")) return;
       if (panel.hidden) openCard();
     });
+    // Off: the button stays, grayed out, saying why; the pilot note goes.
     openToday.then(function (open) {
-      card.hidden = !open;
-      one(".pay-card-pilot").hidden = !open;
-      if (open && /^#card$/.test(window.location.hash) && root === document.querySelector("[data-pay]")) {
+      setOff(card, open.why);
+      one(".pay-card-pilot").hidden = !open.night;
+      if (open.night && /^#card$/.test(window.location.hash) && root === document.querySelector("[data-pay]")) {
         openCard();
         if (panel.scrollIntoView) panel.scrollIntoView({ block: "start" });
       }
@@ -377,10 +414,17 @@
     render();
   }
 
-  // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) show only
-  // while paying ahead is open for a round robin: on a Friday that box is about the next round robin, not tonight.
+  // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) work only
+  // while paying ahead is open for a round robin, and are grayed out, saying why, otherwise. On a Friday that box is about
+  // the next round robin, not tonight, so they point to where open play is paid ahead.
   openToday.then(function (open) {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { link.hidden = open !== "round robin"; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) {
+      var why = open.why;
+      if (open.night === "open play") {
+        why = "Tonight is open play, not a round robin. Pay ahead for it " + (link.hasAttribute("data-open-pay") ? "under Fees, in Pay now." : "on the pay page.");
+      }
+      setOff(link, why);
+    });
   });
 
   var accounts = unlock();
