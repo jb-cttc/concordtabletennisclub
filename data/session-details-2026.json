@@ -1,5 +1,854 @@
 [
   {
+    "date": "2026-12-19",
+    "sessionId": "session-2026-12-19",
+    "source": "app",
+    "revision": 74,
+    "finalizedAt": "12/19/2026",
+    "groups": [
+      {
+        "name": "Group 1",
+        "players": [
+          {
+            "name": "Ngai-Chi Chung",
+            "wins": 4,
+            "losses": 0,
+            "gamesWon": 12,
+            "gamesLost": 2,
+            "ratingBefore": 1758,
+            "ratingAfter": 1771,
+            "ratingAdj": 13,
+            "matches": [
+              {
+                "opponent": "Constantine Dinkov",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Bill Roberson",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 3,
+                "forfeit": false
+              },
+              {
+                "opponent": "William Craig",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 4,
+                "forfeit": false
+              },
+              {
+                "opponent": "James Kyint Ng",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 6,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "William Craig",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 9,
+            "gamesLost": 3,
+            "ratingBefore": 1653,
+            "ratingAfter": 1672,
+            "ratingAdj": 19,
+            "matches": [
+              {
+                "opponent": "Bill Roberson",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 7,
+                "forfeit": false
+              },
+              {
+                "opponent": "James Kyint Ng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 16,
+                "forfeit": false
+              },
+              {
+                "opponent": "Constantine Dinkov",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ngai-Chi Chung",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "James Kyint Ng",
+            "wins": 2,
+            "losses": 2,
+            "gamesWon": 8,
+            "gamesLost": 6,
+            "ratingBefore": 1719,
+            "ratingAfter": 1702,
+            "ratingAdj": -17,
+            "matches": [
+              {
+                "opponent": "Constantine Dinkov",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "William Craig",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -16,
+                "forfeit": false
+              },
+              {
+                "opponent": "Bill Roberson",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ngai-Chi Chung",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -6,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Bill Roberson",
+            "wins": 1,
+            "losses": 3,
+            "gamesWon": 3,
+            "gamesLost": 11,
+            "ratingBefore": 1639,
+            "ratingAfter": 1624,
+            "ratingAdj": -15,
+            "matches": [
+              {
+                "opponent": "William Craig",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ngai-Chi Chung",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -3,
+                "forfeit": false
+              },
+              {
+                "opponent": "James Kyint Ng",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Constantine Dinkov",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 0,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Constantine Dinkov",
+            "wins": 0,
+            "losses": 4,
+            "gamesWon": 2,
+            "gamesLost": 12,
+            "ratingBefore": 1164,
+            "ratingAfter": 1164,
+            "ratingAdj": 0,
+            "matches": [
+              {
+                "opponent": "James Kyint Ng",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ngai-Chi Chung",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "William Craig",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Bill Roberson",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          }
+        ]
+      },
+      {
+        "name": "Group 2",
+        "players": [
+          {
+            "name": "Faith Matas",
+            "wins": 4,
+            "losses": 0,
+            "gamesWon": 12,
+            "gamesLost": 0,
+            "ratingBefore": 1429,
+            "ratingAfter": 1429,
+            "ratingAdj": 0,
+            "matches": [
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ada Zeng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "John Leaf",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 9,
+            "gamesLost": 5,
+            "ratingBefore": 1092,
+            "ratingAfter": 1108,
+            "ratingAdj": 16,
+            "matches": [
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ada Zeng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 6,
+                "forfeit": false
+              },
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 3,
+                "gamesLost": 2,
+                "adj": 3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Faith Matas",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Damon Duncan",
+            "wins": 2,
+            "losses": 2,
+            "gamesWon": 8,
+            "gamesLost": 6,
+            "ratingBefore": 962,
+            "ratingAfter": 999,
+            "ratingAdj": 37,
+            "matches": [
+              {
+                "opponent": "Ada Zeng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 20,
+                "forfeit": false
+              },
+              {
+                "opponent": "Faith Matas",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 20,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Iman Mukherjee",
+            "wins": 1,
+            "losses": 3,
+            "gamesWon": 3,
+            "gamesLost": 9,
+            "ratingBefore": 1058,
+            "ratingAfter": 1039,
+            "ratingAdj": -19,
+            "matches": [
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Faith Matas",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ada Zeng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -20,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Ada Zeng",
+            "wins": 0,
+            "losses": 4,
+            "gamesWon": 0,
+            "gamesLost": 12,
+            "ratingBefore": 1050,
+            "ratingAfter": 1016,
+            "ratingAdj": -34,
+            "matches": [
+              {
+                "opponent": "Damon Duncan",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -20,
+                "forfeit": false
+              },
+              {
+                "opponent": "John Leaf",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -6,
+                "forfeit": false
+              },
+              {
+                "opponent": "Iman Mukherjee",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Faith Matas",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          }
+        ]
+      },
+      {
+        "name": "Group 3",
+        "players": [
+          {
+            "name": "Creig Murtha",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 10,
+            "gamesLost": 5,
+            "ratingBefore": 637,
+            "ratingAfter": 691,
+            "ratingAdj": 54,
+            "matches": [
+              {
+                "opponent": "Ronald Huang",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Simon He",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -6,
+                "forfeit": false
+              },
+              {
+                "opponent": "Brian Krug",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Barry Tesar",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 50,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Simon He",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 10,
+            "gamesLost": 5,
+            "ratingBefore": 689,
+            "ratingAfter": 699,
+            "ratingAdj": 10,
+            "matches": [
+              {
+                "opponent": "Brian Krug",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Creig Murtha",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 6,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ronald Huang",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Barry Tesar",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -1,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Barry Tesar",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 10,
+            "gamesLost": 4,
+            "ratingBefore": 906,
+            "ratingAfter": 857,
+            "ratingAdj": -49,
+            "matches": [
+              {
+                "opponent": "Brian Krug",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ronald Huang",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Creig Murtha",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -50,
+                "forfeit": false
+              },
+              {
+                "opponent": "Simon He",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 1,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Brian Krug",
+            "wins": 1,
+            "losses": 3,
+            "gamesWon": 5,
+            "gamesLost": 9,
+            "ratingBefore": 500,
+            "ratingAfter": 516,
+            "ratingAdj": 16,
+            "matches": [
+              {
+                "opponent": "Simon He",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Barry Tesar",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Creig Murtha",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -3,
+                "forfeit": false
+              },
+              {
+                "opponent": "Ronald Huang",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 20,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Ronald Huang",
+            "wins": 0,
+            "losses": 4,
+            "gamesWon": 0,
+            "gamesLost": 12,
+            "ratingBefore": 600,
+            "ratingAfter": 569,
+            "ratingAdj": -31,
+            "matches": [
+              {
+                "opponent": "Creig Murtha",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              },
+              {
+                "opponent": "Barry Tesar",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "Simon He",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Brian Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -20,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          }
+        ]
+      },
+      {
+        "name": "Group 4",
+        "players": [
+          {
+            "name": "Jolyn Krug",
+            "wins": 4,
+            "losses": 0,
+            "gamesWon": 12,
+            "gamesLost": 1,
+            "ratingBefore": 400,
+            "ratingAfter": 437,
+            "ratingAdj": 37,
+            "matches": [
+              {
+                "opponent": "Christina Ng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Reyan Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Arman Rao",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Landon Krug",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 20,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Landon Krug",
+            "wins": 3,
+            "losses": 1,
+            "gamesWon": 9,
+            "gamesLost": 3,
+            "ratingBefore": 500,
+            "ratingAfter": 487,
+            "ratingAdj": -13,
+            "matches": [
+              {
+                "opponent": "Arman Rao",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Christina Ng",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 2,
+                "forfeit": false
+              },
+              {
+                "opponent": "Jolyn Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -20,
+                "forfeit": false
+              },
+              {
+                "opponent": "Reyan Mukherjee",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 4,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Reyan Mukherjee",
+            "wins": 2,
+            "losses": 2,
+            "gamesWon": 7,
+            "gamesLost": 7,
+            "ratingBefore": 408,
+            "ratingAfter": 404,
+            "ratingAdj": -4,
+            "matches": [
+              {
+                "opponent": "Arman Rao",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Jolyn Krug",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Christina Ng",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Landon Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Christina Ng",
+            "wins": 1,
+            "losses": 3,
+            "gamesWon": 4,
+            "gamesLost": 9,
+            "ratingBefore": 317,
+            "ratingAfter": 313,
+            "ratingAdj": -4,
+            "matches": [
+              {
+                "opponent": "Jolyn Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -5,
+                "forfeit": false
+              },
+              {
+                "opponent": "Landon Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -2,
+                "forfeit": false
+              },
+              {
+                "opponent": "Reyan Mukherjee",
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Arman Rao",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 7,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Arman Rao",
+            "wins": 0,
+            "losses": 4,
+            "gamesWon": 0,
+            "gamesLost": 12,
+            "ratingBefore": 300,
+            "ratingAfter": 284,
+            "ratingAdj": -16,
+            "matches": [
+              {
+                "opponent": "Reyan Mukherjee",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Landon Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -1,
+                "forfeit": false
+              },
+              {
+                "opponent": "Jolyn Krug",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -4,
+                "forfeit": false
+              },
+              {
+                "opponent": "Christina Ng",
+                "gamesWon": 0,
+                "gamesLost": 3,
+                "adj": -7,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          }
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-16",
     "sessionId": "session-2026-12-16",
     "source": "app",
@@ -41,7 +890,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 0,
@@ -82,7 +931,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 0,
@@ -116,7 +965,7 @@
             "ratingAdj": 8,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 5,
@@ -171,7 +1020,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -6,
@@ -240,7 +1089,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 10,
@@ -250,7 +1099,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 1,
             "losses": 4,
             "gamesWon": 5,
@@ -1623,7 +2472,7 @@
             "ratingAdj": 38,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 20,
@@ -1685,7 +2534,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -10,
@@ -1695,7 +2544,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 3,
             "losses": 1,
             "gamesWon": 9,
@@ -1753,7 +2602,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -6,
@@ -1801,7 +2650,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": -4,
@@ -4717,7 +5566,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 5,
@@ -4758,7 +5607,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 35,
@@ -4782,7 +5631,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 3,
             "losses": 2,
             "gamesWon": 10,
@@ -4840,7 +5689,7 @@
             "ratingAdj": 15,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -4,
@@ -4896,7 +5745,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": -10,
@@ -4966,7 +5815,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 2,
                 "adj": 0,
@@ -6782,7 +7631,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 0,
@@ -6837,7 +7686,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -50,
@@ -6892,7 +7741,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 13,
@@ -6902,7 +7751,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 2,
             "losses": 3,
             "gamesWon": 8,
@@ -6967,7 +7816,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -7009,7 +7858,7 @@
             "ratingAdj": 13,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 7,
@@ -10704,7 +11553,7 @@
         "name": "Group 1",
         "players": [
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 5,
             "losses": 0,
             "gamesWon": 15,
@@ -10783,7 +11632,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -13,
@@ -10810,7 +11659,7 @@
             "ratingAdj": 5,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -6,
@@ -10865,7 +11714,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": -10,
@@ -10934,7 +11783,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -10968,7 +11817,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": 0,
@@ -12887,7 +13736,7 @@
         "name": "Group 1",
         "players": [
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 4,
             "losses": 1,
             "gamesWon": 12,
@@ -12966,7 +13815,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -16,
@@ -12994,7 +13843,7 @@
             "ratingAdj": 36,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -8,
@@ -13056,7 +13905,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 1,
@@ -13119,7 +13968,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -5,
@@ -13146,7 +13995,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -17666,7 +18515,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 0,
@@ -17707,7 +18556,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 2,
                 "gamesLost": 3,
                 "adj": -16,
@@ -17738,7 +18587,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 2,
             "losses": 3,
             "gamesWon": 8,
@@ -17824,7 +18673,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -17844,7 +18693,7 @@
             "ratingAdj": -17,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 20,
@@ -17907,7 +18756,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 20,
@@ -18457,7 +19306,7 @@
         "name": "Group 1",
         "players": [
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 4,
             "losses": 1,
             "gamesWon": 11,
@@ -18544,7 +19393,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 0,
                 "adj": 0,
@@ -18579,7 +19428,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -18620,7 +19469,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 35,
@@ -18661,7 +19510,7 @@
             "ratingAdj": 2,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,
@@ -18730,7 +19579,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": 0,
@@ -20257,7 +21106,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 0,
@@ -20305,7 +21154,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 0,
@@ -20332,7 +21181,7 @@
             "ratingAdj": 13,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 8,
@@ -20394,7 +21243,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
                 "adj": 13,
@@ -20404,7 +21253,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 0,
             "losses": 4,
             "gamesWon": 3,
@@ -22505,7 +23354,7 @@
         },
         {
           "names": [
-            "Kyint Ng"
+            "James Kyint Ng"
           ],
           "rating": 1747,
           "place": {
@@ -22680,7 +23529,7 @@
               "Constantine Dinkov"
             ],
             [
-              "Kyint Ng"
+              "James Kyint Ng"
             ]
           ],
           "winner": 0,
@@ -22703,7 +23552,7 @@
               "Simon He"
             ],
             [
-              "Kyint Ng"
+              "James Kyint Ng"
             ]
           ],
           "winner": 1,
@@ -22769,7 +23618,7 @@
           "stage": "G",
           "sides": [
             [
-              "Kyint Ng"
+              "James Kyint Ng"
             ],
             [
               "Ilya Liberman"
@@ -23711,9 +24560,9 @@
             },
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "opponents": [
-                  "Kyint Ng"
+                  "James Kyint Ng"
                 ],
                 "gamesWon": 2,
                 "gamesLost": 0,
@@ -23966,9 +24815,9 @@
                 }
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "opponents": [
-                  "Kyint Ng"
+                  "James Kyint Ng"
                 ],
                 "gamesWon": 2,
                 "gamesLost": 0,
@@ -24176,7 +25025,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 1,
             "losses": 2,
             "gamesWon": 2,
@@ -24657,9 +25506,9 @@
                 }
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "opponents": [
-                  "Kyint Ng"
+                  "James Kyint Ng"
                 ],
                 "gamesWon": 1,
                 "gamesLost": 2,
@@ -24856,7 +25705,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 0,
@@ -24890,7 +25739,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 5,
@@ -24914,7 +25763,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 2,
             "losses": 2,
             "gamesWon": 8,
@@ -24979,7 +25828,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -1,
@@ -25006,7 +25855,7 @@
             "ratingAdj": -37,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -5,
@@ -26487,7 +27336,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 0,
@@ -26514,7 +27363,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 1,
                 "adj": 13,
@@ -26555,7 +27404,7 @@
             "ratingAdj": 39,
             "matches": [
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 2,
                 "adj": 30,
@@ -26593,7 +27442,7 @@
             "matchesUnavailable": false
           },
           {
-            "name": "Kyint Ng",
+            "name": "James Kyint Ng",
             "wins": 2,
             "losses": 3,
             "gamesWon": 10,
@@ -26672,7 +27521,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 1,
                 "gamesLost": 3,
                 "adj": -4,
@@ -26713,7 +27562,7 @@
                 "forfeit": false
               },
               {
-                "opponent": "Kyint Ng",
+                "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
                 "adj": 0,

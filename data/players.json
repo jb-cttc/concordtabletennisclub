@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19",
-  "latestSessionDate": "2026-12-16",
+  "generatedAt": "2026-12-20",
+  "latestSessionDate": "2026-12-19",
   "players": [
     {
       "name": "Kai Zarehbin",
@@ -148,7 +148,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 0
         }
@@ -204,7 +204,7 @@
         }
       ],
       "headToHead": {
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 0
         },
@@ -568,7 +568,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 2,
           "losses": 0
         },
@@ -1072,7 +1072,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 8,
           "losses": 1
         },
@@ -1492,7 +1492,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 0
         },
@@ -2208,7 +2208,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 4,
           "losses": 3
         },
@@ -2476,7 +2476,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -2576,10 +2576,10 @@
     },
     {
       "name": "Ngai-Chi Chung",
-      "currentRating": 1758,
+      "currentRating": 1771,
       "peakRating": 1971,
-      "sessionsPlayed": 130,
-      "totalWins": 381,
+      "sessionsPlayed": 131,
+      "totalWins": 385,
       "totalLosses": 154,
       "ratingHistory": [
         {
@@ -3101,6 +3101,10 @@
         {
           "date": "2026-12-14",
           "rating": 1758
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1771
         }
       ],
       "headToHead": {
@@ -3141,7 +3145,7 @@
           "losses": 48
         },
         "William Craig": {
-          "wins": 26,
+          "wins": 27,
           "losses": 11
         },
         "Michael Ramirez": {
@@ -3308,8 +3312,8 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
-          "wins": 3,
+        "James Kyint Ng": {
+          "wins": 4,
           "losses": 4
         },
         "Ray T": {
@@ -3317,6 +3321,14 @@
           "losses": 0
         },
         "Rohit Mehtani": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Constantine Dinkov": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bill Roberson": {
           "wins": 1,
           "losses": 0
         }
@@ -3420,7 +3432,7 @@
           "wins": 2,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         }
@@ -3968,7 +3980,7 @@
           "wins": 5,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 2
         },
@@ -4147,298 +4159,6 @@
       }
     },
     {
-      "name": "Kyint Ng",
-      "currentRating": 1719,
-      "peakRating": 1785,
-      "sessionsPlayed": 28,
-      "totalWins": 76,
-      "totalLosses": 35,
-      "ratingHistory": [
-        {
-          "date": "2024-04-18",
-          "rating": 1500
-        },
-        {
-          "date": "2024-04-21",
-          "rating": 1529
-        },
-        {
-          "date": "2024-04-25",
-          "rating": 1550
-        },
-        {
-          "date": "2024-05-02",
-          "rating": 1586
-        },
-        {
-          "date": "2024-05-05",
-          "rating": 1612
-        },
-        {
-          "date": "2024-05-16",
-          "rating": 1647
-        },
-        {
-          "date": "2024-05-19",
-          "rating": 1654
-        },
-        {
-          "date": "2024-05-23",
-          "rating": 1655
-        },
-        {
-          "date": "2024-05-26",
-          "rating": 1668
-        },
-        {
-          "date": "2024-06-09",
-          "rating": 1681
-        },
-        {
-          "date": "2024-06-13",
-          "rating": 1712
-        },
-        {
-          "date": "2024-06-23",
-          "rating": 1729
-        },
-        {
-          "date": "2024-09-16",
-          "rating": 1731
-        },
-        {
-          "date": "2024-09-18",
-          "rating": 1741
-        },
-        {
-          "date": "2024-09-23",
-          "rating": 1760
-        },
-        {
-          "date": "2024-09-30",
-          "rating": 1780
-        },
-        {
-          "date": "2024-10-02",
-          "rating": 1785
-        },
-        {
-          "date": "2026-11-02",
-          "rating": 1746
-        },
-        {
-          "date": "2026-11-04",
-          "rating": 1747
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 1726
-        },
-        {
-          "date": "2026-11-11",
-          "rating": 1691
-        },
-        {
-          "date": "2026-11-14",
-          "rating": 1667
-        },
-        {
-          "date": "2026-11-21",
-          "rating": 1695
-        },
-        {
-          "date": "2026-11-23",
-          "rating": 1724
-        },
-        {
-          "date": "2026-11-30",
-          "rating": 1754
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 1728
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 1728
-        },
-        {
-          "date": "2026-12-16",
-          "rating": 1719
-        }
-      ],
-      "headToHead": {
-        "Ron Buxton": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Brian Garrido": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Trilbus Regentin": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Keith Bawa": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Li Long": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Jon Mayer": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Joe Zhou": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Olaf Surmann": {
-          "wins": 1,
-          "losses": 8
-        },
-        "Adeyinka Adeyemo": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Jafar Fatemi": {
-          "wins": 12,
-          "losses": 3
-        },
-        "Tom Lam": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Eric Aki": {
-          "wins": 5,
-          "losses": 0
-        },
-        "Yuri Kretov": {
-          "wins": 3,
-          "losses": 2
-        },
-        "Mohit Galvankar": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Vladimir Lev": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Ilya Liberman": {
-          "wins": 3,
-          "losses": 1
-        },
-        "Scott Frye": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Alec Savakus": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Jeffrey Chen": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Marko Shafik": {
-          "wins": 2,
-          "losses": 1
-        },
-        "Avishy Schmidt": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Chris Chidumije": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Alan Wang": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Alex Lam": {
-          "wins": 3,
-          "losses": 4
-        },
-        "Michael Ramirez": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Do Tran": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Raymond Trinh": {
-          "wins": 2,
-          "losses": 4
-        },
-        "Ngai-Chi Chung": {
-          "wins": 4,
-          "losses": 3
-        },
-        "Victor Lee": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Nidhi Trivedi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "William Craig": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Piotr Zajac": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Bob Zandipour": {
-          "wins": 2,
-          "losses": 0
-        },
-        "J. B. Birch": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Ray T": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Patrick Lam": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Rahul Chatwani": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Defrim Zejnullahi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Rohit Mehtani": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Greg Rogers": {
-          "wins": 0,
-          "losses": 1
-        }
-      },
-      "eqRating": 1739,
-      "eqRatingHistory": [
-        {
-          "date": "2026-11-07",
-          "rating": 1739,
-          "variant": "equalizer"
-        }
-      ]
-    },
-    {
       "name": "Ruskin Dantra",
       "currentRating": 1709,
       "peakRating": 1809,
@@ -4580,7 +4300,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -4645,6 +4365,310 @@
           "losses": 0
         }
       }
+    },
+    {
+      "name": "James Kyint Ng",
+      "currentRating": 1702,
+      "peakRating": 1785,
+      "sessionsPlayed": 29,
+      "totalWins": 78,
+      "totalLosses": 37,
+      "ratingHistory": [
+        {
+          "date": "2024-04-18",
+          "rating": 1500
+        },
+        {
+          "date": "2024-04-21",
+          "rating": 1529
+        },
+        {
+          "date": "2024-04-25",
+          "rating": 1550
+        },
+        {
+          "date": "2024-05-02",
+          "rating": 1586
+        },
+        {
+          "date": "2024-05-05",
+          "rating": 1612
+        },
+        {
+          "date": "2024-05-16",
+          "rating": 1647
+        },
+        {
+          "date": "2024-05-19",
+          "rating": 1654
+        },
+        {
+          "date": "2024-05-23",
+          "rating": 1655
+        },
+        {
+          "date": "2024-05-26",
+          "rating": 1668
+        },
+        {
+          "date": "2024-06-09",
+          "rating": 1681
+        },
+        {
+          "date": "2024-06-13",
+          "rating": 1712
+        },
+        {
+          "date": "2024-06-23",
+          "rating": 1729
+        },
+        {
+          "date": "2024-09-16",
+          "rating": 1731
+        },
+        {
+          "date": "2024-09-18",
+          "rating": 1741
+        },
+        {
+          "date": "2024-09-23",
+          "rating": 1760
+        },
+        {
+          "date": "2024-09-30",
+          "rating": 1780
+        },
+        {
+          "date": "2024-10-02",
+          "rating": 1785
+        },
+        {
+          "date": "2026-11-02",
+          "rating": 1746
+        },
+        {
+          "date": "2026-11-04",
+          "rating": 1747
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 1726
+        },
+        {
+          "date": "2026-11-11",
+          "rating": 1691
+        },
+        {
+          "date": "2026-11-14",
+          "rating": 1667
+        },
+        {
+          "date": "2026-11-21",
+          "rating": 1695
+        },
+        {
+          "date": "2026-11-23",
+          "rating": 1724
+        },
+        {
+          "date": "2026-11-30",
+          "rating": 1754
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 1728
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 1728
+        },
+        {
+          "date": "2026-12-16",
+          "rating": 1719
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1702
+        }
+      ],
+      "headToHead": {
+        "Ron Buxton": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Brian Garrido": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Trilbus Regentin": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Keith Bawa": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Li Long": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Jon Mayer": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Joe Zhou": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Olaf Surmann": {
+          "wins": 1,
+          "losses": 8
+        },
+        "Adeyinka Adeyemo": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Jafar Fatemi": {
+          "wins": 12,
+          "losses": 3
+        },
+        "Tom Lam": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Eric Aki": {
+          "wins": 5,
+          "losses": 0
+        },
+        "Yuri Kretov": {
+          "wins": 3,
+          "losses": 2
+        },
+        "Mohit Galvankar": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Vladimir Lev": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ilya Liberman": {
+          "wins": 3,
+          "losses": 1
+        },
+        "Scott Frye": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Alec Savakus": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Jeffrey Chen": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Marko Shafik": {
+          "wins": 2,
+          "losses": 1
+        },
+        "Avishy Schmidt": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Chris Chidumije": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Alan Wang": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Alex Lam": {
+          "wins": 3,
+          "losses": 4
+        },
+        "Michael Ramirez": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Do Tran": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Raymond Trinh": {
+          "wins": 2,
+          "losses": 4
+        },
+        "Ngai-Chi Chung": {
+          "wins": 4,
+          "losses": 4
+        },
+        "Victor Lee": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Nidhi Trivedi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "William Craig": {
+          "wins": 4,
+          "losses": 1
+        },
+        "Piotr Zajac": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Bob Zandipour": {
+          "wins": 2,
+          "losses": 0
+        },
+        "J. B. Birch": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Ray T": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Patrick Lam": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Rahul Chatwani": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Defrim Zejnullahi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Rohit Mehtani": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Greg Rogers": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Constantine Dinkov": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bill Roberson": {
+          "wins": 1,
+          "losses": 0
+        }
+      },
+      "eqRating": 1739,
+      "eqRatingHistory": [
+        {
+          "date": "2026-11-07",
+          "rating": 1739,
+          "variant": "equalizer"
+        }
+      ]
     },
     {
       "name": "Alan Wang",
@@ -4824,7 +4848,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 3,
           "losses": 0
         },
@@ -5780,7 +5804,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 4,
           "losses": 2
         },
@@ -6251,6 +6275,498 @@
         "William Craig": {
           "wins": 1,
           "losses": 2
+        }
+      }
+    },
+    {
+      "name": "William Craig",
+      "currentRating": 1672,
+      "peakRating": 1939,
+      "sessionsPlayed": 73,
+      "totalWins": 180,
+      "totalLosses": 121,
+      "ratingHistory": [
+        {
+          "date": "2024-07-15",
+          "rating": 1900
+        },
+        {
+          "date": "2024-07-31",
+          "rating": 1865
+        },
+        {
+          "date": "2024-08-14",
+          "rating": 1866
+        },
+        {
+          "date": "2024-08-28",
+          "rating": 1874
+        },
+        {
+          "date": "2024-09-11",
+          "rating": 1933
+        },
+        {
+          "date": "2024-09-18",
+          "rating": 1938
+        },
+        {
+          "date": "2024-10-21",
+          "rating": 1939
+        },
+        {
+          "date": "2024-10-28",
+          "rating": 1899
+        },
+        {
+          "date": "2024-11-04",
+          "rating": 1870
+        },
+        {
+          "date": "2024-11-25",
+          "rating": 1869
+        },
+        {
+          "date": "2024-12-02",
+          "rating": 1858
+        },
+        {
+          "date": "2024-12-09",
+          "rating": 1848
+        },
+        {
+          "date": "2024-12-16",
+          "rating": 1849
+        },
+        {
+          "date": "2025-01-06",
+          "rating": 1850
+        },
+        {
+          "date": "2025-01-13",
+          "rating": 1862
+        },
+        {
+          "date": "2025-01-20",
+          "rating": 1846
+        },
+        {
+          "date": "2025-01-27",
+          "rating": 1829
+        },
+        {
+          "date": "2025-02-03",
+          "rating": 1833
+        },
+        {
+          "date": "2025-02-24",
+          "rating": 1872
+        },
+        {
+          "date": "2025-03-12",
+          "rating": 1886
+        },
+        {
+          "date": "2025-03-17",
+          "rating": 1855
+        },
+        {
+          "date": "2025-03-24",
+          "rating": 1853
+        },
+        {
+          "date": "2025-03-31",
+          "rating": 1869
+        },
+        {
+          "date": "2025-04-07",
+          "rating": 1809
+        },
+        {
+          "date": "2025-04-28",
+          "rating": 1834
+        },
+        {
+          "date": "2025-05-12",
+          "rating": 1870
+        },
+        {
+          "date": "2025-05-19",
+          "rating": 1824
+        },
+        {
+          "date": "2025-07-02",
+          "rating": 1860
+        },
+        {
+          "date": "2025-07-28",
+          "rating": 1824
+        },
+        {
+          "date": "2025-10-01",
+          "rating": 1818
+        },
+        {
+          "date": "2025-10-20",
+          "rating": 1807
+        },
+        {
+          "date": "2025-10-27",
+          "rating": 1864
+        },
+        {
+          "date": "2025-11-05",
+          "rating": 1855
+        },
+        {
+          "date": "2025-11-10",
+          "rating": 1885
+        },
+        {
+          "date": "2025-11-17",
+          "rating": 1876
+        },
+        {
+          "date": "2025-11-24",
+          "rating": 1901
+        },
+        {
+          "date": "2025-12-01",
+          "rating": 1879
+        },
+        {
+          "date": "2025-12-08",
+          "rating": 1895
+        },
+        {
+          "date": "2025-12-15",
+          "rating": 1805
+        },
+        {
+          "date": "2026-01-07",
+          "rating": 1808
+        },
+        {
+          "date": "2026-01-26",
+          "rating": 1786
+        },
+        {
+          "date": "2026-02-11",
+          "rating": 1747
+        },
+        {
+          "date": "2026-02-18",
+          "rating": 1721
+        },
+        {
+          "date": "2026-02-23",
+          "rating": 1681
+        },
+        {
+          "date": "2026-03-02",
+          "rating": 1691
+        },
+        {
+          "date": "2026-03-11",
+          "rating": 1703
+        },
+        {
+          "date": "2026-03-16",
+          "rating": 1709
+        },
+        {
+          "date": "2026-04-01",
+          "rating": 1700
+        },
+        {
+          "date": "2026-04-13",
+          "rating": 1711
+        },
+        {
+          "date": "2026-04-20",
+          "rating": 1720
+        },
+        {
+          "date": "2026-04-29",
+          "rating": 1715
+        },
+        {
+          "date": "2026-05-11",
+          "rating": 1720
+        },
+        {
+          "date": "2026-05-18",
+          "rating": 1716
+        },
+        {
+          "date": "2026-06-01",
+          "rating": 1708
+        },
+        {
+          "date": "2026-06-08",
+          "rating": 1739
+        },
+        {
+          "date": "2026-07-06",
+          "rating": 1753
+        },
+        {
+          "date": "2026-07-08",
+          "rating": 1720
+        },
+        {
+          "date": "2026-08-19",
+          "rating": 1720
+        },
+        {
+          "date": "2026-08-24",
+          "rating": 1715
+        },
+        {
+          "date": "2026-08-31",
+          "rating": 1765
+        },
+        {
+          "date": "2026-09-09",
+          "rating": 1737
+        },
+        {
+          "date": "2026-09-28",
+          "rating": 1757
+        },
+        {
+          "date": "2026-10-05",
+          "rating": 1749
+        },
+        {
+          "date": "2026-10-12",
+          "rating": 1718
+        },
+        {
+          "date": "2026-10-31",
+          "rating": 1668
+        },
+        {
+          "date": "2026-11-04",
+          "rating": 1631
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 1644
+        },
+        {
+          "date": "2026-11-18",
+          "rating": 1653
+        },
+        {
+          "date": "2026-11-23",
+          "rating": 1658
+        },
+        {
+          "date": "2026-11-25",
+          "rating": 1655
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 1670
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 1653
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1672
+        }
+      ],
+      "headToHead": {
+        "Alec Savakus": {
+          "wins": 9,
+          "losses": 0
+        },
+        "Jafar Fatemi": {
+          "wins": 28,
+          "losses": 8
+        },
+        "Ilya Liberman": {
+          "wins": 6,
+          "losses": 0
+        },
+        "Marko Shafik": {
+          "wins": 9,
+          "losses": 18
+        },
+        "Petar Nedyalkov": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Olaf Surmann": {
+          "wins": 3,
+          "losses": 15
+        },
+        "Michael Ramirez": {
+          "wins": 5,
+          "losses": 0
+        },
+        "Ngai-Chi Chung": {
+          "wins": 11,
+          "losses": 27
+        },
+        "Joe Zhou": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Alan Wang": {
+          "wins": 5,
+          "losses": 3
+        },
+        "Avishy Schmidt": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Alex Lam": {
+          "wins": 9,
+          "losses": 20
+        },
+        "Li Long": {
+          "wins": 5,
+          "losses": 0
+        },
+        "Eric Aki": {
+          "wins": 11,
+          "losses": 1
+        },
+        "Raymond Trinh": {
+          "wins": 18,
+          "losses": 3
+        },
+        "Alex Varady": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Anthony Szumilo": {
+          "wins": 6,
+          "losses": 0
+        },
+        "Yaroslav Shneikin": {
+          "wins": 3,
+          "losses": 0
+        },
+        "David-A Katz": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bob Zandipour": {
+          "wins": 5,
+          "losses": 0
+        },
+        "Alan Li": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Tadashi Moriguchi": {
+          "wins": 3,
+          "losses": 4
+        },
+        "Steven Alfred": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Victor Lee": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Vladimir Lev": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Philip Lin": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Philip Lim": {
+          "wins": 2,
+          "losses": 1
+        },
+        "Son Lu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Adrian Lungu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "David Ding": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Chris Chidumije": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Defrim Zejnullahi": {
+          "wins": 4,
+          "losses": 0
+        },
+        "Piotr Zajac": {
+          "wins": 0,
+          "losses": 10
+        },
+        "Jay Smith": {
+          "wins": 2,
+          "losses": 1
+        },
+        "J. B. Birch": {
+          "wins": 6,
+          "losses": 0
+        },
+        "Ernie Olatunji": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Faith Matas": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Tate Houston": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Yuri Kretov": {
+          "wins": 4,
+          "losses": 1
+        },
+        "Lawrence Tran": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Rahul Chatwani": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Nidhi Trivedi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "James Kyint Ng": {
+          "wins": 1,
+          "losses": 4
+        },
+        "Greg Rogers": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Rohit Mehtani": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bill Roberson": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Constantine Dinkov": {
+          "wins": 1,
+          "losses": 0
         }
       }
     },
@@ -7400,7 +7916,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 3,
           "losses": 12
         },
@@ -7912,7 +8428,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         }
@@ -8015,486 +8531,6 @@
         "William Craig": {
           "wins": 0,
           "losses": 1
-        }
-      }
-    },
-    {
-      "name": "William Craig",
-      "currentRating": 1653,
-      "peakRating": 1939,
-      "sessionsPlayed": 72,
-      "totalWins": 177,
-      "totalLosses": 120,
-      "ratingHistory": [
-        {
-          "date": "2024-07-15",
-          "rating": 1900
-        },
-        {
-          "date": "2024-07-31",
-          "rating": 1865
-        },
-        {
-          "date": "2024-08-14",
-          "rating": 1866
-        },
-        {
-          "date": "2024-08-28",
-          "rating": 1874
-        },
-        {
-          "date": "2024-09-11",
-          "rating": 1933
-        },
-        {
-          "date": "2024-09-18",
-          "rating": 1938
-        },
-        {
-          "date": "2024-10-21",
-          "rating": 1939
-        },
-        {
-          "date": "2024-10-28",
-          "rating": 1899
-        },
-        {
-          "date": "2024-11-04",
-          "rating": 1870
-        },
-        {
-          "date": "2024-11-25",
-          "rating": 1869
-        },
-        {
-          "date": "2024-12-02",
-          "rating": 1858
-        },
-        {
-          "date": "2024-12-09",
-          "rating": 1848
-        },
-        {
-          "date": "2024-12-16",
-          "rating": 1849
-        },
-        {
-          "date": "2025-01-06",
-          "rating": 1850
-        },
-        {
-          "date": "2025-01-13",
-          "rating": 1862
-        },
-        {
-          "date": "2025-01-20",
-          "rating": 1846
-        },
-        {
-          "date": "2025-01-27",
-          "rating": 1829
-        },
-        {
-          "date": "2025-02-03",
-          "rating": 1833
-        },
-        {
-          "date": "2025-02-24",
-          "rating": 1872
-        },
-        {
-          "date": "2025-03-12",
-          "rating": 1886
-        },
-        {
-          "date": "2025-03-17",
-          "rating": 1855
-        },
-        {
-          "date": "2025-03-24",
-          "rating": 1853
-        },
-        {
-          "date": "2025-03-31",
-          "rating": 1869
-        },
-        {
-          "date": "2025-04-07",
-          "rating": 1809
-        },
-        {
-          "date": "2025-04-28",
-          "rating": 1834
-        },
-        {
-          "date": "2025-05-12",
-          "rating": 1870
-        },
-        {
-          "date": "2025-05-19",
-          "rating": 1824
-        },
-        {
-          "date": "2025-07-02",
-          "rating": 1860
-        },
-        {
-          "date": "2025-07-28",
-          "rating": 1824
-        },
-        {
-          "date": "2025-10-01",
-          "rating": 1818
-        },
-        {
-          "date": "2025-10-20",
-          "rating": 1807
-        },
-        {
-          "date": "2025-10-27",
-          "rating": 1864
-        },
-        {
-          "date": "2025-11-05",
-          "rating": 1855
-        },
-        {
-          "date": "2025-11-10",
-          "rating": 1885
-        },
-        {
-          "date": "2025-11-17",
-          "rating": 1876
-        },
-        {
-          "date": "2025-11-24",
-          "rating": 1901
-        },
-        {
-          "date": "2025-12-01",
-          "rating": 1879
-        },
-        {
-          "date": "2025-12-08",
-          "rating": 1895
-        },
-        {
-          "date": "2025-12-15",
-          "rating": 1805
-        },
-        {
-          "date": "2026-01-07",
-          "rating": 1808
-        },
-        {
-          "date": "2026-01-26",
-          "rating": 1786
-        },
-        {
-          "date": "2026-02-11",
-          "rating": 1747
-        },
-        {
-          "date": "2026-02-18",
-          "rating": 1721
-        },
-        {
-          "date": "2026-02-23",
-          "rating": 1681
-        },
-        {
-          "date": "2026-03-02",
-          "rating": 1691
-        },
-        {
-          "date": "2026-03-11",
-          "rating": 1703
-        },
-        {
-          "date": "2026-03-16",
-          "rating": 1709
-        },
-        {
-          "date": "2026-04-01",
-          "rating": 1700
-        },
-        {
-          "date": "2026-04-13",
-          "rating": 1711
-        },
-        {
-          "date": "2026-04-20",
-          "rating": 1720
-        },
-        {
-          "date": "2026-04-29",
-          "rating": 1715
-        },
-        {
-          "date": "2026-05-11",
-          "rating": 1720
-        },
-        {
-          "date": "2026-05-18",
-          "rating": 1716
-        },
-        {
-          "date": "2026-06-01",
-          "rating": 1708
-        },
-        {
-          "date": "2026-06-08",
-          "rating": 1739
-        },
-        {
-          "date": "2026-07-06",
-          "rating": 1753
-        },
-        {
-          "date": "2026-07-08",
-          "rating": 1720
-        },
-        {
-          "date": "2026-08-19",
-          "rating": 1720
-        },
-        {
-          "date": "2026-08-24",
-          "rating": 1715
-        },
-        {
-          "date": "2026-08-31",
-          "rating": 1765
-        },
-        {
-          "date": "2026-09-09",
-          "rating": 1737
-        },
-        {
-          "date": "2026-09-28",
-          "rating": 1757
-        },
-        {
-          "date": "2026-10-05",
-          "rating": 1749
-        },
-        {
-          "date": "2026-10-12",
-          "rating": 1718
-        },
-        {
-          "date": "2026-10-31",
-          "rating": 1668
-        },
-        {
-          "date": "2026-11-04",
-          "rating": 1631
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 1644
-        },
-        {
-          "date": "2026-11-18",
-          "rating": 1653
-        },
-        {
-          "date": "2026-11-23",
-          "rating": 1658
-        },
-        {
-          "date": "2026-11-25",
-          "rating": 1655
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 1670
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 1653
-        }
-      ],
-      "headToHead": {
-        "Alec Savakus": {
-          "wins": 9,
-          "losses": 0
-        },
-        "Jafar Fatemi": {
-          "wins": 28,
-          "losses": 8
-        },
-        "Ilya Liberman": {
-          "wins": 6,
-          "losses": 0
-        },
-        "Marko Shafik": {
-          "wins": 9,
-          "losses": 18
-        },
-        "Petar Nedyalkov": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Olaf Surmann": {
-          "wins": 3,
-          "losses": 15
-        },
-        "Michael Ramirez": {
-          "wins": 5,
-          "losses": 0
-        },
-        "Ngai-Chi Chung": {
-          "wins": 11,
-          "losses": 26
-        },
-        "Joe Zhou": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Alan Wang": {
-          "wins": 5,
-          "losses": 3
-        },
-        "Avishy Schmidt": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Alex Lam": {
-          "wins": 9,
-          "losses": 20
-        },
-        "Li Long": {
-          "wins": 5,
-          "losses": 0
-        },
-        "Eric Aki": {
-          "wins": 11,
-          "losses": 1
-        },
-        "Raymond Trinh": {
-          "wins": 18,
-          "losses": 3
-        },
-        "Alex Varady": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Anthony Szumilo": {
-          "wins": 6,
-          "losses": 0
-        },
-        "Yaroslav Shneikin": {
-          "wins": 3,
-          "losses": 0
-        },
-        "David-A Katz": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Bob Zandipour": {
-          "wins": 5,
-          "losses": 0
-        },
-        "Alan Li": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Tadashi Moriguchi": {
-          "wins": 3,
-          "losses": 4
-        },
-        "Steven Alfred": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Victor Lee": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Vladimir Lev": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Philip Lin": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Philip Lim": {
-          "wins": 2,
-          "losses": 1
-        },
-        "Son Lu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Adrian Lungu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "David Ding": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Chris Chidumije": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Defrim Zejnullahi": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Piotr Zajac": {
-          "wins": 0,
-          "losses": 10
-        },
-        "Jay Smith": {
-          "wins": 2,
-          "losses": 1
-        },
-        "J. B. Birch": {
-          "wins": 6,
-          "losses": 0
-        },
-        "Ernie Olatunji": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Faith Matas": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Tate Houston": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Yuri Kretov": {
-          "wins": 4,
-          "losses": 1
-        },
-        "Lawrence Tran": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Rahul Chatwani": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Nidhi Trivedi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Kyint Ng": {
-          "wins": 0,
-          "losses": 4
-        },
-        "Greg Rogers": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Rohit Mehtani": {
-          "wins": 1,
-          "losses": 0
         }
       }
     },
@@ -8664,7 +8700,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 3
         },
@@ -8685,6 +8721,38 @@
           "losses": 0
         },
         "Jon Rego": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Bill Roberson",
+      "currentRating": 1624,
+      "peakRating": 1624,
+      "sessionsPlayed": 1,
+      "totalWins": 1,
+      "totalLosses": 3,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 1624
+        }
+      ],
+      "headToHead": {
+        "William Craig": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ngai-Chi Chung": {
+          "wins": 0,
+          "losses": 1
+        },
+        "James Kyint Ng": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Constantine Dinkov": {
           "wins": 1,
           "losses": 0
         }
@@ -8748,7 +8816,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -9028,7 +9096,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 0
         },
@@ -9260,7 +9328,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -9696,7 +9764,7 @@
           "wins": 0,
           "losses": 2
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -10012,7 +10080,7 @@
           "wins": 5,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 2,
           "losses": 3
         },
@@ -10272,7 +10340,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -10964,7 +11032,7 @@
           "wins": 4,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -12448,7 +12516,7 @@
         }
       ],
       "headToHead": {
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -12724,7 +12792,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -13204,7 +13272,7 @@
           "wins": 12,
           "losses": 6
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 3
         },
@@ -13512,7 +13580,7 @@
         }
       ],
       "headToHead": {
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -15052,7 +15120,7 @@
           "wins": 0,
           "losses": 2
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -15340,7 +15408,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -15566,8 +15634,8 @@
       "name": "Faith Matas",
       "currentRating": 1429,
       "peakRating": 1607,
-      "sessionsPlayed": 18,
-      "totalWins": 43,
+      "sessionsPlayed": 19,
+      "totalWins": 47,
       "totalLosses": 34,
       "ratingHistory": [
         {
@@ -15640,6 +15708,10 @@
         },
         {
           "date": "2026-12-16",
+          "rating": 1429
+        },
+        {
+          "date": "2026-12-19",
           "rating": 1429
         }
       ],
@@ -15757,6 +15829,22 @@
           "losses": 1
         },
         "Arash Meshksar": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Damon Duncan": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Iman Mukherjee": {
+          "wins": 1,
+          "losses": 0
+        },
+        "John Leaf": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ada Zeng": {
           "wins": 1,
           "losses": 0
         }
@@ -16720,7 +16808,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         }
@@ -17548,7 +17636,7 @@
           "wins": 0,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 1,
           "losses": 3
         },
@@ -19468,7 +19556,7 @@
           "wins": 1,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -21888,7 +21976,7 @@
           "wins": 2,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 5
         },
@@ -23844,7 +23932,7 @@
           "wins": 2,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -25788,7 +25876,7 @@
           "wins": 4,
           "losses": 2
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 2
         },
@@ -28712,7 +28800,7 @@
           "wins": 1,
           "losses": 1
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -32410,9 +32498,9 @@
       "name": "Constantine Dinkov",
       "currentRating": 1164,
       "peakRating": 1164,
-      "sessionsPlayed": 139,
+      "sessionsPlayed": 140,
       "totalWins": 334,
-      "totalLosses": 282,
+      "totalLosses": 286,
       "ratingHistory": [
         {
           "date": "2024-07-08",
@@ -32969,6 +33057,10 @@
         {
           "date": "2026-12-16",
           "rating": 1164
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1164
         }
       ],
       "headToHead": {
@@ -33451,6 +33543,22 @@
         "Damon Duncan": {
           "wins": 2,
           "losses": 0
+        },
+        "James Kyint Ng": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ngai-Chi Chung": {
+          "wins": 0,
+          "losses": 1
+        },
+        "William Craig": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Bill Roberson": {
+          "wins": 0,
+          "losses": 1
         }
       },
       "eqRating": 1153,
@@ -38687,76 +38795,12 @@
       }
     },
     {
-      "name": "Jeanne Miller",
-      "currentRating": 1103,
-      "peakRating": 1103,
-      "sessionsPlayed": 2,
-      "totalWins": 6,
-      "totalLosses": 0,
-      "ratingHistory": [
-        {
-          "date": "2024-04-07",
-          "rating": 1100
-        },
-        {
-          "date": "2024-04-21",
-          "rating": 1103
-        }
-      ],
-      "headToHead": {
-        "Creig Murtha": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Tate Houston": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Kevin Houston": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Ardeshir Assadi-Rad": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
-      "name": "Wyatt Abranches",
-      "currentRating": 1101,
-      "peakRating": 1101,
-      "sessionsPlayed": 1,
-      "totalWins": 1,
-      "totalLosses": 2,
-      "ratingHistory": [
-        {
-          "date": "2024-06-10",
-          "rating": 1101
-        }
-      ],
-      "headToHead": {
-        "Yury Priluasky": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Eli Abramzon": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Jason Adams": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
       "name": "John Leaf",
-      "currentRating": 1092,
+      "currentRating": 1108,
       "peakRating": 1409,
-      "sessionsPlayed": 77,
-      "totalWins": 153,
-      "totalLosses": 142,
+      "sessionsPlayed": 78,
+      "totalWins": 156,
+      "totalLosses": 143,
       "ratingHistory": [
         {
           "date": "2024-01-11",
@@ -39065,6 +39109,10 @@
         {
           "date": "2026-12-16",
           "rating": 1092
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1108
         }
       ],
       "headToHead": {
@@ -39349,7 +39397,7 @@
           "losses": 0
         },
         "Iman Mukherjee": {
-          "wins": 3,
+          "wins": 4,
           "losses": 1
         },
         "Creig Murtha": {
@@ -39377,10 +39425,82 @@
           "losses": 0
         },
         "Damon Duncan": {
-          "wins": 0,
+          "wins": 1,
           "losses": 2
         },
         "Simon Davis": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ada Zeng": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Faith Matas": {
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "name": "Jeanne Miller",
+      "currentRating": 1103,
+      "peakRating": 1103,
+      "sessionsPlayed": 2,
+      "totalWins": 6,
+      "totalLosses": 0,
+      "ratingHistory": [
+        {
+          "date": "2024-04-07",
+          "rating": 1100
+        },
+        {
+          "date": "2024-04-21",
+          "rating": 1103
+        }
+      ],
+      "headToHead": {
+        "Creig Murtha": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Tate Houston": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Kevin Houston": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ardeshir Assadi-Rad": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Wyatt Abranches",
+      "currentRating": 1101,
+      "peakRating": 1101,
+      "sessionsPlayed": 1,
+      "totalWins": 1,
+      "totalLosses": 2,
+      "ratingHistory": [
+        {
+          "date": "2024-06-10",
+          "rating": 1101
+        }
+      ],
+      "headToHead": {
+        "Yury Priluasky": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Eli Abramzon": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Jason Adams": {
           "wins": 1,
           "losses": 0
         }
@@ -40963,418 +41083,6 @@
       }
     },
     {
-      "name": "Iman Mukherjee",
-      "currentRating": 1058,
-      "peakRating": 1161,
-      "sessionsPlayed": 42,
-      "totalWins": 109,
-      "totalLosses": 79,
-      "ratingHistory": [
-        {
-          "date": "2025-11-24",
-          "rating": 844
-        },
-        {
-          "date": "2026-01-05",
-          "rating": 839
-        },
-        {
-          "date": "2026-01-12",
-          "rating": 811
-        },
-        {
-          "date": "2026-02-02",
-          "rating": 829
-        },
-        {
-          "date": "2026-02-23",
-          "rating": 836
-        },
-        {
-          "date": "2026-03-02",
-          "rating": 830
-        },
-        {
-          "date": "2026-03-04",
-          "rating": 880
-        },
-        {
-          "date": "2026-03-11",
-          "rating": 876
-        },
-        {
-          "date": "2026-03-16",
-          "rating": 870
-        },
-        {
-          "date": "2026-03-18",
-          "rating": 883
-        },
-        {
-          "date": "2026-03-23",
-          "rating": 883
-        },
-        {
-          "date": "2026-04-20",
-          "rating": 903
-        },
-        {
-          "date": "2026-04-22",
-          "rating": 913
-        },
-        {
-          "date": "2026-05-04",
-          "rating": 928
-        },
-        {
-          "date": "2026-05-11",
-          "rating": 987
-        },
-        {
-          "date": "2026-05-18",
-          "rating": 980
-        },
-        {
-          "date": "2026-05-25",
-          "rating": 974
-        },
-        {
-          "date": "2026-06-01",
-          "rating": 930
-        },
-        {
-          "date": "2026-06-08",
-          "rating": 980
-        },
-        {
-          "date": "2026-06-17",
-          "rating": 1008
-        },
-        {
-          "date": "2026-07-01",
-          "rating": 1051
-        },
-        {
-          "date": "2026-07-29",
-          "rating": 1048
-        },
-        {
-          "date": "2026-08-17",
-          "rating": 1034
-        },
-        {
-          "date": "2026-08-19",
-          "rating": 1041
-        },
-        {
-          "date": "2026-09-07",
-          "rating": 984
-        },
-        {
-          "date": "2026-09-28",
-          "rating": 979
-        },
-        {
-          "date": "2026-10-05",
-          "rating": 982
-        },
-        {
-          "date": "2026-10-12",
-          "rating": 976
-        },
-        {
-          "date": "2026-10-19",
-          "rating": 964
-        },
-        {
-          "date": "2026-10-21",
-          "rating": 1002
-        },
-        {
-          "date": "2026-10-26",
-          "rating": 1002
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 1006
-        },
-        {
-          "date": "2026-11-16",
-          "rating": 1032
-        },
-        {
-          "date": "2026-11-23",
-          "rating": 1074
-        },
-        {
-          "date": "2026-11-25",
-          "rating": 1126
-        },
-        {
-          "date": "2026-11-28",
-          "rating": 1161
-        },
-        {
-          "date": "2026-11-30",
-          "rating": 1148
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 1149
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 1099
-        },
-        {
-          "date": "2026-12-12",
-          "rating": 1115
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 1077
-        },
-        {
-          "date": "2026-12-16",
-          "rating": 1058
-        }
-      ],
-      "headToHead": {
-        "Ron Buxton": {
-          "wins": 9,
-          "losses": 0
-        },
-        "Alexander Bogdanovich": {
-          "wins": 2,
-          "losses": 2
-        },
-        "Ed Murphy": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Anca Lungu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Gayle Mayta": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Bryan O": {
-          "wins": 1,
-          "losses": 3
-        },
-        "Sacha Simpson": {
-          "wins": 10,
-          "losses": 1
-        },
-        "Daniel D Yi": {
-          "wins": 1,
-          "losses": 6
-        },
-        "Enver Sedolli": {
-          "wins": 7,
-          "losses": 3
-        },
-        "Anu Mukherjee": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Susie Epstein": {
-          "wins": 1,
-          "losses": 0
-        },
-        "William Craig Jr": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Shiva Shadloo": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Edward Monroy": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Ernie Olatunji": {
-          "wins": 1,
-          "losses": 6
-        },
-        "Mike Danese": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Behnam Behjoo": {
-          "wins": 3,
-          "losses": 7
-        },
-        "Alex Hwang": {
-          "wins": 2,
-          "losses": 3
-        },
-        "Arash Meshksar": {
-          "wins": 1,
-          "losses": 2
-        },
-        "Samia Bendi": {
-          "wins": 5,
-          "losses": 1
-        },
-        "Marcus Flores": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Brandon Van Buskirk": {
-          "wins": 1,
-          "losses": 3
-        },
-        "Jon Rego": {
-          "wins": 2,
-          "losses": 4
-        },
-        "Niyousha Pourzand": {
-          "wins": 1,
-          "losses": 6
-        },
-        "Dario Rosidi": {
-          "wins": 1,
-          "losses": 4
-        },
-        "Simon He": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Reyan Mukherjee": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Graham Zajac": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Emmett Lynn": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Doran Williams": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Lily Li": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Seth Raphael": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Jaden Wu": {
-          "wins": 1,
-          "losses": 1
-        },
-        "Defrim Zejnullahi": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Tate Houston": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Reggie Taylor": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Kevin Orellana": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Constantine Dinkov": {
-          "wins": 5,
-          "losses": 5
-        },
-        "Borzoo Shadpour": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Ryan Beavers": {
-          "wins": 6,
-          "losses": 1
-        },
-        "Donald Miller": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Bob Sickles": {
-          "wins": 0,
-          "losses": 1
-        },
-        "James Tsay": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Robbie Duncan": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Anil Kumar Jannu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Chi Kar Lee": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Kevin Situ": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Andy Chen": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Raymond Trinh": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Olaf Surmann": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Eric Aki": {
-          "wins": 0,
-          "losses": 1
-        },
-        "John Leaf": {
-          "wins": 1,
-          "losses": 3
-        },
-        "Lefty Son Lu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Damon Duncan": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Barry Tesar": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Simon Davis": {
-          "wins": 0,
-          "losses": 1
-        }
-      },
-      "eqRating": 1002,
-      "eqRatingHistory": [
-        {
-          "date": "2026-11-07",
-          "rating": 1002,
-          "variant": "equalizer"
-        }
-      ]
-    },
-    {
       "name": "Alan Su",
       "currentRating": 1057,
       "peakRating": 1057,
@@ -42001,6 +41709,430 @@
           "losses": 0
         }
       }
+    },
+    {
+      "name": "Iman Mukherjee",
+      "currentRating": 1039,
+      "peakRating": 1161,
+      "sessionsPlayed": 43,
+      "totalWins": 110,
+      "totalLosses": 82,
+      "ratingHistory": [
+        {
+          "date": "2025-11-24",
+          "rating": 844
+        },
+        {
+          "date": "2026-01-05",
+          "rating": 839
+        },
+        {
+          "date": "2026-01-12",
+          "rating": 811
+        },
+        {
+          "date": "2026-02-02",
+          "rating": 829
+        },
+        {
+          "date": "2026-02-23",
+          "rating": 836
+        },
+        {
+          "date": "2026-03-02",
+          "rating": 830
+        },
+        {
+          "date": "2026-03-04",
+          "rating": 880
+        },
+        {
+          "date": "2026-03-11",
+          "rating": 876
+        },
+        {
+          "date": "2026-03-16",
+          "rating": 870
+        },
+        {
+          "date": "2026-03-18",
+          "rating": 883
+        },
+        {
+          "date": "2026-03-23",
+          "rating": 883
+        },
+        {
+          "date": "2026-04-20",
+          "rating": 903
+        },
+        {
+          "date": "2026-04-22",
+          "rating": 913
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 928
+        },
+        {
+          "date": "2026-05-11",
+          "rating": 987
+        },
+        {
+          "date": "2026-05-18",
+          "rating": 980
+        },
+        {
+          "date": "2026-05-25",
+          "rating": 974
+        },
+        {
+          "date": "2026-06-01",
+          "rating": 930
+        },
+        {
+          "date": "2026-06-08",
+          "rating": 980
+        },
+        {
+          "date": "2026-06-17",
+          "rating": 1008
+        },
+        {
+          "date": "2026-07-01",
+          "rating": 1051
+        },
+        {
+          "date": "2026-07-29",
+          "rating": 1048
+        },
+        {
+          "date": "2026-08-17",
+          "rating": 1034
+        },
+        {
+          "date": "2026-08-19",
+          "rating": 1041
+        },
+        {
+          "date": "2026-09-07",
+          "rating": 984
+        },
+        {
+          "date": "2026-09-28",
+          "rating": 979
+        },
+        {
+          "date": "2026-10-05",
+          "rating": 982
+        },
+        {
+          "date": "2026-10-12",
+          "rating": 976
+        },
+        {
+          "date": "2026-10-19",
+          "rating": 964
+        },
+        {
+          "date": "2026-10-21",
+          "rating": 1002
+        },
+        {
+          "date": "2026-10-26",
+          "rating": 1002
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 1006
+        },
+        {
+          "date": "2026-11-16",
+          "rating": 1032
+        },
+        {
+          "date": "2026-11-23",
+          "rating": 1074
+        },
+        {
+          "date": "2026-11-25",
+          "rating": 1126
+        },
+        {
+          "date": "2026-11-28",
+          "rating": 1161
+        },
+        {
+          "date": "2026-11-30",
+          "rating": 1148
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 1149
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 1099
+        },
+        {
+          "date": "2026-12-12",
+          "rating": 1115
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 1077
+        },
+        {
+          "date": "2026-12-16",
+          "rating": 1058
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 1039
+        }
+      ],
+      "headToHead": {
+        "Ron Buxton": {
+          "wins": 9,
+          "losses": 0
+        },
+        "Alexander Bogdanovich": {
+          "wins": 2,
+          "losses": 2
+        },
+        "Ed Murphy": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Anca Lungu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Gayle Mayta": {
+          "wins": 4,
+          "losses": 0
+        },
+        "Bryan O": {
+          "wins": 1,
+          "losses": 3
+        },
+        "Sacha Simpson": {
+          "wins": 10,
+          "losses": 1
+        },
+        "Daniel D Yi": {
+          "wins": 1,
+          "losses": 6
+        },
+        "Enver Sedolli": {
+          "wins": 7,
+          "losses": 3
+        },
+        "Anu Mukherjee": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Susie Epstein": {
+          "wins": 1,
+          "losses": 0
+        },
+        "William Craig Jr": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Shiva Shadloo": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Edward Monroy": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ernie Olatunji": {
+          "wins": 1,
+          "losses": 6
+        },
+        "Mike Danese": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Behnam Behjoo": {
+          "wins": 3,
+          "losses": 7
+        },
+        "Alex Hwang": {
+          "wins": 2,
+          "losses": 3
+        },
+        "Arash Meshksar": {
+          "wins": 1,
+          "losses": 2
+        },
+        "Samia Bendi": {
+          "wins": 5,
+          "losses": 1
+        },
+        "Marcus Flores": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Brandon Van Buskirk": {
+          "wins": 1,
+          "losses": 3
+        },
+        "Jon Rego": {
+          "wins": 2,
+          "losses": 4
+        },
+        "Niyousha Pourzand": {
+          "wins": 1,
+          "losses": 6
+        },
+        "Dario Rosidi": {
+          "wins": 1,
+          "losses": 4
+        },
+        "Simon He": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Reyan Mukherjee": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Graham Zajac": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Emmett Lynn": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Doran Williams": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Lily Li": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Seth Raphael": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Jaden Wu": {
+          "wins": 1,
+          "losses": 1
+        },
+        "Defrim Zejnullahi": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Tate Houston": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Reggie Taylor": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Kevin Orellana": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Constantine Dinkov": {
+          "wins": 5,
+          "losses": 5
+        },
+        "Borzoo Shadpour": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Ryan Beavers": {
+          "wins": 6,
+          "losses": 1
+        },
+        "Donald Miller": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bob Sickles": {
+          "wins": 0,
+          "losses": 1
+        },
+        "James Tsay": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Robbie Duncan": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Anil Kumar Jannu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Chi Kar Lee": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Kevin Situ": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Andy Chen": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Raymond Trinh": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Olaf Surmann": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Eric Aki": {
+          "wins": 0,
+          "losses": 1
+        },
+        "John Leaf": {
+          "wins": 1,
+          "losses": 4
+        },
+        "Lefty Son Lu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Damon Duncan": {
+          "wins": 3,
+          "losses": 1
+        },
+        "Barry Tesar": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Simon Davis": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Faith Matas": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ada Zeng": {
+          "wins": 1,
+          "losses": 0
+        }
+      },
+      "eqRating": 1002,
+      "eqRatingHistory": [
+        {
+          "date": "2026-11-07",
+          "rating": 1002,
+          "variant": "equalizer"
+        }
+      ]
     },
     {
       "name": "Samuel Cen",
@@ -43207,6 +43339,38 @@
       }
     },
     {
+      "name": "Ada Zeng",
+      "currentRating": 1016,
+      "peakRating": 1016,
+      "sessionsPlayed": 1,
+      "totalWins": 0,
+      "totalLosses": 4,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 1016
+        }
+      ],
+      "headToHead": {
+        "Damon Duncan": {
+          "wins": 0,
+          "losses": 1
+        },
+        "John Leaf": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Iman Mukherjee": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Faith Matas": {
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
       "name": "Michael Berdichevsky",
       "currentRating": 1014,
       "peakRating": 1014,
@@ -43501,6 +43665,218 @@
           "losses": 0
         }
       }
+    },
+    {
+      "name": "Damon Duncan",
+      "currentRating": 999,
+      "peakRating": 999,
+      "sessionsPlayed": 14,
+      "totalWins": 47,
+      "totalLosses": 23,
+      "ratingHistory": [
+        {
+          "date": "2026-10-26",
+          "rating": 755
+        },
+        {
+          "date": "2026-11-02",
+          "rating": 696
+        },
+        {
+          "date": "2026-11-04",
+          "rating": 710
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 726
+        },
+        {
+          "date": "2026-11-16",
+          "rating": 728
+        },
+        {
+          "date": "2026-11-18",
+          "rating": 724
+        },
+        {
+          "date": "2026-11-28",
+          "rating": 726
+        },
+        {
+          "date": "2026-11-30",
+          "rating": 804
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 871
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 893
+        },
+        {
+          "date": "2026-12-12",
+          "rating": 897
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 942
+        },
+        {
+          "date": "2026-12-16",
+          "rating": 962
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 999
+        }
+      ],
+      "headToHead": {
+        "Simon He": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Ramsey Nasser": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Creig Murtha": {
+          "wins": 5,
+          "losses": 2
+        },
+        "Sacha Simpson": {
+          "wins": 3,
+          "losses": 2
+        },
+        "Kevin Daniel": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Tony Du": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Mark Crane": {
+          "wins": 1,
+          "losses": 0
+        },
+        "James Tsay": {
+          "wins": 2,
+          "losses": 2
+        },
+        "Shinichiro Koike": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ben Khalili": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Samia Bendi": {
+          "wins": 1,
+          "losses": 1
+        },
+        "Shiva Shadloo": {
+          "wins": 1,
+          "losses": 0
+        },
+        "William Craig Jr": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Eden Bryce-Peck": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Peggy Alden": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Chris Schambach": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Robbie Duncan": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Miles Rafe": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Reyan Mukherjee": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Vince Rafe": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Lefty Son Lu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Anil Kumar Jannu": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Enver Sedolli": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Dario Rosidi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Barry Tesar": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Iman Mukherjee": {
+          "wins": 1,
+          "losses": 3
+        },
+        "Alex Hwang": {
+          "wins": 0,
+          "losses": 1
+        },
+        "John Leaf": {
+          "wins": 2,
+          "losses": 1
+        },
+        "Behnam Behjoo": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Constantine Dinkov": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Ernie Olatunji": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon Davis": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ada Zeng": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Faith Matas": {
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "eqRating": 726,
+      "eqRatingHistory": [
+        {
+          "date": "2026-11-07",
+          "rating": 726,
+          "variant": "equalizer"
+        }
+      ]
     },
     {
       "name": "Ghoorchian Ardy",
@@ -44885,206 +45261,6 @@
           "losses": 0
         }
       }
-    },
-    {
-      "name": "Damon Duncan",
-      "currentRating": 962,
-      "peakRating": 962,
-      "sessionsPlayed": 13,
-      "totalWins": 45,
-      "totalLosses": 21,
-      "ratingHistory": [
-        {
-          "date": "2026-10-26",
-          "rating": 755
-        },
-        {
-          "date": "2026-11-02",
-          "rating": 696
-        },
-        {
-          "date": "2026-11-04",
-          "rating": 710
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 726
-        },
-        {
-          "date": "2026-11-16",
-          "rating": 728
-        },
-        {
-          "date": "2026-11-18",
-          "rating": 724
-        },
-        {
-          "date": "2026-11-28",
-          "rating": 726
-        },
-        {
-          "date": "2026-11-30",
-          "rating": 804
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 871
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 893
-        },
-        {
-          "date": "2026-12-12",
-          "rating": 897
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 942
-        },
-        {
-          "date": "2026-12-16",
-          "rating": 962
-        }
-      ],
-      "headToHead": {
-        "Simon He": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Ramsey Nasser": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Creig Murtha": {
-          "wins": 5,
-          "losses": 2
-        },
-        "Sacha Simpson": {
-          "wins": 3,
-          "losses": 2
-        },
-        "Kevin Daniel": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Tony Du": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Mark Crane": {
-          "wins": 1,
-          "losses": 0
-        },
-        "James Tsay": {
-          "wins": 2,
-          "losses": 2
-        },
-        "Shinichiro Koike": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Ben Khalili": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Samia Bendi": {
-          "wins": 1,
-          "losses": 1
-        },
-        "Shiva Shadloo": {
-          "wins": 1,
-          "losses": 0
-        },
-        "William Craig Jr": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Eden Bryce-Peck": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Peggy Alden": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Chris Schambach": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Robbie Duncan": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Miles Rafe": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Reyan Mukherjee": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Vince Rafe": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Lefty Son Lu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Anil Kumar Jannu": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Enver Sedolli": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Dario Rosidi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Barry Tesar": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Iman Mukherjee": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Alex Hwang": {
-          "wins": 0,
-          "losses": 1
-        },
-        "John Leaf": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Behnam Behjoo": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Constantine Dinkov": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Ernie Olatunji": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Simon Davis": {
-          "wins": 0,
-          "losses": 1
-        }
-      },
-      "eqRating": 726,
-      "eqRatingHistory": [
-        {
-          "date": "2026-11-07",
-          "rating": 726,
-          "variant": "equalizer"
-        }
-      ]
     },
     {
       "name": "Simon Minovitsky",
@@ -48955,210 +49131,6 @@
       }
     },
     {
-      "name": "Barry Tesar",
-      "currentRating": 906,
-      "peakRating": 1280,
-      "sessionsPlayed": 14,
-      "totalWins": 11,
-      "totalLosses": 44,
-      "ratingHistory": [
-        {
-          "date": "2024-06-20",
-          "rating": 1280
-        },
-        {
-          "date": "2024-07-24",
-          "rating": 1193
-        },
-        {
-          "date": "2024-10-07",
-          "rating": 1041
-        },
-        {
-          "date": "2026-05-06",
-          "rating": 919
-        },
-        {
-          "date": "2026-05-13",
-          "rating": 907
-        },
-        {
-          "date": "2026-08-05",
-          "rating": 843
-        },
-        {
-          "date": "2026-09-02",
-          "rating": 888
-        },
-        {
-          "date": "2026-09-07",
-          "rating": 1178
-        },
-        {
-          "date": "2026-09-16",
-          "rating": 1083
-        },
-        {
-          "date": "2026-11-04",
-          "rating": 1044
-        },
-        {
-          "date": "2026-11-14",
-          "rating": 981
-        },
-        {
-          "date": "2026-11-21",
-          "rating": 952
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 908
-        },
-        {
-          "date": "2026-12-12",
-          "rating": 906
-        }
-      ],
-      "headToHead": {
-        "Ron Buxton": {
-          "wins": 2,
-          "losses": 1
-        },
-        "Tate Houston": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Kevin Houston": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Son Lu": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Alex Hwang": {
-          "wins": 0,
-          "losses": 4
-        },
-        "Alan Su": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Anshul Gupta": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ali Taba": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Samia Bendi": {
-          "wins": 0,
-          "losses": 5
-        },
-        "Etienne Espinasse": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Arash Meshksar": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Alexander Bogdanovich": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Emmett Lynn": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Seth Raphael": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ben Khalili": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Jian Gao": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Daniel D Yi": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Dario Rosidi": {
-          "wins": 1,
-          "losses": 1
-        },
-        "Enver Sedolli": {
-          "wins": 1,
-          "losses": 2
-        },
-        "Defrim Zejnullahi": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Bryan O": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Behnam Behjoo": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Constantine Dinkov": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Borzoo Shadpour": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ernie Olatunji": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Anil Kumar Jannu": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Amar Solanke": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Eric Aki": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Brandon Van Buskirk": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Naveen Pandu": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Damon Duncan": {
-          "wins": 0,
-          "losses": 1
-        },
-        "John Leaf": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Iman Mukherjee": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Robbie Duncan": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
       "name": "Nim Divino",
       "currentRating": 904,
       "peakRating": 904,
@@ -49673,6 +49645,230 @@
           "losses": 1
         },
         "Nim Divino": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Barry Tesar",
+      "currentRating": 857,
+      "peakRating": 1280,
+      "sessionsPlayed": 15,
+      "totalWins": 14,
+      "totalLosses": 45,
+      "ratingHistory": [
+        {
+          "date": "2024-06-20",
+          "rating": 1280
+        },
+        {
+          "date": "2024-07-24",
+          "rating": 1193
+        },
+        {
+          "date": "2024-10-07",
+          "rating": 1041
+        },
+        {
+          "date": "2026-05-06",
+          "rating": 919
+        },
+        {
+          "date": "2026-05-13",
+          "rating": 907
+        },
+        {
+          "date": "2026-08-05",
+          "rating": 843
+        },
+        {
+          "date": "2026-09-02",
+          "rating": 888
+        },
+        {
+          "date": "2026-09-07",
+          "rating": 1178
+        },
+        {
+          "date": "2026-09-16",
+          "rating": 1083
+        },
+        {
+          "date": "2026-11-04",
+          "rating": 1044
+        },
+        {
+          "date": "2026-11-14",
+          "rating": 981
+        },
+        {
+          "date": "2026-11-21",
+          "rating": 952
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 908
+        },
+        {
+          "date": "2026-12-12",
+          "rating": 906
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 857
+        }
+      ],
+      "headToHead": {
+        "Ron Buxton": {
+          "wins": 2,
+          "losses": 1
+        },
+        "Tate Houston": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Kevin Houston": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Son Lu": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Alex Hwang": {
+          "wins": 0,
+          "losses": 4
+        },
+        "Alan Su": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Anshul Gupta": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ali Taba": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Samia Bendi": {
+          "wins": 0,
+          "losses": 5
+        },
+        "Etienne Espinasse": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Arash Meshksar": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Alexander Bogdanovich": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Emmett Lynn": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Seth Raphael": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ben Khalili": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Jian Gao": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Daniel D Yi": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Dario Rosidi": {
+          "wins": 1,
+          "losses": 1
+        },
+        "Enver Sedolli": {
+          "wins": 1,
+          "losses": 2
+        },
+        "Defrim Zejnullahi": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Bryan O": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Behnam Behjoo": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Constantine Dinkov": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Borzoo Shadpour": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ernie Olatunji": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Anil Kumar Jannu": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Amar Solanke": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Eric Aki": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Brandon Van Buskirk": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Naveen Pandu": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Damon Duncan": {
+          "wins": 0,
+          "losses": 1
+        },
+        "John Leaf": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Iman Mukherjee": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Robbie Duncan": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Brian Krug": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ronald Huang": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Creig Murtha": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon He": {
           "wins": 1,
           "losses": 0
         }
@@ -55490,136 +55686,12 @@
       }
     },
     {
-      "name": "Linda Phu",
-      "currentRating": 698,
-      "peakRating": 698,
-      "sessionsPlayed": 1,
-      "totalWins": 2,
-      "totalLosses": 1,
-      "ratingHistory": [
-        {
-          "date": "2024-02-11",
-          "rating": 698
-        }
-      ],
-      "headToHead": {
-        "Jane Tom": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Scott Whitwell": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Tate Houston": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
-      "name": "Tyler Woulfe",
-      "currentRating": 691,
-      "peakRating": 691,
-      "sessionsPlayed": 1,
-      "totalWins": 2,
-      "totalLosses": 3,
-      "ratingHistory": [
-        {
-          "date": "2024-12-30",
-          "rating": 691
-        }
-      ],
-      "headToHead": {
-        "Alexander Bogdanovich": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Kevin Houston": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ron Buxton": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Tate Houston": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Mark Raaberg": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
-      "name": "Ali Fatehi",
-      "currentRating": 689,
-      "peakRating": 689,
-      "sessionsPlayed": 1,
-      "totalWins": 0,
-      "totalLosses": 2,
-      "ratingHistory": [
-        {
-          "date": "2024-03-03",
-          "rating": 689
-        }
-      ],
-      "headToHead": {
-        "Trilbus Regentin": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Jane Tom": {
-          "wins": 0,
-          "losses": 1
-        }
-      }
-    },
-    {
-      "name": "Ramsey Nasser",
-      "currentRating": 689,
-      "peakRating": 689,
-      "sessionsPlayed": 1,
-      "totalWins": 2,
-      "totalLosses": 3,
-      "ratingHistory": [
-        {
-          "date": "2026-10-26",
-          "rating": 689
-        }
-      ],
-      "headToHead": {
-        "Musa Hasan": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Damon Duncan": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Simon He": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Sacha Simpson": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Creig Murtha": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
       "name": "Simon He",
-      "currentRating": 689,
+      "currentRating": 699,
       "peakRating": 775,
-      "sessionsPlayed": 35,
-      "totalWins": 83,
-      "totalLosses": 78,
+      "sessionsPlayed": 36,
+      "totalWins": 86,
+      "totalLosses": 79,
       "ratingHistory": [
         {
           "date": "2026-03-18",
@@ -55760,6 +55832,10 @@
         {
           "date": "2026-12-16",
           "rating": 689
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 699
         }
       ],
       "headToHead": {
@@ -55900,7 +55976,7 @@
           "losses": 0
         },
         "Creig Murtha": {
-          "wins": 6,
+          "wins": 7,
           "losses": 4
         },
         "Jian Gao": {
@@ -56002,6 +56078,18 @@
         "Naveen Pandu": {
           "wins": 0,
           "losses": 1
+        },
+        "Brian Krug": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ronald Huang": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Barry Tesar": {
+          "wins": 0,
+          "losses": 1
         }
       },
       "eqRating": 601,
@@ -56012,6 +56100,666 @@
           "variant": "equalizer"
         }
       ]
+    },
+    {
+      "name": "Linda Phu",
+      "currentRating": 698,
+      "peakRating": 698,
+      "sessionsPlayed": 1,
+      "totalWins": 2,
+      "totalLosses": 1,
+      "ratingHistory": [
+        {
+          "date": "2024-02-11",
+          "rating": 698
+        }
+      ],
+      "headToHead": {
+        "Jane Tom": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Scott Whitwell": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Tate Houston": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Creig Murtha",
+      "currentRating": 691,
+      "peakRating": 710,
+      "sessionsPlayed": 55,
+      "totalWins": 112,
+      "totalLosses": 127,
+      "ratingHistory": [
+        {
+          "date": "2024-01-07",
+          "rating": 450
+        },
+        {
+          "date": "2024-01-14",
+          "rating": 448
+        },
+        {
+          "date": "2024-01-21",
+          "rating": 448
+        },
+        {
+          "date": "2024-01-28",
+          "rating": 449
+        },
+        {
+          "date": "2024-02-18",
+          "rating": 451
+        },
+        {
+          "date": "2024-02-25",
+          "rating": 503
+        },
+        {
+          "date": "2024-03-03",
+          "rating": 500
+        },
+        {
+          "date": "2024-03-17",
+          "rating": 503
+        },
+        {
+          "date": "2024-03-24",
+          "rating": 518
+        },
+        {
+          "date": "2024-04-07",
+          "rating": 519
+        },
+        {
+          "date": "2024-04-14",
+          "rating": 513
+        },
+        {
+          "date": "2024-04-21",
+          "rating": 519
+        },
+        {
+          "date": "2024-04-28",
+          "rating": 524
+        },
+        {
+          "date": "2024-05-05",
+          "rating": 559
+        },
+        {
+          "date": "2024-05-19",
+          "rating": 578
+        },
+        {
+          "date": "2024-06-09",
+          "rating": 580
+        },
+        {
+          "date": "2024-06-23",
+          "rating": 633
+        },
+        {
+          "date": "2024-06-30",
+          "rating": 633
+        },
+        {
+          "date": "2026-06-15",
+          "rating": 601
+        },
+        {
+          "date": "2026-06-29",
+          "rating": 601
+        },
+        {
+          "date": "2026-07-06",
+          "rating": 600
+        },
+        {
+          "date": "2026-07-13",
+          "rating": 583
+        },
+        {
+          "date": "2026-07-20",
+          "rating": 620
+        },
+        {
+          "date": "2026-07-22",
+          "rating": 605
+        },
+        {
+          "date": "2026-07-27",
+          "rating": 580
+        },
+        {
+          "date": "2026-08-03",
+          "rating": 610
+        },
+        {
+          "date": "2026-08-17",
+          "rating": 613
+        },
+        {
+          "date": "2026-08-24",
+          "rating": 608
+        },
+        {
+          "date": "2026-08-31",
+          "rating": 594
+        },
+        {
+          "date": "2026-09-07",
+          "rating": 584
+        },
+        {
+          "date": "2026-09-14",
+          "rating": 583
+        },
+        {
+          "date": "2026-09-21",
+          "rating": 592
+        },
+        {
+          "date": "2026-09-28",
+          "rating": 597
+        },
+        {
+          "date": "2026-10-05",
+          "rating": 542
+        },
+        {
+          "date": "2026-10-07",
+          "rating": 564
+        },
+        {
+          "date": "2026-10-12",
+          "rating": 578
+        },
+        {
+          "date": "2026-10-14",
+          "rating": 577
+        },
+        {
+          "date": "2026-10-19",
+          "rating": 596
+        },
+        {
+          "date": "2026-10-21",
+          "rating": 620
+        },
+        {
+          "date": "2026-10-26",
+          "rating": 614
+        },
+        {
+          "date": "2026-10-28",
+          "rating": 628
+        },
+        {
+          "date": "2026-11-02",
+          "rating": 621
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 628
+        },
+        {
+          "date": "2026-11-11",
+          "rating": 622
+        },
+        {
+          "date": "2026-11-16",
+          "rating": 639
+        },
+        {
+          "date": "2026-11-18",
+          "rating": 673
+        },
+        {
+          "date": "2026-11-23",
+          "rating": 670
+        },
+        {
+          "date": "2026-11-25",
+          "rating": 701
+        },
+        {
+          "date": "2026-11-30",
+          "rating": 710
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 710
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 662
+        },
+        {
+          "date": "2026-12-12",
+          "rating": 650
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 616
+        },
+        {
+          "date": "2026-12-16",
+          "rating": 637
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 691
+        }
+      ],
+      "headToHead": {
+        "Zee Huang": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Alexander Bogdanovich": {
+          "wins": 0,
+          "losses": 5
+        },
+        "Trilbus Regentin": {
+          "wins": 1,
+          "losses": 9
+        },
+        "Jane Tom": {
+          "wins": 3,
+          "losses": 3
+        },
+        "Alex Hwang": {
+          "wins": 0,
+          "losses": 9
+        },
+        "Tate Houston": {
+          "wins": 13,
+          "losses": 1
+        },
+        "Samia Bendi": {
+          "wins": 0,
+          "losses": 7
+        },
+        "Al Fleischman": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Steve Roberts": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Vince Oracion": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Jeanne Miller": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Kevin Houston": {
+          "wins": 1,
+          "losses": 1
+        },
+        "Ardeshir Assadi-Rad": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Chi Lo": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Yaroslav Shneikin": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Thomas Hwang": {
+          "wins": 0,
+          "losses": 1
+        },
+        "John Birch": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Constantine Dinko": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Barbara Clark": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Denys Gluzov": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Musa Hasan": {
+          "wins": 8,
+          "losses": 3
+        },
+        "Amin Hasan": {
+          "wins": 5,
+          "losses": 1
+        },
+        "Bryan O": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Kevin Orellana": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Theo Sangenitto": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Graham Zajac": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Simon He": {
+          "wins": 4,
+          "losses": 7
+        },
+        "Lily Li": {
+          "wins": 6,
+          "losses": 3
+        },
+        "Jian Gao": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ron Buxton": {
+          "wins": 3,
+          "losses": 3
+        },
+        "Farshad Tavakoi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Dj Boyd": {
+          "wins": 1,
+          "losses": 1
+        },
+        "Ryan Beavers": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Sacha Simpson": {
+          "wins": 3,
+          "losses": 7
+        },
+        "Trevor Soria": {
+          "wins": 4,
+          "losses": 0
+        },
+        "Susie Epstein": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Bob Sickles": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Enver Sedolli": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Kevin Daniel": {
+          "wins": 3,
+          "losses": 3
+        },
+        "Peggy Alden": {
+          "wins": 5,
+          "losses": 1
+        },
+        "Eden Bryce-Peck": {
+          "wins": 1,
+          "losses": 4
+        },
+        "Sung Kim": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Donald Miller": {
+          "wins": 0,
+          "losses": 1
+        },
+        "James Tsay": {
+          "wins": 0,
+          "losses": 7
+        },
+        "Shiva Shadloo": {
+          "wins": 7,
+          "losses": 0
+        },
+        "Alex O": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Lily Ming Li": {
+          "wins": 0,
+          "losses": 1
+        },
+        "William Craig Jr": {
+          "wins": 4,
+          "losses": 0
+        },
+        "Mark Crane": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Suping Tsay": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Reyan Mukherjee": {
+          "wins": 3,
+          "losses": 0
+        },
+        "Michael Sadetsky": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Dhiren Desai": {
+          "wins": 1,
+          "losses": 0
+        },
+        "David Sharma": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Damon Duncan": {
+          "wins": 2,
+          "losses": 5
+        },
+        "Ramsey Nasser": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Dario Rosidi": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Doran Williams": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Tony Du": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ben Khalili": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Lorin Brambila": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Chris Schambach": {
+          "wins": 4,
+          "losses": 0
+        },
+        "Robbie Duncan": {
+          "wins": 1,
+          "losses": 2
+        },
+        "Seth Dacio": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Anil Kumar Jannu": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Lefty Son Lu": {
+          "wins": 1,
+          "losses": 1
+        },
+        "John Leaf": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Niyousha Pourzand": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Kevin Situ": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Arash Meshksar": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Christina Ng": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Miles Rafe": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Vince Rafe": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Ronald Huang": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Brian Krug": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Barry Tesar": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Tyler Woulfe",
+      "currentRating": 691,
+      "peakRating": 691,
+      "sessionsPlayed": 1,
+      "totalWins": 2,
+      "totalLosses": 3,
+      "ratingHistory": [
+        {
+          "date": "2024-12-30",
+          "rating": 691
+        }
+      ],
+      "headToHead": {
+        "Alexander Bogdanovich": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Kevin Houston": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ron Buxton": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Tate Houston": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Mark Raaberg": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Ali Fatehi",
+      "currentRating": 689,
+      "peakRating": 689,
+      "sessionsPlayed": 1,
+      "totalWins": 0,
+      "totalLosses": 2,
+      "ratingHistory": [
+        {
+          "date": "2024-03-03",
+          "rating": 689
+        }
+      ],
+      "headToHead": {
+        "Trilbus Regentin": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Jane Tom": {
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "name": "Ramsey Nasser",
+      "currentRating": 689,
+      "peakRating": 689,
+      "sessionsPlayed": 1,
+      "totalWins": 2,
+      "totalLosses": 3,
+      "ratingHistory": [
+        {
+          "date": "2026-10-26",
+          "rating": 689
+        }
+      ],
+      "headToHead": {
+        "Musa Hasan": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Damon Duncan": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon He": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Sacha Simpson": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Creig Murtha": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
     },
     {
       "name": "Trilbus Regentin",
@@ -56367,7 +57115,7 @@
           "wins": 1,
           "losses": 0
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -58487,7 +59235,7 @@
           "wins": 4,
           "losses": 17
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -59726,526 +60474,6 @@
       }
     },
     {
-      "name": "Creig Murtha",
-      "currentRating": 637,
-      "peakRating": 710,
-      "sessionsPlayed": 54,
-      "totalWins": 109,
-      "totalLosses": 126,
-      "ratingHistory": [
-        {
-          "date": "2024-01-07",
-          "rating": 450
-        },
-        {
-          "date": "2024-01-14",
-          "rating": 448
-        },
-        {
-          "date": "2024-01-21",
-          "rating": 448
-        },
-        {
-          "date": "2024-01-28",
-          "rating": 449
-        },
-        {
-          "date": "2024-02-18",
-          "rating": 451
-        },
-        {
-          "date": "2024-02-25",
-          "rating": 503
-        },
-        {
-          "date": "2024-03-03",
-          "rating": 500
-        },
-        {
-          "date": "2024-03-17",
-          "rating": 503
-        },
-        {
-          "date": "2024-03-24",
-          "rating": 518
-        },
-        {
-          "date": "2024-04-07",
-          "rating": 519
-        },
-        {
-          "date": "2024-04-14",
-          "rating": 513
-        },
-        {
-          "date": "2024-04-21",
-          "rating": 519
-        },
-        {
-          "date": "2024-04-28",
-          "rating": 524
-        },
-        {
-          "date": "2024-05-05",
-          "rating": 559
-        },
-        {
-          "date": "2024-05-19",
-          "rating": 578
-        },
-        {
-          "date": "2024-06-09",
-          "rating": 580
-        },
-        {
-          "date": "2024-06-23",
-          "rating": 633
-        },
-        {
-          "date": "2024-06-30",
-          "rating": 633
-        },
-        {
-          "date": "2026-06-15",
-          "rating": 601
-        },
-        {
-          "date": "2026-06-29",
-          "rating": 601
-        },
-        {
-          "date": "2026-07-06",
-          "rating": 600
-        },
-        {
-          "date": "2026-07-13",
-          "rating": 583
-        },
-        {
-          "date": "2026-07-20",
-          "rating": 620
-        },
-        {
-          "date": "2026-07-22",
-          "rating": 605
-        },
-        {
-          "date": "2026-07-27",
-          "rating": 580
-        },
-        {
-          "date": "2026-08-03",
-          "rating": 610
-        },
-        {
-          "date": "2026-08-17",
-          "rating": 613
-        },
-        {
-          "date": "2026-08-24",
-          "rating": 608
-        },
-        {
-          "date": "2026-08-31",
-          "rating": 594
-        },
-        {
-          "date": "2026-09-07",
-          "rating": 584
-        },
-        {
-          "date": "2026-09-14",
-          "rating": 583
-        },
-        {
-          "date": "2026-09-21",
-          "rating": 592
-        },
-        {
-          "date": "2026-09-28",
-          "rating": 597
-        },
-        {
-          "date": "2026-10-05",
-          "rating": 542
-        },
-        {
-          "date": "2026-10-07",
-          "rating": 564
-        },
-        {
-          "date": "2026-10-12",
-          "rating": 578
-        },
-        {
-          "date": "2026-10-14",
-          "rating": 577
-        },
-        {
-          "date": "2026-10-19",
-          "rating": 596
-        },
-        {
-          "date": "2026-10-21",
-          "rating": 620
-        },
-        {
-          "date": "2026-10-26",
-          "rating": 614
-        },
-        {
-          "date": "2026-10-28",
-          "rating": 628
-        },
-        {
-          "date": "2026-11-02",
-          "rating": 621
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 628
-        },
-        {
-          "date": "2026-11-11",
-          "rating": 622
-        },
-        {
-          "date": "2026-11-16",
-          "rating": 639
-        },
-        {
-          "date": "2026-11-18",
-          "rating": 673
-        },
-        {
-          "date": "2026-11-23",
-          "rating": 670
-        },
-        {
-          "date": "2026-11-25",
-          "rating": 701
-        },
-        {
-          "date": "2026-11-30",
-          "rating": 710
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 710
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 662
-        },
-        {
-          "date": "2026-12-12",
-          "rating": 650
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 616
-        },
-        {
-          "date": "2026-12-16",
-          "rating": 637
-        }
-      ],
-      "headToHead": {
-        "Zee Huang": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Alexander Bogdanovich": {
-          "wins": 0,
-          "losses": 5
-        },
-        "Trilbus Regentin": {
-          "wins": 1,
-          "losses": 9
-        },
-        "Jane Tom": {
-          "wins": 3,
-          "losses": 3
-        },
-        "Alex Hwang": {
-          "wins": 0,
-          "losses": 9
-        },
-        "Tate Houston": {
-          "wins": 13,
-          "losses": 1
-        },
-        "Samia Bendi": {
-          "wins": 0,
-          "losses": 7
-        },
-        "Al Fleischman": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Steve Roberts": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Vince Oracion": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Jeanne Miller": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Kevin Houston": {
-          "wins": 1,
-          "losses": 1
-        },
-        "Ardeshir Assadi-Rad": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Chi Lo": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Yaroslav Shneikin": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Thomas Hwang": {
-          "wins": 0,
-          "losses": 1
-        },
-        "John Birch": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Constantine Dinko": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Barbara Clark": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Denys Gluzov": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Musa Hasan": {
-          "wins": 8,
-          "losses": 3
-        },
-        "Amin Hasan": {
-          "wins": 5,
-          "losses": 1
-        },
-        "Bryan O": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Kevin Orellana": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Theo Sangenitto": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Graham Zajac": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Simon He": {
-          "wins": 4,
-          "losses": 6
-        },
-        "Lily Li": {
-          "wins": 6,
-          "losses": 3
-        },
-        "Jian Gao": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ron Buxton": {
-          "wins": 3,
-          "losses": 3
-        },
-        "Farshad Tavakoi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Dj Boyd": {
-          "wins": 1,
-          "losses": 1
-        },
-        "Ryan Beavers": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Sacha Simpson": {
-          "wins": 3,
-          "losses": 7
-        },
-        "Trevor Soria": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Susie Epstein": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Bob Sickles": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Enver Sedolli": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Kevin Daniel": {
-          "wins": 3,
-          "losses": 3
-        },
-        "Peggy Alden": {
-          "wins": 5,
-          "losses": 1
-        },
-        "Eden Bryce-Peck": {
-          "wins": 1,
-          "losses": 4
-        },
-        "Sung Kim": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Donald Miller": {
-          "wins": 0,
-          "losses": 1
-        },
-        "James Tsay": {
-          "wins": 0,
-          "losses": 7
-        },
-        "Shiva Shadloo": {
-          "wins": 7,
-          "losses": 0
-        },
-        "Alex O": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Lily Ming Li": {
-          "wins": 0,
-          "losses": 1
-        },
-        "William Craig Jr": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Mark Crane": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Suping Tsay": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Reyan Mukherjee": {
-          "wins": 3,
-          "losses": 0
-        },
-        "Michael Sadetsky": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Dhiren Desai": {
-          "wins": 1,
-          "losses": 0
-        },
-        "David Sharma": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Damon Duncan": {
-          "wins": 2,
-          "losses": 5
-        },
-        "Ramsey Nasser": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Dario Rosidi": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Doran Williams": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Tony Du": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ben Khalili": {
-          "wins": 2,
-          "losses": 0
-        },
-        "Lorin Brambila": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Chris Schambach": {
-          "wins": 4,
-          "losses": 0
-        },
-        "Robbie Duncan": {
-          "wins": 1,
-          "losses": 2
-        },
-        "Seth Dacio": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Anil Kumar Jannu": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Lefty Son Lu": {
-          "wins": 1,
-          "losses": 1
-        },
-        "John Leaf": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Niyousha Pourzand": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Kevin Situ": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Arash Meshksar": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Christina Ng": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Miles Rafe": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Vince Rafe": {
-          "wins": 1,
-          "losses": 0
-        }
-      }
-    },
-    {
       "name": "Kai Wan",
       "currentRating": 635,
       "peakRating": 635,
@@ -60447,7 +60675,7 @@
           "wins": 0,
           "losses": 2
         },
-        "Kyint Ng": {
+        "James Kyint Ng": {
           "wins": 0,
           "losses": 1
         },
@@ -62882,6 +63110,38 @@
       }
     },
     {
+      "name": "Ronald Huang",
+      "currentRating": 569,
+      "peakRating": 569,
+      "sessionsPlayed": 1,
+      "totalWins": 0,
+      "totalLosses": 4,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 569
+        }
+      ],
+      "headToHead": {
+        "Creig Murtha": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Barry Tesar": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon He": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Brian Krug": {
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
       "name": "Lucien Chan",
       "currentRating": 565,
       "peakRating": 565,
@@ -63792,6 +64052,38 @@
           "losses": 0
         },
         "Jezreel Butler": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
+      "name": "Brian Krug",
+      "currentRating": 516,
+      "peakRating": 516,
+      "sessionsPlayed": 1,
+      "totalWins": 1,
+      "totalLosses": 3,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 516
+        }
+      ],
+      "headToHead": {
+        "Simon He": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Barry Tesar": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Creig Murtha": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ronald Huang": {
           "wins": 1,
           "losses": 0
         }
@@ -65877,6 +66169,38 @@
       }
     },
     {
+      "name": "Landon Krug",
+      "currentRating": 487,
+      "peakRating": 487,
+      "sessionsPlayed": 1,
+      "totalWins": 3,
+      "totalLosses": 1,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 487
+        }
+      ],
+      "headToHead": {
+        "Arman Rao": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Christina Ng": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Jolyn Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Reyan Mukherjee": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
       "name": "Todd Ellis",
       "currentRating": 487,
       "peakRating": 487,
@@ -67397,6 +67721,38 @@
       }
     },
     {
+      "name": "Jolyn Krug",
+      "currentRating": 437,
+      "peakRating": 437,
+      "sessionsPlayed": 1,
+      "totalWins": 4,
+      "totalLosses": 0,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 437
+        }
+      ],
+      "headToHead": {
+        "Christina Ng": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Reyan Mukherjee": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Arman Rao": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Landon Krug": {
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    {
       "name": "Ryan Gray",
       "currentRating": 436,
       "peakRating": 436,
@@ -67937,394 +68293,6 @@
       }
     },
     {
-      "name": "Reyan Mukherjee",
-      "currentRating": 408,
-      "peakRating": 422,
-      "sessionsPlayed": 35,
-      "totalWins": 59,
-      "totalLosses": 107,
-      "ratingHistory": [
-        {
-          "date": "2026-03-02",
-          "rating": 290
-        },
-        {
-          "date": "2026-03-04",
-          "rating": 298
-        },
-        {
-          "date": "2026-03-11",
-          "rating": 296
-        },
-        {
-          "date": "2026-03-16",
-          "rating": 302
-        },
-        {
-          "date": "2026-03-18",
-          "rating": 309
-        },
-        {
-          "date": "2026-03-23",
-          "rating": 299
-        },
-        {
-          "date": "2026-04-20",
-          "rating": 287
-        },
-        {
-          "date": "2026-04-22",
-          "rating": 317
-        },
-        {
-          "date": "2026-05-04",
-          "rating": 313
-        },
-        {
-          "date": "2026-05-18",
-          "rating": 313
-        },
-        {
-          "date": "2026-06-01",
-          "rating": 312
-        },
-        {
-          "date": "2026-06-17",
-          "rating": 295
-        },
-        {
-          "date": "2026-07-01",
-          "rating": 305
-        },
-        {
-          "date": "2026-07-29",
-          "rating": 303
-        },
-        {
-          "date": "2026-08-19",
-          "rating": 324
-        },
-        {
-          "date": "2026-09-07",
-          "rating": 341
-        },
-        {
-          "date": "2026-09-28",
-          "rating": 318
-        },
-        {
-          "date": "2026-10-05",
-          "rating": 336
-        },
-        {
-          "date": "2026-10-12",
-          "rating": 354
-        },
-        {
-          "date": "2026-10-19",
-          "rating": 349
-        },
-        {
-          "date": "2026-10-21",
-          "rating": 348
-        },
-        {
-          "date": "2026-10-26",
-          "rating": 389
-        },
-        {
-          "date": "2026-11-02",
-          "rating": 383
-        },
-        {
-          "date": "2026-11-09",
-          "rating": 383
-        },
-        {
-          "date": "2026-11-14",
-          "rating": 360
-        },
-        {
-          "date": "2026-11-16",
-          "rating": 396
-        },
-        {
-          "date": "2026-11-23",
-          "rating": 405
-        },
-        {
-          "date": "2026-11-25",
-          "rating": 409
-        },
-        {
-          "date": "2026-11-28",
-          "rating": 393
-        },
-        {
-          "date": "2026-11-30",
-          "rating": 393
-        },
-        {
-          "date": "2026-12-02",
-          "rating": 412
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 413
-        },
-        {
-          "date": "2026-12-12",
-          "rating": 417
-        },
-        {
-          "date": "2026-12-14",
-          "rating": 422
-        },
-        {
-          "date": "2026-12-16",
-          "rating": 408
-        }
-      ],
-      "headToHead": {
-        "William Craig Jr": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Gayle Mayta": {
-          "wins": 0,
-          "losses": 7
-        },
-        "Susie Epstein": {
-          "wins": 11,
-          "losses": 5
-        },
-        "Graham Zajac": {
-          "wins": 7,
-          "losses": 5
-        },
-        "Ben Khalili": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Shiva Shadloo": {
-          "wins": 0,
-          "losses": 9
-        },
-        "Marcus Flores": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Emmett Lynn": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Sacha Simpson": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Iman Mukherjee": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ron Buxton": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Simon He": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Lily Li": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Bob Sickles": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Doran Williams": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Luis Plascencia": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Mirza Ahmetspahic": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Treston Rawlins": {
-          "wins": 1,
-          "losses": 2
-        },
-        "Theo Sangenitto": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Jezreel Butler": {
-          "wins": 1,
-          "losses": 0
-        },
-        "John Lucasey": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Finn Rognlien": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Mick Rognlien": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Musa Hasan": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Amin Hasan": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Mary Shadloo": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Sung Kim": {
-          "wins": 2,
-          "losses": 7
-        },
-        "Zara Izadi": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Trevor Soria": {
-          "wins": 0,
-          "losses": 5
-        },
-        "Alex O": {
-          "wins": 6,
-          "losses": 3
-        },
-        "Mark Gregor": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ben O": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Lindsey O": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Peggy Alden": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Suping Tsay": {
-          "wins": 11,
-          "losses": 1
-        },
-        "Creig Murtha": {
-          "wins": 0,
-          "losses": 3
-        },
-        "Paria khamseh": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Robbie Duncan": {
-          "wins": 0,
-          "losses": 4
-        },
-        "Michael Sadetsky": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Lorin Brambila": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Miles Rafe": {
-          "wins": 1,
-          "losses": 2
-        },
-        "Alex Ignatov": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Logan Mccloy": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Max Schambach": {
-          "wins": 5,
-          "losses": 0
-        },
-        "Seba Lobo": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Lefty Son Lu": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Paula Schambach": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Seth Dacio": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Vince Rafe": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Damon Duncan": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Judah Wenslawski": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ryan Gray": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Christina Ng": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Jared Lipman": {
-          "wins": 1,
-          "losses": 0
-        },
-        "Mateo Monroy": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Javan Scarpace": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Alondra Scarpace": {
-          "wins": 1,
-          "losses": 0
-        }
-      },
-      "eqRating": 383,
-      "eqRatingHistory": [
-        {
-          "date": "2026-11-07",
-          "rating": 383,
-          "variant": "equalizer"
-        }
-      ]
-    },
-    {
       "name": "Treston Rawlins",
       "currentRating": 406,
       "peakRating": 660,
@@ -68547,6 +68515,410 @@
           "losses": 0
         }
       }
+    },
+    {
+      "name": "Reyan Mukherjee",
+      "currentRating": 404,
+      "peakRating": 422,
+      "sessionsPlayed": 36,
+      "totalWins": 61,
+      "totalLosses": 109,
+      "ratingHistory": [
+        {
+          "date": "2026-03-02",
+          "rating": 290
+        },
+        {
+          "date": "2026-03-04",
+          "rating": 298
+        },
+        {
+          "date": "2026-03-11",
+          "rating": 296
+        },
+        {
+          "date": "2026-03-16",
+          "rating": 302
+        },
+        {
+          "date": "2026-03-18",
+          "rating": 309
+        },
+        {
+          "date": "2026-03-23",
+          "rating": 299
+        },
+        {
+          "date": "2026-04-20",
+          "rating": 287
+        },
+        {
+          "date": "2026-04-22",
+          "rating": 317
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 313
+        },
+        {
+          "date": "2026-05-18",
+          "rating": 313
+        },
+        {
+          "date": "2026-06-01",
+          "rating": 312
+        },
+        {
+          "date": "2026-06-17",
+          "rating": 295
+        },
+        {
+          "date": "2026-07-01",
+          "rating": 305
+        },
+        {
+          "date": "2026-07-29",
+          "rating": 303
+        },
+        {
+          "date": "2026-08-19",
+          "rating": 324
+        },
+        {
+          "date": "2026-09-07",
+          "rating": 341
+        },
+        {
+          "date": "2026-09-28",
+          "rating": 318
+        },
+        {
+          "date": "2026-10-05",
+          "rating": 336
+        },
+        {
+          "date": "2026-10-12",
+          "rating": 354
+        },
+        {
+          "date": "2026-10-19",
+          "rating": 349
+        },
+        {
+          "date": "2026-10-21",
+          "rating": 348
+        },
+        {
+          "date": "2026-10-26",
+          "rating": 389
+        },
+        {
+          "date": "2026-11-02",
+          "rating": 383
+        },
+        {
+          "date": "2026-11-09",
+          "rating": 383
+        },
+        {
+          "date": "2026-11-14",
+          "rating": 360
+        },
+        {
+          "date": "2026-11-16",
+          "rating": 396
+        },
+        {
+          "date": "2026-11-23",
+          "rating": 405
+        },
+        {
+          "date": "2026-11-25",
+          "rating": 409
+        },
+        {
+          "date": "2026-11-28",
+          "rating": 393
+        },
+        {
+          "date": "2026-11-30",
+          "rating": 393
+        },
+        {
+          "date": "2026-12-02",
+          "rating": 412
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 413
+        },
+        {
+          "date": "2026-12-12",
+          "rating": 417
+        },
+        {
+          "date": "2026-12-14",
+          "rating": 422
+        },
+        {
+          "date": "2026-12-16",
+          "rating": 408
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 404
+        }
+      ],
+      "headToHead": {
+        "William Craig Jr": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Gayle Mayta": {
+          "wins": 0,
+          "losses": 7
+        },
+        "Susie Epstein": {
+          "wins": 11,
+          "losses": 5
+        },
+        "Graham Zajac": {
+          "wins": 7,
+          "losses": 5
+        },
+        "Ben Khalili": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Shiva Shadloo": {
+          "wins": 0,
+          "losses": 9
+        },
+        "Marcus Flores": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Emmett Lynn": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Sacha Simpson": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Iman Mukherjee": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ron Buxton": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon He": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Lily Li": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Bob Sickles": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Doran Williams": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Luis Plascencia": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Mirza Ahmetspahic": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Treston Rawlins": {
+          "wins": 1,
+          "losses": 2
+        },
+        "Theo Sangenitto": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Jezreel Butler": {
+          "wins": 1,
+          "losses": 0
+        },
+        "John Lucasey": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Finn Rognlien": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Mick Rognlien": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Musa Hasan": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Amin Hasan": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Mary Shadloo": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Sung Kim": {
+          "wins": 2,
+          "losses": 7
+        },
+        "Zara Izadi": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Trevor Soria": {
+          "wins": 0,
+          "losses": 5
+        },
+        "Alex O": {
+          "wins": 6,
+          "losses": 3
+        },
+        "Mark Gregor": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ben O": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Lindsey O": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Peggy Alden": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Suping Tsay": {
+          "wins": 11,
+          "losses": 1
+        },
+        "Creig Murtha": {
+          "wins": 0,
+          "losses": 3
+        },
+        "Paria khamseh": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Robbie Duncan": {
+          "wins": 0,
+          "losses": 4
+        },
+        "Michael Sadetsky": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Lorin Brambila": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Miles Rafe": {
+          "wins": 1,
+          "losses": 2
+        },
+        "Alex Ignatov": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Logan Mccloy": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Max Schambach": {
+          "wins": 5,
+          "losses": 0
+        },
+        "Seba Lobo": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Lefty Son Lu": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Paula Schambach": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Seth Dacio": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Vince Rafe": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Damon Duncan": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Judah Wenslawski": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ryan Gray": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Christina Ng": {
+          "wins": 2,
+          "losses": 0
+        },
+        "Jared Lipman": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Mateo Monroy": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Javan Scarpace": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Alondra Scarpace": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Arman Rao": {
+          "wins": 1,
+          "losses": 0
+        },
+        "Jolyn Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Landon Krug": {
+          "wins": 0,
+          "losses": 1
+        }
+      },
+      "eqRating": 383,
+      "eqRatingHistory": [
+        {
+          "date": "2026-11-07",
+          "rating": 383,
+          "variant": "equalizer"
+        }
+      ]
     },
     {
       "name": "Keelan Shellooe",
@@ -69829,66 +70201,6 @@
       }
     },
     {
-      "name": "Christina Ng",
-      "currentRating": 317,
-      "peakRating": 335,
-      "sessionsPlayed": 3,
-      "totalWins": 0,
-      "totalLosses": 11,
-      "ratingHistory": [
-        {
-          "date": "2024-04-18",
-          "rating": 335
-        },
-        {
-          "date": "2024-06-13",
-          "rating": 322
-        },
-        {
-          "date": "2026-12-05",
-          "rating": 317
-        }
-      ],
-      "headToHead": {
-        "Tate Houston": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Kevin Houston": {
-          "wins": 0,
-          "losses": 2
-        },
-        "Chi Lo": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Alex Hwang": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Ariel Shechter": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Simon He": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Creig Murtha": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Robbie Duncan": {
-          "wins": 0,
-          "losses": 1
-        },
-        "Reyan Mukherjee": {
-          "wins": 0,
-          "losses": 1
-        }
-      }
-    },
-    {
       "name": "Jing Li",
       "currentRating": 316,
       "peakRating": 316,
@@ -70097,6 +70409,82 @@
         "Ryan Gray": {
           "wins": 0,
           "losses": 1
+        }
+      }
+    },
+    {
+      "name": "Christina Ng",
+      "currentRating": 313,
+      "peakRating": 335,
+      "sessionsPlayed": 4,
+      "totalWins": 1,
+      "totalLosses": 14,
+      "ratingHistory": [
+        {
+          "date": "2024-04-18",
+          "rating": 335
+        },
+        {
+          "date": "2024-06-13",
+          "rating": 322
+        },
+        {
+          "date": "2026-12-05",
+          "rating": 317
+        },
+        {
+          "date": "2026-12-19",
+          "rating": 313
+        }
+      ],
+      "headToHead": {
+        "Tate Houston": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Kevin Houston": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Chi Lo": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Alex Hwang": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Ariel Shechter": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Simon He": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Creig Murtha": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Robbie Duncan": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Reyan Mukherjee": {
+          "wins": 0,
+          "losses": 2
+        },
+        "Jolyn Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Landon Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Arman Rao": {
+          "wins": 1,
+          "losses": 0
         }
       }
     },
@@ -70826,6 +71214,38 @@
           "losses": 1
         },
         "Ryan Gray": {
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "name": "Arman Rao",
+      "currentRating": 284,
+      "peakRating": 284,
+      "sessionsPlayed": 1,
+      "totalWins": 0,
+      "totalLosses": 4,
+      "ratingHistory": [
+        {
+          "date": "2026-12-19",
+          "rating": 284
+        }
+      ],
+      "headToHead": {
+        "Reyan Mukherjee": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Landon Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Jolyn Krug": {
+          "wins": 0,
+          "losses": 1
+        },
+        "Christina Ng": {
           "wins": 0,
           "losses": 1
         }

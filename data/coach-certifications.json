@@ -1,8 +1,6 @@
 {
   "source": "https://coaches.usatt.org/",
-  "showWhilePending": [
-    "Piotr Zajac"
-  ],
+  "showWhilePending": [],
   "coaches": {
     "Dominic Chan": {
       "status": "USATT Certification Active",
@@ -23,8 +21,8 @@
       "level": "Coaching Level 1"
     },
     "Piotr Zajac": {
-      "status": "USATT Certification Pending",
-      "level": null
+      "status": "USATT Certification Active",
+      "level": "Coaching Level 1"
     }
   }
 }
