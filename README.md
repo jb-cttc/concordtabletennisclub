@@ -39,6 +39,7 @@ and the owner-only Google desk used to run Monday and Wednesday round robins
 | `meeting-app/`, `meeting.html`, `docs/meeting-app.md` | The executive committee's meeting app (its own Apps Script project, club account only, opened from the Membership page's locked **Executive Committee Meeting** button): agenda, check-in from the player directory, follow-ups with owners, minutes, and a ping pong themed projector board that follows the controls. |
 | `docs/parallel-operations.md` | Running Access and the desk side by side: the admin-only comparison and every expected difference. |
 | `apps-script/CloverPayments.js`, `docs/clover-payments.md` | Clover card payments: the desk reads the club's Clover payments and marks the player Credit ✓, with a sidebar list of the few it cannot match and the `?view=clover` page for checking every night and saving cards learned from the records. |
+| `apps-script/VenmoPayments.js`, `docs/venmo-payments.md` | Venmo payments: the mail reader records Venmo's emails to the club account, and the desk matches them with the Clover rules and marks the player Venmo ✓, showing the payer's note for the few it cannot match. |
 
 ## Request an app or website change
 

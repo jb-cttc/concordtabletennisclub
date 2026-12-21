@@ -210,10 +210,14 @@ function venmoDay_(sessionDate) {
   var payments = [];
   var seen = {};
   var unreadable = 0;
-  venmoRows_().forEach(function (row) {
+  var rows = venmoRows_();
+  // An email a newer reader could read is counted once, as the payment.
+  var readable = {};
+  rows.forEach(function (row) { if (row.kind === 'paid') readable[String(row.message_id)] = true; });
+  rows.forEach(function (row) {
     var at = new Date(row.paid_at).getTime();
     if (!at || Utilities.formatDate(new Date(at), zone, 'yyyy-MM-dd') !== sessionDate) return;
-    if (row.kind === 'unreadable') { unreadable += 1; return; }
+    if (row.kind === 'unreadable') { if (!readable[String(row.message_id)]) unreadable += 1; return; }
     if (row.kind !== 'paid') return;
     var payment = venmoPayment_(row, zone);
     if (!payment.net || seen[payment.id]) return;

@@ -36,7 +36,7 @@ const phases = [
         X('The mail reader stops waking the app', 'Replies wait for the hourly sweep; the desk log records `app_wake_failed`.', 'Nothing urgent; confirmations arrive within the hour.', 'partial', OPS + ':474')],
       screen: { kind: 'email', status: 'Please confirm your CTTC volunteer nights', note: 'The confirm email listing each pick.' },
       tech: {
-        entry: [E(SA, 3902, 'sweep', 'Hourly: expiries, retries, free spots, closures.'), E('apps-script/MailReader.js', 433, 'wakeApps_', 'Calls the staffing and coaching apps\' /exec when a text or a reply arrives.')],
+        entry: [E(SA, 3902, 'sweep', 'Hourly: expiries, retries, free spots, closures.'), E('apps-script/MailReader.js', 443, 'wakeApps_', 'Calls the staffing and coaching apps\' /exec when a text or a reply arrives.')],
         state: ['Signups.status', 'Batches.expires_at'], writes: ['Signups status changes', 'emails (MailApp)'], reads: ['Gmail replies tagged [CTTC shift …]', 'VoiceTexts (desk Sheet)'],
         invariants: ['Only a reply from the address the question went to, quoting the shift code, changes anything.', 'A reply naming dates never counts as a plain YES or NO.'],
         limits: ['Emails count against the club account\'s daily send quota, shared by every app.'], tests: [T('staffing-app/check-staffing.cjs', '', 'Reply parsing, YES except, late YES.')], untested: [],
@@ -136,17 +136,17 @@ const phases = [
         untested: ['That Clover keeps the checkout\'s line (name and note) on the payment\'s order, which the desk reads to know who paid ahead: confirm with the first real payment.', 'Clover\'s production address for Hosted Checkout (its docs give only the sandbox address).'],
         simulate: 'check-pay-page.js (fake turnout app) and check-turnout-app.cjs (fake Clover); for real, one paid and refunded checkout from the pay page against the /dev turnout app.' } },
     { id: 'text-2-read', title: 'The mail reader collects the text', who: 'Timer', when: 'Within a minute near sign-up',
-      summary: 'One job in the desk reads new mail and saves forwarded texts to the private **VoiceTexts** tab. It runs every minute in the 4 hours before sign-up closes, every 5 minutes otherwise, every 30 at night. Every other app reads texts from that tab, never from Gmail.',
+      summary: 'One job in the desk reads new mail and saves forwarded texts to the private **VoiceTexts** tab (and, in the same search, Zeffy pass emails and Venmo\'s emails about payments to the club, for the desk\'s payment sections). It runs every minute in the 4 hours before sign-up closes, every 5 minutes otherwise, every 30 at night. Every other app reads texts from that tab, never from Gmail.',
       subtext: 'Before October 2026 each app searched Gmail on its own every minute and the club ran out of its daily Gmail allowance on round robin nights. One reader fixed that; it is now a single point everything depends on.',
       caveats: ['If the reader has not read in 45 minutes, the coaching and staffing checks fail and the Tonight page log notes texts_not_collected.'],
       exceptions: [
-        X('Gmail calls run high', 'Past 6,000 calls in a day it slows to every 5 minutes and logs `gmail_reads_high`.', 'Nothing at the desk; Refresh on Voice signups still reads at once.', 'handled', 'apps-script/MailReader.js:54'),
-        X('The reader\'s timer is missing', 'The desk puts it back (checked every 6 hours) and reads itself when the job has not read in the last minute.', 'Keep the desk open on sign-up nights.', 'handled', 'apps-script/MailReader.js:160')],
+        X('Gmail calls run high', 'Past 6,000 calls in a day it slows to every 5 minutes and logs `gmail_reads_high`.', 'Nothing at the desk; Refresh on Voice signups still reads at once.', 'handled', 'apps-script/MailReader.js:55'),
+        X('The reader\'s timer is missing', 'The desk puts it back (checked every 6 hours) and reads itself when the job has not read in the last minute.', 'Keep the desk open on sign-up nights.', 'handled', 'apps-script/MailReader.js:161')],
       screen: { kind: 'devices', highlight: ['google'], note: 'Google Voice → club Gmail → the desk\'s mail reader → VoiceTexts.' },
       tech: {
-        entry: [E('apps-script/MailReader.js', 66, 'mailJob_', 'One read, then wakes the apps.'), E('apps-script/MailReader.js', 115, 'mailCadence_', 'Every minute, 5 minutes or 30 minutes.'), E('apps-script/MailReader.js', 296, 'recordMail_', 'Writes VoiceTexts rows.')],
-        state: ['MailReader tab: read_at, cursor, gmail_calls'], writes: ['VoiceTexts (kept 90 days)', 'ZeffyPayments'], reads: ['Gmail, mail since the cursor'],
-        invariants: ['Each text is recorded once.', 'No app other than the desk searches Gmail for texts.'],
+        entry: [E('apps-script/MailReader.js', 67, 'mailJob_', 'One read, then wakes the apps.'), E('apps-script/MailReader.js', 116, 'mailCadence_', 'Every minute, 5 minutes or 30 minutes.'), E('apps-script/MailReader.js', 305, 'recordMail_', 'Writes VoiceTexts rows.'), E('apps-script/MailReader.js', 272, 'venmo', 'Venmo\'s emails go to the Venmo reader (VenmoPayments.js).')],
+        state: ['MailReader tab: read_at, cursor, gmail_calls'], writes: ['VoiceTexts (kept 90 days)', 'ZeffyPayments', 'VenmoPayments'], reads: ['Gmail, mail since the cursor'],
+        invariants: ['Each text is recorded once.', 'No app other than the desk searches Gmail for texts.', 'Venmo email adds no Gmail search: it comes in the reader\'s one search, and is recorded once.'],
         limits: ['Gmail: about 20,000 reads a day shared by every club app; timer run time about 90 minutes a day shared.'],
         tests: [T('apps-script/check-mail-reader.cjs', '', 'Cadence, cursor, recording.')], untested: [], simulate: 'check-mail-reader.cjs.' } },
     { id: 'text-3-answer', title: 'The desk answers the text automatically', who: 'Google (server)', when: 'Within a minute or five',
@@ -183,14 +183,14 @@ const phases = [
       exceptions: [X('The same person texts and also signs in at the desk', 'They are placed once; the RR button gives way to In RR.', 'Nothing to do.', 'handled', OPS + ':507')],
       screen: { kind: 'desk', highlight: ['voice'], note: 'Voice signups with ✓ and ? marks and Add all ✓.' },
       tech: {
-        entry: [E('apps-script/VoiceSuggestions.js', 109, 'voiceSenders_', 'Texts for the date, by sender.'), E('apps-script/VoiceSuggestions.js', 129, 'voiceMatcher_', 'Contact name to player, through Aliases and name links.'), E('apps-script/Index.html', 4620, 'POLL_DAYS', 'When the list refreshes by itself.')],
+        entry: [E('apps-script/VoiceSuggestions.js', 109, 'voiceSenders_', 'Texts for the date, by sender.'), E('apps-script/VoiceSuggestions.js', 129, 'voiceMatcher_', 'Contact name to player, through Aliases and name links.'), E('apps-script/Index.html', 4717, 'POLL_DAYS', 'When the list refreshes by itself.')],
         state: [], writes: ['Confirmed. reply'], reads: ['VoiceTexts'],
         invariants: ['Add all never adds a ? sender.'], limits: [],
         tests: [T('apps-script/check-voice-service.cjs', '', 'Matching and marks.')], untested: [], simulate: 'check-voice-service.cjs.' } }
   ],
   findings: [
     { severity: 'low', kind: 'doc-mismatch', title: 'Two guides tell people to add an Aliases row in the Sheet', detail: 'The Tonight page guide ("Add an Aliases row in the desk Sheet") and the automatic answers section ("or add an Aliases row") send people to edit the Sheet by hand, against the club\'s rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.', evidence: [TF + ':206', OPS + ':587', 'apps-script/PlayerEdits.js:71'], confirmed: 'read docs and code', suggest: 'Change both lines to point to the directory pencil\'s Other names.' },
-    { severity: 'low', kind: 'fragile', title: 'The round robin schedule is copied in three places', detail: 'NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk\'s automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.', evidence: ['turnout.js:30', 'apps-script/VoiceAutoReply.js:29', 'apps-script/Index.html:4620'], confirmed: 'read code only', suggest: 'One shared schedule file, or a check comparing the three.' }
+    { severity: 'low', kind: 'fragile', title: 'The round robin schedule is copied in three places', detail: 'NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk\'s automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.', evidence: ['turnout.js:30', 'apps-script/VoiceAutoReply.js:29', 'apps-script/Index.html:4717'], confirmed: 'read code only', suggest: 'One shared schedule file, or a check comparing the three.' }
   ]
 },
 {
@@ -238,12 +238,12 @@ const phases = [
       subtext: 'Coaching students are club players at a club night; they pay the night\'s fee at the desk and their texts are left out of Voice signups.',
       caveats: ['Needs the owner-set script property `CTTC_COACHING_DB_ID`; without it the list is simply empty.', 'The desk shows the coach and the time, not the table number the lesson was booked on.'],
       exceptions: [
-        X('A student\'s name is not in the directory', 'The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**', 'Add them under Add a player.', 'handled', 'apps-script/Index.html:4438'),
+        X('A student\'s name is not in the directory', 'The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**', 'Add them under Add a player.', 'handled', 'apps-script/Index.html:4535'),
         X('A lesson\'s coach is no longer offered', 'Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.', 'Coach Admin\'s control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.', 'partial', CA + ':1164'),
-        X('The coaching Sheet cannot be read', 'The status bar is overwritten with **Coaching lessons unavailable:** and the error.', 'Reload; check with the owner if it persists.', 'partial', 'apps-script/Index.html:4471')],
+        X('The coaching Sheet cannot be read', 'The status bar is overwritten with **Coaching lessons unavailable:** and the error.', 'Reload; check with the owner if it persists.', 'partial', 'apps-script/Index.html:4568')],
       screen: { kind: 'desk', highlight: ['open-play'], note: 'Open Play / Coaching with the night\'s confirmed lessons.' },
       tech: {
-        entry: [E('apps-script/Coaching.js', 3, 'coachingLessons_', 'Confirmed Requests for the date, with coach and student; reads by CTTC_COACHING_DB_ID.'), E('apps-script/Coaching.js', 44, 'getCoachingParticipants', 'Matches each name to one directory player.'), E('apps-script/Index.html', 4418, 'renderOpen', 'Lists lessons first, then players added with Open.')],
+        entry: [E('apps-script/Coaching.js', 3, 'coachingLessons_', 'Confirmed Requests for the date, with coach and student; reads by CTTC_COACHING_DB_ID.'), E('apps-script/Coaching.js', 44, 'getCoachingParticipants', 'Matches each name to one directory player.'), E('apps-script/Index.html', 4515, 'renderOpen', 'Lists lessons first, then players added with Open.')],
         state: ['coaching (per page)'], writes: ['None (read-only).'], reads: ['Coaching Sheet: Requests, Coaches, Students'],
         invariants: ['Every lesson confirmed for tonight appears at the desk.', 'The desk never writes to the coaching Sheet.'],
         limits: [], tests: [T('apps-script/check-open-play.cjs', '', 'Open Play and the coaching list.')],
@@ -283,7 +283,7 @@ const phases = [
   ],
   findings: [
     { severity: 'medium', kind: 'design-gap', title: 'The desk does not show which table a lesson is booked on', detail: 'A lesson is booked on table 1, 2 or 3 (Availability.table), but the desk\'s lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.', evidence: ['apps-script/Coaching.js:29', CA + ':129'], confirmed: 'read code only', suggest: 'Carry the table into coachingLessons_ and show "Table 2, 3:30–4:30 PM" on the desk; on Saturdays, note lesson tables beside Print RR Sheets.' },
-    { severity: 'low', kind: 'fragile', title: '"Coaching lessons unavailable" writes over the status bar', detail: 'If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.', evidence: ['apps-script/Index.html:4471'], confirmed: 'read code only', suggest: 'Use the page\'s setStatus, or show it inside the Open Play / Coaching section.' }
+    { severity: 'low', kind: 'fragile', title: '"Coaching lessons unavailable" writes over the status bar', detail: 'If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.', evidence: ['apps-script/Index.html:4568'], confirmed: 'read code only', suggest: 'Use the page\'s setStatus, or show it inside the Open Play / Coaching section.' }
   ]
 }
 ];
@@ -300,7 +300,7 @@ const map = {
     { id: 'turnout', label: 'Tonight page', sub: 'tonight.html + turnout-app/' },
     { id: 'board', label: 'Projector', sub: 'Player board, follow mode' },
     { id: 'site', label: 'Club site', sub: 'GitHub Pages, data/*.json' },
-    { id: 'pay', label: 'Clover and Zeffy', sub: 'card reader, online checkout, monthly passes' }
+    { id: 'pay', label: 'Clover, Zeffy and Venmo', sub: 'card reader, online checkout, monthly passes, Venmo emails' }
   ],
   links: [
     ['Players', 'Google Voice → Club Gmail', 'Texts: "I\'ll join", STAFF, COACH, CONFIRM, YES/NO', 'As sent', 'Nobody learns who is coming'],
@@ -319,6 +319,7 @@ const map = {
     ['Desk (Correct a result)', 'GitHub workflow → Club site', 'The corrected night and ratings, accepted only through its ResultCorrections record (no second email)', 'At once after Confirm', 'The site keeps the old score until the next scheduled run; a changed night with no record stops publication'],
     ['Clover, Zeffy', 'Desk', 'Card payments and monthly passes', 'Every minute on the night; Zeffy by email', 'Payments to check by hand'],
     ['Players (pay page)', 'Turnout app → Clover Hosted Checkout', 'Pay ahead: name, fee, date and amount; back, a checkout page', 'When a player pays ahead', 'Players pay at the desk instead'],
+    ['Venmo (email to the club account)', 'Desk mail reader → Venmo section', 'Each payment to the club: the payer\'s Venmo name, the amount and their note', 'With the mail reader (every 5 minutes, or each minute while the desk is open on the night)', 'Venmo is marked by hand on the button, as before'],
     ['Clover order (paid ahead)', 'Desk Clover section', 'The order\'s line: the night, the fee and the name picked', 'Every minute on the night, with the payments', 'The payment matches by card or name as before, or waits for the organizer']
   ]
 };
