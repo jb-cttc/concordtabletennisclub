@@ -55,7 +55,7 @@ const context = {
   },
   Utilities: { formatDate: value => value.toISOString().slice(0, 10) },
   Session: { getScriptTimeZone: () => 'UTC' },
-  SpreadsheetApp: { getActive: () => ({ getSheetByName: name => /^(VoiceTexts|MailReader)$/.test(name) ? mailSheets[name] || null : {}, insertSheet: name => (mailSheets[name] = fakeSheet(name)) }) },
+  SpreadsheetApp: { getActive: () => ({ getSheetByName: name => /^(VoiceTexts|MailReader|VenmoPayments)$/.test(name) ? mailSheets[name] || null : {}, insertSheet: name => (mailSheets[name] = fakeSheet(name)) }) },
   LockService: { getScriptLock: () => ({ waitLock() { lockHeld = true; }, releaseLock() { lockHeld = false; }, hasLock: () => lockHeld, tryLock: () => (lockHeld = true) }) },
   ensureHeader_: (sheet, headers) => { if (!sheet.getLastRow || sheet.getLastRow()) return; sheet.getRange(1, 1, 1, headers.length).setValues([headers]); },
   formatTable_() {}, appendAudit_() {},
@@ -79,7 +79,7 @@ const context = {
 };
 context.normalizeName_ = value => String(value || '').trim().replace(/\s+/g, ' ');
 vm.createContext(context);
-for (const file of ['SessionIds.js', 'LinkedNames.js', 'PrivatePayments.js', 'ZeffyTracking.js', 'MailReader.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
+for (const file of ['SessionIds.js', 'LinkedNames.js', 'PrivatePayments.js', 'ZeffyTracking.js', 'MailReader.js', 'VenmoPayments.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
 const date = '2026-09-23';
 const names = () => context.getZeffyPlayers(null, date).map(p => p.name).join(',');
 
@@ -178,7 +178,7 @@ assert.equal(searches.length, fullSearches, 'mail read in the last 10 minutes is
 staleReader();
 context.getZeffyPlayers(null, date);
 assert.equal(searches.length, fullSearches + 1);
-assert.match(searches[searches.length - 1], /^in:anywhere \(from:txt\.voice\.google\.com OR from:communication\.mailer\.zeffy\.com OR subject:"CTTC ref" OR subject:"CTTC shift"\) after:\d+$/, 'later syncs are the one mail reader, reading only new mail');
+assert.match(searches[searches.length - 1], /^in:anywhere \(from:txt\.voice\.google\.com OR from:communication\.mailer\.zeffy\.com OR from:venmo\.com OR subject:"CTTC ref" OR subject:"CTTC shift"\) after:\d+$/, 'later syncs are the one mail reader, reading only new mail');
 // A payment reads the mailbox before it takes the lock (the search mock fails the check otherwise).
 staleReader();
 const beforePayment = searches.length;

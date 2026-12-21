@@ -7,6 +7,7 @@
 //   - forwarded Google Voice texts in the VoiceTexts tab, which every app reads instead of Gmail (the coaching, staffing
 //     and turnout apps open this Sheet by DESK_SHEET_ID);
 //   - Zeffy play pass emails in ZeffyPayments (ZeffyTracking.js);
+//   - Venmo's emails about payments to the club in VenmoPayments (VenmoPayments.js);
 //   - email replies to the coaching and staffing apps' questions are not recorded: they only wake that app (below).
 // A quiet read costs one search. Gmail is otherwise opened only to send a reply, by message id.
 //
@@ -35,7 +36,7 @@ var MAIL_SCHEDULE_VERSION_ = '3';
 // Google repeats a timer only every 1, 5, 10, 15 or 30 minutes.
 var MAIL_TIMER_MINUTES_ = [1, 5, 10, 15, 30];
 var MAIL_LAST_TEXT_KEY_ = 'CTTC_MAIL_LAST_TEXT_AT';
-var MAIL_QUERY_ = 'in:anywhere (from:txt.voice.google.com OR from:communication.mailer.zeffy.com OR subject:"CTTC ref" OR subject:"CTTC shift")';
+var MAIL_QUERY_ = 'in:anywhere (from:txt.voice.google.com OR from:communication.mailer.zeffy.com OR from:venmo.com OR subject:"CTTC ref" OR subject:"CTTC shift")';
 // Each search reaches back this far before the last read, so mail Gmail is slow to make searchable is not missed.
 var MAIL_OVERLAP_MS_ = 3 * 60000;
 // The first read takes the last week; texts are kept as long as the apps look back (THREAD_DAYS in coaching and staffing).
@@ -192,9 +193,9 @@ function readMail_(maxAgeMs, quiet) {
       return { skipped: 'failed' };
     }
     if (!lock.tryLock(10000)) return { skipped: 'busy' };
-    var added = { texts: 0, zeffy: 0, recorded: [] };
+    var added = { texts: 0, zeffy: 0, venmo: 0, recorded: [] };
     try {
-      if (found.texts.length || found.zeffy.length) added = recordMail_(sheets.texts, found);
+      if (found.texts.length || found.zeffy.length || found.venmo.length) added = recordMail_(sheets.texts, found);
       if (state.day && state.day !== day) pruneMailTexts_(sheets.texts, now);
       writeMailReaderState_(sheets.state, [now, now, day, calls + found.calls]);
     } finally {
@@ -211,13 +212,15 @@ function readMail_(maxAgeMs, quiet) {
     }
     // New texts and replies to the coaching and staffing apps' questions wake those apps at the job's next run.
     if (added.recorded.length || Object.keys(found.mail).length) noteWake_(added.recorded, found.mail);
-    return { texts: added.texts, zeffy: added.zeffy, gmailCalls: found.calls };
+    var result = { texts: added.texts, zeffy: added.zeffy, gmailCalls: found.calls };
+    if (added.venmo) result.venmo = added.venmo;
+    return result;
   } finally {
     cache.remove('mail-reading');
   }
 }
 
-// New Voice texts and Zeffy rows since the given time (ms), and how many replies to each app's questions came in (mail, by
+// New Voice texts, Zeffy and Venmo rows since the given time (ms), and how many replies to each app's questions came in (mail, by
 // app). Each thread is read newest first and left at the first message already recorded or older than that, so a long text
 // history costs nothing.
 function mailSince_(since, textsSheet) {
@@ -229,8 +232,11 @@ function mailSince_(since, textsSheet) {
     mailTextRows_(textsSheet).forEach(function (row) { known[row.message_id] = true; });
     ensurePrivatePaymentTables_();
     rows_('ZeffyPayments').forEach(function (row) { (row.kind === 'unreadable' ? unreadable : known)[String(row.message_id)] = true; });
+    var venmo = venmoKnown_();
+    Object.assign(known, venmo.known);
+    Object.assign(unreadable, venmo.unreadable);
   };
-  var found = { texts: [], zeffy: [], mail: {}, calls: 0 };
+  var found = { texts: [], zeffy: [], venmo: [], mail: {}, calls: 0 };
   var zone = Session.getScriptTimeZone();
   var cache = CacheService.getScriptCache();
   var self = null;
@@ -263,6 +269,9 @@ function mailSince_(since, textsSheet) {
             if ((address === self && !/^re\s*:/i.test(subject)) || cache.get('wake-mail-' + id)) continue;
             cache.put('wake-mail-' + id, '1', 3600);
             found.mail[wakeAppFor_(subject)] = (found.mail[wakeAppFor_(subject)] || 0) + 1;
+          } else if (/(^|[@.])venmo\.com$/.test(address)) {
+            var venmo = venmoRowOf_(message, at, unreadable);
+            if (venmo) found.venmo.push(venmo);
           } else {
             var rows = parseZeffyEmail_(from, subject, message.getPlainBody(), Utilities.formatDate(new Date(at), zone, 'yyyy-MM-dd'));
             if (unreadable[id] && rows.length && rows[0].kind === 'unreadable') continue;
@@ -303,8 +312,9 @@ function recordMail_(textsSheet, found) {
   rows_('ZeffyPayments').forEach(function (row) { if (row.kind !== 'unreadable') recorded[String(row.message_id)] = true; });
   var zeffy = found.zeffy.filter(function (row) { return !recorded[row.message_id]; });
   appendObjects_('ZeffyPayments', zeffy);
-  if (zeffy.length && typeof touchDesk_ === 'function') touchDesk_('p');
-  return { texts: texts.length, zeffy: zeffy.length, recorded: texts };
+  var venmo = recordVenmoRows_(found.venmo || []);
+  if ((zeffy.length || venmo) && typeof touchDesk_ === 'function') touchDesk_('p');
+  return { texts: texts.length, zeffy: zeffy.length, venmo: venmo, recorded: texts };
 }
 
 // Texts are recorded oldest run first, so the old ones are the first rows.

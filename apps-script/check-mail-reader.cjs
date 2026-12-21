@@ -106,8 +106,10 @@ const context = {
   ensureHeader_: (sheet, headers) => { sheet.getRange(1, 1, 1, headers.length).setValues([headers]); },
   formatTable_() {},
   ensurePrivatePaymentTables_() {},
-  rows_: name => { assert.equal(name, 'ZeffyPayments'); return zeffyRows.map(row => Object.assign({}, row)); },
-  appendObjects_: (name, rows) => { zeffyRows.push(...rows); },
+  rows_: name => { assert.ok(name === 'ZeffyPayments' || name === 'VenmoPayments'); return (name === 'VenmoPayments' ? venmoRows : zeffyRows).map(row => Object.assign({}, row)); },
+  appendObjects_: (name, rows) => { (name === 'VenmoPayments' ? venmoRows : zeffyRows).push(...rows); },
+  normalizeName_: value => String(value || '').trim().replace(/\s+/g, ' '),
+  linkedNameKey_: value => String(value || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(),
   parseZeffyEmail_: (from, subject, body, paidOn) => /zeffy/.test(from) ? [{ paid_on: paidOn, kind: 'purchase', payer_name: body, payer_email: '', participant_name: body }] : [],
   GmailApp: {
     search: (query, start, max) => {
@@ -166,10 +168,11 @@ let passCopies = 0;
 const make = (...args) => { const item = (args[0] === 'zeffy' ? message('Play pass', args[1], args[2], 'Zeffy <contact@communication.mailer.zeffy.com>') : voice(...args)); item.when = new Date(args[args.length - 1]).toISOString(); return item; };
 let cache = {};
 let zeffyRows = [];
+let venmoRows = [];
 let gmailDown = false;
 vm.createContext(context);
 // The round robin days and sign-up hours come from the desk's automatic answers.
-for (const file of ['VoiceAutoReply.js', 'MailReader.js', 'JobRuntime.js', 'CoachList.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
+for (const file of ['VoiceAutoReply.js', 'MailReader.js', 'JobRuntime.js', 'CoachList.js', 'VenmoPayments.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
 // What a read found; the job also says what the automatic answers did (off here), and which apps it woke (woke).
 let woke = null;
 const read = event => {
@@ -190,12 +193,20 @@ const ada = [];
 for (let day = 60; day >= 1; day -= 1) ada.push(make('Ada Every', 'old text ' + day, clock - day * 86400000));
 const tonight = clock - minutes(30);
 ada.push(make('Ada Every', 'coming tonight', tonight));
-threads = [ada, [make('zeffy', 'Kim Tan', clock - 86400000)]];
+// Venmo's emails: a payment to the club is recorded; one the club made is not.
+const venmoPaid = message('Kim Tan paid you $10.00', 'Kim Tan paid You\n$10.00\nRR tonight\nTransaction ID\n4000000000000000001', clock - minutes(50), 'Venmo <venmo@venmo.com>');
+venmoPaid.when = new Date(clock - minutes(50)).toISOString();
+const venmoSent = message('You paid Lee Ray $5.00', 'You paid Lee Ray\n$5.00', clock - minutes(40), 'Venmo <venmo@venmo.com>');
+venmoSent.when = new Date(clock - minutes(40)).toISOString();
+threads = [ada, [make('zeffy', 'Kim Tan', clock - 86400000)], [venmoPaid], [venmoSent]];
 
 const first = read();
-assert.deepEqual(first, { texts: 8, zeffy: 1, gmailCalls: first.gmailCalls }, 'the first read takes the last week');
-assert.match(searches[0], /^in:anywhere \(from:txt\.voice\.google\.com OR from:communication\.mailer\.zeffy\.com OR subject:"CTTC ref" OR subject:"CTTC shift"\) after:\d+$/,
-  'one search for texts, Zeffy and replies to the apps\' questions, Trash and Spam included');
+assert.deepEqual(first, { texts: 8, zeffy: 1, venmo: 1, gmailCalls: first.gmailCalls }, 'the first read takes the last week');
+assert.match(searches[0], /^in:anywhere \(from:txt\.voice\.google\.com OR from:communication\.mailer\.zeffy\.com OR from:venmo\.com OR subject:"CTTC ref" OR subject:"CTTC shift"\) after:\d+$/,
+  'one search for texts, Zeffy, Venmo and replies to the apps\' questions, Trash and Spam included');
+assert.deepEqual(venmoRows.map(row => [row.kind, row.payer, row.amount, row.memo, row.payment_id]), [['paid', 'Kim Tan', 10, 'RR tonight', '4000000000000000001']], 'a Venmo payment to the club is recorded, with its note');
+assert.ok(sheets.VenmoPayments, 'in its own private tab');
+threads = threads.slice(0, 2);
 assert.deepEqual(timers(), ['readMail every 1'], 'the old timers are gone: one timer, every minute (round robin sign-up)');
 assert.equal(texts()[texts().length - 1][4], 'coming tonight', 'Voice links and footer are taken out');
 assert.equal(zeffyRows.length, 1);
