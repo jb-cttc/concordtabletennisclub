@@ -1245,11 +1245,8 @@
       var list = cells(day);
       var used = {};
       list.forEach(function (cell) { for (var step = 0; step < cell.span; step += 1) used[cell.table + ':' + (cell.first + step)] = true; });
-      // Two tables are drawn; the third once neither has room for the chosen length at some time, or something is already on it.
-      var columns = Math.min(2, data.tables);
-      var span = length / 30;
-      var blocked = function (table, r) { for (var step = 0; step < span; step += 1) if (used[table + ':' + (r + step)]) return true; return false; };
-      for (var r = 0; r + span <= rows; r += 1) if (blocked(1, r) && blocked(2, r)) columns = data.tables;
+      // Every coaching table is drawn, so a coach can offer times at any of them.
+      var columns = data.tables;
       list.forEach(function (cell) { columns = Math.max(columns, cell.table); });
       var grid = el('div', { 'class': 'grid', style: 'grid-template-columns: 64px repeat(' + columns + ', minmax(0, 1fr)); grid-template-rows: auto repeat(' + rows + ', minmax(54px, auto));' });
       var place = function (row, span, table) { return 'grid-row: ' + (row + 2) + ' / span ' + span + '; grid-column: ' + (table + 1) + ';'; };
