@@ -63,7 +63,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
   document.addEventListener('click', capture, true);
   document.addEventListener('change', capture, true);
   var READ_TIMEOUT_MS = 30000;
-  var READS = { getAppState: 1, listPlayers: 1, listArchivedPlayers: 1, getOpenPlayParticipants: 1, getPrivatePaymentOverview: 1, getMemberStatuses: 1, listVoiceSuggestions: 1, listVolunteers: 1, getPublishState: 1, getCoachingParticipants: 1, getPlayerDetails: 1, getCloverDesk: 1, listPlayerAliases: 1, getDeskStamps: 1, getFollowState: 1 };
+  var READS = { getAppState: 1, listPlayers: 1, listArchivedPlayers: 1, getOpenPlayParticipants: 1, getPrivatePaymentOverview: 1, getMemberStatuses: 1, listVoiceSuggestions: 1, listVolunteers: 1, getPublishState: 1, getCoachingParticipants: 1, getPlayerDetails: 1, getCloverDesk: 1, getVenmoDesk: 1, listPlayerAliases: 1, getDeskStamps: 1, getFollowState: 1 };
   window.cttcRequest = function (name) {
     var args = [].slice.call(arguments, 1);
     var control = action;
@@ -1888,10 +1888,14 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     if (saved.deviceOnly) { setStatus('Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.', 'error'); return; }
     var incomplete = state.matches.filter(function (m) { return O.matchState(m) !== 'complete'; }).length;
     if (incomplete) { setStatus(incomplete + ' match' + (incomplete === 1 ? ' is' : 'es are') + ' not complete yet.', 'error'); return; }
-    // Card payments still open (the Clover section): said here, never in the way, since they can be matched after finalizing.
-    var clover = typeof window !== 'undefined' && window.cttcClover;
-    var cards = clover && clover.openCount ? clover.openCount() : null;
-    var cardNote = cards && (cards.payments || cards.credit) ? '\n\nCard payments: ' + [cards.payments ? cards.payments + ' Clover payment' + (cards.payments === 1 ? '' : 's') + ' still to match' : '', cards.credit ? cards.credit + ' player' + (cards.credit === 1 ? '' : 's') + ' marked Credit with no Clover payment' : ''].filter(Boolean).join(', and ') + '. They stay in Clover card payments, to match after finalizing too.' : '';
+    // Card and Venmo payments still open (the Clover and Venmo sections): said here, never in the way, since they can be
+    // matched after finalizing.
+    var cardNote = [['cttcClover', 'Card payments', 'Clover', 'Credit', 'Clover card payments'], ['cttcVenmo', 'Venmo payments', 'Venmo', 'Venmo', 'Venmo payments']].map(function (source) {
+      var section = typeof window !== 'undefined' && window[source[0]];
+      var open = section && section.openCount ? section.openCount() : null;
+      if (!open || !(open.payments || open.credit)) return '';
+      return '\n\n' + source[1] + ': ' + [open.payments ? open.payments + ' ' + source[2] + ' payment' + (open.payments === 1 ? '' : 's') + ' still to match' : '', open.credit ? open.credit + ' player' + (open.credit === 1 ? '' : 's') + ' marked ' + source[3] + ' with no ' + source[2] + ' payment' : ''].filter(Boolean).join(', and ') + '. They stay in ' + source[4] + ', to match after finalizing too.';
+    }).join('');
     if (!confirm('Finalize this session and update every player rating?\n\nThe session locks and publishes to the club site in 2 minutes, and the results email goes out 2 minutes after the site shows it. Until publishing you can click the lock button to reopen and correct it, or use Publish now to go out immediately.' + cardNote)) return;
     var stopClock = busyStatus('Finalizing ratings...');
     try {
@@ -3165,10 +3169,18 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     }
     syncPayment(playerId);
   }
-  function describe(date, byPlayer) {
+  // Each payment section's notes (Clover's for Credit, Venmo's for Venmo), shown on the button when its method is that one.
+  var notesBy = {};
+  function describe(date, byPlayer, source, method) {
     if (date !== dateField.value) return;
-    var changed = Object.keys(notes).concat(Object.keys(byPlayer)).filter(function (id) { return notes[id] !== byPlayer[id]; });
-    notes = Object.assign({}, byPlayer);
+    notesBy[source || 'clover'] = { method: method || 'credit', byPlayer: byPlayer };
+    var next = {};
+    Object.keys(notesBy).forEach(function (key) {
+      Object.keys(notesBy[key].byPlayer).forEach(function (id) { next[id] = { method: notesBy[key].method, text: notesBy[key].byPlayer[id] }; });
+    });
+    var same = function (one, two) { return one && two ? one.method === two.method && one.text === two.text : !one && !two; };
+    var changed = Object.keys(notes).concat(Object.keys(next)).filter(function (id) { return !same(notes[id], next[id]); });
+    notes = next;
     changed.forEach(syncPayment);
   }
   // status: what the Player board shows, a payment recorded (any method, or a Zeffy pass) and a first visit; never how.
@@ -3267,7 +3279,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       var junior = window.cttcStatusOf && window.cttcStatusOf(playerId) === 'junior';
       var intro = !!firstVisits[playerId] && !junior;
       var freeText = free ? 'Plays free tonight: one of the first 2 volunteers to ' + (free === 'open' ? 'open' : 'close') + '. Nothing to collect.' : '';
-      trigger.title = covered[playerId] ? 'Zeffy monthly play pass' : waiting ? 'Saved on this device; syncing to Google' : method ? 'Paid by ' + method + (method === 'credit' && notes[playerId] ? ' (' + notes[playerId] + ')' : '') + '; change method on hover' :
+      trigger.title = covered[playerId] ? 'Zeffy monthly play pass' : waiting ? 'Saved on this device; syncing to Google' : method ? 'Paid by ' + method + (notes[playerId] && notes[playerId].method === method ? ' (' + notes[playerId].text + ')' : '') + '; change method on hover' :
         free ? freeText : 'Choose payment method' + (special ? ' · $' + special.fee + ' tonight (Friday and Saturday special)' : intro ? ' · first visit, $10' : '');
       var first = control.querySelector('.first-visit');
       if (first) {
@@ -3616,24 +3628,43 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
 .clover-footer a{color:var(--green)}
 /* A finalized night locks the workspace, but a card payment can still come in late: like Open Play, it stays usable. */
 .locked .clover-payments{pointer-events:auto;opacity:1}
+.clover-memo{margin:3px 0 0;padding:3px 7px;border-left:2px solid #aeb7b1;font:italic 13px Arial,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.clover-switch{margin:4px 0 8px;font:12px Arial,sans-serif}
+.clover-switch[hidden]{display:none}
+.clover-switch p{margin:0 0 5px}
 </style>
 <script>
-// Clover card payments (CloverPayments.js). Card payments the club's Clover takes are matched to players the way Zeffy
-// play passes are: a player who already paid shows Credit ✓ as soon as they are checked in, and one who pays after
-// checking in turns Credit ✓ at the next check, about once a minute while tonight is open. This list holds only what
-// the desk could not match with confidence: the organizer ticks who a payment is for (one payment can cover several
-// players), and the card is remembered for next time. Matches can be undone, and a payment that is not a desk fee set
-// aside. Every change goes through the desk's queue, so it is kept on this device until Google confirms it. Until
-// CLOVER_ENABLED is on, the section only shows what it would do.
+// Clover card payments (CloverPayments.js) and Venmo payments (VenmoPayments.js), one section each, built by the same
+// code. Payments are matched to players the way Zeffy play passes are: a player who already paid shows Credit ✓ (or
+// Venmo ✓) as soon as they are checked in, and one who pays after checking in turns ✓ at the next check, about once a
+// minute while tonight is open. Each list holds only what the desk could not match with confidence: the organizer ticks
+// who a payment is for (one payment can cover several players), and the card or Venmo account is remembered for next
+// time. Matches can be undone, and a payment that is not a desk fee set aside. Every change goes through the desk's queue,
+// so it is kept on this device until Google confirms it. Until a source is switched on (CLOVER_ENABLED, or the Venmo
+// section's own switch), its section only shows what it would do.
 (function () {
+var SOURCES = [{
+  key: 'clover', name: 'Clover', title: 'Clover card payments ', method: 'credit', methodName: 'Credit', its: 'card', paymentWord: 'card', by: 'by card', windowName: 'cttcClover',
+  get: 'getCloverDesk', match: 'matchCloverPayment', unmatch: 'unmatchCloverPayment', setAside: 'setAsideCloverPayment', offersKey: 'cttc-clover-offers-v1',
+  rejected: /Clover matching is off|already matched|Already has a Clover payment|Not a completed card payment|no such payment|undo the match first|Choose who this Clover payment|Unknown or inactive player|Zeffy play pass covers|CLOVER_|Session date must/,
+  dryRun: 'Dry run: the desk shows what it would match and records nothing until CLOVER_ENABLED is on. ', reasons: {}
+}, {
+  key: 'venmo', name: 'Venmo', title: 'Venmo payments ', method: 'venmo', methodName: 'Venmo', its: 'Venmo account', paymentWord: 'Venmo', by: 'by Venmo', windowName: 'cttcVenmo',
+  get: 'getVenmoDesk', match: 'matchVenmoPayment', unmatch: 'unmatchVenmoPayment', setAside: 'setAsideVenmoPayment', offersKey: 'cttc-venmo-offers-v1', canSwitch: true,
+  rejected: /Venmo matching is off|already matched|Already has a Venmo payment|Not a completed Venmo payment|no such payment|undo the match first|Choose who this Venmo payment|Unknown or inactive player|Zeffy play pass covers|Session date must/,
+  dryRun: 'Dry run: the desk shows what it would match and records nothing until Venmo matching is turned on. ',
+  reasons: { name: 'name on Venmo', initial: 'initial and last name on Venmo', venmo: 'Venmo account matched before', credit: 'Venmo marked at the same time' }
+}];
+SOURCES.forEach(paymentSection);
+function paymentSection(S) {
   var date = document.getElementById('date');
   var groups = document.getElementById('groups');
   var open = document.getElementById('open-roster');
   var outbox = window.cttcOutbox;
   var section = document.createElement('section');
-  section.className = 'section clover-payments';
+  section.className = 'section clover-payments ' + S.key + '-payments';
   var heading = document.createElement('h2');
-  heading.textContent = 'Clover card payments ';
+  heading.textContent = S.title;
   var badge = document.createElement('span');
   badge.className = 'count';
   badge.hidden = true;
@@ -3665,7 +3696,16 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   allNights.textContent = 'Every night';
   allNights.title = 'The Clover payments page: every night, and the cards learned from your records';
   allNights.hidden = true;
-  footer.append(refresh, allNights);
+  // Venmo's switch, after a Review step: in the dry-run note to turn it on, at the foot to turn it off.
+  var switchBox = document.createElement('div');
+  switchBox.className = 'clover-switch';
+  switchBox.hidden = true;
+  var turnOff = document.createElement('button');
+  turnOff.type = 'button';
+  turnOff.className = 'small secondary';
+  turnOff.textContent = 'Turn off matching';
+  turnOff.hidden = true;
+  footer.append(refresh, turnOff, allNights);
   // At the top: players a known card paid for on this date (or who paid ahead online, picking their name) who are not on
   // tonight's lists yet, with RR and Open buttons, as Voice signups have. A press only adds them to this device's draft or Open Play, like the directory's buttons.
   var arrivals = document.createElement('div');
@@ -3679,7 +3719,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   var offers = document.createElement('div');
   offers.className = 'clover-offers';
   offers.hidden = true;
-  section.append(heading, arrivals, offers, message, list, matched.details, aside.details, footer);
+  section.append(heading, arrivals, offers, message, switchBox, list, matched.details, aside.details, footer);
   var sidebar = document.querySelector('.sidebar');
   sidebar.insertBefore(section, document.querySelector('.zeffy-passes'));
 
@@ -3690,7 +3730,8 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     'customer-initial': 'Clover customer initial and last name', 'pays-for': 'pays for', hand: 'matched at the desk',
     prepay: 'paid ahead online'
   };
-  var REJECTED = /Clover matching is off|already matched|Already has a Clover payment|Not a completed card payment|no such payment|undo the match first|Choose who this Clover payment|Unknown or inactive player|Zeffy play pass covers|CLOVER_|Session date must/;
+  Object.assign(REASONS, S.reasons);
+  var REJECTED = S.rejected;
   var state = null;
   var requestNumber = 0;
   // What the organizer has ticked so far, per payment, kept while the list refreshes: { ids: [...], remember: bool }.
@@ -3709,7 +3750,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   function money(dollars) { return '$' + (dollars % 1 ? dollars.toFixed(2) : String(dollars)); }
   function nameOf(id) { return state && state.names[id] || rosterName(id) || 'a player'; }
   function feeOf(id) { return state && state.fees[id] != null ? state.fees[id] : null; }
-  function actionKey(paymentId) { return 'clover:' + date.value + ':' + paymentId; }
+  function actionKey(paymentId) { return S.key + ':' + date.value + ':' + paymentId; }
   function pending(paymentId) { return outbox.find(actionKey(paymentId)); }
   function live() { return !!(state && state.connected && state.enabled); }
 
@@ -3748,7 +3789,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     amount.textContent = money(item.net);
     var card = document.createElement('span');
     card.className = 'clover-card';
-    card.textContent = item.prepay ? 'Paid ahead online' + (item.card ? ' \u00b7 ' + item.card : '') : item.card;
+    card.textContent = item.prepay ? 'Paid ahead online' + (item.card ? ' \u00b7 ' + item.card : '') : item.kind === 'venmo' ? 'from ' + item.cardholder : item.card;
     var time = document.createElement('time');
     time.dateTime = new Date(item.time).toISOString();
     time.textContent = item.clock;
@@ -3762,6 +3803,14 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     return node;
   }
   function who(item) {
+    // A Venmo payment: the note the payer wrote, and the players it names.
+    if (item.kind === 'venmo') {
+      if (!item.memo) return small('clover-who', 'No note with this payment');
+      var box = document.createElement('div');
+      box.appendChild(small('clover-memo', '\u201c' + item.memo + '\u201d'));
+      if (item.named && item.named.length) box.appendChild(small('clover-who', 'The note names ' + item.named.map(nameOf).join(', ')));
+      return box;
+    }
     var parts = [];
     if (item.cardholder) parts.push('Name on card: ' + item.cardholder);
     if (item.customer && item.customer !== 'no name or contact saved') parts.push('Clover customer: ' + item.customer);
@@ -3788,7 +3837,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   function offered(item) {
     var ids = [];
     // A Zeffy pass holder's card: they are whose card it is, never someone to tick.
-    [item.payerCovered ? '' : item.payerId, item.likely].concat(item.playerIds, item.suggestions, (picks[item.id] || {}).ids || []).forEach(function (id) {
+    [item.payerCovered ? '' : item.payerId, item.likely].concat(item.playerIds, item.named || [], item.suggestions, (picks[item.id] || {}).ids || []).forEach(function (id) {
       if (id && ids.indexOf(id) < 0) ids.push(id);
     });
     return ids;
@@ -3829,8 +3878,8 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       if (usualCard(id)) {
         var usual = document.createElement('span');
         usual.className = 'clover-usual';
-        usual.textContent = 'usually card';
-        usual.title = 'Paid by card on most of their recent nights';
+        usual.textContent = 'usually ' + S.its.split(' ')[0];
+        usual.title = 'Paid ' + S.by + ' on most of their recent nights';
         label.appendChild(usual);
       }
       if (feeOf(id) != null) {
@@ -3852,14 +3901,14 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       prompt.textContent = item.payerId || offered(item).length ? 'Someone else checked in\u2026' : 'Who paid? Tonight\u2019s players\u2026';
       choose.appendChild(prompt);
       // Marked Credit on their button, with no Clover payment yet: the likeliest, so listed first.
-      [['Marked Credit by hand', credit], ['Not paid yet', others]].forEach(function (part) {
+      [['Marked ' + S.methodName + ' by hand', credit], ['Not paid yet', others]].forEach(function (part) {
         if (!part[1].length) return;
         var group = document.createElement('optgroup');
         group.label = part[0];
         part[1].forEach(function (row) {
           var option = document.createElement('option');
           option.value = row.id;
-          option.textContent = row.name + (usualCard(row.id) ? ' \u00b7 usually card' : '');
+          option.textContent = row.name + (usualCard(row.id) ? ' \u00b7 usually ' + S.its.split(' ')[0] : '');
           group.appendChild(option);
         });
         choose.appendChild(group);
@@ -3883,9 +3932,9 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     });
     var askWhose = !!item.card && pick.ids.length > 0 && (pick.ids.length > 1 || owners.length > 0);
     var payer = !askWhose ? (pick.ids.length === 1 ? pick.ids[0] : '') : pick.ids.indexOf(pick.payer) >= 0 || owners.indexOf(pick.payer) >= 0 ? pick.payer : '';
-    var match = button('Match', 'small', '', function () { send('matchCloverPayment', item, pick.ids.slice(), pick.remember && !!payer, askWhose ? payer : ''); });
+    var match = button('Match', 'small', '', function () { send(S.match, item, pick.ids.slice(), pick.remember && !!payer, askWhose ? payer : ''); });
     match.disabled = !pick.ids.length;
-    match.title = pick.ids.length ? 'Record Credit for ' + pick.ids.map(nameOf).join(' and ') : 'Tick who this payment is for';
+    match.title = pick.ids.length ? 'Record ' + S.methodName + ' for ' + pick.ids.map(nameOf).join(' and ') : 'Tick who this payment is for';
     actions.appendChild(match);
     // The fees of who is ticked against the amount, so a payment for two people adds up before it is matched.
     var fees = pick.ids.map(feeOf);
@@ -3911,7 +3960,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
         chooser.appendChild(option);
       });
       chooser.addEventListener('change', function () { pick.payer = chooser.value; redraw(''); });
-      whose.append(document.createTextNode('Whose card?'), chooser);
+      whose.append(document.createTextNode('Whose ' + S.its + '?'), chooser);
       box.appendChild(whose);
     }
     if (payer && item.card) {
@@ -3920,22 +3969,23 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       tick.type = 'checkbox';
       tick.checked = pick.remember;
       tick.addEventListener('change', function () { pick.remember = tick.checked; });
-      remember.append(tick, document.createTextNode(askWhose ? 'Remember as ' + nameOf(payer) + '\u2019s card' : 'Remember this card'));
-      remember.title = askWhose ? 'Next time this card pays, the desk knows it is ' + nameOf(payer) + '\u2019s' : 'Next time this card pays, ' + nameOf(pick.ids[0]) + ' is marked Credit without asking';
+      remember.append(tick, document.createTextNode(askWhose ? 'Remember as ' + nameOf(payer) + '\u2019s ' + S.its : 'Remember this ' + S.its));
+      remember.title = askWhose ? 'Next time this ' + S.its + ' pays, the desk knows it is ' + nameOf(payer) + '\u2019s' : 'Next time this ' + S.its + ' pays, ' + nameOf(pick.ids[0]) + ' is marked ' + S.methodName + ' without asking';
       actions.appendChild(remember);
     }
-    actions.appendChild(button('Not a desk fee', 'small clover-aside', 'Set this payment aside: it is not for a night at the club', function () { send('setAsideCloverPayment', item); }));
+    actions.appendChild(button('Not a desk fee', 'small clover-aside', 'Set this payment aside: it is not for a night at the club', function () { send(S.setAside, item); }));
     box.appendChild(actions);
     return box;
   }
 
-  // Players whose button shows Credit chosen by hand, with no Clover payment matched to them yet tonight.
+  // Players whose button shows this section's method (Credit, or Venmo) chosen by hand, with no payment from it matched to
+  // them yet tonight.
   function creditByHand() {
     var claimed = {};
     (state ? state.items : []).forEach(function (item) { if (item.state === 'matched') item.playerIds.forEach(function (id) { claimed[id] = true; }); });
-    outbox.entries('matchCloverPayment').forEach(function (entry) { if (entry.args[0] === date.value) entry.args[2].forEach(function (id) { claimed[id] = true; }); });
+    outbox.entries(S.match).forEach(function (entry) { if (entry.args[0] === date.value) entry.args[2].forEach(function (id) { claimed[id] = true; }); });
     var method = window.cttcPayments && window.cttcPayments.method;
-    return method ? rosterRows().filter(function (row) { return method(row.id) === 'credit' && !claimed[row.id]; }) : [];
+    return method ? rosterRows().filter(function (row) { return method(row.id) === S.method && !claimed[row.id]; }) : [];
   }
 
   // A payment for two people no card fits: pairs whose fees add up, one press ticks both.
@@ -3972,17 +4022,18 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     var paidBefore = placing ? item.history || [] : [];
     var likelyBefore = paidBefore.filter(function (entry) { return entry.playerId === item.likely; })[0];
     if (item.likely && placing) li.appendChild(small('clover-likely', item.likelyWhy === 'history' && likelyBefore
-      ? 'Likely ' + nameOf(item.likely) + ': this card paid for them on ' + daysOf(likelyBefore.dates)
-      : 'Likely ' + nameOf(item.likely) + ': marked Credit' + (item.likelyAt ? ' at ' + clockOf(item.likelyAt) : '') + ', with no card payment yet'));
+      ? 'Likely ' + nameOf(item.likely) + ': this ' + S.its + ' paid for them on ' + daysOf(likelyBefore.dates)
+      : item.likelyWhy === 'memo' ? 'Likely ' + nameOf(item.likely) + ': named in the note, and the amount is their fee'
+      : 'Likely ' + nameOf(item.likely) + ': marked ' + S.methodName + (item.likelyAt ? ' at ' + clockOf(item.likelyAt) : '') + ', with no ' + S.paymentWord + ' payment yet'));
     // Who else this card paid for on earlier nights.
     var others = paidBefore.filter(function (entry) { return !(item.likelyWhy === 'history' && entry.playerId === item.likely); });
-    if (others.length) li.appendChild(small('clover-who', 'This card paid before for ' + others.map(function (entry) { return nameOf(entry.playerId) + ' (' + daysOf(entry.dates) + ')'; }).join(', ')));
+    if (others.length) li.appendChild(small('clover-who', 'This ' + S.its + ' paid before for ' + others.map(function (entry) { return nameOf(entry.playerId) + ' (' + daysOf(entry.dates) + ')'; }).join(', ')));
     if (live()) {
       var pairs = pairChoices(item, pickFor(item));
       if (pairs) li.appendChild(pairs);
     }
     if (live()) li.appendChild(picker(item));
-    else if (item.payerCovered) li.appendChild(small('clover-who', nameOf(item.payerId) + '\u2019s card (' + (REASONS[item.reason] || item.reason) + '), paying for someone else'));
+    else if (item.payerCovered) li.appendChild(small('clover-who', nameOf(item.payerId) + '\u2019s ' + S.its + ' (' + (REASONS[item.reason] || item.reason) + '), paying for someone else'));
     else if (item.payerId) li.appendChild(small('clover-who', 'Likely ' + nameOf(item.payerId) + ' (' + (REASONS[item.reason] || item.reason) + ')'));
     else if (item.suggestions.length) li.appendChild(small('clover-who', 'Checked in at this amount: ' + item.suggestions.map(nameOf).join(', ')));
     return li;
@@ -3994,9 +4045,9 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     var players = document.createElement('span');
     players.textContent = item.playerIds.map(nameOf).join(' + ');
     row.appendChild(players);
-    if (item.state === 'matched') row.appendChild(status(item.recorded ? REASONS[item.reason] || item.reason : 'would be Credit, by ' + (REASONS[item.reason] || item.reason), !item.recorded));
+    if (item.state === 'matched') row.appendChild(status(item.recorded ? REASONS[item.reason] || item.reason : 'would be ' + S.methodName + ', by ' + (REASONS[item.reason] || item.reason), !item.recorded));
     if (item.notCheckedIn.length) row.appendChild(status('not checked in yet', true));
-    if (live()) row.appendChild(button('Undo', 'small clover-undo', 'Undo this match: Credit goes back to unpaid and the card is forgotten', function () { send('unmatchCloverPayment', item); }));
+    if (live()) row.appendChild(button('Undo', 'small clover-undo', 'Undo this match: ' + S.methodName + ' goes back to unpaid and the ' + S.its + ' is forgotten', function () { send(S.unmatch, item); }));
     return row;
   }
 
@@ -4010,7 +4061,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       if (item.state === 'set-aside' && live()) {
         var row = document.createElement('div');
         row.className = 'clover-result';
-        row.appendChild(button('Undo', 'small clover-undo', 'Bring this payment back to the list', function () { send('unmatchCloverPayment', item); }));
+        row.appendChild(button('Undo', 'small clover-undo', 'Bring this payment back to the list', function () { send(S.unmatch, item); }));
         li.appendChild(row);
       }
     }
@@ -4021,7 +4072,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     var li = document.createElement('li');
     li.className = 'saving';
     li.setAttribute('data-clover-payment', item.id);
-    var text = entry.fn === 'matchCloverPayment' ? 'Matching ' + entry.args[2].map(nameOf).join(' + ') : entry.fn === 'setAsideCloverPayment' ? 'Setting aside' : 'Undoing';
+    var text = entry.fn === S.match ? 'Matching ' + entry.args[2].map(nameOf).join(' + ') : entry.fn === S.setAside ? 'Setting aside' : 'Undoing';
     li.append(line(item), small('clover-who', text + (navigator.onLine === false ? '; sends when online' : '\u2026')));
     return li;
   }
@@ -4041,7 +4092,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   // the organizer undid or set aside, or one no single player fits.
   function knownPlayers(item) {
     var entry = pending(item.id);
-    if (entry) return entry.fn === 'matchCloverPayment' ? entry.args[2] : [];
+    if (entry) return entry.fn === S.match ? entry.args[2] : [];
     if (item.state !== 'matched' && item.state !== 'needs-action') return [];
     return item.playerIds.length ? item.playerIds : item.payerId ? [item.payerId] : [];
   }
@@ -4071,7 +4122,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       var name = document.createElement('strong');
       name.textContent = nameOf(entry.id);
       var paid = document.createElement('span');
-      paid.textContent = (entry.item.prepay ? 'Paid ahead online, ' + money(entry.item.net) + ' (' + entry.item.prepay.kind + ') at ' : 'Paid ' + money(entry.item.net) + ' by card at ') + entry.item.clock + (entry.item.playerIds.length > 1 ? ' for ' + entry.item.playerIds.length : '');
+      paid.textContent = (entry.item.prepay ? 'Paid ahead online, ' + money(entry.item.net) + ' (' + entry.item.prepay.kind + ') at ' : 'Paid ' + money(entry.item.net) + ' ' + S.by + ' at ') + entry.item.clock + (entry.item.playerIds.length > 1 ? ' for ' + entry.item.playerIds.length : '');
       who.append(name, paid);
       var actions = document.createElement('div');
       actions.className = 'clover-arrival-actions';
@@ -4088,7 +4139,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   }
 
   function addArrival(id, where) {
-    var added = where === 'open' ? window.cttcOpenPlay && window.cttcOpenPlay.add(id) : window.cttcDesk && window.cttcDesk.add(id, 'Clover payment');
+    var added = where === 'open' ? window.cttcOpenPlay && window.cttcOpenPlay.add(id) : window.cttcDesk && window.cttcDesk.add(id, S.name + ' payment');
     if (added && where !== 'open') {
       // Highlighted where it landed, without scrolling, as a Voice signup is.
       var row = groups.querySelector('[data-move="' + CSS.escape(id) + '"]');
@@ -4098,7 +4149,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   }
 
   // Offers dismissed on this device tonight: { 'date': { 'payer>ids': true } }.
-  var OFFERS_KEY = 'cttc-clover-offers-v1';
+  var OFFERS_KEY = S.offersKey;
   function dismissed() {
     try { return (JSON.parse(localStorage.getItem(OFFERS_KEY) || '{}') || {})[date.value] || {}; } catch (error) { return {}; }
   }
@@ -4131,12 +4182,12 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       if (now === 'saved') {
         text.textContent = 'Saved: ' + who + ' pays for ' + whom + '. Change it any time in ' + who + '\u2019s pencil window.';
       } else if (now === 'confirm' || now === 'saving') {
-        text.textContent = 'Save \u201c' + who + ' pays for ' + whom + '\u201d? From the next check, one payment from ' + who + '\u2019s card that adds up to their fees is matched to them by itself. It shows under Pays for in ' + who + '\u2019s pencil window.';
+        text.textContent = 'Save \u201c' + who + ' pays for ' + whom + '\u201d? From the next check, one payment from ' + who + '\u2019s ' + S.its + ' that adds up to their fees is matched to them by itself. It shows under Pays for in ' + who + '\u2019s pencil window.';
         var yes = button(now === 'saving' ? 'Saving\u2026' : 'Confirm and save', 'small', '', function () { saveOffer(key, offer); });
         yes.disabled = now === 'saving';
         actions.append(yes, button('Back', 'small', '', function () { delete offerState[key]; render(); }));
       } else {
-        text.textContent = who + '\u2019s card has paid for ' + whom + (offer.times > 1 ? ' ' + offer.times + ' times' : '') + '. Save that ' + who + ' pays for them?' + (typeof now === 'string' && now ? ' ' + now : '');
+        text.textContent = who + '\u2019s ' + S.its + ' has paid for ' + whom + (offer.times > 1 ? ' ' + offer.times + ' times' : '') + '. Save that ' + who + ' pays for them?' + (typeof now === 'string' && now ? ' ' + now : '');
         actions.append(button('Review', 'small', 'See what saving it does', function () { offerState[key] = 'confirm'; render(); }), button('Not now', 'small', 'Hide this on this device tonight', function () { dismiss(key); render(); }));
       }
       box.append(text, actions);
@@ -4157,10 +4208,53 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     });
   }
 
+  // The Venmo switch: '' (offer it), 'on' or 'off' (asking to confirm), 'saving', or a message after a failure.
+  var switchState = '';
+  function renderSwitch() {
+    var asking = switchState === 'on' || switchState === 'off' || switchState === 'saving';
+    turnOff.hidden = !S.canSwitch || !state || !state.connected || !live() || asking;
+    if (!S.canSwitch || !state || !state.connected || (live() && !asking)) { switchBox.hidden = true; return; }
+    var text = document.createElement('p');
+    var actions = document.createElement('div');
+    actions.className = 'clover-actions';
+    var turningOn = switchState === 'on' || (switchState === 'saving' && !live());
+    if (asking) {
+      text.textContent = turningOn
+        ? 'Turn on Venmo matching? From the next check, a Venmo payment from a name the desk knows (a player, or a Venmo account matched before), at that player\u2019s fee, is recorded as Venmo on their button by itself, and you can match the rest here. Undo puts any match back. You can turn it off again at the foot of this section.'
+        : 'Turn off Venmo matching? Matches already recorded stay. New Venmo payments are shown here but not recorded until it is turned on again.';
+      var yes = button(switchState === 'saving' ? 'Saving\u2026' : turningOn ? 'Confirm: turn on' : 'Confirm: turn off', 'small', '', function () { setSwitch(turningOn); });
+      yes.disabled = switchState === 'saving';
+      yes.setAttribute('data-venmo-switch', turningOn ? 'on' : 'off');
+      actions.append(yes, button('Back', 'small', '', function () { switchState = ''; render(); }));
+    } else {
+      text.textContent = switchState ? switchState : 'Once its matches look right, turn on Venmo matching to record them.';
+      var review = button('Turn on Venmo matching\u2026', 'small', 'See what turning it on does', function () { switchState = 'on'; render(); });
+      review.setAttribute('data-venmo-switch', 'review');
+      actions.append(review);
+    }
+    switchBox.replaceChildren(text, actions);
+    switchBox.hidden = false;
+  }
+  function setSwitch(on) {
+    switchState = 'saving';
+    render();
+    window.cttcRequest('setVenmoMatching', on, date.value).then(function (result) {
+      switchState = '';
+      shown = {};
+      apply(result);
+      window.cttcPayments.refresh();
+    }).catch(function (failure) {
+      switchState = 'Not changed: ' + (failure && failure.message || failure) + '.';
+      render();
+    });
+  }
+  turnOff.addEventListener('click', function () { switchState = 'off'; render(); });
+
   function render() {
     if (!state) return;
     renderArrivals();
     renderOffers();
+    renderSwitch();
     allNights.hidden = !state.pageUrl;
     if (state.pageUrl) allNights.href = state.pageUrl;
     if (!state.connected) {
@@ -4191,29 +4285,31 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     aside.summary.textContent = 'Refunds and set aside (' + lists.aside.length + ')';
     aside.details.hidden = !lists.aside.length;
     var checked = new Date(state.checkedAt).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
-    var summary = !state.items.length ? 'No Clover payments on this date.' : lists.matched.length + ' matched' + (lists.waiting.length ? ', ' + lists.waiting.length + ' to match by hand.' : '.');
+    var summary = !state.items.length ? 'No ' + S.name + ' payments on this date.' : lists.matched.length + ' matched' + (lists.waiting.length ? ', ' + lists.waiting.length + ' to match by hand.' : '.');
+    // Venmo emails that say someone paid but could not be read: checked in the Venmo app instead.
+    var unread = state.unreadable ? ' ' + state.unreadable + ' Venmo email' + (state.unreadable === 1 ? '' : 's') + ' on this date could not be read: check the Venmo app.' : '';
     if (!live()) {
       message.className = 'hint clover-off';
-      message.textContent = 'Dry run: the desk shows what it would match and records nothing until CLOVER_ENABLED is on. ' + (state.items.length ? state.items.length + ' Clover payments on this date.' : 'No Clover payments on this date.');
+      message.textContent = S.dryRun + (state.items.length ? state.items.length + ' ' + S.name + ' payments on this date.' : 'No ' + S.name + ' payments on this date.') + unread;
     } else {
-      message.className = 'hint';
-      message.textContent = summary + ' Checked ' + checked + (polling() ? '; checks every minute while tonight is open.' : '.');
+      message.className = 'hint' + (unread ? ' clover-problem' : '');
+      message.textContent = summary + ' Checked ' + checked + (polling() ? '; checks every minute while tonight is open.' : '.') + unread;
     }
-    // Clover's matches on the payment buttons: Credit ✓ with when and how much, and the ones still being sent.
+    // The matches on the payment buttons: Credit ✓ (or Venmo ✓) with when and how much, and the ones still being sent.
     var notes = {};
     state.items.forEach(function (item) {
       if (item.state !== 'matched' || !item.recorded || item.changed.length || pending(item.id)) return;
       item.playerIds.forEach(function (id) {
-        notes[id] = 'Clover ' + item.clock + ', ' + money(item.net) + (item.playerIds.length > 1 ? ' for ' + item.playerIds.length : '');
+        notes[id] = S.name + ' ' + item.clock + ', ' + money(item.net) + (item.playerIds.length > 1 ? ' for ' + item.playerIds.length : '');
         // Put on the button once: a method chosen by hand later is the button's own business.
-        if (!shown[id]) window.cttcPayments.recorded(state.date, id, 'credit');
+        if (!shown[id]) window.cttcPayments.recorded(state.date, id, S.method);
         shown[id] = true;
       });
     });
-    window.cttcPayments.describe(state.date, notes);
+    window.cttcPayments.describe(state.date, notes, S.key, S.method);
     outbox.entries().forEach(function (entry) {
-      if (!/^(match|unmatch|setAside)CloverPayment$/.test(entry.fn) || entry.args[0] !== date.value) return;
-      if (entry.fn === 'matchCloverPayment') entry.args[2].forEach(function (id) { window.cttcPayments.recorded(entry.args[0], id, 'credit', true); });
+      if ([S.match, S.unmatch, S.setAside].indexOf(entry.fn) < 0 || entry.args[0] !== date.value) return;
+      if (entry.fn === S.match) entry.args[2].forEach(function (id) { window.cttcPayments.recorded(entry.args[0], id, S.method, true); });
     });
   }
 
@@ -4238,30 +4334,30 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       matched.details.hidden = true;
       aside.details.hidden = true;
       message.className = 'hint';
-      message.textContent = 'Checking Clover\u2026';
+      message.textContent = 'Checking ' + S.name + '\u2026';
     }
-    window.cttcRequest('getCloverDesk', selectedDate).then(function (result) {
+    window.cttcRequest(S.get, selectedDate).then(function (result) {
       if (current !== requestNumber || date.value !== selectedDate) return;
       apply(result);
     }).catch(function (error) {
       if (current !== requestNumber) return;
       message.className = 'hint clover-problem';
-      message.textContent = quiet === true && state ? 'Could not check Clover just now; trying again in a minute.' : 'Clover payments unavailable: ' + (error.message || error);
+      message.textContent = quiet === true && state ? 'Could not check ' + S.name + ' just now; trying again in a minute.' : S.name + ' payments unavailable: ' + (error.message || error);
     });
   }
 
   function send(fn, item, ids, remember, payer) {
-    var args = fn === 'matchCloverPayment' ? [date.value, item.id, ids, remember].concat(payer ? [payer] : []) : [date.value, item.id];
-    if (fn === 'unmatchCloverPayment') item.playerIds.forEach(function (id) { if (!item.changed.some(function (change) { return change.playerId === id; })) window.cttcPayments.recorded(date.value, id, '', true); });
+    var args = fn === S.match ? [date.value, item.id, ids, remember].concat(payer ? [payer] : []) : [date.value, item.id];
+    if (fn === S.unmatch) item.playerIds.forEach(function (id) { if (!item.changed.some(function (change) { return change.playerId === id; })) window.cttcPayments.recorded(date.value, id, '', true); });
     delete picks[item.id];
     outbox.enqueue(actionKey(item.id), fn, args);
     render();
   }
 
-  ['matchCloverPayment', 'unmatchCloverPayment', 'setAsideCloverPayment'].forEach(function (fn) {
+  [S.match, S.unmatch, S.setAside].forEach(function (fn) {
     outbox.register(fn, {
       rejected: REJECTED,
-      describe: function () { return fn === 'matchCloverPayment' ? 'A Clover match' : fn === 'unmatchCloverPayment' ? 'Undoing a Clover match' : 'Setting a Clover payment aside'; },
+      describe: function () { return fn === S.match ? 'A ' + S.name + ' match' : fn === S.unmatch ? 'Undoing a ' + S.name + ' match' : 'Setting a ' + S.name + ' payment aside'; },
       done: function (entry, result, current) {
         shown = {};
         if (current) apply(result);
@@ -4281,7 +4377,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   function creditChanged() {
     if (!state || !state.connected) return;
     // Only what Google already has: a change still being sent, here or by a Clover match, is waited for.
-    if (outbox.entries().some(function (entry) { return /^(setSessionPayment|matchCloverPayment|unmatchCloverPayment|setAsideCloverPayment)$/.test(entry.fn) && entry.args[0] === date.value; })) return;
+    if (outbox.entries().some(function (entry) { return ['setSessionPayment', S.match, S.unmatch, S.setAside].indexOf(entry.fn) >= 0 && entry.args[0] === date.value; })) return;
     var now = creditByHand().map(function (row) { return row.id; }).sort().join(',');
     if (now === creditSeen) return;
     creditSeen = now;
@@ -4289,8 +4385,8 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     creditCheck = setTimeout(function () { if (!section.contains(document.activeElement)) load(true); }, 1500);
   }
   outbox.onChange(creditChanged);
-  // For the finalize confirmation: payments waiting for the organizer, and Credit marks no Clover payment covers.
-  window.cttcClover = {
+  // For the finalize confirmation: payments waiting for the organizer, and Credit (or Venmo) marks no payment covers.
+  window[S.windowName] = {
     openCount: function () {
       if (!state || !state.connected || !live() || state.date !== date.value) return null;
       var payments = state.items.filter(function (item) { return !pending(item.id) && (item.state === 'needs-action' || item.state === 'unmatched'); }).length;
@@ -4323,6 +4419,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
     load(true);
   }, POLL_MS);
   load();
+}
 })();
 </script>
 <script>

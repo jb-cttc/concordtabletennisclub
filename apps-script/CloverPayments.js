@@ -35,6 +35,11 @@ var CLOVER_LINK_HEADERS = ['link_key', 'player_id', 'source', 'updated_at'];
 var CLOVER_PLACEHOLDER_NAME_ = /\b(valued|cardholder|card holder|customer|guest|instant issue|apple pay|google pay)\b/;
 var CLOVER_NAME_SUFFIXES_ = ['jr', 'sr', 'ii', 'iii', 'iv'];
 var CLOVER_METHOD_NAMES_ = { cash: 'Cash', venmo: 'Venmo', zelle: 'Zelle', credit: 'Credit', zeffy: 'Zeffy' };
+// Clover and Venmo payments go through the same rules (VenmoPayments.js). A source says where its matches and learned links
+// are kept, the method a match records, what pays ("card": "their card paid"), and the functions the desk's changes use:
+// live() is the source's settings, throwing while matching is off; find(config, date, id) is { payment, payments }.
+var CLOVER_SOURCE_ = { key: 'clover', name: 'Clover', method: 'credit', matches: 'CloverMatches', links: 'CloverLinks', audit: 'clover_payment', its: 'card', view: 'clover',
+  kinds: ['card'], notPaid: 'Not a completed card payment on Clover.', words: {}, live: function () { return cloverLive_(); }, find: function (config, date, id) { return cloverPaymentFor_(config, date, id); } };
 
 function cloverConfig_() {
   var properties = PropertiesService.getScriptProperties();
@@ -214,6 +219,7 @@ function cloverPayment_(raw, customersByOrder, timeZone, prepaysByOrder) {
 // What can link a payment to a player once the organizer has matched it: the card (brand, first 6 and last 4
 // digits), and the Clover customer with their phone and email.
 function cloverPaymentKeys_(payment) {
+  if (payment.linkKeys) return payment.linkKeys.slice();
   var keys = [];
   if (payment.brand && payment.first6 && payment.last4) keys.push('card:' + payment.brand.toUpperCase() + '|' + payment.first6 + '|' + payment.last4);
   var customer = payment.customer;
@@ -344,12 +350,13 @@ function cloverMoney_(dollars) {
 // context: index (cloverPlayerIndex_), links, paysFor, statuses, firstVisits (optional), covered (Zeffy), roster, hand
 // (methods chosen by hand), claimed (optional), handAt and held (optional, the desk's: see cloverCreditClues_).
 function cloverMatchNight_(payments, context) {
-  // context.claimed: players another Clover payment already covers tonight (recorded earlier).
+  var src = context.source || CLOVER_SOURCE_;
+  // context.claimed: players another payment from this source already covers tonight (recorded earlier).
   var claimed = Object.assign({}, context.claimed || {});
   var rows = payments.slice().sort(function (left, right) { return left.time - right.time; }).map(function (payment) {
     var row = { payment: payment, state: '', reason: '', payerId: '', playerIds: [], note: '', suggestions: [], notCheckedIn: [] };
     var dollars = payment.net / 100;
-    if (payment.kind !== 'card' && !payment.prepay) return Object.assign(row, { state: 'ignored', note: payment.kind === 'cash' ? 'Cash entered on Clover' : 'Not a card payment' });
+    if (src.kinds.indexOf(payment.kind) < 0 && !payment.prepay) return Object.assign(row, { state: 'ignored', note: payment.kind === 'cash' ? 'Cash entered on Clover' : 'Not a card payment' });
     if (payment.state !== 'paid') return Object.assign(row, { state: 'ignored', note: { refunded: 'Refunded', voided: 'Voided', failed: 'Declined', pending: 'Not completed' }[payment.state] });
     var who = cloverIdentify_(payment, context);
     var ahead = payment.prepay ? 'Paid ahead online as \u201c' + payment.prepay.name + '\u201d (' + payment.prepay.kind + ')' : '';
@@ -367,7 +374,7 @@ function cloverMatchNight_(payments, context) {
     // A Zeffy pass holder's own card, with no link that adds up: it paid for someone else. The card's owner is shown, never
     // ticked (Credit cannot be recorded for them), and the organizer chooses who it was for.
     if (!group && context.covered[who.playerId] && who.reason !== 'prepay') {
-      return Object.assign(row, { state: 'needs-action', payerCovered: true, note: '{player} has a Zeffy play pass, so their card paid for someone else. Who?', notePlayerId: who.playerId });
+      return Object.assign(row, { state: 'needs-action', payerCovered: true, note: '{player} has a Zeffy play pass, so their ' + src.its + ' paid for someone else. Who?', notePlayerId: who.playerId });
     }
     if (!group) {
       var fee = cloverFee_(who.playerId, context);
@@ -384,8 +391,8 @@ function cloverMatchNight_(payments, context) {
     for (var i = 0; i < group.length; i += 1) {
       var id = group[i];
       var problem = context.covered[id] ? 'has a Zeffy play pass'
-        : claimed[id] ? 'already has a Clover payment tonight'
-        : context.hand[id] && context.hand[id] !== 'credit' ? 'is already marked ' + (CLOVER_METHOD_NAMES_[context.hand[id]] || context.hand[id]) + ' (paid twice?)' : '';
+        : claimed[id] ? 'already has a ' + src.name + ' payment tonight'
+        : context.hand[id] && context.hand[id] !== src.method ? 'is already marked ' + (CLOVER_METHOD_NAMES_[context.hand[id]] || context.hand[id]) + ' (paid twice?)' : '';
       // The page puts the player's name in place of {player}.
       if (problem) return Object.assign(row, { state: 'needs-action', note: '{player} ' + problem, notePlayerId: id });
     }
@@ -404,7 +411,42 @@ function cloverMatchNight_(payments, context) {
     row.suggestions = row.suggestions.filter(function (id) { return context.roster[id]; }).concat(fits.filter(function (id) { return row.suggestions.indexOf(id) < 0; })).slice(0, 6);
   });
   if (context.handAt) cloverCreditClues_(rows, context, claimed, open);
+  // A note with the payment (Venmo's): the players it names, offered first, and the one it names at the amount is likely.
+  rows.forEach(function (row) {
+    if (!row.payment.memo || row.state === 'ignored') return;
+    row.named = cloverNamed_(row.payment.memo, context);
+    if (row.state !== 'unmatched' && row.state !== 'needs-action') return;
+    row.suggestions = row.named.filter(function (id) { return !claimed[id]; }).concat(row.suggestions.filter(function (id) { return row.named.indexOf(id) < 0; })).slice(0, 6);
+    var fits = row.named.filter(function (id) { return !claimed[id] && !context.covered[id] && cloverFee_(id, context) === row.payment.net / 100; });
+    if ((row.state === 'unmatched' || row.payerCovered) && !row.likely && fits.length === 1) {
+      row.likely = fits[0];
+      row.likelyWhy = 'memo';
+    }
+  });
   return rows;
+}
+
+// Players a payment's note names: a full name or saved alias anywhere in it, or a first name only one player on tonight's
+// lists has. At most 4, in the order the note names them.
+function cloverNamed_(memo, context) {
+  var text = ' ' + linkedNameKey_(memo) + ' ';
+  var found = [];
+  var add = function (id, at) { if (at >= 0 && !found.some(function (entry) { return entry.id === id; })) found.push({ id: id, at: at }); };
+  Object.keys(context.index.exact).forEach(function (key) {
+    if (key.indexOf(' ') < 0) return;
+    var at = text.indexOf(' ' + key + ' ');
+    if (at >= 0) Object.keys(context.index.exact[key]).forEach(function (id) { if (context.index.active[id]) add(id, at); });
+  });
+  var firsts = {};
+  context.index.people.forEach(function (person) {
+    if (!context.roster[person.playerId] || person.first.length < 3) return;
+    (firsts[person.first] || (firsts[person.first] = {}))[person.playerId] = true;
+  });
+  Object.keys(firsts).forEach(function (first) {
+    var ids = Object.keys(firsts[first]);
+    if (ids.length === 1) add(ids[0], text.indexOf(' ' + first + ' '));
+  });
+  return found.sort(function (left, right) { return left.at - right.at; }).slice(0, 4).map(function (entry) { return entry.id; });
 }
 
 // Minutes between a Credit marked by hand and a card payment within which, when each is the only one of its kind at that
@@ -423,7 +465,8 @@ var CLOVER_CREDIT_MINUTES_ = 15;
 // at that fee is waiting, they are within CLOVER_CREDIT_MINUTES_, and the organizer never undid it (context.held).
 function cloverCreditClues_(rows, context, claimed, open) {
   var held = context.held || {};
-  var waiting = Object.keys(context.hand).filter(function (id) { return context.hand[id] === 'credit' && !claimed[id] && !context.covered[id] && context.roster[id]; });
+  var method = (context.source || CLOVER_SOURCE_).method;
+  var waiting = Object.keys(context.hand).filter(function (id) { return context.hand[id] === method && !claimed[id] && !context.covered[id] && context.roster[id]; });
   var gap = function (id, row) { return context.handAt[id] ? Math.abs(context.handAt[id] - row.payment.time) : Infinity; };
   var fits = function (row) { var dollars = row.payment.net / 100; return waiting.filter(function (id) { return cloverFee_(id, context) === dollars; }); };
   var unplaced = rows.filter(function (row) { return row.state === 'unmatched' || row.payerCovered; });
@@ -457,7 +500,7 @@ function cloverCreditClues_(rows, context, claimed, open) {
     var credit = fits(row).sort(function (left, right) { return gap(left, row) - gap(right, row); });
     // Who this card paid for on earlier nights, most nights first: tonight's checked-in players still unpaid.
     var paidBefore = (context.cardHistory || {})[cloverCardLabel_(row.payment)] || {};
-    var before = Object.keys(paidBefore).filter(function (id) { return context.roster[id] && !claimed[id] && !context.covered[id] && (!context.hand[id] || context.hand[id] === 'credit'); })
+    var before = Object.keys(paidBefore).filter(function (id) { return context.roster[id] && !claimed[id] && !context.covered[id] && (!context.hand[id] || context.hand[id] === method); })
       .sort(function (left, right) { return paidBefore[right].length - paidBefore[left].length; });
     row.history = before.slice(0, 3).map(function (id) { return { playerId: id, dates: paidBefore[id].slice().sort() }; });
     var beforeFits = before.filter(function (id) { return cloverFee_(id, context) === dollars; });
@@ -498,11 +541,12 @@ function cloverRemember_(links, keys, playerId) {
   });
 }
 
-function cloverLinkRows_() {
-  if (!SpreadsheetApp.getActive().getSheetByName('CloverLinks')) return {};
-  TABLES.CloverLinks = CLOVER_LINK_HEADERS;
+function cloverLinkRows_(src) {
+  src = src || CLOVER_SOURCE_;
+  if (!SpreadsheetApp.getActive().getSheetByName(src.links)) return {};
+  TABLES[src.links] = CLOVER_LINK_HEADERS;
   var links = {};
-  rows_('CloverLinks').forEach(function (row) {
+  rows_(src.links).forEach(function (row) {
     var key = String(row.link_key || '').trim();
     if (key) links[key] = String(row.player_id || '') || null;
   });
@@ -662,10 +706,11 @@ function cloverTable_(name, headers) {
 }
 
 // Reading never adds the tab: before the first match it simply has no rows. Without sessionId, every night's rows.
-function cloverMatchRows_(sessionId) {
-  if (!SpreadsheetApp.getActive().getSheetByName('CloverMatches')) return [];
-  TABLES.CloverMatches = CLOVER_MATCH_HEADERS;
-  return rows_('CloverMatches').filter(function (row) { return !sessionId || String(row.session_id) === sessionId; });
+function cloverMatchRows_(sessionId, src) {
+  src = src || CLOVER_SOURCE_;
+  if (!SpreadsheetApp.getActive().getSheetByName(src.matches)) return [];
+  TABLES[src.matches] = CLOVER_MATCH_HEADERS;
+  return rows_(src.matches).filter(function (row) { return !sessionId || String(row.session_id) === sessionId; });
 }
 
 // How many of a player's latest nights with a payment recorded count, and the share of them by card, for "usually pays
@@ -677,7 +722,8 @@ var CLOVER_USUAL_SHARE_ = 2 / 3;
 // From the rows the desk already reads: { cardHistory: { 'VISA ••1234': { playerId: [dates] } }, usualCard: { id: true },
 // cardShare: { id: 0..1 } }, from nights before sessionDate only. A payment matched to a player (by the desk, by hand or
 // by a rule) is that card paying for them; refunded, undone and set-aside payments say nothing.
-function cloverHistory_(sessionDate, matchRows, paymentRows) {
+function cloverHistory_(sessionDate, matchRows, paymentRows, method) {
+  method = method || 'credit';
   var cardHistory = {};
   matchRows.forEach(function (row) {
     var date = sessionDateOf_(row.session_id);
@@ -692,7 +738,7 @@ function cloverHistory_(sessionDate, matchRows, paymentRows) {
   paymentRows.forEach(function (row) {
     var date = sessionDateOf_(row.session_id);
     if (!date || date >= sessionDate || !row.method) return;
-    (nights[String(row.player_id)] || (nights[String(row.player_id)] = [])).push({ date: date, credit: String(row.method) === 'credit' });
+    (nights[String(row.player_id)] || (nights[String(row.player_id)] = [])).push({ date: date, credit: String(row.method) === method });
   });
   var usualCard = {};
   var cardShare = {};
@@ -727,7 +773,8 @@ function cloverLive_() {
 }
 
 // Everything the desk's rules need about one night, read once.
-function cloverNight_(sessionDate) {
+function cloverNight_(sessionDate, src) {
+  src = src || CLOVER_SOURCE_;
   var sessionId = 'session-' + sessionDate;
   var playerRows = rows_('Players');
   var players = listPlayers(playerRows);
@@ -745,8 +792,8 @@ function cloverNight_(sessionDate) {
   var hand = {};
   var handAt = {};
   var paymentRows = cashRows_('SessionPayments');
-  var matchRows = cloverMatchRows_();
-  var history = cloverHistory_(sessionDate, matchRows, paymentRows);
+  var matchRows = cloverMatchRows_('', src);
+  var history = cloverHistory_(sessionDate, matchRows, paymentRows, src.method);
   paymentRows.forEach(function (row) {
     if (String(row.session_id) !== sessionId || !row.method) return;
     hand[String(row.player_id)] = String(row.method);
@@ -764,7 +811,7 @@ function cloverNight_(sessionDate) {
     roster: roster,
     hand: hand,
     handAt: handAt,
-    links: cloverLinkRows_(),
+    links: cloverLinkRows_(src),
     paysFor: cloverPaysFor_(players, linkRows),
     matches: matchRows.filter(function (row) { return String(row.session_id) === sessionId; }),
     allMatches: matchRows,
@@ -776,15 +823,16 @@ function cloverNight_(sessionDate) {
 
 // Records the night's new matches as Credit. A payment recorded meanwhile (another tab) is skipped, and a method chosen
 // by hand meanwhile is left as it is: the next check shows the difference.
-function cloverRecord_(sessionDate, rows) {
+function cloverRecord_(sessionDate, rows, src) {
+  src = src || CLOVER_SOURCE_;
   var sessionId = 'session-' + sessionDate;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     ensurePrivatePaymentTables_();
-    cloverTable_('CloverMatches', CLOVER_MATCH_HEADERS);
+    cloverTable_(src.matches, CLOVER_MATCH_HEADERS);
     var recorded = {};
-    rows_('CloverMatches').forEach(function (row) { if (String(row.session_id) === sessionId) recorded[String(row.payment_id)] = true; });
+    rows_(src.matches).forEach(function (row) { if (String(row.session_id) === sessionId) recorded[String(row.payment_id)] = true; });
     var payments = rows_('SessionPayments').filter(function (row) { return String(row.session_id) === sessionId; });
     var now = new Date();
     var added = [];
@@ -794,51 +842,54 @@ function cloverRecord_(sessionDate, rows) {
         added.push({ payment_id: row.payment.id, session_id: sessionId, player_id: id, how: row.reason, amount: row.payment.net / 100, card: cloverCardLabel_(row.payment), paid_at: new Date(row.payment.time), updated_at: now });
         var existing = payments.filter(function (payment) { return String(payment.player_id) === id; });
         if (existing.length > 1) throw new Error('Duplicate payment for ' + id);
-        if (!existing.length) appendObjects_('SessionPayments', [{ session_id: sessionId, player_id: id, method: 'credit', updated_at: now }]);
-        else if (!existing[0].method) updateRow_('SessionPayments', existing[0].__row, { method: 'credit', updated_at: now });
+        if (!existing.length) appendObjects_('SessionPayments', [{ session_id: sessionId, player_id: id, method: src.method, updated_at: now }]);
+        else if (!existing[0].method) updateRow_('SessionPayments', existing[0].__row, { method: src.method, updated_at: now });
       });
       // A card first matched by its name is remembered, so it matches when Clover sends no name next time.
-      if (row.payerId && row.playerIds[0] === row.payerId && /name|initial/.test(row.reason)) cloverLearnKeys_(cloverPaymentKeys_(row.payment), row.payerId, 'name');
+      if (row.payerId && row.playerIds[0] === row.payerId && /name|initial/.test(row.reason)) cloverLearnKeys_(cloverPaymentKeys_(row.payment), row.payerId, 'name', src);
       row.recorded = true;
-      appendAudit_('clover_payment_matched', 'session', sessionId, { playerId: row.playerIds[0], players: row.playerIds.length, how: row.reason });
+      appendAudit_(src.audit + '_matched', 'session', sessionId, { playerId: row.playerIds[0], players: row.playerIds.length, how: row.reason });
     });
-    if (added.length) appendObjects_('CloverMatches', added);
+    if (added.length) appendObjects_(src.matches, added);
   } finally {
     lock.releaseLock();
   }
 }
 
 // Links each key to the player; a key already linked to someone else stops linking (no player). Hold the script lock.
-function cloverLearnKeys_(keys, playerId, source) {
+function cloverLearnKeys_(keys, playerId, source, src) {
+  src = src || CLOVER_SOURCE_;
   if (!keys.length) return;
-  cloverTable_('CloverLinks', CLOVER_LINK_HEADERS);
-  var rows = rows_('CloverLinks');
+  cloverTable_(src.links, CLOVER_LINK_HEADERS);
+  var rows = rows_(src.links);
   var now = new Date();
   keys.forEach(function (key) {
     var existing = rows.filter(function (row) { return String(row.link_key) === key; })[0];
     if (!existing) {
-      appendObjects_('CloverLinks', [{ link_key: key, player_id: playerId, source: source, updated_at: now }]);
+      appendObjects_(src.links, [{ link_key: key, player_id: playerId, source: source, updated_at: now }]);
       rows.push({ link_key: key, player_id: playerId });
     } else if (String(existing.player_id) !== playerId) {
-      if (existing.__row && String(existing.player_id)) updateRow_('CloverLinks', existing.__row, { player_id: '', source: 'paid for two players', updated_at: now });
+      if (existing.__row && String(existing.player_id)) updateRow_(src.links, existing.__row, { player_id: '', source: 'paid for two players', updated_at: now });
     }
   });
 }
 
 // Forgets what linked these keys to these players (after a match is undone). Hold the script lock.
-function cloverForgetKeys_(keys, playerIds) {
-  if (!keys.length || !SpreadsheetApp.getActive().getSheetByName('CloverLinks')) return;
-  TABLES.CloverLinks = CLOVER_LINK_HEADERS;
-  var sheet = SpreadsheetApp.getActive().getSheetByName('CloverLinks');
-  rows_('CloverLinks').filter(function (row) { return keys.indexOf(String(row.link_key)) >= 0 && playerIds.indexOf(String(row.player_id)) >= 0; })
+function cloverForgetKeys_(keys, playerIds, src) {
+  src = src || CLOVER_SOURCE_;
+  if (!keys.length || !SpreadsheetApp.getActive().getSheetByName(src.links)) return;
+  TABLES[src.links] = CLOVER_LINK_HEADERS;
+  var sheet = SpreadsheetApp.getActive().getSheetByName(src.links);
+  rows_(src.links).filter(function (row) { return keys.indexOf(String(row.link_key)) >= 0 && playerIds.indexOf(String(row.player_id)) >= 0; })
   .map(function (row) { return row.__row; }).sort(function (a, b) { return b - a; })
   .forEach(function (row) { sheet.deleteRow(row); });
 }
 
 // Removes this payment's rows for the night, bottom up so the row numbers stay right. Hold the script lock.
-function cloverClearPayment_(sessionId, paymentId) {
-  var sheet = SpreadsheetApp.getActive().getSheetByName('CloverMatches');
-  rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; })
+function cloverClearPayment_(sessionId, paymentId, src) {
+  src = src || CLOVER_SOURCE_;
+  var sheet = SpreadsheetApp.getActive().getSheetByName(src.matches);
+  rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; })
   .map(function (row) { return row.__row; }).sort(function (a, b) { return b - a; })
   .forEach(function (row) { sheet.deleteRow(row); });
 }
@@ -850,15 +901,17 @@ function cloverRecent_(sessionDate) {
   return sessionDate === today || sessionDate === yesterday;
 }
 var CLOVER_REASON_WORDS_ = { credit: 'a Credit marked by hand at the same time', card: 'a card used before', customer: 'a Clover customer seen before', phone: 'a phone used before', email: 'an email used before', name: 'the name on the card',
-  prepay: 'the name picked when paying ahead online', initial: 'the initial and last name on the card', 'customer-name': 'the Clover customer name', 'customer-initial': 'the Clover customer\'s initial and last name', 'pays-for': 'a pays_for link' };
+  prepay: 'the name picked when paying ahead online', initial: 'the initial and last name on the card', 'customer-name': 'the Clover customer name', 'customer-initial': 'the Clover customer\'s initial and last name', 'pays-for': 'a pays_for link',
+  venmo: 'a Venmo account matched before' };
 
 // What the Clover section shows for the night, newest payment first. Each item's state:
 //   matched     recorded as Credit (or, before CLOVER_ENABLED, would be); changed lists players since marked otherwise;
 //   needs-action / unmatched   waiting for the organizer, with the likely players;
 //   ignored     not a completed card payment (refunded, voided, declined, cash entered on Clover);
 //   set-aside   the organizer said it is not a desk fee.
-function cloverDeskState_(sessionDate, payments, config) {
-  var night = cloverNight_(sessionDate);
+function cloverDeskState_(sessionDate, payments, config, src) {
+  src = src || CLOVER_SOURCE_;
+  var night = cloverNight_(sessionDate, src);
   var decided = {};
   night.matches.forEach(function (row) { (decided[String(row.payment_id)] || (decided[String(row.payment_id)] = [])).push(row); });
   var matchedPlayers = function (id) {
@@ -867,19 +920,19 @@ function cloverDeskState_(sessionDate, payments, config) {
   // Refunded or voided on Clover after it was recorded: its Credit is taken back, then the night is read again.
   var refunded = payments.filter(function (payment) { return payment.state !== 'paid' && matchedPlayers(payment.id).length; });
   if (config.enabled && refunded.length) {
-    cloverRefunded_(night.sessionId, refunded);
-    return cloverDeskState_(sessionDate, payments, config);
+    cloverRefunded_(night.sessionId, refunded, src);
+    return cloverDeskState_(sessionDate, payments, config, src);
   }
   var claimed = {};
   Object.keys(decided).forEach(function (id) { matchedPlayers(id).forEach(function (playerId) { claimed[playerId] = id; }); });
-  // Credit a Clover match recorded is that match's, not a choice by hand.
+  // Credit a Clover match recorded is that match's, not a choice by hand (Venmo for a Venmo match).
   var hand = {};
-  Object.keys(night.hand).forEach(function (id) { if (!(claimed[id] && night.hand[id] === 'credit')) hand[id] = night.hand[id]; });
+  Object.keys(night.hand).forEach(function (id) { if (!(claimed[id] && night.hand[id] === src.method)) hand[id] = night.hand[id]; });
   var held = function (id) { return (decided[id] || []).some(function (row) { return row.how === 'held'; }); };
   var heldIds = {};
   Object.keys(decided).forEach(function (id) { if (held(id)) heldIds[id] = true; });
   var context = { index: night.index, links: night.links, paysFor: night.paysFor, statuses: night.statuses, firstVisits: night.firstVisits, date: night.date, free: night.free, covered: night.covered, roster: night.roster, hand: hand, claimed: claimed,
-    handAt: night.handAt, held: heldIds, cardHistory: night.cardHistory, cardShare: night.cardShare };
+    handAt: night.handAt, held: heldIds, cardHistory: night.cardHistory, cardShare: night.cardShare, source: src };
   var open = payments.filter(function (payment) { return !decided[payment.id] || held(payment.id); });
   var rows = cloverMatchNight_(open, context);
   rows.forEach(function (row) {
@@ -890,11 +943,11 @@ function cloverDeskState_(sessionDate, payments, config) {
   });
   if (config.enabled && cloverRecent_(sessionDate)) {
     var fresh = rows.filter(function (row) { return row.state === 'matched'; });
-    if (fresh.length) { cloverRecord_(sessionDate, fresh); touchDesk_('p', sessionDate); }
+    if (fresh.length) { cloverRecord_(sessionDate, fresh, src); touchDesk_('p', sessionDate); }
   } else if (config.enabled) {
     // An earlier night is never changed by itself: its matches wait, ticked, for the organizer to confirm.
     rows.forEach(function (row) {
-      if (row.state === 'matched') Object.assign(row, { state: 'needs-action', note: 'Matched by ' + (CLOVER_REASON_WORDS_[row.reason] || row.reason) + '. On an earlier night, confirm with Match.' });
+      if (row.state === 'matched') Object.assign(row, { state: 'needs-action', note: 'Matched by ' + (src.words[row.reason] || CLOVER_REASON_WORDS_[row.reason] || row.reason) + '. On an earlier night, confirm with Match.' });
     });
   }
   var byPayment = {};
@@ -909,7 +962,7 @@ function cloverDeskState_(sessionDate, payments, config) {
     if (takenBack) {
       item.state = 'ignored';
       item.playerIds = stored.map(function (row) { return String(row.player_id); }).filter(Boolean);
-      item.note = (payment.state === 'voided' ? 'Voided' : 'Refunded') + ' on Clover after it was matched: Credit taken back';
+      item.note = (payment.state === 'voided' ? 'Voided' : 'Refunded') + ' on ' + src.name + ' after it was matched: ' + CLOVER_METHOD_NAMES_[src.method] + ' taken back';
     } else if (stored) {
       var players = matchedPlayers(payment.id);
       if (players.length) {
@@ -924,10 +977,10 @@ function cloverDeskState_(sessionDate, payments, config) {
       }
     }
     // Recorded as Credit, then changed by hand: the organizer sees it and can undo the match.
-    item.changed = item.recorded ? item.playerIds.filter(function (id) { return night.hand[id] && night.hand[id] !== 'credit'; }).map(function (id) {
+    item.changed = item.recorded ? item.playerIds.filter(function (id) { return night.hand[id] && night.hand[id] !== src.method; }).map(function (id) {
       return { playerId: id, method: CLOVER_METHOD_NAMES_[night.hand[id]] || night.hand[id] };
     }) : [];
-    [item.payerId, item.notePlayerId].concat(item.playerIds, item.suggestions).forEach(function (id) { if (id) referenced[id] = true; });
+    [item.payerId, item.notePlayerId, item.likely].concat(item.playerIds, item.suggestions, item.named).forEach(function (id) { if (id) referenced[id] = true; });
     return item;
   });
   cloverPaysForOffers_(items, payments, night);
@@ -950,7 +1003,7 @@ function cloverDeskState_(sessionDate, payments, config) {
   // onNight: everyone saved in the day's RR, Equalizer or Open Play, so the section suggests adding a card payer only once
   // it knows the night's lists, not in the moment before the desk has drawn them.
   var usualCard = Object.keys(night.roster).filter(function (id) { return night.usualCard[id]; });
-  return { connected: true, enabled: config.enabled, date: sessionDate, checkedAt: Date.now(), items: items, names: names, fees: fees, onNight: Object.keys(night.roster), usualCard: usualCard, payersOf: payersOf, pageUrl: pageUrl ? pageUrl + '?view=clover' : '' };
+  return { connected: true, enabled: config.enabled, date: sessionDate, checkedAt: Date.now(), items: items, names: names, fees: fees, onNight: Object.keys(night.roster), usualCard: usualCard, payersOf: payersOf, pageUrl: pageUrl && src.view ? pageUrl + '?view=' + src.view : '' };
 }
 
 // The Clover section's check for the open night. Reads Clover (without the script lock: score saves never wait on it),
@@ -1035,25 +1088,29 @@ function cloverPaymentFor_(config, sessionDate, paymentId) {
 // it is (payerId: one of them, or someone else whose card paid, such as a Zeffy pass holder; else the one player ticked)
 // so it matches by itself next time.
 function matchCloverPayment(sessionDate, paymentId, playerIds, remember, payerId) {
+  return paymentMatch_(CLOVER_SOURCE_, sessionDate, paymentId, playerIds, remember, payerId);
+}
+
+function paymentMatch_(src, sessionDate, paymentId, playerIds, remember, payerId) {
   validateSessionDate_(sessionDate);
   paymentId = String(paymentId || '');
   playerIds = (Array.isArray(playerIds) ? playerIds : []).map(String).filter(function (id, index, all) { return id && all.indexOf(id) === index; });
   payerId = String(payerId || '');
-  if (!paymentId || !playerIds.length || playerIds.length > 6) throw new Error('Choose who this Clover payment is for.');
+  if (!paymentId || !playerIds.length || playerIds.length > 6) throw new Error('Choose who this ' + src.name + ' payment is for.');
 
-  var config = cloverLive_();
-  var found = cloverPaymentFor_(config, sessionDate, paymentId);
-  if (found.payment.kind !== 'card' || found.payment.state !== 'paid') throw new Error('Not a completed card payment on Clover.');
+  var config = src.live();
+  var found = src.find(config, sessionDate, paymentId);
+  if (src.kinds.indexOf(found.payment.kind) < 0 || found.payment.state !== 'paid') throw new Error(src.notPaid);
   var sessionId = 'session-' + sessionDate;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     ensurePrivatePaymentTables_();
-    cloverTable_('CloverMatches', CLOVER_MATCH_HEADERS);
-    var tonight = rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId; });
+    cloverTable_(src.matches, CLOVER_MATCH_HEADERS);
+    var tonight = rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId; });
     var matched = tonight.filter(function (row) { return String(row.player_id) && row.how !== 'refunded'; });
-    if (matched.some(function (row) { return String(row.payment_id) === paymentId; })) throw new Error('This Clover payment is already matched.');
-    if (matched.some(function (row) { return playerIds.indexOf(String(row.player_id)) >= 0; })) throw new Error('Already has a Clover payment tonight: undo that match first.');
+    if (matched.some(function (row) { return String(row.payment_id) === paymentId; })) throw new Error('This ' + src.name + ' payment is already matched.');
+    if (matched.some(function (row) { return playerIds.indexOf(String(row.player_id)) >= 0; })) throw new Error('Already has a ' + src.name + ' payment tonight: undo that match first.');
     var players = rows_('Players');
     var covered = getZeffyCoveredPlayerIds(getZeffyPlayers(players, sessionDate, true));
     playerIds.forEach(function (id) {
@@ -1063,44 +1120,45 @@ function matchCloverPayment(sessionDate, paymentId, playerIds, remember, payerId
     });
     // Whose card it is may be someone not ticked: a Zeffy pass holder paying for someone else gets no Credit.
     if (payerId && !players.some(function (row) { return String(row.player_id) === payerId && asBoolean_(row.active); })) throw new Error('Unknown or inactive player');
-    cloverClearPayment_(sessionId, paymentId);
+    cloverClearPayment_(sessionId, paymentId, src);
     var now = new Date();
     var payment = found.payment;
-    appendObjects_('CloverMatches', playerIds.map(function (id) {
+    appendObjects_(src.matches, playerIds.map(function (id) {
       return { payment_id: paymentId, session_id: sessionId, player_id: id, how: 'hand', amount: payment.net / 100, card: cloverCardLabel_(payment), paid_at: new Date(payment.time), updated_at: now };
     }));
     var methods = rows_('SessionPayments').filter(function (row) { return String(row.session_id) === sessionId; });
     playerIds.forEach(function (id) {
       var existing = methods.filter(function (row) { return String(row.player_id) === id; });
       if (existing.length > 1) throw new Error('Duplicate payment for ' + id);
-      if (existing.length) updateRow_('SessionPayments', existing[0].__row, { method: 'credit', updated_at: now });
-      else appendObjects_('SessionPayments', [{ session_id: sessionId, player_id: id, method: 'credit', updated_at: now }]);
+      if (existing.length) updateRow_('SessionPayments', existing[0].__row, { method: src.method, updated_at: now });
+      else appendObjects_('SessionPayments', [{ session_id: sessionId, player_id: id, method: src.method, updated_at: now }]);
     });
     var cardOwner = payerId || (playerIds.length === 1 ? playerIds[0] : '');
-    if (remember === true && cardOwner) cloverLearnKeys_(cloverPaymentKeys_(payment), cardOwner, 'hand');
-    appendAudit_('clover_payment_matched', 'session', sessionId, { playerId: cardOwner || playerIds[0], players: playerIds.length, how: 'hand', remember: remember === true && !!cardOwner });
+    if (remember === true && cardOwner) cloverLearnKeys_(cloverPaymentKeys_(payment), cardOwner, 'hand', src);
+    appendAudit_(src.audit + '_matched', 'session', sessionId, { playerId: cardOwner || playerIds[0], players: playerIds.length, how: 'hand', remember: remember === true && !!cardOwner });
   } finally {
     lock.releaseLock();
   }
-  return cloverDeskState_(sessionDate, found.payments, config);
+  return cloverDeskState_(sessionDate, found.payments, config, src);
 }
 
 // Credit taken back from matched payments Clover has since refunded or voided; the rows stay, marked 'refunded'.
-function cloverRefunded_(sessionId, payments) {
+function cloverRefunded_(sessionId, payments, src) {
+  src = src || CLOVER_SOURCE_;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     ensurePrivatePaymentTables_();
-    cloverTable_('CloverMatches', CLOVER_MATCH_HEADERS);
+    cloverTable_(src.matches, CLOVER_MATCH_HEADERS);
     var ids = payments.map(function (payment) { return payment.id; });
-    var rows = rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId && ids.indexOf(String(row.payment_id)) >= 0 && String(row.player_id) && row.how !== 'refunded'; });
+    var rows = rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId && ids.indexOf(String(row.payment_id)) >= 0 && String(row.player_id) && row.how !== 'refunded'; });
     var players = rows.map(function (row) { return String(row.player_id); });
     var now = new Date();
     rows_('SessionPayments').forEach(function (row) {
-      if (String(row.session_id) === sessionId && players.indexOf(String(row.player_id)) >= 0 && String(row.method) === 'credit') updateRow_('SessionPayments', row.__row, { method: '', updated_at: now });
+      if (String(row.session_id) === sessionId && players.indexOf(String(row.player_id)) >= 0 && String(row.method) === src.method) updateRow_('SessionPayments', row.__row, { method: '', updated_at: now });
     });
-    rows.forEach(function (row) { updateRow_('CloverMatches', row.__row, { how: 'refunded', updated_at: now }); });
-    rows.forEach(function (row) { appendAudit_('clover_payment_refunded', 'session', sessionId, { playerId: String(row.player_id) }); });
+    rows.forEach(function (row) { updateRow_(src.matches, row.__row, { how: 'refunded', updated_at: now }); });
+    rows.forEach(function (row) { appendAudit_(src.audit + '_refunded', 'session', sessionId, { playerId: String(row.player_id) }); });
   } finally {
     lock.releaseLock();
   }
@@ -1109,63 +1167,72 @@ function cloverRefunded_(sessionId, payments) {
 // Undoes a match (or a set-aside): the players' Credit goes back to unpaid unless it was changed by hand since, the card
 // stops pointing to them, and the payment waits for the organizer; it never matches by itself again.
 function unmatchCloverPayment(sessionDate, paymentId) {
+  return paymentUnmatch_(CLOVER_SOURCE_, sessionDate, paymentId);
+}
+
+function paymentUnmatch_(src, sessionDate, paymentId) {
   validateSessionDate_(sessionDate);
   paymentId = String(paymentId || '');
-  var config = cloverLive_();
-  var found = cloverPaymentFor_(config, sessionDate, paymentId);
+  var config = src.live();
+  var found = src.find(config, sessionDate, paymentId);
   var sessionId = 'session-' + sessionDate;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
     ensurePrivatePaymentTables_();
-    cloverTable_('CloverMatches', CLOVER_MATCH_HEADERS);
-    var players = rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; })
+    cloverTable_(src.matches, CLOVER_MATCH_HEADERS);
+    var players = rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; })
     .map(function (row) { return String(row.player_id); }).filter(Boolean);
-    cloverForgetKeys_(cloverPaymentKeys_(found.payment), players);
-    cloverHold_(sessionId, paymentId, { amount: found.payment.net / 100, card: cloverCardLabel_(found.payment), paidAt: new Date(found.payment.time) }, new Date());
+    cloverForgetKeys_(cloverPaymentKeys_(found.payment), players, src);
+    cloverHold_(sessionId, paymentId, { amount: found.payment.net / 100, card: cloverCardLabel_(found.payment), paidAt: new Date(found.payment.time) }, new Date(), src);
   } finally {
     lock.releaseLock();
   }
-  return cloverDeskState_(sessionDate, found.payments, config);
+  return cloverDeskState_(sessionDate, found.payments, config, src);
 }
 
 // Puts a payment back in the organizer's list: the players it was matched to go back to unpaid unless their method was
 // changed by hand since, and it waits as 'held', never matching by itself again. info: { amount, card, paidAt }, from
 // Clover, or else from the payment's own rows. Records the undo and returns the players. Hold the script lock.
-function cloverHold_(sessionId, paymentId, info, now) {
-  var rows = rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; });
+function cloverHold_(sessionId, paymentId, info, now, src) {
+  src = src || CLOVER_SOURCE_;
+  var rows = rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; });
   var players = rows.map(function (row) { return String(row.player_id); }).filter(Boolean);
   var first = rows[0] || {};
   info = info || { amount: first.amount, card: first.card, paidAt: first.paid_at };
   rows_('SessionPayments').forEach(function (row) {
-    if (String(row.session_id) === sessionId && players.indexOf(String(row.player_id)) >= 0 && String(row.method) === 'credit') updateRow_('SessionPayments', row.__row, { method: '', updated_at: now });
+    if (String(row.session_id) === sessionId && players.indexOf(String(row.player_id)) >= 0 && String(row.method) === src.method) updateRow_('SessionPayments', row.__row, { method: '', updated_at: now });
   });
-  cloverClearPayment_(sessionId, paymentId);
-  appendObjects_('CloverMatches', [{ payment_id: paymentId, session_id: sessionId, player_id: '', how: 'held', amount: info.amount, card: info.card, paid_at: info.paidAt, updated_at: now }]);
-  appendAudit_('clover_payment_unmatched', 'session', sessionId, { playerId: players[0] || '', players: players.length });
+  cloverClearPayment_(sessionId, paymentId, src);
+  appendObjects_(src.matches, [{ payment_id: paymentId, session_id: sessionId, player_id: '', how: 'held', amount: info.amount, card: info.card, paid_at: info.paidAt, updated_at: now }]);
+  appendAudit_(src.audit + '_unmatched', 'session', sessionId, { playerId: players[0] || '', players: players.length });
   return players;
 }
 
 // Not a desk fee (a payment for something else): it leaves the list and is never matched.
 function setAsideCloverPayment(sessionDate, paymentId) {
+  return paymentSetAside_(CLOVER_SOURCE_, sessionDate, paymentId);
+}
+
+function paymentSetAside_(src, sessionDate, paymentId) {
   validateSessionDate_(sessionDate);
   paymentId = String(paymentId || '');
-  var config = cloverLive_();
-  var found = cloverPaymentFor_(config, sessionDate, paymentId);
+  var config = src.live();
+  var found = src.find(config, sessionDate, paymentId);
   var sessionId = 'session-' + sessionDate;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    cloverTable_('CloverMatches', CLOVER_MATCH_HEADERS);
-    var rows = rows_('CloverMatches').filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; });
-    if (rows.some(function (row) { return String(row.player_id) && row.how !== 'refunded'; })) throw new Error('This Clover payment is matched: undo the match first.');
-    cloverClearPayment_(sessionId, paymentId);
-    appendObjects_('CloverMatches', [{ payment_id: paymentId, session_id: sessionId, player_id: '', how: 'ignored', amount: found.payment.net / 100, card: cloverCardLabel_(found.payment), paid_at: new Date(found.payment.time), updated_at: new Date() }]);
-    appendAudit_('clover_payment_set_aside', 'session', sessionId, {});
+    cloverTable_(src.matches, CLOVER_MATCH_HEADERS);
+    var rows = rows_(src.matches).filter(function (row) { return String(row.session_id) === sessionId && String(row.payment_id) === paymentId; });
+    if (rows.some(function (row) { return String(row.player_id) && row.how !== 'refunded'; })) throw new Error('This ' + src.name + ' payment is matched: undo the match first.');
+    cloverClearPayment_(sessionId, paymentId, src);
+    appendObjects_(src.matches, [{ payment_id: paymentId, session_id: sessionId, player_id: '', how: 'ignored', amount: found.payment.net / 100, card: cloverCardLabel_(found.payment), paid_at: new Date(found.payment.time), updated_at: new Date() }]);
+    appendAudit_(src.audit + '_set_aside', 'session', sessionId, {});
   } finally {
     lock.releaseLock();
   }
-  return cloverDeskState_(sessionDate, found.payments, config);
+  return cloverDeskState_(sessionDate, found.payments, config, src);
 }
 
 function cloverPage_(event) {
@@ -1486,6 +1553,7 @@ function unlinkCloverCard(playerId, keys, undo) {
 }
 
 function cloverCardLabel_(payment) {
+  if (payment.kind === 'venmo') return 'Venmo ' + payment.cardholder;
   return [payment.brand, payment.last4 ? '••' + payment.last4 : ''].filter(Boolean).join(' ');
 }
 
@@ -1500,7 +1568,10 @@ function cloverReportRow_(row) {
     net: payment.net / 100,
     kind: payment.kind,
     state: row.state,
-    card: payment.kind === 'card' ? cloverCardLabel_(payment) : '',
+    card: payment.kind === 'card' || payment.kind === 'venmo' ? cloverCardLabel_(payment) : '',
+    // The note sent with a Venmo payment, and the players it names.
+    memo: payment.memo || '',
+    named: row.named || [],
     // Clover's stand-ins for a missing name ("VISA CARDHOLDER") are not shown as names.
     cardholder: cloverNameKey_(payment.cardholder) ? payment.cardholder : '',
     customer: customer ? [customer.name].concat(customer.phones, customer.emails).filter(Boolean).join(' · ') || 'no name or contact saved' : '',

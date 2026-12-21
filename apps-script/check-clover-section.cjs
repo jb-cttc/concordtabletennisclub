@@ -13,7 +13,7 @@ function block(marker) {
 }
 const outboxCode = block("var KEY = 'cttc-outbox-v1'");
 const paymentsCode = block("var CACHE_PREFIX = 'cttc-payment-overview-v1:'");
-const cloverCode = block("section.className = 'section clover-payments'");
+const cloverCode = block('function paymentSection(');
 const DATE = '2026-09-28';
 const tick = () => new Promise(resolve => setTimeout(resolve, 5));
 // Values made in the page's window compare as plain data.
@@ -35,7 +35,10 @@ const tonight = enabled => night(enabled, [
 
 // Each page's minute check is a timer: the pages are closed at the end so the check can finish.
 const opened = [];
-function boot(desk) {
+// venmo: what the Venmo section's check answers (the same section, built for Venmo); a quiet night by default.
+const quietVenmo = () => ({ connected: true, enabled: true, date: DATE, checkedAt: Date.now(), names: {}, fees: {}, items: [], onNight: [], unreadable: 0 });
+function boot(desk, venmo) {
+  venmo = venmo || quietVenmo();
   const names = desk.names || night(true, []).names;
   const reads = [];
   const server = [];
@@ -61,6 +64,14 @@ function boot(desk) {
     if (name === 'getPrivatePaymentOverview') return Promise.resolve({ methods: Object.assign({}, desk.handMethods || {}), coveredIds: [], passes: [] });
     if (name === 'getCloverDesk') return Promise.resolve(JSON.parse(JSON.stringify(desk)));
     if (name === 'addCloverPaysFor') { saved.push(args); return Promise.resolve({ added: args[1].length }); }
+    if (name === 'getVenmoDesk') return Promise.resolve(JSON.parse(JSON.stringify(venmo)));
+    // Switched on, the night's matches are recorded at that check.
+    if (name === 'setVenmoMatching') {
+      saved.push([name].concat(args));
+      const after = Object.assign(JSON.parse(JSON.stringify(venmo)), { enabled: args[0] });
+      after.items.forEach(entry => { if (entry.state === 'matched') entry.recorded = args[0]; });
+      return Promise.resolve(after);
+    }
     return Promise.reject(new Error('unexpected ' + name));
   };
   window.google = { script: { run: { withSuccessHandler: ok => ({ withFailureHandler: bad => new Proxy({}, { get: (_, name) => (...args) => server.push({ name, args, ok, bad }) }) }) } } };
@@ -79,7 +90,8 @@ function boot(desk) {
   let page = boot(tonight(true));
   await tick();
   const section = page.$('.clover-payments');
-  assert.ok(section.nextElementSibling.classList.contains('zeffy-passes'), 'just above the Zeffy play passes');
+  assert.ok(section.nextElementSibling.classList.contains('venmo-payments'), 'just above the Venmo payments');
+  assert.ok(section.nextElementSibling.nextElementSibling.classList.contains('zeffy-passes'), 'and then the Zeffy play passes');
   assert.equal(section.querySelector('h2 .count').textContent, '2');
   assert.deepEqual(plain(page.$$('.clover-payments > ul > li').map(li => li.getAttribute('data-clover-payment'))), ['B', 'C']);
   assert.match(page.$('.clover-payments > p.hint').textContent, /1 matched, 2 to match by hand\. Checked/);
@@ -369,6 +381,87 @@ function boot(desk) {
   page = boot({ connected: false, enabled: false, date: DATE, problem: 'Add CLOVER_API_TOKEN in the script\'s Project Settings > Script Properties.' });
   await tick();
   assert.match(page.$('.clover-payments > p.hint').textContent, /^Clover is not connected: Add CLOVER_API_TOKEN/);
+
+  // Venmo payments: the same section, built for Venmo, below Clover's. Recorded matches are Venmo ✓ on the buttons, the
+  // note is shown with the players it names offered first, a payer not on tonight's lists is flagged with RR and Open,
+  // and changes go through the queue as Venmo's own.
+  const venmoItem = (id, extra) => item(id, Object.assign({ kind: 'venmo', card: 'Venmo Avery Park', cardholder: 'Avery Park', memo: '', named: [] }, extra));
+  const venmoNight = enabled => Object.assign(quietVenmo(), { enabled, names: { p1: 'Avery Park', p2: 'Blake Stone', p3: 'Casey Stone', p4: 'Drew Lane', p5: 'Emery Fox' }, fees: { p1: 10, p2: 10, p3: 5, p4: 10, p5: 10 }, items: [
+    venmoItem('venmo-1', { state: 'matched', reason: 'name', payerId: 'p1', playerIds: ['p1'], recorded: enabled, clock: '7:05 PM', memo: 'RR' }),
+    venmoItem('venmo-2', { net: 5, amount: 5, cardholder: 'Morgan Stone', card: 'Venmo Morgan Stone', memo: 'for Casey tonight', named: ['p3'], likely: 'p3', likelyWhy: 'memo', note: 'No player found', suggestions: ['p3'] }),
+    venmoItem('venmo-3', { state: 'matched', reason: 'venmo', payerId: 'p5', playerIds: ['p5'], notCheckedIn: ['p5'], recorded: enabled, cardholder: 'Emery Fox', card: 'Venmo Emery Fox', clock: '7:20 PM' })
+  ] });
+  page = boot(night(true, []), venmoNight(true));
+  await tick();
+  const venmo = page.$('.venmo-payments');
+  assert.equal(venmo.querySelector('h2').firstChild.textContent, 'Venmo payments ');
+  assert.equal(venmo.querySelector('h2 .count').textContent, '1');
+  const memoItem = venmo.querySelector('li[data-clover-payment="venmo-2"]');
+  assert.match(memoItem.querySelector('.clover-card').textContent, /^from Morgan Stone$/, 'who paid, by their Venmo name');
+  assert.equal(memoItem.querySelector('.clover-memo').textContent, '\u201cfor Casey tonight\u201d', 'with the note they wrote');
+  assert.match(memoItem.textContent, /The note names Casey Stone/);
+  assert.match(memoItem.querySelector('.clover-likely').textContent, /Likely Casey Stone: named in the note/);
+  assert.deepEqual(plain(ticked(memoItem)), ['p3'], 'the player the note names at the amount is ticked');
+  assert.ok([...memoItem.querySelectorAll('label')].some(label => /Remember this Venmo account/.test(label.textContent)));
+  memoItem.querySelector('.clover-actions button.small:not(.clover-aside)').click();
+  await tick();
+  const venmoSent = page.server.filter(call => call.name === 'matchVenmoPayment');
+  assert.deepEqual(plain(venmoSent[0].args), [DATE, 'venmo-2', ['p3'], true]);
+  assert.equal(page.button('p3').textContent, 'Venmo \u2713', 'Venmo \u2713 on the button while it is on its way');
+  assert.equal(page.server.filter(call => call.name === 'matchCloverPayment').length, 0, 'a Venmo match is never a Clover one');
+  // Paid by Venmo, not on tonight's lists: flagged in the Venmo section, with RR and Open.
+  assert.equal(venmo.querySelector('.clover-arrivals-title').textContent, 'Paid, not checked in (1)');
+  assert.match(venmo.querySelector('[data-clover-arrival="p5"]').textContent, /Emery Fox.*Paid \$10 by Venmo at 7:20 PM/);
+  page.added.length = 0;
+  venmo.querySelector('[data-clover-rr="p5"]').click();
+  assert.deepEqual(plain(page.added), [['rr', 'p5', 'Venmo payment']]);
+  // A recorded Venmo match shows on the player's button with when and how much.
+  const venmoOnly = venmoNight(true);
+  page = boot(night(true, []), venmoOnly);
+  await tick();
+  assert.equal(page.button('p1').textContent, 'Venmo \u2713');
+  assert.match(page.button('p1').title, /^Paid by venmo \(Venmo 7:05 PM, \$10\)/);
+  page.window.cttcPayments.choose('p4', 'venmo');
+  await tick();
+  page.server.filter(call => call.name === 'setSessionPayment').pop().ok('venmo');
+  await tick();
+  assert.deepEqual(plain(page.window.cttcVenmo.openCount()), { payments: 1, credit: 1 }, 'for the finalize confirmation: one payment waits, and Drew is marked Venmo with no Venmo payment');
+  // An email that says someone paid but cannot be read is said, so the organizer checks the Venmo app.
+  const unread = venmoNight(true);
+  unread.unreadable = 1;
+  page = boot(night(true, []), unread);
+  await tick();
+  assert.match(page.$('.venmo-payments > p.hint').textContent, /1 Venmo email on this date could not be read: check the Venmo app\./);
+
+  // The dry run: nothing recorded, and Venmo matching is turned on from the section after a Review step.
+  const cloverQuiet = night(true, []);
+  page = boot(cloverQuiet, venmoNight(false));
+  await tick();
+  const dryVenmo = page.$('.venmo-payments');
+  assert.match(dryVenmo.querySelector('p.hint').textContent, /^Dry run: the desk shows what it would match and records nothing until Venmo matching is turned on\. 3 Venmo payments on this date\./);
+  assert.equal(page.button('p1').textContent, 'Payment', 'nothing on the buttons in the dry run');
+  assert.match(dryVenmo.querySelector('li[data-clover-payment="venmo-1"]').textContent, /would be Venmo, by name on Venmo/);
+  assert.equal(dryVenmo.querySelector('.clover-footer button:nth-child(2)').hidden, true, 'no Turn off while it is off');
+  dryVenmo.querySelector('[data-venmo-switch="review"]').click();
+  assert.match(dryVenmo.querySelector('.clover-switch p').textContent, /^Turn on Venmo matching\? From the next check/);
+  assert.equal(page.saved.length, 0, 'nothing changes before Confirm');
+  // Google now has the matches recorded as Venmo, as the payment buttons read back.
+  cloverQuiet.handMethods = { p1: 'venmo', p5: 'venmo' };
+  dryVenmo.querySelector('[data-venmo-switch="on"]').click();
+  await tick();
+  assert.deepEqual(plain(page.saved), [['setVenmoMatching', true, DATE]]);
+  assert.equal(dryVenmo.querySelector('.clover-switch').hidden, true);
+  assert.match(dryVenmo.querySelector('p.hint').textContent, /^2 matched, 1 to match by hand\./);
+  assert.equal(page.button('p1').textContent, 'Venmo \u2713', 'the matches show on the buttons once on');
+  const turnOffButton = [...dryVenmo.querySelectorAll('.clover-footer button')].find(node => node.textContent === 'Turn off matching');
+  assert.equal(turnOffButton.hidden, false);
+  turnOffButton.click();
+  assert.match(dryVenmo.querySelector('.clover-switch p').textContent, /^Turn off Venmo matching\?/);
+  dryVenmo.querySelector('[data-venmo-switch="off"]').click();
+  await tick();
+  assert.deepEqual(plain(page.saved[1]), ['setVenmoMatching', false, DATE]);
+  // The Clover section has no switch: it is CLOVER_ENABLED.
+  assert.equal(page.$('.clover-payments:not(.venmo-payments) .clover-switch').hidden, true);
 
   opened.forEach(window => window.close());
   console.log('Clover section checks passed');
