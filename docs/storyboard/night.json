@@ -1318,7 +1318,7 @@
      "title": "A coach offers times",
      "who": "Owner",
      "when": "Up to the end of the month after next",
-     "summary": "A club coach picks times on the coaching page (Fridays 7–10 PM, Saturdays 3–6 PM, 30 or 60 minutes, on table 1 to 3) and confirms them by replying YES to *Confirm your coaching times*. Only then are the times published on the booking board. In **Your lesson rates (optional)** at the top of the page the coach can also list what they charge for a 50- and a 25-minute lesson; rates go in the same list (*Confirm your coaching times and rates*, or *Confirm your lesson rates*) and the same YES publishes them. A coach's button shows a green **✓** only when they are fully set up (an email answered from, a mobile texted from, both rates published); otherwise *Coach D · 2 steps left*, and picking the name shows **Your setup** with a button for each step left: **Send me a test email** (reply YES), **Text COACH now** (opens Messages with the club number filled in) and **Set my rates**.",
+     "summary": "A club coach picks times on the coaching page (Fridays 7–10 PM, Saturdays 3–6 PM, 30 or 60 minutes, on table 1 to 4: the coach's page shows all four) and confirms them by replying YES to *Confirm your coaching times*. Only then are the times published on the booking board. In **Your lesson rates (optional)** at the top of the page the coach can also list what they charge for a 50- and a 25-minute lesson; rates go in the same list (*Confirm your coaching times and rates*, or *Confirm your lesson rates*) and the same YES publishes them. A coach's button shows a green **✓** only when they are fully set up (an email answered from, a mobile texted from, both rates published); otherwise *Coach D · 2 steps left*, and picking the name shows **Your setup** with a button for each step left: **Send me a test email** (reply YES), **Text COACH now** (opens Messages with the club number filled in) and **Set my rates**.",
      "subtext": "Which coaches can offer is set by the club site's coaching page (USATT certified, or the club's exception); the desk copies that list to its Sheet every hour for the coaching app to read. Coach Admin shows each coach's USATT status and, for a coach not offered, why.",
      "caveats": [
       "A coach list not confirmed in 48 hours lapses; a late YES is answered and the list offered again if the times are still free."
@@ -1770,7 +1770,7 @@
      "title": "Keep the lesson tables free",
      "who": "Desk volunteer",
      "when": "During play",
-     "summary": "Lessons are booked on table 1, 2 or 3. On a Friday the floor is open play around them; on a Saturday the round robin runs in the same 3–6 PM window. The desk organizer has to keep those tables free when lessons start.",
+     "summary": "Lessons are booked on table 1 to 4. On a Friday the floor is open play around them; on a Saturday the round robin runs in the same 3–6 PM window. The desk organizer has to keep those tables free when lessons start.",
      "subtext": "Today the table number lives only in the coaching app and the coach's confirmation email; the desk and the round robin sheets do not know which tables are booked.",
      "caveats": [
       "On Saturdays, count lesson tables out before assigning round robin tables."
@@ -1789,7 +1789,7 @@
       "highlight": [
        "table"
       ],
-      "note": "Lessons booked on tables 1–3."
+      "note": "Lessons booked on tables 1–4."
      },
      "tech": {
       "entry": [
@@ -1957,7 +1957,7 @@
      "severity": "medium",
      "kind": "design-gap",
      "title": "The desk does not show which table a lesson is booked on",
-     "detail": "A lesson is booked on table 1, 2 or 3 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
+     "detail": "A lesson is booked on table 1 to 4 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
      "evidence": [
       "apps-script/Coaching.js:29",
       "coaching-app/Code.js:129"

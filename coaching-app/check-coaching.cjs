@@ -546,7 +546,7 @@ for (const [date, start, minutes, why] of [
 assert.deepEqual(['2026-10-02', '2026-12-01', '2026-12-31', '2027-11-15'].map(day => context.lastBookable_(day)), ['2026-12-31', '2027-02-28', '2027-02-28', '2028-01-31']);
 assert.equal(context.coachBoard(annId).until, 'December', 'the coach page says how far ahead');
 assert.equal(context.coachBoard(annId).days.slice(-1)[0].date, '2026-12-26', 'the coach board runs to the last Saturday of December');
-assert.equal(propose(annId, [slot('2026-10-09', '19:00', 30, 4)]).ok, false, 'there are three tables');
+assert.equal(propose(annId, [slot('2026-10-09', '19:00', 30, 5)]).ok, false, 'there are four tables');
 assert.equal(propose(annId, 'nonsense').ok, false);
 assert.equal(propose(annId, [slot('2026-10-09', '19:00', 60), slot('2026-10-09', '19:30', 30)]).ok, false, 'times cannot overlap');
 assert.match(propose(annId, [slot('2026-10-09', '19:00', 60), slot('2026-10-09', '19:30', 30)]).message, /overlap on Fri Oct 9, 7:30 PM/);
@@ -584,7 +584,7 @@ assert.deepEqual(view.days.map(day => weekday(day.date)).filter(day => day !== 5
 assert.deepEqual(view.days.slice(0, 9).map(day => day.date), ['2026-10-02', '2026-10-03', '2026-10-09', '2026-10-10', '2026-10-16', '2026-10-17', '2026-10-23', '2026-10-24', '2026-10-30']);
 assert.equal(view.days.length, 26, 'every Friday and Saturday from October 2 through December');
 assert.deepEqual(view.days.slice(0, 2).map(day => [day.start, day.end]), [['19:00', '22:00'], ['15:00', '18:00']]);
-assert.deepEqual([view.label, view.ready, view.tables, view.textNumber], ['Coach A', true, 3, '(925) 238-3505']);
+assert.deepEqual([view.label, view.ready, view.tables, view.textNumber], ['Coach A', true, 4, '(925) 238-3505']);
 assert.equal(view.board.filter(entry => entry.mine).length, 8);
 assert.doesNotMatch(JSON.stringify([view, run('coachList')]), PRIVATE, "the coach page never carries a coach's full name, email or number");
 
@@ -1805,7 +1805,9 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.equal(propose(deeId, deeSet.concat(saturday)).ok, true);
   clock += hours(49);
   context.sweep();
-  const others = grids.Coaches.slice(1).filter(line => cell('Coaches', line, 'status') !== 'disabled').map(line => cell('Coaches', line, 'coach_id')).filter(id => id && id !== deeId).slice(0, 3);
+  addCoach('Tia Coach', 'tia@example.com', '', false); // one more coach than tables before Dee, so every table can be taken
+  const others = grids.Coaches.slice(1).filter(line => cell('Coaches', line, 'status') !== 'disabled').map(line => cell('Coaches', line, 'coach_id')).filter(id => id && id !== deeId).slice(0, context.TABLES);
+  assert.equal(others.length, context.TABLES, 'enough other coaches to fill every table');
   others.forEach((id, index) => grids.Availability.push(['taken-' + index, id, '2026-10-17', '15:00', '60', 'yes', String(index + 1)]));
   say('Dee Coach', 'YES');
   assert.equal(dee()[dee().length - 1], 'CTTC: Your reply came after the 48-hour window, so nothing was published, and another coach has since taken Sat Oct 17 3:00-4:00 PM. ' +
@@ -1815,6 +1817,7 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.match(dee()[dee().length - 1], /^CTTC: Your reply came after/, 'and a second YES changes nothing');
   assert.equal(dee().filter(text => /another coach has since taken/.test(text)).length, 1, 'the coach is told once');
   for (let row = grids.Availability.length - 1; row >= 1; row -= 1) if (String(grids.Availability[row][0]).startsWith('taken-')) grids.Availability.splice(row, 1);
+  grids.Coaches.find(line => line[0] === 'Tia Coach')[3] = 'disabled';
 
   // At most ten lists a day per coach.
   cache = {};
@@ -1885,11 +1888,11 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.equal(dee().length, afterOutage + 1);
 }
 
-// ---- Three coaching tables: a coach can pick one, a taken one falls back, and a fourth coach is told the time is full ----
+// ---- Four coaching tables: a coach can pick one, a taken one falls back, and a fifth coach is told the time is full ----
 {
   cache = {};
   const ids = {};
-  [['Eve', '0151'], ['Fay', '0152'], ['Gus', '0153'], ['Hal', '0154'], ['Ivy', '0155']].forEach(([name, number]) => {
+  [['Eve', '0151'], ['Fay', '0152'], ['Gus', '0153'], ['Hal', '0154'], ['Ivy', '0155'], ['Jo', '0156']].forEach(([name, number]) => {
     ids[name] = addCoach(name + ' Coach', name.toLowerCase() + '@example.com', '(925) 555-' + number);
   });
   const put = (name, list) => publish(ids[name], name + ' Coach', list);
@@ -1900,17 +1903,20 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.equal(run('openSlots').days.find(day => day.date === date).tables, 2);
   put('Gus', [slot(date, '15:30', 30, 1)]);
   assert.equal(run('openSlots').days.find(day => day.date === date).tables, 3, 'Table 1 was taken, so the third coach gets Table 3, and only then does it show');
+  put('Jo', [slot(date, '15:30', 30, 1)]);
+  assert.equal(run('openSlots').days.find(day => day.date === date).tables, 4, 'Tables 1 to 3 were taken, so the fourth coach gets Table 4');
   for (const [start, minutes] of [['15:30', 30], ['15:30', 60], ['15:00', 60]]) {
     const refused = propose(ids.Ivy, [slot(date, start, minutes)]);
-    assert.equal(refused.ok, false, 'a fourth coach cannot take ' + start + ' ' + minutes);
-    assert.match(refused.message, /All 3 coaching tables are taken by other coaches at Sat Oct 24, \d:\d\d PM/);
+    assert.equal(refused.ok, false, 'a fifth coach cannot take ' + start + ' ' + minutes);
+    assert.match(refused.message, /All 4 coaching tables are taken by other coaches at Sat Oct 24, \d:\d\d PM/);
   }
   assert.equal(textsTo('Ivy Coach').length, 0, 'a refused list is never texted');
   put('Ivy', [slot(date, '16:00', 30)]);
   const ivyView = run('coachBoard', ids.Ivy);
-  assert.equal(ivyView.tables, 3);
+  assert.equal(ivyView.tables, 4);
   assert.deepEqual(ivyView.board.filter(entry => entry.date === date).map(entry => [entry.start, entry.table, entry.coach, entry.mine]),
-    [['15:00', 1, 'Coach Eve', false], ['15:30', 2, 'Coach Fay', false], ['15:30', 3, 'Coach Gus', false], ['16:00', 1, 'Coach Ivy', true]], 'a coach sees which table every other coach has');
+    [['15:00', 1, 'Coach Eve', false], ['15:30', 2, 'Coach Fay', false], ['15:30', 3, 'Coach Gus', false], ['15:30', 4, 'Coach Jo', false], ['16:00', 1, 'Coach Ivy', true]], 'a coach sees which table every other coach has');
+  put('Jo', []);
   put('Fay', []);
   put('Ivy', [slot(date, '16:00', 30), slot(date, '15:30', 30, 2)]);
   assert.match(propose(ids.Ivy, [slot(date, '16:00', 30), slot(date, '15:30', 30, 2)]).message, /Nothing changed/);
@@ -1920,6 +1926,7 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   put('Eve', [slot(date, '15:00', 60), slot(date, '17:00', 30)]);
   put('Fay', [slot(date, '17:00', 30)]);
   put('Gus', [slot(date, '15:30', 30), slot(date, '17:00', 30)]);
+  put('Jo', [slot(date, '17:00', 30)]);
   say('Hal Coach', 'YES');
   assert.match(textsTo('Hal Coach').pop(), /^CTTC: Nothing changed: by the time you replied, other coaches had taken every table/);
   assert.ok(!run('openSlots').slots.some(entry => entry.date === date && entry.start === '17:00' && entry.minutes === 50), 'the full time never reaches students');
@@ -1927,15 +1934,16 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   // Students see every table in use: who took one (labels only) and which is still open.
   const at = start => run('openSlots').board.filter(entry => entry.date === date && entry.start === start);
   assert.deepEqual(at('17:00').map(entry => [entry.table, entry.coach, entry.time, entry.status]),
-    [[1, 'Coach Eve', '5:00 PM to 5:25 PM', 'open'], [2, 'Coach Fay', '5:00 PM to 5:25 PM', 'open'], [3, 'Coach Gus', '5:00 PM to 5:25 PM', 'open']]);
+    [[1, 'Coach Eve', '5:00 PM to 5:25 PM', 'open'], [2, 'Coach Fay', '5:00 PM to 5:25 PM', 'open'], [3, 'Coach Gus', '5:00 PM to 5:25 PM', 'open'],
+      [4, 'Coach Jo', '5:00 PM to 5:25 PM', 'open']]);
   assert.deepEqual(at('15:00').map(entry => [entry.table, entry.minutes, entry.slot]), [[1, 50, 60]], 'a table keeps its number for the whole slot');
   assert.deepEqual(at('15:30').map(entry => entry.table), [2, 3]);
-  assert.deepEqual(run('openSlots').days.filter(day => day.date === date), [{ date, day: 'Saturday, October 24, 2026', start: '15:00', end: '18:00', tables: 3 }]);
+  assert.deepEqual(run('openSlots').days.filter(day => day.date === date), [{ date, day: 'Saturday, October 24, 2026', start: '15:00', end: '18:00', tables: 4 }]);
   const eveFive = at('17:00')[0];
   assert.equal(run('requestSlot', form(eveFive, { name: 'Wes Student', email: 'wes@example.com', length: 50 })).ok, false, 'a 30 minute time is not a 50 minute lesson');
   const wes = run('requestSlot', form(eveFive, { name: 'Wes Student', email: 'wes@example.com', length: 25 }));
   assert.equal(wes.ok, true);
-  assert.deepEqual(at('17:00').map(entry => [entry.table, entry.status, entry.student, entry.waitlist]), [[1, 'requested', wes.label, false], [2, 'open', '', false], [3, 'open', '', false]], 'Table 1 is held, Tables 2 and 3 are still open at the same time, so no waitlist yet');
+  assert.deepEqual(at('17:00').map(entry => [entry.table, entry.status, entry.student, entry.waitlist]), [[1, 'requested', wes.label, false], [2, 'open', '', false], [3, 'open', '', false], [4, 'open', '', false]], 'Table 1 is held, Tables 2 to 4 are still open at the same time, so no waitlist yet');
   assert.doesNotMatch(JSON.stringify(run('openSlots').board), PRIVATE);
 
   // Waitlist: a taken time can be watched once no other table is open then; the watcher is emailed once when it opens again.
@@ -1945,7 +1953,8 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.match(wait({ key: at('17:00')[1].key }).message, /open/);
   assert.equal(run('requestSlot', form(at('17:00')[1], { name: 'Kim Student', email: 'kim@example.com', length: 25 })).ok, true);
   assert.equal(run('requestSlot', form(at('17:00')[2], { name: 'Ned Student', email: 'ned@example.com', length: 25 })).ok, true);
-  assert.deepEqual(at('17:00').map(entry => entry.waitlist), [true, true, true], 'every table at that time is taken, so each can be watched');
+  assert.equal(run('requestSlot', form(at('17:00')[3], { name: 'Oda Student', email: 'oda@example.com', length: 25 })).ok, true);
+  assert.deepEqual(at('17:00').map(entry => entry.waitlist), [true, true, true, true], 'every table at that time is taken, so each can be watched');
   assert.equal(wait({ email: 'nope' }).ok, false);
   assert.equal(wait({ key: 'f'.repeat(16) }).ok, false);
   assert.equal(wait({ website: 'x' }).ok, true);
@@ -2569,6 +2578,18 @@ assert.match(page, /postMessage\('cttc-coaching-ready', '\*'\)/);
   assert.equal(result.wanted.length, 0);
   assert.match(result.shown[0][0], /overlaps another of your times/, 'and saying so when nothing is left');
   assert.match(page, /'Offer all slots'/);
+
+  // The coach's grid draws every coaching table, empty ones included, so any of them can be offered.
+  const heads = (list) => {
+    const node = () => ({ appendChild() {} });
+    const sandbox = { data: { tables: context.TABLES }, length: 60, toMinutes, fromMinutes, time12: String, heads: [],
+      cells: () => list, el: node, coachCell: node, offerButton: node };
+    sandbox.tableHead = (day, table) => { sandbox.heads.push(table); return node(); };
+    vm.runInNewContext(pick('coachGrid') + 'coachGrid({ date: "2026-10-09", start: "19:00", end: "22:00" });', sandbox);
+    return sandbox.heads;
+  };
+  assert.deepEqual(heads([]), [1, 2, 3, 4], 'an empty night shows all four tables to the coach');
+  assert.deepEqual(heads([{ table: 1, first: 0, span: 2 }]), [1, 2, 3, 4], 'and a busy one too');
 }
 site = openSite('?t=abc.def');
 assert.equal(site['coaching-dialog'].opened, false, 'the page opens nothing by itself');

@@ -39,8 +39,9 @@ var MONTHS_AHEAD = 2;
 var MAX_OPEN_REQUESTS_PER_STUDENT = 2;
 // A coach's whole list of upcoming times: one table every Friday and Saturday for three months in 30 minute times is about 160.
 var MAX_SLOTS_PER_COACH = 200;
-// The third table is only handed out once the first two are taken at that time.
-var TABLES = 3;
+// Tables for coaching. Coaches see and can offer every one; when a coach leaves the table to the app, it hands out the lowest
+// numbered table free at that time (freeTable_), so Table 3 and Table 4 are used only once the ones before them are taken.
+var TABLES = 4;
 var MAX_WAITERS_PER_SLOT = 10;
 var MAX_WAITS_PER_EMAIL = 5;
 var MAX_WAITLIST = 2000;
