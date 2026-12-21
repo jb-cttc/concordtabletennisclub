@@ -388,7 +388,7 @@ function boot(desk, venmo) {
   const venmoItem = (id, extra) => item(id, Object.assign({ kind: 'venmo', card: 'Venmo Avery Park', cardholder: 'Avery Park', memo: '', named: [] }, extra));
   const venmoNight = enabled => Object.assign(quietVenmo(), { enabled, names: { p1: 'Avery Park', p2: 'Blake Stone', p3: 'Casey Stone', p4: 'Drew Lane', p5: 'Emery Fox' }, fees: { p1: 10, p2: 10, p3: 5, p4: 10, p5: 10 }, items: [
     venmoItem('venmo-1', { state: 'matched', reason: 'name', payerId: 'p1', playerIds: ['p1'], recorded: enabled, clock: '7:05 PM', memo: 'RR' }),
-    venmoItem('venmo-2', { net: 5, amount: 5, cardholder: 'Morgan Stone', card: 'Venmo Morgan Stone', memo: 'for Casey tonight', named: ['p3'], likely: 'p3', likelyWhy: 'memo', note: 'No player found', suggestions: ['p3'] }),
+    venmoItem('venmo-2', { net: 5, amount: 5, cardholder: 'Morgan Stone', card: 'Venmo Morgan Stone', memo: 'for Casey tonight', named: ['p3'], likely: 'p3', likelyWhy: 'memo', note: 'No player has this Venmo name', suggestions: ['p3'] }),
     venmoItem('venmo-3', { state: 'matched', reason: 'venmo', payerId: 'p5', playerIds: ['p5'], notCheckedIn: ['p5'], recorded: enabled, cardholder: 'Emery Fox', card: 'Venmo Emery Fox', clock: '7:20 PM' })
   ] });
   page = boot(night(true, []), venmoNight(true));

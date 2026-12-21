@@ -140,6 +140,7 @@ assert.equal(item(state, 'venmo-410000').memo, 'RR');
 assert.equal(item(state, 'venmo-410000').card, 'Venmo Avery Park');
 const morgan = item(state, 'venmo-410100');
 assert.deepEqual([morgan.state, morgan.named, morgan.likely, morgan.likelyWhy, morgan.suggestions[0]], ['unmatched', ['p3'], 'p3', 'memo', 'p3'], 'a payer who is not a player: the junior the note names, at the junior fee, is likely');
+assert.equal(morgan.note, 'No player has this Venmo name');
 assert.equal(morgan.cardholder, 'Morgan Stone');
 assert.equal(item(state, 'venmo-410200').state, 'needs-action');
 assert.equal(item(state, 'venmo-410200').note, '{player} is already marked Credit (paid twice?)', 'Drew already paid by card');

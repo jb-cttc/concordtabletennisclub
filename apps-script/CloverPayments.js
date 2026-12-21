@@ -363,7 +363,7 @@ function cloverMatchNight_(payments, context) {
     if (!who.playerId) {
       row.state = 'unmatched';
       row.note = ahead ? ahead + (who.candidates.length ? ': close to the name of the player suggested. Check who it is.' : ': no player has that name yet. Add them, then tick who it is for.')
-        : who.candidates.length ? 'The name fits more than one player' : who.ambiguousLink ? 'This card has paid for more than one player' : 'No player found';
+        : who.candidates.length ? 'The name fits more than one player' : who.ambiguousLink ? 'This ' + (src.account || 'card') + ' has paid for more than one player' : src.unknown || 'No player found';
       row.suggestions = who.candidates.length ? who.candidates : [];
       return row;
     }

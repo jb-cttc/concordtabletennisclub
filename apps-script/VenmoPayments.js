@@ -28,7 +28,7 @@ var VENMO_STOP_ = /^(see (the )?transaction|view (the )?(transaction|payment|in|
 var VENMO_AMOUNT_LINE_ = /^[+\-]?\s*\$\s?[\d,]+(\.\d{1,2})?$/;
 
 var VENMO_SOURCE_ = { key: 'venmo', name: 'Venmo', method: 'venmo', matches: 'VenmoMatches', links: 'VenmoLinks', audit: 'venmo_payment', its: 'Venmo', view: '',
-  kinds: ['venmo'], notPaid: 'Not a completed Venmo payment.',
+  kinds: ['venmo'], notPaid: 'Not a completed Venmo payment.', account: 'Venmo account', unknown: 'No player has this Venmo name',
   words: { name: 'the name on the Venmo account', initial: 'the initial and last name on the Venmo account' },
   live: function () { return venmoLive_(); }, find: function (config, date, id) { return venmoPaymentFor_(date, id); } };
 

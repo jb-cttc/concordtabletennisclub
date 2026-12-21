@@ -1,5 +1,6 @@
 // Run: npm run preview:desk   then open http://localhost:3100/?date=2026-09-28
-// (PREVIEW_CLOVER_DRY_RUN=1 shows the Clover list as it is before CLOVER_ENABLED is on.)
+// (PREVIEW_CLOVER_DRY_RUN=1 shows the Clover list as it is before CLOVER_ENABLED is on; PREVIEW_VENMO_DRY_RUN=1 the
+// Venmo list before Venmo matching is turned on.)
 // The daily cash flow page: http://localhost:3100/?view=cash (synthetic players and payments, see cashPreview below).
 // Volunteer Admin: http://localhost:3100/?view=volunteers (made-up volunteers, see volunteerPreview below).
 // Dev only. Serves the real desk page (apps-script/Index.html and its includes) with a small in-memory
@@ -131,6 +132,45 @@ function cloverPreview(date) {
   const fees = {};
   players.forEach(function (player) { names[player.playerId] = player.name; fees[player.playerId] = 10; });
   return { connected: true, enabled: !process.env.PREVIEW_CLOVER_DRY_RUN, date: date, checkedAt: Date.now(), items: cloverNights[date], names: names, fees: fees, onNight: roster.concat(openPlay[date] || []), usualCard: ids.slice(4, 5), payersOf: {}, pageUrl: '' };
+}
+// Made-up Venmo payments for any date: one matched by the payer's name, one from a parent whose note names a player, one
+// for dues, and a payer not checked in yet. PREVIEW_VENMO_DRY_RUN=1 starts with Venmo matching off.
+const venmoNights = {};
+let venmoEnabled = !process.env.PREVIEW_VENMO_DRY_RUN;
+function venmoPreview(date) {
+  const clover = cloverPreview(date);
+  const session = sessions['session-' + date];
+  const roster = session ? [].concat.apply([], session.groups.map(function (group) { return group.players.map(function (entry) { return entry.playerId; }); })) : [];
+  const ids = roster.length >= 5 ? roster : players.slice(0, 5).map(function (player) { return player.playerId; });
+  const nameOf = function (id) { return (players.find(function (player) { return player.playerId === id; }) || {}).name || ''; };
+  if (!venmoNights[date]) {
+    const seven = Date.parse(date + 'T02:00:00Z') + 86400000;
+    const item = function (id, minutes, net, payer, memo, extra) {
+      const time = seven + minutes * 60000;
+      const clock = new Date(time).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+      return Object.assign({ id: id, time: time, clock: clock, amount: net, net: net, kind: 'venmo', card: 'Venmo ' + payer, cardholder: payer, customer: '', memo: memo, named: [], state: 'unmatched', reason: '', payerId: '',
+        playerIds: [], note: '', notePlayerId: '', suggestions: [], notCheckedIn: [], verdicts: [], recorded: false, changed: [] }, extra);
+    };
+    const away = players.slice(1).filter(function (player) { return ids.indexOf(player.playerId) < 0; })[3];
+    const junior = ids[6];
+    venmoNights[date] = [
+      item('venmo-v4', 25, 120, 'Sam Rivera', 'Annual membership', { note: 'No player has this Venmo name' }),
+      item('venmo-v3', 12, 10, nameOf(away.playerId), '\u{1F3D3} RR', { state: 'matched', reason: 'venmo', payerId: away.playerId, playerIds: [away.playerId], notCheckedIn: [away.playerId] }),
+      item('venmo-v2', 8, 10, 'Morgan Lee', 'For ' + nameOf(junior).split(' ')[0] + ' tonight, thanks!', { named: [junior], likely: junior, likelyWhy: 'memo', note: 'No player has this Venmo name', suggestions: [junior, ids[5]] }),
+      item('venmo-v1', 3, 10, nameOf(ids[4]), 'rr', { state: 'matched', reason: 'name', payerId: ids[4], playerIds: [ids[4]] })
+    ];
+  }
+  venmoNights[date].forEach(function (entry) {
+    if (entry.state !== 'matched') return;
+    entry.recorded = venmoEnabled;
+    if (venmoEnabled) entry.playerIds.forEach(function (id) { (payments[date] = payments[date] || {})[id] = 'venmo'; });
+  });
+  return Object.assign({}, clover, { enabled: venmoEnabled, items: venmoNights[date], pageUrl: '', unreadable: 0 });
+}
+function venmoPreviewItem(date, id) {
+  const item = venmoPreview(date).items.find(function (entry) { return entry.id === id; });
+  if (!item) throw new Error('Venmo has no such payment on this date.');
+  return item;
 }
 function cloverPreviewItem(date, id) {
   const item = cloverPreview(date).items.find(function (entry) { return entry.id === id; });
@@ -359,6 +399,25 @@ const rpc = {
   setAsideCloverPayment: function (date, id) {
     Object.assign(cloverPreviewItem(date, id), { state: 'set-aside', note: 'Not a desk fee', playerIds: [] });
     return cloverPreview(date);
+  },
+  // The Venmo section's stand-in, as for Clover: VenmoPayments.js has the real rules.
+  getVenmoDesk: function (date) { return venmoPreview(date); },
+  setVenmoMatching: function (on, date) { venmoEnabled = on === true; return venmoPreview(date); },
+  matchVenmoPayment: function (date, id, playerIds) {
+    const item = venmoPreviewItem(date, id);
+    if (item.state === 'matched') throw new Error('This Venmo payment is already matched.');
+    Object.assign(item, { state: 'matched', reason: 'hand', playerIds: playerIds, note: '', changed: [] });
+    return venmoPreview(date);
+  },
+  unmatchVenmoPayment: function (date, id) {
+    const item = venmoPreviewItem(date, id);
+    item.playerIds.forEach(function (playerId) { if ((payments[date] || {})[playerId] === 'venmo') payments[date][playerId] = ''; });
+    Object.assign(item, { state: 'unmatched', note: 'Undone at the desk: choose who it is for', suggestions: item.playerIds, playerIds: [], payerId: '', recorded: false });
+    return venmoPreview(date);
+  },
+  setAsideVenmoPayment: function (date, id) {
+    Object.assign(venmoPreviewItem(date, id), { state: 'set-aside', note: 'Not a desk fee', playerIds: [] });
+    return venmoPreview(date);
   },
   setSessionPayment: function (date, playerId, method) {
     (payments[date] = payments[date] || {})[playerId] = method;
