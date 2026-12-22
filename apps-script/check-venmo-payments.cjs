@@ -77,6 +77,18 @@ parsed = parse('Fwd: Morgan Stone paid your $5.00 request', 'Morgan Stone paid y
 assert.deepEqual([parsed.kind, parsed.payer, parsed.amount, parsed.memo, parsed.payment_id], ['paid', 'Morgan Stone', 5, 'for Casey', '4000000000000000002'], 'a paid request, forwarded, counts too');
 parsed = parse('Drew Lane paid you $1,015.50', 'Drew Lane paid You\nTransfer Date and Amount:\nNov 2, 2026 PST \u00b7 + $1,015.50\nCoaching block\nLike\nComment');
 assert.deepEqual([parsed.amount, parsed.memo], [1015.5, 'Coaching block'], 'the older layout: date and amount on one line, then the note');
+// The December 2026 layout: the amount over four lines, then the note, and an id with letters in it.
+const december = (name, dollars, memo, txn) => [name + ' paid you $' + dollars + '.00 ' + name + ' paid you $' + dollars + '.00', name + ' paid you',
+  '$', String(dollars), '.', '00', memo, 'See transaction', 'Money credited to your Venmo account.', 'Transaction detailsDate', 'Dec 21, 2026',
+  'Transaction ID', txn, 'Sent to', '@club-handle'].filter(line => line !== null).join('\n');
+parsed = parse('Avery Park paid you $20.00', december('Avery Park', 20, 'RR+snacks - for Casey too', '1a23456b789012345'));
+assert.deepEqual([parsed.kind, parsed.payer, parsed.amount, parsed.memo, parsed.payment_id], ['paid', 'Avery Park', 20, 'RR+snacks - for Casey too', '1a23456b789012345'], 'the amount over four lines is not the note');
+parsed = parse('Avery Park paid you $5.00', december('Avery Park', 5, 'RR 12/21', '4000000000000000009'));
+assert.deepEqual([parsed.memo, parsed.payment_id], ['RR 12/21', '4000000000000000009'], 'a note with a date in it, and an all-digit id');
+assert.equal(parse('Avery Park paid you $5.00', december('Avery Park', 5, null, '4000000000000000010')).memo, '', 'no note in the December layout');
+// A row recorded by the first reader, whose note was the amount's pieces, shows the note read again from its text.
+assert.equal(context.venmoRowMemo_({ memo: '$ 5 .', text: december('Avery Park', 5, 'Pong', '4000000000000000011') }, 'Avery Park'), 'Pong', 'an old row\'s note is read again');
+assert.equal(context.venmoRowMemo_({ memo: 'kept', text: '' }, 'Avery Park'), 'kept', 'a row without text keeps its note');
 parsed = parse('Blake Stone paid you $15.00', 'Blake Stone paid You\n$15.00\nSee transaction');
 assert.equal(parsed.memo, '', 'no note');
 parsed = parse('You have a new payment', 'Kai Park paid you $10.00 for RR\nTransaction ID 4000000000000000003');
