@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "e7cb970daece4d59dd455d27846c23f188aff2d1",
+  "commit": "745702b91c0ace10f5b5a658572cccdde4517ff4",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -1350,25 +1350,25 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 95,
+        "line": 96,
         "symbol": "CLUB_COACHES",
         "note": "The club's coaches."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1677,
+        "line": 1678,
         "symbol": "coachPropose",
         "note": "Times and rates, sent to the coach to confirm."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1396,
+        "line": 1397,
         "symbol": "cleanRate_",
         "note": "A rate is whole dollars, $1 to $500, or none."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2651,
+        "line": 2652,
         "symbol": "syncClubCoaches_",
         "note": "Matches the CoachList tab the desk writes."
        },
@@ -1380,19 +1380,19 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 129,
+        "line": 130,
         "symbol": "Availability",
         "note": "avail_id, coach_id, date, start, minutes, confirmed, table."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1471,
+        "line": 1472,
         "symbol": "setupSteps_",
         "note": "The setup checklist behind the green ✓."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 983,
+        "line": 984,
         "symbol": "adminPhone_",
         "note": "Coach Admin sets a mobile number, after a preview."
        },
@@ -1520,14 +1520,14 @@
        "happens": "Their *Lesson confirmed* email tells them to reply and the club will cancel it.",
        "handling": "**Cancel for the coach** on Coach Admin: the student gets *Lesson cancelled by your coach* (and a text if they get texts), the coach a note that it is done, and the time opens again. (Until late November 2026 the club had no control for this.)",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:1322"
+       "evidence": "coaching-app/Code.js:1323"
       },
       {
        "when": "The coach changes a rate while the student is booking",
        "happens": "Nothing is sent. The page says *Coach …'s rate for a 50 minute lesson is now $… Nothing was sent. Please check it and press Send request again.* and shows the new rate; a request already made keeps the rate its student agreed to.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:763"
+       "evidence": "coaching-app/Code.js:764"
       },
       {
        "when": "The student cancels or moves",
@@ -1567,7 +1567,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 722,
+        "line": 723,
         "symbol": "requestSlot",
         "note": "Saves the request as pending, with the rate the student confirmed, and asks the coach."
        },
@@ -1579,13 +1579,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1452,
+        "line": 1453,
         "symbol": "rateRow_",
         "note": "The Rate row in the student's emails."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 579,
+        "line": 580,
         "symbol": "openTime_",
         "note": "An open time by its key: one slot, or two back-to-back 30-minute slots joined by + as one hour (new requests and moves)."
        },
@@ -1603,7 +1603,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2436,
+        "line": 2437,
         "symbol": "sweep",
         "note": "Hourly: expiries, reminders, retries, the public Sheet."
        }
@@ -1700,7 +1700,7 @@
        "happens": "Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.",
        "handling": "Coach Admin's control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.",
        "status": "partial",
-       "evidence": "coaching-app/Code.js:1164"
+       "evidence": "coaching-app/Code.js:1165"
       },
       {
        "when": "The coaching Sheet cannot be read",
@@ -1801,7 +1801,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 129,
+        "line": 130,
         "symbol": "Availability.table",
         "note": "The table is stored here."
        }
@@ -1862,31 +1862,31 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 1029,
+        "line": 1030,
         "symbol": "adminOverview_",
         "note": "Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1095,
+        "line": 1096,
         "symbol": "lessonOverview_",
         "note": "One booking's steps, what is stuck, and the controls that fit."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1192,
+        "line": 1193,
         "symbol": "adminAct_",
         "note": "A control: preview, then done, logged as club-action:<kind>."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2491,
+        "line": 2492,
         "symbol": "dayCounts_",
         "note": "The day counts shared with the daily summary."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 3383,
+        "line": 3384,
         "symbol": "answer_",
         "note": "A coach's YES or NO; channel club for one the club applies."
        },
@@ -1960,7 +1960,7 @@
      "detail": "A lesson is booked on table 1 to 4 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
      "evidence": [
       "apps-script/Coaching.js:29",
-      "coaching-app/Code.js:129"
+      "coaching-app/Code.js:130"
      ],
      "confirmed": "read code only",
      "suggest": "Carry the table into coachingLessons_ and show \"Table 2, 3:30–4:30 PM\" on the desk; on Saturdays, note lesson tables beside Print RR Sheets."
@@ -2805,7 +2805,7 @@
        "happens": "It waits in the Venmo list: no player's fee fits.",
        "handling": "**Not a desk fee** sets it aside.",
        "status": "handled",
-       "evidence": "apps-script/VenmoPayments.js:239"
+       "evidence": "apps-script/VenmoPayments.js:253"
       },
       {
        "when": "Venmo's email cannot be read (a new layout)",
@@ -2888,7 +2888,7 @@
        },
        {
         "file": "apps-script/VenmoPayments.js",
-        "line": 239,
+        "line": 253,
         "symbol": "getVenmoDesk",
         "note": "The Venmo section's check: the Clover rules on that day's Venmo payments, in VenmoMatches and VenmoLinks."
        },
@@ -2900,7 +2900,7 @@
        },
        {
         "file": "apps-script/VenmoPayments.js",
-        "line": 274,
+        "line": 288,
         "symbol": "setVenmoMatching",
         "note": "The Venmo switch, after Confirm, recorded in the desk log."
        },
