@@ -3,7 +3,7 @@
     "date": "2026-12-19",
     "sessionId": "session-2026-12-19",
     "source": "app",
-    "revision": 74,
+    "revision": 75,
     "finalizedAt": "12/19/2026",
     "groups": [
       {
@@ -57,8 +57,8 @@
             "gamesWon": 9,
             "gamesLost": 3,
             "ratingBefore": 1653,
-            "ratingAfter": 1672,
-            "ratingAdj": 19,
+            "ratingAfter": 1669,
+            "ratingAdj": 16,
             "matches": [
               {
                 "opponent": "Bill Roberson",
@@ -71,7 +71,7 @@
                 "opponent": "James Kyint Ng",
                 "gamesWon": 3,
                 "gamesLost": 0,
-                "adj": 16,
+                "adj": 13,
                 "forfeit": false
               },
               {
@@ -97,9 +97,9 @@
             "losses": 2,
             "gamesWon": 8,
             "gamesLost": 6,
-            "ratingBefore": 1719,
-            "ratingAfter": 1702,
-            "ratingAdj": -17,
+            "ratingBefore": 1700,
+            "ratingAfter": 1687,
+            "ratingAdj": -13,
             "matches": [
               {
                 "opponent": "Constantine Dinkov",
@@ -112,14 +112,14 @@
                 "opponent": "William Craig",
                 "gamesWon": 0,
                 "gamesLost": 3,
-                "adj": -16,
+                "adj": -13,
                 "forfeit": false
               },
               {
                 "opponent": "Bill Roberson",
                 "gamesWon": 3,
                 "gamesLost": 0,
-                "adj": 5,
+                "adj": 6,
                 "forfeit": false
               },
               {
@@ -139,8 +139,8 @@
             "gamesWon": 3,
             "gamesLost": 11,
             "ratingBefore": 1639,
-            "ratingAfter": 1624,
-            "ratingAdj": -15,
+            "ratingAfter": 1623,
+            "ratingAdj": -16,
             "matches": [
               {
                 "opponent": "William Craig",
@@ -160,7 +160,7 @@
                 "opponent": "James Kyint Ng",
                 "gamesWon": 0,
                 "gamesLost": 3,
-                "adj": -5,
+                "adj": -6,
                 "forfeit": false
               },
               {
@@ -852,7 +852,7 @@
     "date": "2026-12-16",
     "sessionId": "session-2026-12-16",
     "source": "app",
-    "revision": 141,
+    "revision": 142,
     "finalizedAt": "12/16/2026",
     "groups": [
       {
@@ -1004,13 +1004,13 @@
           },
           {
             "name": "Jafar Fatemi",
-            "wins": 1,
-            "losses": 4,
-            "gamesWon": 6,
-            "gamesLost": 11,
+            "wins": 2,
+            "losses": 3,
+            "gamesWon": 8,
+            "gamesLost": 9,
             "ratingBefore": 1667,
-            "ratingAfter": 1669,
-            "ratingAdj": 2,
+            "ratingAfter": 1688,
+            "ratingAdj": 21,
             "matches": [
               {
                 "opponent": "Greg Rogers",
@@ -1021,9 +1021,9 @@
               },
               {
                 "opponent": "James Kyint Ng",
-                "gamesWon": 1,
-                "gamesLost": 3,
-                "adj": -6,
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 13,
                 "forfeit": false
               },
               {
@@ -1100,13 +1100,13 @@
           },
           {
             "name": "James Kyint Ng",
-            "wins": 1,
-            "losses": 4,
-            "gamesWon": 5,
-            "gamesLost": 13,
+            "wins": 0,
+            "losses": 5,
+            "gamesWon": 3,
+            "gamesLost": 15,
             "ratingBefore": 1728,
-            "ratingAfter": 1719,
-            "ratingAdj": -9,
+            "ratingAfter": 1700,
+            "ratingAdj": -28,
             "matches": [
               {
                 "opponent": "Alex Lam",
@@ -1117,9 +1117,9 @@
               },
               {
                 "opponent": "Jafar Fatemi",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 6,
+                "gamesWon": 1,
+                "gamesLost": 3,
+                "adj": -13,
                 "forfeit": false
               },
               {
