@@ -81,12 +81,18 @@ function parseVenmoEmail_(from, subject, body) {
     var line = lines.filter(function (entry) { return VENMO_AMOUNT_LINE_.test(entry) || /\u00b7\s*\+?\s*\$\s?[\d,]+\.\d\d\s*$/.test(entry); })[0];
     if (line) amount = venmoDollars_((line.match(/\$\s?([\d,]+(?:\.\d{1,2})?)\s*$/) || [])[1]);
   }
-  var id = (text.match(/(?:transaction|payment) id\s*[:#]?\s*(\d{6,})/i) || [])[1] || '';
+  var id = venmoPaymentId_(text);
   if (!payer || !amount || /^you$/i.test(payer)) return { kind: 'unreadable', payer: payer, amount: amount || '', memo: '', payment_id: id, text: text.slice(0, 1000) };
   return { kind: 'paid', payer: payer, amount: amount, memo: venmoMemo_(lines, payer), payment_id: id, text: text.slice(0, 1000) };
 }
 
+// Venmo's transaction id: all digits, or digits and letters (both seen in December 2026).
+function venmoPaymentId_(text) {
+  return (String(text || '').match(/(?:transaction|payment) id\s*[:#]?\s*((?=[0-9a-z]*\d)[0-9a-z]{6,})\b/i) || [])[1] || '';
+}
+
 // The note: the lines after "X paid you" (and the amount and date Venmo prints with it), up to the transaction details.
+// Venmo's December 2026 email prints the amount over four lines ("$", "5", ".", "00") before the note.
 function venmoMemo_(lines, payer) {
   var start = -1;
   for (var i = 0; i < lines.length; i += 1) { if (/\bpaid (you|your)\b/i.test(lines[i])) { start = i; break; } }
@@ -95,6 +101,7 @@ function venmoMemo_(lines, payer) {
   for (var j = start + 1; j < lines.length && memo.length < 3; j += 1) {
     var line = lines[j];
     if (VENMO_STOP_.test(line)) break;
+    if (!memo.length && /^[+\-$.,\d\s]+$/.test(line)) continue;
     if (VENMO_AMOUNT_LINE_.test(line) || /\bpaid (you|your)\b/i.test(line) || /^transfer date and amount/i.test(line) || linkedNameKey_(line) === payerKey) continue;
     if (/^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b/i.test(line) && /\d{4}|\$|[ap]m\b/i.test(line)) continue;
     if (/^\d{1,2}:\d{2}\s*[ap]m/i.test(line) || /^(private|public|friends)$/i.test(line)) continue;
@@ -176,6 +183,13 @@ function syncVenmoPayments_() {
   }
 }
 
+// A recorded payment's note, read again from the email text kept with it, so a reader that learns a layout corrects the
+// notes it recorded before, without rewriting the tab. The id is never read again: matches are recorded under it.
+function venmoRowMemo_(row, payer) {
+  var text = String(row.text || '');
+  return text ? venmoMemo_(text.split('\n'), payer) : String(row.memo || '');
+}
+
 // The payment as the matching rules see it (cloverPayment_'s shape). The Venmo name is its link key: once the organizer
 // matches it with Remember on, that name's next payment matches by itself.
 function venmoPayment_(row, timeZone) {
@@ -199,7 +213,7 @@ function venmoPayment_(row, timeZone) {
     cardholder: payer,
     customer: null,
     prepay: null,
-    memo: String(row.memo || ''),
+    memo: venmoRowMemo_(row, payer),
     linkKeys: key ? ['venmo:' + key] : []
   };
 }

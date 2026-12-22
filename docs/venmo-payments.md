@@ -102,7 +102,7 @@ still to match and how many players are marked Venmo with no Venmo payment.
 
 | Tab | Rows |
 | --- | --- |
-| `VenmoPayments` | One row per Venmo email about a payment to the club: `message_id`, `payment_id` (Venmo's transaction id), `paid_at`, `kind` (`paid` or `unreadable`), `payer`, `amount`, `memo`, `text` (the email's text, up to 1,000 characters, so a new layout can be checked) and `created_at`. Written by the mail reader only. |
+| `VenmoPayments` | One row per Venmo email about a payment to the club: `message_id`, `payment_id` (Venmo's transaction id), `paid_at`, `kind` (`paid` or `unreadable`), `payer`, `amount`, `memo`, `text` (the email's text, up to 1,000 characters, so a new layout can be checked) and `created_at`. Written by the mail reader only. The desk reads the note again from `text` each time, so a reader that learns a new layout corrects the notes it recorded before (the first reader took Venmo's December 2026 amount, printed over four lines, for the note); `memo` keeps what was read when the email came in. |
 | `SessionPayments` | A match is the usual `venmo` row, so the cash flow page and payment totals count it as Venmo. |
 | `VenmoMatches` | As `CloverMatches`: one row per payment and player matched (`how` is the rule, or `hand`), or one with no player for a payment undone (`held`) or set aside (`ignored`). The `card` column holds *Venmo* and the payer's name. |
 | `VenmoLinks` | As `CloverLinks`: `link_key` is `venmo:` and the payer's name in lower case. An empty `player_id` means that name paid for two different players. To make the desk forget one, use **Undo** at the desk, never the Sheet. |
