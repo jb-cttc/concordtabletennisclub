@@ -329,7 +329,7 @@ module.exports = [
       },
       {
         id: 'chat', time: 'Between nights', label: 'Group chat', part: 'after', title: 'The conversation carries on',
-        text: 'The club’s WhatsApp group is where members talk between nights: who is going, a paddle for sale, club news. The home page and the First Visit page both invite people in.',
+        text: 'The club’s WhatsApp group is where members talk between nights: who is going, how the matches went, club news. The home page and the First Visit page both invite people in.',
         why: 'A club is more than its matches. This is the part no app runs.',
         light: ['group-4'],
         away: { as: 'right-b1', title: 'In the WhatsApp group', say: [['a', 'Great matches tonight!'], ['b', 'Anyone going Saturday?'], ['me', 'I’ll be there']] },
