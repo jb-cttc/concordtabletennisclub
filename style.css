@@ -359,8 +359,22 @@ main.filled-from-data {
 }
 
 /* The title with its buttons, then the notes in two columns (the date column as wide as its longest date), then the months. */
+/* The same look as the gym calendar on the club's projector (.nc-* in apps-script/PlayerBoard.html). */
 .closures {
-  padding: 14px 18px 16px;
+  --cal-navy: #0c2347;
+  --cal-ink: #14213a;
+  --cal-dim: #5b6880;
+  --cal-line: #d5deec;
+  --cal-red: #c0392b;
+  --cal-green: #2f6b3a;
+  --cal-gold: #e0a21b;
+  padding: 0 20px 18px;
+  overflow: hidden;
+  border: 1px solid var(--cal-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cal-ink);
+  box-shadow: 0 2px 10px rgba(12, 35, 71, 0.08);
 }
 
 .closures-head {
@@ -369,13 +383,27 @@ main.filled-from-data {
   align-items: center;
   justify-content: space-between;
   gap: 10px 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  margin: 0 -20px;
+  padding: 12px 20px;
+  background: var(--cal-navy);
+}
+
+/* On the navy: a clear edge for the green button, and white behind the club's locked one. */
+.closures-head .subscribe-launch {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.closures-head .organizer-launch:not(:hover) {
+  border-color: #fff;
+  background: #fff;
 }
 
 .closures h2 {
   margin: 0;
-  font-size: 1.1rem;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.2rem;
   border-bottom: 0;
   padding-bottom: 0;
 }
@@ -385,7 +413,7 @@ main.filled-from-data {
   grid-template-columns: auto max-content 1fr;
   gap: 6px 10px;
   list-style: none;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   padding: 0;
 }
 
@@ -462,57 +490,61 @@ main.filled-from-data {
 }
 
 .cal-title {
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 0.95rem;
   margin-bottom: 4px;
 }
 
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 4px;
   text-align: center;
-  font-size: 0.75rem;
-  line-height: 26px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 30px;
 }
 
 .cal-dow {
-  color: var(--muted);
-  font-size: 0.65rem;
+  color: var(--cal-dim);
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 
 .cal-day {
   position: relative;
-  color: #999;
-  border-radius: 4px;
+  color: #8a94a6;
+  border-radius: 5px;
 }
 
 .cal-day.cal-open {
-  color: var(--text);
+  color: var(--cal-ink);
   background: #fff;
-  border: 1px solid var(--border);
-  line-height: 24px;
+  border: 1px solid var(--cal-line);
+  line-height: 28px;
+}
+
+.cal-day.cal-tonight {
+  box-shadow: 0 0 0 2px var(--cal-gold);
+  font-weight: 800;
 }
 
 .cal-day.cal-full,
 .cal-key.cal-full {
-  background: var(--red);
+  background: var(--cal-red);
   color: #fff;
-  font-weight: 600;
 }
 
 .cal-day.cal-partial,
 .cal-key.cal-partial {
   background: repeating-linear-gradient(135deg, #e6a23c 0 4px, #f3c77d 4px 8px);
-  color: var(--text);
-  font-weight: 600;
+  color: var(--cal-ink);
 }
 
 .cal-day.cal-holiday,
 .cal-key.cal-holiday {
-  background: var(--green);
+  background: var(--cal-green);
   color: #fff;
-  font-weight: 600;
 }
 
 /* A special night's emoji (data/closures.json, icon): by its note, and on the corner of its day. */
@@ -536,9 +568,9 @@ main.filled-from-data {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--cal-dim);
 }
 
 .cal-key {
@@ -552,7 +584,7 @@ main.filled-from-data {
 
 .cal-key.cal-open {
   background: #fff;
-  border: 1px solid var(--border);
+  border: 1px solid var(--cal-line);
 }
 
 /* ---- Headings ---- */

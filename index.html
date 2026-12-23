@@ -10,7 +10,7 @@
   <meta property="og:title" content="Concord Table Tennis Club">
   <meta property="og:description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:url" content="https://concordtabletennisclub.com/">
-  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="stylesheet" href="style.css?v=20261223b">
   <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
@@ -267,7 +267,7 @@
 
   // Closures come from data/closures.json, which the volunteer sign-up app reads too, so a closed night asks for no
   // volunteers. The list is the text version; the calendar shows the same days. A note leaves the list the day after its last
-  // date ("until"), days gone by are faded, and the key names only the colours in the months shown.
+  // date ("until"), days gone by are faded, today is ringed, and the key names only the colours in the months shown.
   // The calendar shows the current month and the next two, Pacific time ("2026-12", ...), the same months as the volunteer
   // and coaching calendars, so it moves on by itself on the 1st.
   function calendarMonths(now) {
@@ -348,7 +348,7 @@
         cell.textContent = d;
         var state = stateOf(day);
         if (state) shown[state] = true;
-        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : "");
+        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : day === today ? " cal-tonight" : "");
         if (icons[day]) {
           var icon = document.createElement("i");
           icon.className = "cal-icon";

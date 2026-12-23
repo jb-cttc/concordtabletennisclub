@@ -55,6 +55,7 @@ setImmediate(() => {
   coming.forEach((notice, i) => assert.equal(items[i].firstChild.textContent, notice.icon || '', 'a special night shows its emoji in place of the colour'));
   assert.deepEqual([...doc.querySelectorAll('.cal-day .cal-icon')].map(icon => icon.parentNode.firstChild.textContent + icon.textContent), coming.filter(notice => notice.icon).map(notice => Number(notice.until.slice(8)) + notice.icon), 'and on its day of the calendar');
   assert.equal(doc.querySelectorAll('.cal-day.cal-past').length, 22, 'December 1 to 22 are faded, today is not');
+  assert.deepEqual([...doc.querySelectorAll('.cal-tonight')].map(day => day.textContent), ['23'], 'today is ringed');
   const keys = [...doc.querySelectorAll('#closure-legend span')].filter(span => !span.hidden).map(span => span.querySelector('i').className.replace('cal-key cal-', ''));
   assert.deepEqual(keys, ['open'].concat(['partial', 'full', 'holiday'].filter(kind => Object.keys(data.days).some(day => data.days[day] === kind && months.includes(day.slice(0, 7))))), 'the key names only the colours shown');
   assert.equal(doc.querySelectorAll('.cal-month').length, 3);
