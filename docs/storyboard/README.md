@@ -65,6 +65,10 @@ says how it is prepared, run or reported, with links to the steps.
   what does not connect yet, and **Follow an app** walks through every time one
   of them has a part in. The build fails when a step has no time, an app no
   part, or a new page or Apps Script project is not listed.
+- What happens away from the club (a text, a booking, the WhatsApp group) is an
+  `away` in the time: that person is on their phone in the space above the
+  projector wall, and a ghost at their place in the gym. Speech bubbles in the
+  gym are only for things people say there.
 - [`gym.js`](gym.js): draws the gym from the Player board's table map (`FLOOR`
   in `apps-script/PlayerBoard.html`). If the club's floor changes there, change
   it here too.

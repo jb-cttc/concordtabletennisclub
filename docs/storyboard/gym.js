@@ -96,6 +96,33 @@ var nightGym = (function () {
     return g + '</g>';
   }
 
+  // ---- People ----
+  // A person standing at 0,0: body, head, and what they hold or wear. slow: how far into its sway this one starts.
+  function figure(shirt, o, slow) {
+    var tall = o.tall || 1, h = o.sit ? 21.6 : 30, skin = o.skin || SKIN[0], hair = o.hair || HAIR[0], s = '';
+    s += '<path d="M-3.4-1V' + -h * 0.5 + 'M3.4-1V' + -h * 0.5 + '" stroke="#22304d" stroke-width="4.4" stroke-linecap="round"/><rect x="-7" y="' + n(-h - 5) + '" width="14" height="' + n(h * 0.62) + '" rx="6" fill="' + shirt + '"/>';
+    s += '<circle cy="' + n(-h - 11) + '" r="' + (tall < 1 ? 7.4 : 6.3) + '" fill="' + skin + '"/>' + (tall < 1 ? '<path d="M-7.4 ' + n(-h - 12) + 'a7.4 7.4 0 0 1 14.8 0z" fill="' + hair + '"/>' : '<path d="M-6.3 ' + n(-h - 12) + 'a6.3 6.3 0 0 1 12.6 0z" fill="' + hair + '"/>');
+    if (o.coach) s += '<path d="M-3 ' + n(-h - 5) + 'L0 ' + n(-h) + 'L3 ' + n(-h - 5) + 'z" fill="#0b57c2"/><path d="M-7 ' + n(-h + 9) + 'h14" stroke="#0b57c2" stroke-width="2.4"/>';
+    if (o.long) s += '<path d="M-6.6 ' + n(-h - 12) + 'v7a2 2 0 0 0 3 1M6.6 ' + n(-h - 12) + 'v7a2 2 0 0 1-3 1" fill="none" stroke="' + hair + '" stroke-width="2.6" stroke-linecap="round"/>';
+    if (o.coach) {
+      var c = -h - 13, d = o.arm || o.reach || 1;
+      s += '<path d="M' + 3 * d + ' ' + (c + 0.4) + 'h' + 10 * d + 'q0 2.6 ' + -2.6 * d + ' 2.6h' + -6 * d + 'z" fill="#f3c14b" stroke="#0c2347" stroke-width=".5"/><path d="M-7.3 ' + (c + 1.8) + 'v-3a7.3 7.6 0 0 1 14.6 0v3z" fill="#0c2347" stroke="#fff" stroke-width=".9"/><circle cy="' + n(c - 8.9) + '" r="1.1" fill="#f3c14b"/><text y="' + n(c - 0.9) + '" text-anchor="middle" font-size="4.7" font-weight="800" fill="#ffd36b">CTTC</text>';
+    }
+    if (o.arm) s += '<g' + (o.move ? ' class="arm" style="animation-delay:-' + slow + '"' : '') + '><path d="M' + o.arm * 5 + ' ' + (-h + 2) + 'L' + o.arm * 13 + ' ' + (-h - 1) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/><circle cx="' + o.arm * 17 + '" cy="' + (-h - 4) + '" r="5" fill="#d23c22"/></g>';
+    if (o.reach) s += '<path d="M' + o.reach * 5 + ' ' + (-h + 2) + 'L' + o.reach * 14 + ' ' + (-h + 6) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/>';
+    if (o.paper) s += '<path d="M5 ' + (-h + 2) + 'l8 3" stroke="' + skin + '" stroke-width="3.6"/><rect x="9" y="' + (-h - 4) + '" width="11" height="14" fill="#fff" stroke="#8793a7" transform="rotate(8 9 ' + -h + ')"/>';
+    if (o.phone) s += '<path d="M-5 ' + (-h + 2) + 'L-13 ' + (-h + 1) + 'M5 ' + (-h + 2) + 'L-9 ' + (-h + 4) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round" fill="none"/><rect x="-18" y="' + (-h - 8) + '" width="7" height="12" rx="1.4" fill="#0c2347" stroke="#dbe6f8" stroke-width=".8" transform="rotate(-10 -15 ' + -h + ')"/>';
+    return s;
+  }
+  // The same person away from the club, on their phone, in the space above the wall with the projector.
+  var AWAY = { x: 1005, y: 262, box: [712, 58, 1068, 300], say: [944, 182] };
+  function away(who) {
+    who = who || { shirt: SHIRT[3], o: { skin: SKIN[2], hair: HAIR[2] } };
+    var o = Object.assign({}, who.o, { sit: 0, arm: 0, reach: 0, paper: 0, move: '', phone: 1 });
+    return '<circle cx="' + AWAY.x + '" cy="' + (AWAY.y - 52) + '" r="88" fill="#ffffff14"/><circle cx="' + AWAY.x + '" cy="' + (AWAY.y - 52) + '" r="68" fill="#ffffff1c"/><ellipse cx="' + AWAY.x + '" cy="' + AWAY.y + '" rx="25" ry="10" fill="#08173066"/>' +
+      '<g transform="translate(' + AWAY.x + ' ' + AWAY.y + ') scale(' + 2.35 * (o.tall || 1) + ')">' + figure(who.shirt, o, '0s') + '</g>';
+  }
+
   // ---- One picture ----
   function draw(kind) {
     var items = [], spots = {}, seed = 0, place = Object.assign({}, TABLES);
@@ -125,6 +152,7 @@ var nightGym = (function () {
     door('storage', 'left', my(210), my(360), 3.7, '#93a8cb', 'Storage');
     door('restrooms', 'left', my(400), my(600), 3.1, '#aebcd6', 'Restrooms');
     item('wall', -8, function () { P(7.5, 0, 4.95); P(18.5, 0, 1); return ''; });
+    spots.away = [AWAY.x, AWAY.y - 14];
     spot('wall', 13, 0, 3.2); spot('board', 17.9, 0, 1.7);
 
     function table(id, tags, look) {
@@ -143,21 +171,11 @@ var nightGym = (function () {
       o = o || {};
       var tall = o.tall || 1;
       item('person ' + tags, x + y + 0.2 + (o.k || 0), function () {
-        var p = P(x, y, o.lift || 0), a = p[0], b = p[1], h = o.sit ? 21.6 : 30, skin = o.skin || SKIN[0], hair = o.hair || HAIR[0], s = '';
+        var p = P(x, y, o.lift || 0), a = p[0], b = p[1], h = o.sit ? 21.6 : 30, slow = ((seed * 37) % 100) / 100 + 's', s = '';
         P(x, y, (o.lift || 0) + 1.9 * tall);
         if (!o.lift) s += '<ellipse cx="' + n(a) + '" cy="' + n(b) + '" rx="' + n(9 * tall) + '" ry="' + n(4.6 * tall) + '" fill="#0c234733"/>';
-        s += '<g transform="translate(' + n(a) + ' ' + n(b) + ')' + (tall !== 1 ? ' scale(' + tall + ')' : '') + '"><g' + (o.move ? ' class="' + o.move + '" style="animation-delay:-' + ((seed * 37) % 100) / 100 + 's"' : '') + '>';
-        s += '<path d="M-3.4-1V' + -h * 0.5 + 'M3.4-1V' + -h * 0.5 + '" stroke="#22304d" stroke-width="4.4" stroke-linecap="round"/><rect x="-7" y="' + n(-h - 5) + '" width="14" height="' + n(h * 0.62) + '" rx="6" fill="' + shirt + '"/>';
-        s += '<circle cy="' + n(-h - 11) + '" r="' + (tall < 1 ? 7.4 : 6.3) + '" fill="' + skin + '"/>' + (tall < 1 ? '<path d="M-7.4 ' + n(-h - 12) + 'a7.4 7.4 0 0 1 14.8 0z" fill="' + hair + '"/>' : '<path d="M-6.3 ' + n(-h - 12) + 'a6.3 6.3 0 0 1 12.6 0z" fill="' + hair + '"/>');
-        if (o.coach) s += '<path d="M-3 ' + n(-h - 5) + 'L0 ' + n(-h) + 'L3 ' + n(-h - 5) + 'z" fill="#0b57c2"/><path d="M-7 ' + n(-h + 9) + 'h14" stroke="#0b57c2" stroke-width="2.4"/>';
-        if (o.long) s += '<path d="M-6.6 ' + n(-h - 12) + 'v7a2 2 0 0 0 3 1M6.6 ' + n(-h - 12) + 'v7a2 2 0 0 1-3 1" fill="none" stroke="' + hair + '" stroke-width="2.6" stroke-linecap="round"/>';
-        if (o.coach) {
-          var c = -h - 13, d = o.arm || o.reach || 1;
-          s += '<path d="M' + 3 * d + ' ' + (c + 0.4) + 'h' + 10 * d + 'q0 2.6 ' + -2.6 * d + ' 2.6h' + -6 * d + 'z" fill="#f3c14b" stroke="#0c2347" stroke-width=".5"/><path d="M-7.3 ' + (c + 1.8) + 'v-3a7.3 7.6 0 0 1 14.6 0v3z" fill="#0c2347" stroke="#fff" stroke-width=".9"/><circle cy="' + n(c - 8.9) + '" r="1.1" fill="#f3c14b"/><text y="' + n(c - 0.9) + '" text-anchor="middle" font-size="4.7" font-weight="800" fill="#ffd36b">CTTC</text>';
-        }
-        if (o.arm) s += '<g' + (o.move ? ' class="arm" style="animation-delay:-' + ((seed * 37) % 100) / 100 + 's"' : '') + '><path d="M' + o.arm * 5 + ' ' + (-h + 2) + 'L' + o.arm * 13 + ' ' + (-h - 1) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/><circle cx="' + o.arm * 17 + '" cy="' + (-h - 4) + '" r="5" fill="#d23c22"/></g>';
-        if (o.reach) s += '<path d="M' + o.reach * 5 + ' ' + (-h + 2) + 'L' + o.reach * 14 + ' ' + (-h + 6) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/>';
-        if (o.paper) s += '<path d="M5 ' + (-h + 2) + 'l8 3" stroke="' + skin + '" stroke-width="3.6"/><rect x="9" y="' + (-h - 4) + '" width="11" height="14" fill="#fff" stroke="#8793a7" transform="rotate(8 9 ' + -h + ')"/>';
+        s += '<g transform="translate(' + n(a) + ' ' + n(b) + ')' + (tall !== 1 ? ' scale(' + tall + ')' : '') + '"><g' + (o.move ? ' class="' + o.move + '" style="animation-delay:-' + slow + '"' : '') + '>';
+        s += figure(shirt, o, slow);
         s += '</g>';
         if (o.coach) {
           s += '<g transform="translate(0 ' + n(-h - 25) + ')"><g class="plate"><path d="M-3-2.5L0 1.5L3-2.5z" fill="#0c2347"/><rect x="-27" y="-18" width="54" height="16" rx="4" fill="#0c2347" stroke="#f3c14b" stroke-width="1.6"/><text y="-6.2" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".2" fill="#fff">' + o.coach + '</text></g></g>';
@@ -165,7 +183,10 @@ var nightGym = (function () {
         return s + '</g>';
       });
       seed += 1;
-      return P(x, y, (o.lift || 0) + 1.95 * tall * (o.sit ? 0.82 : 1)).map(n);
+      var top = P(x, y, (o.lift || 0) + 1.95 * tall * (o.sit ? 0.82 : 1)).map(n), it = items[items.length - 1];
+      it.who = { shirt: shirt, o: o };
+      it.at = top.join();
+      return top;
     }
     // Two players and a ball: over the net, off the far half, and back.
     function rally(id, tags, left, right) {
@@ -321,6 +342,6 @@ var nightGym = (function () {
     return { room: room, items: items, spots: spots };
   }
 
-  return { draw: draw, wall: wall, GROUPS: GROUPS, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
+  return { draw: draw, wall: wall, away: away, AWAY: AWAY, GROUPS: GROUPS, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
 })();
 if (typeof module !== 'undefined') module.exports = nightGym;

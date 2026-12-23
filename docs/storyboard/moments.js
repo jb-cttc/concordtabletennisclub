@@ -6,6 +6,8 @@
 //           pins: [{ at: spot, name, text, go: shot id, to: [x, y] in pixels }], steps: step ids, wall, gold: tag,
 //           numbers, bubbles: [[spot, words]], path: [[spot, spot, ...]] (two spots make an arc, more a walk along the floor),
 //           ghost: spot, night, jump: [anchor, shot, words],
+//           away: { as: the spot of the person it is, title, say: [['me' | 'club' | 'a' | 'b' | 'c', words] or ['page', name, words]] }: what
+//             happens away from the club, on someone's phone above the wall; in the gym they are a ghost at their place,
 //           flow: [[app, what it does here]] in the order things pass between them (apps.js), gap: what does not connect yet }
 // Tags and spots come from gym.js; the build fails when one, or a step id, does not exist. **bold** is a button or label on a screen.
 module.exports = [
@@ -40,10 +42,11 @@ module.exports = [
         id: 'calendar', time: 'All week', label: 'Is it on?', part: 'before', title: 'Is there play tonight?',
         text: 'The home page calendar shows every open night, closure and holiday. It comes from one list, and the other apps read that same list.',
         why: 'Change the list once, and the calendar, the volunteer signups, the Tonight page and the answers to texts all agree.',
-        light: ['wall', 'enter'], wall: 'notices',
+        light: ['wall'], wall: 'notices',
+        away: { title: 'At home', say: [['page', 'Gym calendar', 'Tonight: open 7 to 10'], ['me', 'Let’s go!']] },
         pins: [
-          { at: 'enter', name: 'The home page', text: 'Where most people look before they drive over', to: [-60, -110] },
-          { at: 'board', name: 'The same news on the wall', text: 'The desk suggests closures as **Club notices**', to: [130, -60] }
+          { at: 'away', name: 'The home page', text: 'Where most people look before they drive over', to: [-10, 110] },
+          { at: 'board', name: 'The same news on the wall', text: 'The desk suggests closures as **Club notices**', to: [-60, 130] }
         ],
         flow: [['home', 'Keeps the one list of closures and holidays'], ['volunteer', 'Takes no signups on a closed night'], ['tonight', 'Skips ahead to the next open night'], ['texts', 'Answers “the gym is closed today”'], ['desk', 'Suggests the notice for the wall']],
         steps: ['staff-3-status', 'signin-6-notices']
@@ -52,11 +55,11 @@ module.exports = [
         id: 'text', time: 'That day', label: 'Text ahead', part: 'before', title: '“I’ll join CTTC’s RR today”',
         text: 'Players text the club from the site or the **Text CTTC** icon on their phone. The message is already written; they press Send.',
         why: 'Every text ahead is one less person to look up at 6:45, and an early sign of how many groups to expect.',
-        light: ['enter', 'spare', 'group-4'], cam: ['enter', 'table-a1', 'table-b2'],
-        bubbles: [['right-a1', 'I’ll join tonight!'], ['right-b1', 'See you at 7!']],
+        light: ['table-b2'],
+        away: { as: 'left-b2', title: 'At home, that afternoon', say: [['me', 'I’ll join tonight!']] },
         pins: [
-          { at: 'left-b2', name: 'A player texts', text: 'Near sign-up time, the club has it within a minute', to: [-30, 120] },
-          { at: 'enter', name: 'Running late?', text: 'A text also asks the club to hold a spot', to: [150, -20] }
+          { at: 'away', name: 'One player, one text', text: 'Near sign-up time, the club has it within a minute', to: [-10, 110] },
+          { at: 'left-b2', name: 'Their place tonight', text: 'Running late? A text asks the club to hold it', to: [-70, 120] }
         ],
         flow: [['tonight', '**Text us** opens the message, filled in'], ['texts', 'It arrives at the club’s number'], ['mail', 'Picks it up, once, for every app'], ['desk', 'Waiting under **Voice signups**']],
         steps: ['text-1-send', 'text-2-read']
@@ -65,10 +68,11 @@ module.exports = [
         id: 'answer', time: 'Minutes later', label: 'Text answered', part: 'before', title: '“You’re on the list!”',
         text: 'If the sender matches one player, the club texts back by itself. If the number is new, it asks for their name.',
         why: 'Everyone hears back, and nobody at the club has to pick up a phone.',
-        light: ['group-4', 'spare'], cam: ['enter', 'table-a1', 'table-b2'], bubbles: [['right-a1', 'You’re on the list!']],
+        light: ['table-b2'],
+        away: { as: 'left-b2', title: 'A minute later', say: [['me', 'I’ll join tonight!'], ['club', 'You’re on the list!']] },
         pins: [
-          { at: 'right-a1', name: 'A name the club knows', text: 'On the list, with “See you tonight”', to: [150, 10] },
-          { at: 'left-b2', name: 'A new number', text: 'Asked for a name, so the club can link it', to: [-60, 120] }
+          { at: 'away', name: 'A name the club knows', text: 'A new number is asked for a name instead', to: [-10, 110] },
+          { at: 'left-b2', name: 'On the list', text: 'Ready to sign in when they arrive', to: [-70, 120] }
         ],
         flow: [['mail', 'Passes on the new text'], ['desk', 'Matches the contact to one player'], ['texts', 'Sends the answer, once a day, until sign-up closes']],
         steps: ['text-3-answer']
@@ -77,10 +81,11 @@ module.exports = [
         id: 'tonight', time: 'All day', label: 'Who’s coming', part: 'before', title: 'The gym floor, before the gym opens',
         text: 'The Tonight page draws its own gym, with a court for each rating level. Texts and sign-ins fill it, along with the regulars who usually come.',
         why: 'Players can see that people at their level are coming. The club can see how many groups to expect.',
-        light: ['player', 'spare'],
+        light: ['player'],
+        away: { as: 'left-b2', title: 'Still at home', say: [['page', 'Tonight page', '14 playing so far'], ['me', 'See you at 7!']] },
         pins: [
-          { at: 'left-c2', name: 'Counts, never names', text: 'How many at each level', to: [60, 120] },
-          { at: 'enter', name: 'New faces', text: 'People with no rating yet are counted too', to: [150, -20] }
+          { at: 'away', name: 'Counts, never names', text: 'How many at each level', to: [-10, 110] },
+          { at: 'left-c2', name: 'People at their level', text: 'Texts, sign-ins and likely regulars', to: [70, 120] }
         ],
         flow: [['texts', 'Each “I’ll join” counts'], ['results', 'Past nights supply the forecast'], ['desk', 'Sign-ins count as they happen'], ['tonight', 'Shows it all, up to date each minute']],
         steps: ['text-4-tonight']
@@ -89,10 +94,11 @@ module.exports = [
         id: 'ahead', time: 'Until 8:30 PM', label: 'Pay ahead', part: 'before', title: 'Paid before they park',
         text: 'A small pilot: a player picks their name and fee on the club site and pays by card. At the desk they only have to check in.',
         why: 'One less stop at the busiest table of the night.',
-        light: ['desk', 'crew', 'runner'],
+        light: ['desk', 'crew'],
+        away: { as: 'runner', title: 'On the way', say: [['page', 'Pay for tonight', 'Paid ✓ $10']] },
         pins: [
-          { at: 'runner', name: 'Already paid', text: 'Clover’s receipt or the Paid page shows it', to: [110, -60] },
-          { at: 'organizer', name: 'Paid, not checked in', text: 'Listed at the desk with **RR** and **Open**', to: [-20, -120] }
+          { at: 'away', name: 'Paid by card', text: 'On the club site, before leaving home', to: [-10, 110] },
+          { at: 'organizer', name: 'Paid, not checked in', text: 'Listed at the desk with **RR** and **Open**', to: [10, -110] }
         ],
         flow: [['pay', 'Takes the name, the fee and the night'], ['clover', 'Takes the card payment'], ['desk', 'Matches it to exactly that player']],
         gap: 'Paying ahead does not count someone as coming on the Tonight page. Only a text does.',
@@ -138,11 +144,11 @@ module.exports = [
         id: 'new', time: 'Any time', label: 'First visit', part: 'arrive', title: 'Someone new walks in',
         text: 'Type a name and a rating under **Add a player**, and they can be in a group tonight. The wall greets them: “1st visit · welcome!”',
         why: 'A first night against people at the right level is what brings someone back.',
-        light: ['enter', 'spare', 'desk', 'crew', 'group-6'],
+        light: ['table-c1'],
+        away: { as: 'left-c1', title: 'At home, curious', say: [['page', 'Your First Visit', 'Come by 6:45'], ['me', 'I’ll give it a try']] },
         pins: [
-          { at: 'enter', name: 'They read up first', text: 'The First Visit page says when to come and what to bring', to: [150, -20] },
-          { at: 'desk', name: 'Added once', text: 'In the directory from now on', to: [30, 110] },
-          { at: 'left-c1', name: 'A group that fits', text: 'Placed by the rating the desk gives them', to: [70, -100] }
+          { at: 'away', name: 'They read up first', text: 'When to come, what it costs, what to bring', to: [-10, 110] },
+          { at: 'left-c1', name: 'A group that fits', text: 'Placed by the rating the desk gives them', to: [-110, 60] }
         ],
         flow: [['visit', 'Answers their questions at home'], ['desk', 'Adds them, at the first-visit fee'], ['projector', 'Welcomes them on the wall'], ['results', 'Starts their page and rating history'], ['whatsapp', 'The site invites them to join the chat']],
         steps: ['signin-3-new']
@@ -299,10 +305,11 @@ module.exports = [
         id: 'results', time: 'Minutes later', label: 'Results out', part: 'after', title: 'The circle closes',
         text: 'About two minutes after finalizing, the results and new ratings start on their way to the club site.',
         why: 'Next week’s groups are built from the ratings these matches just changed.',
-        light: ['player', 'resting'], cam: ['group-3', 'group-4', 'group-5'],
-        bubbles: [['left-a3', 'I won my group!'], ['left-c2', 'Up 14 points']],
+        light: ['group-3'],
+        away: { as: 'left-a3', title: 'Home again', say: [['page', 'Your new rating', '1214 (+14)'], ['me', 'I won my group!']] },
         pins: [
-          { at: 'right-b2', name: 'Every player', text: 'Results, ratings and history on the site', to: [40, 130] }
+          { at: 'away', name: 'Every player', text: 'Results, ratings and history on the site', to: [-10, 110] },
+          { at: 'left-a3', name: 'Next week', text: 'The groups start from tonight’s ratings', to: [-60, 110] }
         ],
         flow: [['publish', 'Reads the finished night'], ['results', 'Scores, ratings, leaderboard and hall of fame'], ['desk', 'Next week’s groups start from here']],
         steps: ['finish-3-publish']
@@ -311,13 +318,28 @@ module.exports = [
         id: 'email', time: 'That night', label: 'Results email', part: 'after', title: 'The whole night in one email',
         text: 'Subscribers get the winner of every group, the biggest rating changes and a link to the rest, usually around 10 PM.',
         why: 'It reaches the people who could not come, too.',
-        light: ['group-3', 'group-4', 'group-5'], bubbles: [['left-a3', 'Did you see the email?']],
+        light: ['group-5'],
+        away: { as: 'left-c2', title: 'Before bed', say: [['page', 'Email: CTTC Results', 'Winners and big movers'], ['b', 'Did you see the email?']] },
         pins: [
-          { at: 'right-b3', name: 'Subscribe', text: 'On the Round Robins page; a welcome email comes right back', to: [90, 90] },
-          { at: 'left-c2', name: 'Unsubscribe', text: 'A link at the bottom of every results email', to: [20, 130] }
+          { at: 'away', name: 'Every subscriber', text: 'Subscribe on the Round Robins page', to: [-10, 110] },
+          { at: 'left-c2', name: 'Could not come?', text: 'The email reaches them just the same', to: [-50, 130] }
         ],
         flow: [['results', 'The site is updated first'], ['publish', 'Builds and sends the email'], ['email', 'One to each subscriber'], ['results', 'Links back to the full results']],
         steps: ['finish-3-publish']
+      },
+      {
+        id: 'chat', time: 'Between nights', label: 'Group chat', part: 'after', title: 'The conversation carries on',
+        text: 'The club’s WhatsApp group is where members talk between nights: who is going, a paddle for sale, club news. The home page and the First Visit page both invite people in.',
+        why: 'A club is more than its matches. This is the part no app runs.',
+        light: ['group-4'],
+        away: { as: 'right-b1', title: 'In the WhatsApp group', say: [['a', 'Great matches tonight!'], ['b', 'Anyone going Saturday?'], ['me', 'I’ll be there']] },
+        pins: [
+          { at: 'away', name: 'Join from the home page', text: 'One link, open to every member and visitor', to: [-10, 110] },
+          { at: 'right-b1', name: 'Next time', text: 'The chat fills tables, too', to: [-60, 120] }
+        ],
+        flow: [['home', '**Join our WhatsApp group** opens the invitation'], ['visit', 'Invites first-timers, too'], ['whatsapp', 'Members talk among themselves']],
+        gap: '“I’ll be there” in the group does not count anyone as coming. Only a text to the club, or signing in at the desk, does.',
+        steps: []
       },
       {
         id: 'cash', time: 'At closing', label: 'Money count', part: 'after', title: 'Does the box agree?',
@@ -363,11 +385,11 @@ module.exports = [
         id: 'pick', time: 'Days before', label: 'Pick a night', part: 'before', title: 'Four jobs, claimed days ahead',
         text: 'Volunteers find their name, pick nights on the calendar and choose a job. The spot is held for them at once.',
         why: 'Everyone in this picture knew their job before they walked in.',
-        light: ['volunteer', 'carry', 'crew', 'desk'],
+        light: ['volunteer', 'carry'],
+        away: { as: 'volunteer', title: 'At home, days before', say: [['page', 'Volunteer signups', 'Friday: table setup'], ['me', 'I’ll take that one']] },
         pins: [
-          { at: 'volunteer', name: 'Table/barrier setup', text: 'One to four people; no training needed', to: [70, -90] },
-          { at: 'organizer', name: 'Desk organizer', text: 'Trained, with key access', to: [-10, -120] },
-          { at: 'money', name: 'Money collector', text: 'Trained for the front desk', to: [0, 95] }
+          { at: 'away', name: 'Anyone on the player list', text: 'Finds their name, a night and a job', to: [-10, 110] },
+          { at: 'volunteer', name: 'Their job on Friday', text: 'Held from the moment they pick it', to: [-60, 80] }
         ],
         flow: [['home', '**Volunteer signups** opens the calendar'], ['desk', 'Supplies the list of players to pick from'], ['volunteer', 'Holds the spot at once']],
         steps: ['staff-1-pick']
@@ -376,10 +398,11 @@ module.exports = [
         id: 'confirm', time: 'Within 24 hours', label: 'The YES', part: 'before', title: 'A pick becomes a promise',
         text: 'One email lists every night picked, and replying **YES** confirms them all. **YES except Nov 4** leaves one out. A reminder comes the day before.',
         why: 'A pick nobody confirms opens up again after 24 hours, so no one is counted on by mistake.',
-        light: ['volunteer', 'carry', 'crew', 'desk'], bubbles: [['volunteer', 'YES']],
+        light: ['volunteer', 'carry'],
+        away: { as: 'volunteer', title: 'By email, or by text', say: [['club', 'Please confirm your nights'], ['me', 'YES']] },
         pins: [
-          { at: 'organizer', name: 'My nights', text: 'A link to see or give back any night', to: [-10, -120] },
-          { at: 'money', name: 'By text, too', text: '**CONFIRM** or **RELEASE**, for anyone who texted STAFF', to: [0, 95] }
+          { at: 'away', name: 'My nights', text: 'A link in the email to see or give back any night', to: [-10, 110] },
+          { at: 'volunteer', name: 'Counted on', text: 'From the moment the YES is read', to: [-60, 80] }
         ],
         flow: [['volunteer', 'Emails one list of every pick'], ['mail', 'Reads the YES that comes back'], ['texts', 'Reads CONFIRM or RELEASE'], ['volunteer', 'Confirms, and reminds the day before']],
         steps: ['staff-2-confirm']
@@ -399,9 +422,11 @@ module.exports = [
         id: 'share', time: 'As needed', label: 'WhatsApp', part: 'before', title: 'Ask where people already talk',
         text: '**Share to WhatsApp** writes the message: what is still needed, who is confirmed, and the link to sign up. You choose the club group and press Send.',
         why: 'A gap filled on Tuesday is a night that opens on time.',
-        light: ['volunteer', 'carry'], ghost: 'gap', bubbles: [['volunteer', 'One more for Friday?']],
+        light: ['volunteer', 'carry'],
+        away: { as: 'gap', title: 'In the WhatsApp group', say: [['a', 'One more for Friday?'], ['b', 'I can’t this week'], ['me', 'I can! Signing up']] },
         pins: [
-          { at: 'gap', name: 'Someone in the group', text: 'Taps the link and picks this job', to: [100, 60] }
+          { at: 'away', name: 'Someone in the group', text: 'Taps the link and picks the job', to: [-10, 110] },
+          { at: 'gap', name: 'Still needed', text: 'Held as soon as they pick it', to: [90, 60] }
         ],
         flow: [['volunteer', 'Writes the message'], ['whatsapp', 'Goes out from your own phone'], ['home', 'The link opens the calendar'], ['volunteer', 'The new pick is held']],
         gap: 'Nothing comes back from WhatsApp. “I can do it” in the group counts only once that person picks the night on the calendar.',
@@ -423,8 +448,10 @@ module.exports = [
         id: 'free', time: 'Until Dec 31', label: 'Free spots', part: 'before', title: 'Help early, play free',
         text: 'On Friday and Saturday specials, the first two people to sign up to open and the first two to close play free. The calendar marks a free spot with a ★.',
         why: 'The hardest nights to staff fill up first.',
-        light: ['volunteer', 'carry', 'desk', 'organizer'], bubbles: [['volunteer', '★ I play free!']],
+        light: ['volunteer', 'carry', 'desk', 'organizer'],
+        away: { as: 'barrier', title: 'By email', say: [['club', '★ You play free'], ['me', 'Nice!']] },
         pins: [
+          { at: 'away', name: 'Told by email', text: 'Again in the reminder the day before', to: [-10, 110] },
           { at: 'organizer', name: 'At the desk', text: 'Their payment button reads **★ FREE**', to: [-10, -120] }
         ],
         flow: [['volunteer', 'Works out who was first'], ['zeffy', 'Pass holders already play free, so they are skipped'], ['desk', 'Shows **★ FREE** by the name'], ['cash', 'Counts them at $0']],
@@ -435,8 +462,10 @@ module.exports = [
         text: 'When the gym closes a date, the volunteer app cancels that night’s jobs and emails each person once. The calendar, the Tonight page and the text answers follow.',
         why: 'Nobody drives to a dark gym.',
         light: ['enter', 'door', 'storage'], night: true,
+        away: { title: 'At home', say: [['me', 'I’ll join tonight!'], ['club', 'The gym is closed today']] },
         pins: [
-          { at: 'enter', name: 'Closed tonight', text: 'The home page says so, and so does a reply to a text', to: [-50, -110] }
+          { at: 'away', name: 'Told in time', text: 'The home page says so, and so does the answer', to: [-10, 110] },
+          { at: 'enter', name: 'Closed tonight', text: 'No crew, no players', to: [-60, -90] }
         ],
         flow: [['home', 'The date goes on the list of closures'], ['volunteer', 'Cancels the jobs and emails everyone'], ['tonight', 'Skips to the next open night'], ['texts', 'Says the gym is closed']],
         gap: 'The coaching page does not read the gym closures. A coach can offer a time, and a student can book it, on a night the gym is closed.',
@@ -545,10 +574,11 @@ module.exports = [
         id: 'morning', time: 'Next morning', label: 'Daily summary', part: 'after', title: 'What still needs someone?',
         text: 'One email each morning lists what is waiting: volunteers who have not said YES, coaches who have not answered, and what happened yesterday.',
         why: 'A loose end turns up over breakfast, not at the door.',
-        light: ['desk', 'crew', 'early'], ghost: 'gap',
+        light: ['volunteer', 'carry'],
+        away: { as: 'gap', title: 'At breakfast', say: [['page', 'Daily summary', '1 waiting for a YES']] },
         pins: [
-          { at: 'gap', name: 'Still waiting', text: 'A pick with no YES yet', to: [90, -60] },
-          { at: 'organizer', name: 'Last night', text: 'What was confirmed, and what fell through', to: [-10, -120] }
+          { at: 'away', name: 'One email', text: 'What is waiting, and what happened yesterday', to: [-10, 110] },
+          { at: 'gap', name: 'Still waiting', text: 'A pick with no YES yet', to: [60, 90] }
         ],
         flow: [['volunteer', 'Adds its part every hour'], ['coaching', 'Adds bookings, then sends it after 7 AM'], ['summary', 'One email for both']],
         steps: ['coach-5-watch', 'staff-2-confirm']
@@ -584,9 +614,10 @@ module.exports = [
         id: 'offer', time: 'Weeks before', label: 'Coaches offer', part: 'before', title: 'It starts with a coach’s free evening',
         text: 'Coaches pick their open times and tables on the coaching page, up to two months ahead. They reply **YES** to one email and the times appear for booking.',
         why: 'Every court here was an open time on a calendar before it was a lesson.',
-        light: ['coach', 'court-s1'], cam: ['court-s1', 'coach'], bubbles: [['student-s1', 'Fridays at 7 works for me']],
+        light: ['court-s1'],
+        away: { as: 'coach-s1', title: 'The coach, at home', say: [['page', 'Your coaching times', 'Fridays at 7:00'], ['me', 'YES']] },
         pins: [
-          { at: 'coach-s2', name: 'Coaches', text: 'Set their times, table and lesson rates', to: [-120, 40] },
+          { at: 'away', name: 'The coach', text: 'Sets their times, table and lesson rates', to: [-10, 110] },
           { at: 's1', name: 'A time on offer', text: 'The app never gives one table to two coaches', to: [-70, 120] }
         ],
         flow: [['coaching', 'Emails the coach their list of times'], ['mail', 'Reads the YES'], ['coaching', 'Opens the times for booking']],
@@ -597,10 +628,11 @@ module.exports = [
         id: 'book', time: 'Any time before', label: 'Students book', part: 'before', title: 'Pick a coach, pick a time',
         text: 'A student picks a lesson length and an open time, checks the details in the confirm box and sends the request. The coach hears about it at once.',
         why: 'Nobody has to know the coach, or catch them at the gym, to get a lesson.',
-        light: ['court-s3'], bubbles: [['student-s3', 'Friday at 7:00, please']],
+        light: ['court-s1'],
+        away: { as: 'student-s1', title: 'The student, at home', say: [['page', 'Coaching', 'Coach R, Friday 7:00'], ['me', 'That one, please']] },
         pins: [
-          { at: 'student-s3', name: 'The student', text: 'Chooses 25 or 50 minutes', to: [70, 100] },
-          { at: 'coach-s3', name: 'The coach', text: 'Any rate they list shows before booking', to: [-130, 60] }
+          { at: 'away', name: 'The student', text: 'Chooses 25 or 50 minutes', to: [-10, 110] },
+          { at: 'coach-s1', name: 'The coach', text: 'Any rate they list shows before booking', to: [50, -110] }
         ],
         flow: [['coaching', 'Holds the time and asks the coach'], ['texts', 'A text too, if the coach set that up']],
         steps: ['coach-2-book']
@@ -609,10 +641,11 @@ module.exports = [
         id: 'answer', time: 'Within two days', label: 'Coach answers', part: 'before', title: 'One word settles it: YES',
         text: 'The coach replies **YES** or **NO** by email or text. Then both get *Lesson confirmed*, with each other’s contact details.',
         why: 'Both people walk in knowing who, when and where. Nobody sorts it out at the door.',
-        light: ['court-s3'], bubbles: [['coach-s3', 'YES']], path: [['coach-s3', 'student-s3']],
+        light: ['court-s1'],
+        away: { as: 'coach-s1', title: 'The coach, at work', say: [['club', 'Lesson Friday at 7:00?'], ['me', 'YES']] },
         pins: [
-          { at: 's3', name: 'Lesson confirmed', text: 'The time leaves the booking board', to: [30, 120] },
-          { at: 'student-s3', name: 'No answer?', text: 'The coach gets one reminder after two hours', to: [80, 80] }
+          { at: 'away', name: 'No answer?', text: 'The coach gets one reminder after two hours', to: [-10, 110] },
+          { at: 's1', name: 'Lesson confirmed', text: 'The time leaves the booking board', to: [-20, 120] }
         ],
         flow: [['mail', 'Reads the coach’s email'], ['texts', 'Or their text'], ['coaching', 'Tells both sides'], ['desk', 'Has the lesson for that night']],
         gap: 'Nobody gets a reminder the day before a lesson, the way volunteers do.',
@@ -622,10 +655,12 @@ module.exports = [
         id: 'change', time: 'Any time before', label: 'Plans change', part: 'before', title: 'A cancelled time is an open time',
         text: 'Students cancel or move a lesson themselves. The coach is told, and the time opens up for someone else. Change of heart? **UNDO** puts it back while the time is still free.',
         why: 'An empty court this Friday can still be filled today.',
-        light: ['court-s4'],
+        light: ['court-s2'],
+        away: { as: 'student-s2', title: 'The student, stuck at work', say: [['page', 'My lessons', 'Friday 7:00 cancelled'], ['club', 'Reply UNDO to keep it']] },
         pins: [
-          { at: 's4', name: 'This court', text: 'Cancelled at noon, booked again by dinner', to: [-20, 120] },
-          { at: 'coach-s4', name: 'The coach', text: 'Hears about every change by email', to: [120, 40] }
+          { at: 'away', name: 'Plans change', text: 'Cancel or move without calling anyone', to: [-10, 110] },
+          { at: 's2', name: 'This court', text: 'Cancelled at noon, booked again by dinner', to: [-10, 130] },
+          { at: 'coach-s2', name: 'The coach', text: 'Hears about every change by email', to: [40, -110] }
         ],
         flow: [['coaching', 'Frees the time and tells the coach'], ['mail', 'Reads **UNDO**, or the YES for a move'], ['coaching', 'Emails anyone waiting for that time']],
         steps: ['coach-2-book']

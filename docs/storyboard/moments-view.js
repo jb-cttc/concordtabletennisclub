@@ -40,11 +40,11 @@
   function target() {
     var tags = shot.cam || shot.light;
     if (!tags) return fit(VIEW, 1);
-    var b = [1e9, 1e9, -1e9, -1e9];
-    scenes[anchor.id].items.forEach(function (i) { if (has(i, tags)) { b[0] = Math.min(b[0], i.box[0]); b[1] = Math.min(b[1], i.box[1]); b[2] = Math.max(b[2], i.box[2]); b[3] = Math.max(b[3], i.box[3]); } });
+    var b = shot.away ? nightGym.AWAY.box.slice() : [1e9, 1e9, -1e9, -1e9], here = ghosted();
+    scenes[anchor.id].items.forEach(function (i) { if (i === here || has(i, tags)) { b[0] = Math.min(b[0], i.box[0]); b[1] = Math.min(b[1], i.box[1]); b[2] = Math.max(b[2], i.box[2]); b[3] = Math.max(b[3], i.box[3]); } });
     var small = stage.clientWidth < 700, least = small ? 330 : 470;
     var w = Math.max(b[2] - b[0], least), h = Math.max(b[3] - b[1], least * 0.55);
-    var box = fit({ x: (b[0] + b[2] - w) / 2, y: (b[1] + b[3] - h) / 2, w: w, h: h }, small ? 1.3 : 1.42);
+    var box = fit({ x: (b[0] + b[2] - w) / 2, y: (b[1] + b[3] - h) / 2, w: w, h: h }, shot.away ? 1.1 : small ? 1.3 : 1.42);
     var full = fit(VIEW, 1);
     if (box.w >= full.w * 0.94) return full;
     // Never look past the gym by more than a little.
@@ -89,6 +89,42 @@
   }
   // Words and numbers inside the picture are drawn larger on a phone.
   function grow() { return stage.clientWidth < 700 ? 1.45 : 1; }
+  // The person a moment shows away from the club: a ghost at the place they will have in the gym.
+  function ghosted() {
+    var sc = scenes[anchor.id], at = shot.away && shot.away.as && sc.spots[shot.away.as].join();
+    return at ? sc.items.filter(function (i) { return i.at === at; })[0] : null;
+  }
+  // Their messages, as on a phone: me on the right, the club or a friend on the left, or a page they have open.
+  var FACES = { a: ['#a86f45', '#111'], b: ['#f0cdaa', '#777'], c: ['#e2b48c', '#3b2a20'] };
+  function messages(say, title) {
+    var at = nightGym.AWAY.say, y = 0, s = '', left = -232;
+    for (var i = say.length - 1; i >= 0; i--) {
+      var from = say[i][0], mine = from === 'me', card = from === 'page', w = Math.max(card ? say[i][2].length : 0, say[i][1].length) * 7.5 + 24, h = card ? 42 : 27, x = mine ? -w : left + (card ? 0 : 27);
+      y -= h;
+      s = '<g class="pop" style="animation-delay:' + (0.45 + i * 0.5) + 's"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (card ? 7 : 13) + '" fill="' + (mine ? '#1f7cf2' : '#fff') + '"/>' +
+        (mine ? '<path d="M-14 ' + (y + h - 7) + 'q4 7 13 8q-6-6-5-16z" fill="#1f7cf2"/>' : '') +
+        (card ? '<text x="' + (x + 12) + '" y="' + (y + 16) + '" font-size="11.5" font-weight="700" fill="#0b57c2">' + esc(say[i][1]) + '</text><text x="' + (x + 12) + '" y="' + (y + 33) + '" font-size="14" font-weight="700" fill="#14213a">' + esc(say[i][2]) + '</text>' :
+          '<text x="' + (x + w / 2) + '" y="' + (y + 18.4) + '" text-anchor="middle" font-size="14" font-weight="650" fill="' + (mine ? '#fff' : '#14213a') + '">' + esc(say[i][1]) + '</text>') +
+        (from === 'club' ? '<circle cx="' + (left + 11) + '" cy="' + (y + 14) + '" r="11" fill="#17386d" stroke="#fff" stroke-width="1.2"/><circle cx="' + (left + 11) + '" cy="' + (y + 14) + '" r="4.4" fill="#f58220"/>' : '') +
+        (FACES[from] ? '<circle cx="' + (left + 11) + '" cy="' + (y + 14) + '" r="11" fill="' + FACES[from][0] + '"/><path d="M' + left + ' ' + (y + 12) + 'a11 11 0 0 1 22 0z" fill="' + FACES[from][1] + '"/>' : '') + '</g>' + s;
+      y -= 6;
+    }
+    // Large enough to read however far out the camera is.
+    var big = Math.max(1, grow() > 1 ? Math.min(1.6, target().w / stage.clientWidth * 0.82) : Math.min(1.4, target().w / 760));
+    return '<g transform="translate(' + at[0] + ' ' + (at[1] + (big - 1) * 45) + ') scale(' + big.toFixed(2) + ')"><text x="' + left + '" y="' + (y - 2) + '" font-size="12.5" font-weight="700" fill="#ffe2a0">' + esc(title) + '</text>' + s + '</g>';
+  }
+  // A place nobody has taken yet.
+  function missing(q) { return '<g class="ghost" transform="translate(' + q[0] + ' ' + (q[1] + 48) + ')" fill="#ffffff26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="4 3"><path d="M-7-15V0M7-15V0"/><rect x="-8" y="-36" width="16" height="21" rx="7"/><circle cy="-43" r="7"/></g>'; }
+  function outside() {
+    if (!shot.away) return '';
+    var here = ghosted(), to = shot.away.as && scenes[anchor.id].spots[shot.away.as], s = '', from = [nightGym.AWAY.x - 30, nightGym.AWAY.y - 8];
+    if (to) {
+      var d = 'M' + from.join(' ') + 'Q' + (from[0] * 0.55 + to[0] * 0.45) + ' ' + (Math.max(from[1], to[1] - 40) + 14) + ' ' + (to[0] + 9) + ' ' + (to[1] - 4);
+      s += '<path class="flow-under" d="' + d + '"/><path class="flow" d="' + d + '"/>';
+    }
+    if (here) s += '<g class="ghosted">' + here.svg + '</g>'; else if (to) s += missing(to);
+    return s + '<g class="faraway">' + nightGym.away(here && here.who) + '</g>' + messages(shot.away.say, shot.away.title);
+  }
   function bubble(at, words, i) {
     var w = words.length * 7.3 + 22;
     return '<g transform="translate(' + at[0] + ' ' + (at[1] - 8) + ') scale(' + grow() + ')"><g class="pop" style="animation-delay:' + (0.5 + i * 0.35) + 's"><path d="M-5-9L0 0L6-9z" fill="#fff"/><rect x="' + -w / 2 + '" y="-33" width="' + w + '" height="25" rx="12" fill="#fff"/><text y="-16" text-anchor="middle" font-size="13.5" font-weight="650" fill="#14213a">' + esc(words) + '</text></g></g>';
@@ -96,8 +132,9 @@
   function glow() {
     if (!shot.light) return '';
     var sc = scenes[anchor.id], s = '';
+    var here = ghosted();
     sc.items.forEach(function (i) {
-      if (!has(i, shot.light)) return;
+      if (i === here || !has(i, shot.light)) return;
       var group = shot.numbers && i.tags[0] === 'table' && (/group-(\d)/.exec(i.tags.join(' ')) || [])[1];
       var cls = group ? 'g' + group : shot.gold && i.tags[0] === 'table' && i.tags.indexOf(shot.gold) >= 0 ? 'gold' : '';
       s += (cls ? '<g class="' + cls + '">' : '') + (i.tags[0] === 'wall' ? nightGym.wall(shot.wall || anchor.base) : i.svg) + (cls ? '</g>' : '');
@@ -107,16 +144,13 @@
       var g = nightGym.GROUPS[id], p = sc.spots['table-' + id];
       s += '<g transform="translate(' + p[0] + ' ' + (p[1] - 6) + ') scale(' + grow() + ')"><g class="pop" style="animation-delay:' + (0.35 + g * 0.13) + 's"><circle r="13" fill="#fff" stroke="#0c2347" stroke-width="1.5"/><text y="5.6" text-anchor="middle" font-size="16" font-weight="800" fill="#0c2347">' + g + '</text></g></g>';
     });
-    if (shot.ghost) {
-      var q = sc.spots[shot.ghost];
-      s += '<g class="ghost" transform="translate(' + q[0] + ' ' + (q[1] + 48) + ')" fill="#ffffff26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="4 3"><path d="M-7-15V0M7-15V0"/><rect x="-8" y="-36" width="16" height="21" rx="7"/><circle cy="-43" r="7"/></g>';
-    }
+    if (shot.ghost) s += missing(sc.spots[shot.ghost]);
     (shot.bubbles || []).forEach(function (b, i) {
       // A coach's words go above the nameplate.
       var at = sc.spots[b[0]], up = /^coach/.test(b[0]) ? 22 * (grow() > 1 ? 1.5 : 1) : 0;
       s += bubble([at[0], at[1] - up], b[1], i);
     });
-    return s;
+    return s + outside();
   }
   function pause(node, off) { try { if (off) node.pauseAnimations(); else node.unpauseAnimations(); } catch (error) { /* still picture */ } }
   function light() {
@@ -137,11 +171,14 @@
     var base = gymCam.lastElementChild;
     pause(base, !!shot.light || calm.matches);
     [].forEach.call(base.querySelectorAll('.ball'), function (b) { b.style.visibility = shot.light ? 'hidden' : ''; });
+    // Someone who is not here yet is not in the still picture either.
+    var here = shot.light && ghosted(), k = here ? scenes[anchor.id].items.indexOf(here) : -1;
+    [].forEach.call(base.querySelectorAll('[data-who]'), function (g) { g.style.visibility = +g.getAttribute('data-who') === k ? 'hidden' : ''; });
   }
   function scene() {
     var sc = scenes[anchor.id] || (scenes[anchor.id] = nightGym.draw(anchor.id));
     [].forEach.call(gymCam.children, function (old) { old.classList.add('out'); setTimeout(function () { old.remove(); }, 520); });
-    gymCam.insertAdjacentHTML('beforeend', svg(sc.room + sc.items.map(function (i) { return i.tags[0] === 'wall' ? nightGym.wall(anchor.base) : i.svg; }).join(''), 'gym out ' + anchor.id));
+    gymCam.insertAdjacentHTML('beforeend', svg(sc.room + sc.items.map(function (i, k) { return i.tags[0] === 'wall' ? nightGym.wall(anchor.base) : i.who ? '<g data-who="' + k + '">' + i.svg + '</g>' : i.svg; }).join(''), 'gym out ' + anchor.id));
     var now = gymCam.lastElementChild;
     void now.getBoundingClientRect();
     now.classList.remove('out');
@@ -150,7 +187,7 @@
   // ---- The callouts: labels on a wide stage, numbers on a phone (the words are in the panel) ----
   function drawPins(b) {
     var W = stage.clientWidth, H = stage.clientHeight, spots = scenes[anchor.id].spots, small = W < 700, lines = '', html = '';
-    var at = (shot.pins || []).map(function (p) { var s = spots[p.at]; return [(s[0] - b.x) / b.w * W, (s[1] - b.y) / b.h * H]; });
+    var at = (shot.pins || []).map(function (p) { var s = spots[p.at], feet = shot.away && shot.away.as === p.at ? 44 : 0; return [(s[0] - b.x) / b.w * W, (s[1] + feet - b.y) / b.h * H]; });
     (shot.pins || []).forEach(function (p, i) {
       var tag = p.go ? 'button type="button" data-go="' + p.go + '"' : 'span';
       html += small ? '<' + tag + ' class="dot" style="transform:translate(' + Math.round(Math.min(Math.max(at[i][0], 16), W - 16)) + 'px,' + Math.round(Math.min(Math.max(at[i][1], 16), H - 16)) + 'px)"' + (p.go ? ' aria-label="' + esc(p.name) + '"' : '') + '>' + (i + 1) + '</' + tag.split(' ')[0] + '>' :

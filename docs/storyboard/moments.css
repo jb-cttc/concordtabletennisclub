@@ -39,6 +39,9 @@ body.moments .mast h1 { font-size: clamp(21px, 2.2vw, 27px); }
 .flow-under { fill: none; stroke: #0c2347; stroke-opacity: .5; stroke-width: 9; stroke-linecap: round; }
 .plate { transform-box: fill-box; transform-origin: 50% 100%; }
 .pop { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+.ghosted { opacity: .62; filter: brightness(1.5) saturate(.6) drop-shadow(0 0 2.5px #ffd36b) drop-shadow(0 0 9px #ffc53d); animation: haunt 2.6s ease-in-out infinite alternate; }
+.ghosted .sway, .ghosted .arm { animation: none; }
+@keyframes haunt { from { opacity: .5; } to { opacity: .82; } }
 .ghost { animation: live 2.2s ease-in-out infinite; }
 .still .gym * { animation-play-state: paused !important; }
 @keyframes sway { from { transform: translate(-1.5px, 0); } to { transform: translate(2px, -1.2px); } }

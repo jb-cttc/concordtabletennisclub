@@ -321,18 +321,31 @@
      "text": "The home page calendar shows every open night, closure and holiday. It comes from one list, and the other apps read that same list.",
      "why": "Change the list once, and the calendar, the volunteer signups, the Tonight page and the answers to texts all agree.",
      "light": [
-      "wall",
-      "enter"
+      "wall"
      ],
      "wall": "notices",
+     "away": {
+      "title": "At home",
+      "say": [
+       [
+        "page",
+        "Gym calendar",
+        "Tonight: open 7 to 10"
+       ],
+       [
+        "me",
+        "Let’s go!"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "enter",
+       "at": "away",
        "name": "The home page",
        "text": "Where most people look before they drive over",
        "to": [
-        -60,
-        -110
+        -10,
+        110
        ]
       },
       {
@@ -340,8 +353,8 @@
        "name": "The same news on the wall",
        "text": "The desk suggests closures as **Club notices**",
        "to": [
-        130,
-        -60
+        -60,
+        130
        ]
       }
      ],
@@ -381,42 +394,35 @@
      "text": "Players text the club from the site or the **Text CTTC** icon on their phone. The message is already written; they press Send.",
      "why": "Every text ahead is one less person to look up at 6:45, and an early sign of how many groups to expect.",
      "light": [
-      "enter",
-      "spare",
-      "group-4"
-     ],
-     "cam": [
-      "enter",
-      "table-a1",
       "table-b2"
      ],
-     "bubbles": [
-      [
-       "right-a1",
-       "I’ll join tonight!"
-      ],
-      [
-       "right-b1",
-       "See you at 7!"
+     "away": {
+      "as": "left-b2",
+      "title": "At home, that afternoon",
+      "say": [
+       [
+        "me",
+        "I’ll join tonight!"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "left-b2",
-       "name": "A player texts",
+       "at": "away",
+       "name": "One player, one text",
        "text": "Near sign-up time, the club has it within a minute",
        "to": [
-        -30,
-        120
+        -10,
+        110
        ]
       },
       {
-       "at": "enter",
-       "name": "Running late?",
-       "text": "A text also asks the club to hold a spot",
+       "at": "left-b2",
+       "name": "Their place tonight",
+       "text": "Running late? A text asks the club to hold it",
        "to": [
-        150,
-        -20
+        -70,
+        120
        ]
       }
      ],
@@ -452,36 +458,38 @@
      "text": "If the sender matches one player, the club texts back by itself. If the number is new, it asks for their name.",
      "why": "Everyone hears back, and nobody at the club has to pick up a phone.",
      "light": [
-      "group-4",
-      "spare"
-     ],
-     "cam": [
-      "enter",
-      "table-a1",
       "table-b2"
      ],
-     "bubbles": [
-      [
-       "right-a1",
-       "You’re on the list!"
+     "away": {
+      "as": "left-b2",
+      "title": "A minute later",
+      "say": [
+       [
+        "me",
+        "I’ll join tonight!"
+       ],
+       [
+        "club",
+        "You’re on the list!"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "right-a1",
+       "at": "away",
        "name": "A name the club knows",
-       "text": "On the list, with “See you tonight”",
+       "text": "A new number is asked for a name instead",
        "to": [
-        150,
-        10
+        -10,
+        110
        ]
       },
       {
        "at": "left-b2",
-       "name": "A new number",
-       "text": "Asked for a name, so the club can link it",
+       "name": "On the list",
+       "text": "Ready to sign in when they arrive",
        "to": [
-        -60,
+        -70,
         120
        ]
       }
@@ -513,26 +521,40 @@
      "text": "The Tonight page draws its own gym, with a court for each rating level. Texts and sign-ins fill it, along with the regulars who usually come.",
      "why": "Players can see that people at their level are coming. The club can see how many groups to expect.",
      "light": [
-      "player",
-      "spare"
+      "player"
      ],
+     "away": {
+      "as": "left-b2",
+      "title": "Still at home",
+      "say": [
+       [
+        "page",
+        "Tonight page",
+        "14 playing so far"
+       ],
+       [
+        "me",
+        "See you at 7!"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "left-c2",
+       "at": "away",
        "name": "Counts, never names",
        "text": "How many at each level",
        "to": [
-        60,
-        120
+        -10,
+        110
        ]
       },
       {
-       "at": "enter",
-       "name": "New faces",
-       "text": "People with no rating yet are counted too",
+       "at": "left-c2",
+       "name": "People at their level",
+       "text": "Texts, sign-ins and likely regulars",
        "to": [
-        150,
-        -20
+        70,
+        120
        ]
       }
      ],
@@ -568,17 +590,27 @@
      "why": "One less stop at the busiest table of the night.",
      "light": [
       "desk",
-      "crew",
-      "runner"
+      "crew"
      ],
+     "away": {
+      "as": "runner",
+      "title": "On the way",
+      "say": [
+       [
+        "page",
+        "Pay for tonight",
+        "Paid ✓ $10"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "runner",
-       "name": "Already paid",
-       "text": "Clover’s receipt or the Paid page shows it",
+       "at": "away",
+       "name": "Paid by card",
+       "text": "On the club site, before leaving home",
        "to": [
-        110,
-        -60
+        -10,
+        110
        ]
       },
       {
@@ -586,8 +618,8 @@
        "name": "Paid, not checked in",
        "text": "Listed at the desk with **RR** and **Open**",
        "to": [
-        -20,
-        -120
+        10,
+        -110
        ]
       }
      ],
@@ -792,28 +824,30 @@
      "text": "Type a name and a rating under **Add a player**, and they can be in a group tonight. The wall greets them: “1st visit · welcome!”",
      "why": "A first night against people at the right level is what brings someone back.",
      "light": [
-      "enter",
-      "spare",
-      "desk",
-      "crew",
-      "group-6"
+      "table-c1"
      ],
+     "away": {
+      "as": "left-c1",
+      "title": "At home, curious",
+      "say": [
+       [
+        "page",
+        "Your First Visit",
+        "Come by 6:45"
+       ],
+       [
+        "me",
+        "I’ll give it a try"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "enter",
+       "at": "away",
        "name": "They read up first",
-       "text": "The First Visit page says when to come and what to bring",
+       "text": "When to come, what it costs, what to bring",
        "to": [
-        150,
-        -20
-       ]
-      },
-      {
-       "at": "desk",
-       "name": "Added once",
-       "text": "In the directory from now on",
-       "to": [
-        30,
+        -10,
         110
        ]
       },
@@ -822,8 +856,8 @@
        "name": "A group that fits",
        "text": "Placed by the rating the desk gives them",
        "to": [
-        70,
-        -100
+        -110,
+        60
        ]
       }
      ],
@@ -1555,32 +1589,40 @@
      "text": "About two minutes after finalizing, the results and new ratings start on their way to the club site.",
      "why": "Next week’s groups are built from the ratings these matches just changed.",
      "light": [
-      "player",
-      "resting"
+      "group-3"
      ],
-     "cam": [
-      "group-3",
-      "group-4",
-      "group-5"
-     ],
-     "bubbles": [
-      [
-       "left-a3",
-       "I won my group!"
-      ],
-      [
-       "left-c2",
-       "Up 14 points"
+     "away": {
+      "as": "left-a3",
+      "title": "Home again",
+      "say": [
+       [
+        "page",
+        "Your new rating",
+        "1214 (+14)"
+       ],
+       [
+        "me",
+        "I won my group!"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "right-b2",
+       "at": "away",
        "name": "Every player",
        "text": "Results, ratings and history on the site",
        "to": [
-        40,
-        130
+        -10,
+        110
+       ]
+      },
+      {
+       "at": "left-a3",
+       "name": "Next week",
+       "text": "The groups start from tonight’s ratings",
+       "to": [
+        -60,
+        110
        ]
       }
      ],
@@ -1611,32 +1653,39 @@
      "text": "Subscribers get the winner of every group, the biggest rating changes and a link to the rest, usually around 10 PM.",
      "why": "It reaches the people who could not come, too.",
      "light": [
-      "group-3",
-      "group-4",
       "group-5"
      ],
-     "bubbles": [
-      [
-       "left-a3",
-       "Did you see the email?"
+     "away": {
+      "as": "left-c2",
+      "title": "Before bed",
+      "say": [
+       [
+        "page",
+        "Email: CTTC Results",
+        "Winners and big movers"
+       ],
+       [
+        "b",
+        "Did you see the email?"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "right-b3",
-       "name": "Subscribe",
-       "text": "On the Round Robins page; a welcome email comes right back",
+       "at": "away",
+       "name": "Every subscriber",
+       "text": "Subscribe on the Round Robins page",
        "to": [
-        90,
-        90
+        -10,
+        110
        ]
       },
       {
        "at": "left-c2",
-       "name": "Unsubscribe",
-       "text": "A link at the bottom of every results email",
+       "name": "Could not come?",
+       "text": "The email reaches them just the same",
        "to": [
-        20,
+        -50,
         130
        ]
       }
@@ -1662,6 +1711,72 @@
      "steps": [
       "finish-3-publish"
      ]
+    },
+    {
+     "id": "chat",
+     "time": "Between nights",
+     "label": "Group chat",
+     "part": "after",
+     "title": "The conversation carries on",
+     "text": "The club’s WhatsApp group is where members talk between nights: who is going, a paddle for sale, club news. The home page and the First Visit page both invite people in.",
+     "why": "A club is more than its matches. This is the part no app runs.",
+     "light": [
+      "group-4"
+     ],
+     "away": {
+      "as": "right-b1",
+      "title": "In the WhatsApp group",
+      "say": [
+       [
+        "a",
+        "Great matches tonight!"
+       ],
+       [
+        "b",
+        "Anyone going Saturday?"
+       ],
+       [
+        "me",
+        "I’ll be there"
+       ]
+      ]
+     },
+     "pins": [
+      {
+       "at": "away",
+       "name": "Join from the home page",
+       "text": "One link, open to every member and visitor",
+       "to": [
+        -10,
+        110
+       ]
+      },
+      {
+       "at": "right-b1",
+       "name": "Next time",
+       "text": "The chat fills tables, too",
+       "to": [
+        -60,
+        120
+       ]
+      }
+     ],
+     "flow": [
+      [
+       "home",
+       "**Join our WhatsApp group** opens the invitation"
+      ],
+      [
+       "visit",
+       "Invites first-timers, too"
+      ],
+      [
+       "whatsapp",
+       "Members talk among themselves"
+      ]
+     ],
+     "gap": "“I’ll be there” in the group does not count anyone as coming. Only a text to the club, or signing in at the desk, does.",
+     "steps": []
     },
     {
      "id": "cash",
@@ -1844,36 +1959,40 @@
      "why": "Everyone in this picture knew their job before they walked in.",
      "light": [
       "volunteer",
-      "carry",
-      "crew",
-      "desk"
+      "carry"
      ],
+     "away": {
+      "as": "volunteer",
+      "title": "At home, days before",
+      "say": [
+       [
+        "page",
+        "Volunteer signups",
+        "Friday: table setup"
+       ],
+       [
+        "me",
+        "I’ll take that one"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "volunteer",
-       "name": "Table/barrier setup",
-       "text": "One to four people; no training needed",
-       "to": [
-        70,
-        -90
-       ]
-      },
-      {
-       "at": "organizer",
-       "name": "Desk organizer",
-       "text": "Trained, with key access",
+       "at": "away",
+       "name": "Anyone on the player list",
+       "text": "Finds their name, a night and a job",
        "to": [
         -10,
-        -120
+        110
        ]
       },
       {
-       "at": "money",
-       "name": "Money collector",
-       "text": "Trained for the front desk",
+       "at": "volunteer",
+       "name": "Their job on Friday",
+       "text": "Held from the moment they pick it",
        "to": [
-        0,
-        95
+        -60,
+        80
        ]
       }
      ],
@@ -1905,33 +2024,39 @@
      "why": "A pick nobody confirms opens up again after 24 hours, so no one is counted on by mistake.",
      "light": [
       "volunteer",
-      "carry",
-      "crew",
-      "desk"
+      "carry"
      ],
-     "bubbles": [
-      [
-       "volunteer",
-       "YES"
+     "away": {
+      "as": "volunteer",
+      "title": "By email, or by text",
+      "say": [
+       [
+        "club",
+        "Please confirm your nights"
+       ],
+       [
+        "me",
+        "YES"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "organizer",
+       "at": "away",
        "name": "My nights",
-       "text": "A link to see or give back any night",
+       "text": "A link in the email to see or give back any night",
        "to": [
         -10,
-        -120
+        110
        ]
       },
       {
-       "at": "money",
-       "name": "By text, too",
-       "text": "**CONFIRM** or **RELEASE**, for anyone who texted STAFF",
+       "at": "volunteer",
+       "name": "Counted on",
+       "text": "From the moment the YES is read",
        "to": [
-        0,
-        95
+        -60,
+        80
        ]
       }
      ],
@@ -2007,20 +2132,40 @@
       "volunteer",
       "carry"
      ],
-     "ghost": "gap",
-     "bubbles": [
-      [
-       "volunteer",
-       "One more for Friday?"
+     "away": {
+      "as": "gap",
+      "title": "In the WhatsApp group",
+      "say": [
+       [
+        "a",
+        "One more for Friday?"
+       ],
+       [
+        "b",
+        "I can’t this week"
+       ],
+       [
+        "me",
+        "I can! Signing up"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "gap",
+       "at": "away",
        "name": "Someone in the group",
-       "text": "Taps the link and picks this job",
+       "text": "Taps the link and picks the job",
        "to": [
-        100,
+        -10,
+        110
+       ]
+      },
+      {
+       "at": "gap",
+       "name": "Still needed",
+       "text": "Held as soon as they pick it",
+       "to": [
+        90,
         60
        ]
       }
@@ -2114,13 +2259,30 @@
       "desk",
       "organizer"
      ],
-     "bubbles": [
-      [
-       "volunteer",
-       "★ I play free!"
+     "away": {
+      "as": "barrier",
+      "title": "By email",
+      "say": [
+       [
+        "club",
+        "★ You play free"
+       ],
+       [
+        "me",
+        "Nice!"
+       ]
       ]
-     ],
+     },
      "pins": [
+      {
+       "at": "away",
+       "name": "Told by email",
+       "text": "Again in the reminder the day before",
+       "to": [
+        -10,
+        110
+       ]
+      },
       {
        "at": "organizer",
        "name": "At the desk",
@@ -2167,14 +2329,36 @@
       "storage"
      ],
      "night": true,
+     "away": {
+      "title": "At home",
+      "say": [
+       [
+        "me",
+        "I’ll join tonight!"
+       ],
+       [
+        "club",
+        "The gym is closed today"
+       ]
+      ]
+     },
      "pins": [
+      {
+       "at": "away",
+       "name": "Told in time",
+       "text": "The home page says so, and so does the answer",
+       "to": [
+        -10,
+        110
+       ]
+      },
       {
        "at": "enter",
        "name": "Closed tonight",
-       "text": "The home page says so, and so does a reply to a text",
+       "text": "No crew, no players",
        "to": [
-        -50,
-        -110
+        -60,
+        -90
        ]
       }
      ],
@@ -2655,28 +2839,37 @@
      "text": "One email each morning lists what is waiting: volunteers who have not said YES, coaches who have not answered, and what happened yesterday.",
      "why": "A loose end turns up over breakfast, not at the door.",
      "light": [
-      "desk",
-      "crew",
-      "early"
+      "volunteer",
+      "carry"
      ],
-     "ghost": "gap",
+     "away": {
+      "as": "gap",
+      "title": "At breakfast",
+      "say": [
+       [
+        "page",
+        "Daily summary",
+        "1 waiting for a YES"
+       ]
+      ]
+     },
      "pins": [
+      {
+       "at": "away",
+       "name": "One email",
+       "text": "What is waiting, and what happened yesterday",
+       "to": [
+        -10,
+        110
+       ]
+      },
       {
        "at": "gap",
        "name": "Still waiting",
        "text": "A pick with no YES yet",
        "to": [
-        90,
-        -60
-       ]
-      },
-      {
-       "at": "organizer",
-       "name": "Last night",
-       "text": "What was confirmed, and what fell through",
-       "to": [
-        -10,
-        -120
+        60,
+        90
        ]
       }
      ],
@@ -2817,27 +3010,31 @@
      "text": "Coaches pick their open times and tables on the coaching page, up to two months ahead. They reply **YES** to one email and the times appear for booking.",
      "why": "Every court here was an open time on a calendar before it was a lesson.",
      "light": [
-      "coach",
       "court-s1"
      ],
-     "cam": [
-      "court-s1",
-      "coach"
-     ],
-     "bubbles": [
-      [
-       "student-s1",
-       "Fridays at 7 works for me"
+     "away": {
+      "as": "coach-s1",
+      "title": "The coach, at home",
+      "say": [
+       [
+        "page",
+        "Your coaching times",
+        "Fridays at 7:00"
+       ],
+       [
+        "me",
+        "YES"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "coach-s2",
-       "name": "Coaches",
-       "text": "Set their times, table and lesson rates",
+       "at": "away",
+       "name": "The coach",
+       "text": "Sets their times, table and lesson rates",
        "to": [
-        -120,
-        40
+        -10,
+        110
        ]
       },
       {
@@ -2878,31 +3075,40 @@
      "text": "A student picks a lesson length and an open time, checks the details in the confirm box and sends the request. The coach hears about it at once.",
      "why": "Nobody has to know the coach, or catch them at the gym, to get a lesson.",
      "light": [
-      "court-s3"
+      "court-s1"
      ],
-     "bubbles": [
-      [
-       "student-s3",
-       "Friday at 7:00, please"
+     "away": {
+      "as": "student-s1",
+      "title": "The student, at home",
+      "say": [
+       [
+        "page",
+        "Coaching",
+        "Coach R, Friday 7:00"
+       ],
+       [
+        "me",
+        "That one, please"
+       ]
       ]
-     ],
+     },
      "pins": [
       {
-       "at": "student-s3",
+       "at": "away",
        "name": "The student",
        "text": "Chooses 25 or 50 minutes",
        "to": [
-        70,
-        100
+        -10,
+        110
        ]
       },
       {
-       "at": "coach-s3",
+       "at": "coach-s1",
        "name": "The coach",
        "text": "Any rate they list shows before booking",
        "to": [
-        -130,
-        60
+        50,
+        -110
        ]
       }
      ],
@@ -2929,37 +3135,39 @@
      "text": "The coach replies **YES** or **NO** by email or text. Then both get *Lesson confirmed*, with each other’s contact details.",
      "why": "Both people walk in knowing who, when and where. Nobody sorts it out at the door.",
      "light": [
-      "court-s3"
+      "court-s1"
      ],
-     "bubbles": [
-      [
-       "coach-s3",
-       "YES"
+     "away": {
+      "as": "coach-s1",
+      "title": "The coach, at work",
+      "say": [
+       [
+        "club",
+        "Lesson Friday at 7:00?"
+       ],
+       [
+        "me",
+        "YES"
+       ]
       ]
-     ],
-     "path": [
-      [
-       "coach-s3",
-       "student-s3"
-      ]
-     ],
+     },
      "pins": [
       {
-       "at": "s3",
-       "name": "Lesson confirmed",
-       "text": "The time leaves the booking board",
-       "to": [
-        30,
-        120
-       ]
-      },
-      {
-       "at": "student-s3",
+       "at": "away",
        "name": "No answer?",
        "text": "The coach gets one reminder after two hours",
        "to": [
-        80,
-        80
+        -10,
+        110
+       ]
+      },
+      {
+       "at": "s1",
+       "name": "Lesson confirmed",
+       "text": "The time leaves the booking board",
+       "to": [
+        -20,
+        120
        ]
       }
      ],
@@ -2995,25 +3203,49 @@
      "text": "Students cancel or move a lesson themselves. The coach is told, and the time opens up for someone else. Change of heart? **UNDO** puts it back while the time is still free.",
      "why": "An empty court this Friday can still be filled today.",
      "light": [
-      "court-s4"
+      "court-s2"
      ],
+     "away": {
+      "as": "student-s2",
+      "title": "The student, stuck at work",
+      "say": [
+       [
+        "page",
+        "My lessons",
+        "Friday 7:00 cancelled"
+       ],
+       [
+        "club",
+        "Reply UNDO to keep it"
+       ]
+      ]
+     },
      "pins": [
       {
-       "at": "s4",
-       "name": "This court",
-       "text": "Cancelled at noon, booked again by dinner",
+       "at": "away",
+       "name": "Plans change",
+       "text": "Cancel or move without calling anyone",
        "to": [
-        -20,
-        120
+        -10,
+        110
        ]
       },
       {
-       "at": "coach-s4",
+       "at": "s2",
+       "name": "This court",
+       "text": "Cancelled at noon, booked again by dinner",
+       "to": [
+        -10,
+        130
+       ]
+      },
+      {
+       "at": "coach-s2",
        "name": "The coach",
        "text": "Hears about every change by email",
        "to": [
-        120,
-        40
+        40,
+        -110
        ]
       }
      ],

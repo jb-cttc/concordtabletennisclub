@@ -69,7 +69,7 @@ function checkMoments(moments, gym, phases, apps) {
       const need = (kind, names, known) => names.forEach(name => { if (name && !known.has(name)) problems.push(anchor.id + '-' + shot.id + ': no ' + kind + ' named ' + name); });
       need('step', shot.steps, steps);
       need('thing in the picture', [...(shot.light || []), ...(shot.cam || []), shot.gold], tags);
-      need('place in the picture', [...shot.pins.map(pin => pin.at), ...(shot.bubbles || []).map(b => b[0]), ...(shot.path || []).flat(), shot.ghost], new Set(Object.keys(scene.spots)));
+      need('place in the picture', [...shot.pins.map(pin => pin.at), ...(shot.bubbles || []).map(b => b[0]), ...(shot.path || []).flat(), shot.ghost, (shot.away || {}).as], new Set(Object.keys(scene.spots)));
       need('app', (shot.flow || []).map(link => link[0]), appIds);
       need('time', shot.pins.map(pin => pin.go), new Set(shots));
       if (shot.jump) need('time', [shot.jump.slice(0, 2).join('-')], new Set(moments.flatMap(a => a.shots.map(s => a.id + '-' + s.id))));
