@@ -1158,12 +1158,12 @@
      "text": "A different kind of night. Coaches work with their students on two rows of tables, and open play fills the third. No round robin, no score sheets.",
      "pins": [
       {
-       "at": "s3",
+       "at": "s1",
        "name": "Coaching",
        "text": "Every one of these lessons was booked online",
        "go": "lesson",
        "to": [
-        70,
+        150,
         -190
        ]
       },

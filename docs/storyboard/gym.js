@@ -149,7 +149,7 @@ var nightGym = (function () {
         if (o.paper) s += '<path d="M5 ' + (-h + 2) + 'l8 3" stroke="' + skin + '" stroke-width="3.6"/><rect x="9" y="' + (-h - 4) + '" width="11" height="14" fill="#fff" stroke="#8793a7" transform="rotate(8 9 ' + -h + ')"/>';
         s += '</g>';
         if (o.coach) {
-          s += '<g transform="translate(0 ' + n(-h - 25) + ')"><g class="plate"><path d="M-3-2.5L0 1.5L3-2.5z" fill="#0c2347"/><rect x="-25" y="-18" width="50" height="16" rx="4" fill="#0c2347" stroke="#f3c14b" stroke-width="1.6"/><text y="-6.2" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".9" fill="#fff">COACH</text></g></g>';
+          s += '<g transform="translate(0 ' + n(-h - 25) + ')"><g class="plate"><path d="M-3-2.5L0 1.5L3-2.5z" fill="#0c2347"/><rect x="-27" y="-18" width="54" height="16" rx="4" fill="#0c2347" stroke="#f3c14b" stroke-width="1.6"/><text y="-6.2" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".2" fill="#fff">' + o.coach + '</text></g></g>';
         }
         return s + '</g>';
       });
@@ -274,29 +274,29 @@ var nightGym = (function () {
         });
       };
       var scatter = function (id, list) { item('lesson loose court-' + id, -4, function () { return list.map(function (p) { return loose([courts[id][0] + p[0], courts[id][1] + p[1]]); }).join(''); }); };
-      var coach = function (id, x, y, o) { spots['coach-' + id] = person('lesson coach court-' + id, x, y, '#fff', Object.assign({ coach: 1, tall: 1.16, move: 'sway' }, o)); };
+      var coach = function (id, plate, x, y, o) { spots['coach-' + id] = person('lesson coach court-' + id, x, y, '#fff', Object.assign({ coach: plate, tall: 1.16, move: 'sway' }, o)); };
       var student = function (id, x, y, shirt, o) { spots['student-' + id] = person('lesson student court-' + id, x, y, shirt, Object.assign({ move: 'sway' }, o)); };
       var s1 = place.s1, s2 = place.s2, s3 = place.s3, s4 = place.s4;
       // Feeding ball after ball from the basket.
-      coach('s1', s1.x - 0.75, s1.y + 0.95, { arm: 1, skin: SKIN[1], hair: HAIR[1] });
+      coach('s1', 'Coach R', s1.x - 0.75, s1.y + 0.95, { arm: 1, skin: SKIN[1], hair: HAIR[1] });
       student('s1', s1.x + TW + 0.7, s1.y + 0.8, '#0b57c2', { arm: -1, skin: SKIN[0], hair: HAIR[0] });
       flight('s1', 'lesson court-s1', 1.5, 0.2); flight('s1', 'lesson court-s1', 1.5, 0.95);
       basket('s1', s1.x - 1.5, s1.y - 0.35);
       scatter('s1', [[6.4, 0.9], [6.7, 1.7], [5.2, 4.7], [6.6, 4.4]]);
       // Side by side, a hand on the stroke.
       student('s2', s2.x - 0.65, s2.y + 1.25, '#6b4bb8', { arm: 1, skin: SKIN[2], hair: HAIR[2], long: 1 });
-      coach('s2', s2.x - 1, s2.y + 0.1, { reach: 1, skin: SKIN[0], hair: HAIR[0], long: 1 });
+      coach('s2', 'Coach P', s2.x - 1, s2.y + 0.1, { reach: 1, skin: SKIN[0], hair: HAIR[0], long: 1 });
       basket('s2', s2.x + 0.4, s2.y - 1.2);
       scatter('s2', [[5.9, 1.2], [6.5, 2.4], [6.1, 3.7], [6.7, 4.6], [5.4, 4.9]]);
       // A rally, the student on their toes.
-      coach('s3', s3.x - 0.75, s3.y + 0.95, { arm: 1, skin: SKIN[3], hair: HAIR[1] });
+      coach('s3', 'Coach T', s3.x - 0.75, s3.y + 0.95, { arm: 1, skin: SKIN[3], hair: HAIR[1] });
       student('s3', s3.x + TW + 0.6, s3.y + 0.8, '#f58220', { arm: -1, skin: SKIN[0], hair: HAIR[0], tall: 0.76, move: 'hop' });
       flight('s3', 'lesson court-s3', 1.9, 0.5);
       basket('s3', s3.x - 1.5, s3.y - 0.35);
       scatter('s3', [[6.5, 1], [5.6, 4.6], [6.6, 4.7]]);
       // Footwork through the cones beside the table.
       student('s4', s4.x + TW + 0.75, s4.y + 1.9, '#7cc0f7', { arm: -1, skin: SKIN[1], hair: HAIR[1], tall: 0.76, move: 'hop', long: 1 });
-      coach('s4', s4.x + TW + 0.85, s4.y - 0.1, { reach: -1, skin: SKIN[2], hair: HAIR[2] });
+      coach('s4', 'Coach D', s4.x + TW + 0.85, s4.y - 0.1, { reach: -1, skin: SKIN[2], hair: HAIR[2] });
       item('lesson cones court-s4', -3, function () {
         return [0, 1, 2, 3].map(function (c) { var q = P(s4.x + 0.5 + c * 0.95, s4.y + 2.65); return '<path d="M' + n(q[0] - 5) + ' ' + n(q[1]) + 'L' + n(q[0]) + ' ' + n(q[1] - 12) + 'L' + n(q[0] + 5) + ' ' + n(q[1]) + 'z" fill="#ffb02e" stroke="#fff" stroke-width="1"/>'; }).join('');
       });

@@ -252,7 +252,7 @@ module.exports = [
         id: 'all', time: 'Fri 7:20 PM', label: 'The whole gym', part: 'now', title: 'Coaching and open play',
         text: 'A different kind of night. Coaches work with their students on two rows of tables, and open play fills the third. No round robin, no score sheets.',
         pins: [
-          { at: 's3', name: 'Coaching', text: 'Every one of these lessons was booked online', go: 'lesson', to: [70, -190] },
+          { at: 's1', name: 'Coaching', text: 'Every one of these lessons was booked online', go: 'lesson', to: [150, -190] },
           { at: 'table-c4', name: 'Open play', text: 'Turn up, sign in, find a game', go: 'open', to: [100, 90] },
           { at: 'desk', name: 'The desk', text: 'Already knows who has a lesson', go: 'desk', to: [-30, 110] }
         ],
