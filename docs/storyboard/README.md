@@ -54,7 +54,7 @@ npm test                   # check:storyboard: both are up to date, every cited 
 
 **Moments** (`storyboard.html#gym`) shows the same night over three pictures of
 the gym that never change: a round robin at 7:30, set up and pack up, and a
-coaching day. Each time button lights and frames one part of the picture and
+coaching and open play night. Each time button lights and frames one part of the picture and
 says how it is prepared, run or reported, with links to the steps.
 
 - [`moments.js`](moments.js): the words, and what each time lights, frames and

@@ -13,11 +13,14 @@ body.moments .mast h1 { font-size: clamp(21px, 2.2vw, 27px); }
 .mo-anchors { grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 8px; }
 .mo-anchors button { text-align: left; border: 1px solid #ffffff2b; background: #ffffff0d; border-radius: 11px; padding: 8px 14px; line-height: 1.3; color: #fff; transition: background-color .15s, border-color .15s; }
 .mo-anchors b { display: block; font-size: 16px; font-weight: 700; } .mo-anchors span { font-size: 14px; color: var(--on-navy); }
+.mo-anchors i { font-style: normal; } .mo-anchors .brief { display: none; }
 .mo-anchors button:hover { background: #ffffff1c; }
 .mo-anchors button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #14213a; } .mo-anchors [aria-pressed="true"] span { color: #56637b; }
 
 .stage { position: relative; overflow: hidden; border-radius: 16px; background: radial-gradient(90% 90% at 50% 42%, #1d4585, #0f2a55 76%); border: 1px solid #ffffff1f; touch-action: pan-y; }
 .stage::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#ffffff0b 1px, #0000 1px) 0 0 / 100% 32px, linear-gradient(90deg, #ffffff0b 1px, #0000 1px) 0 0 / 32px 100%; }
+/* Coaching nights have their own light, so the picture reads as a different kind of night. */
+.stage[data-anchor-scene="coaching"] { background: radial-gradient(90% 90% at 50% 42%, #5a3a7a, #2a1c4e 78%); }
 .cam, .cam svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cam { transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .cam svg { --t: #1d63c4; --e: #134a99; }
@@ -33,6 +36,7 @@ body.moments .mast h1 { font-size: clamp(21px, 2.2vw, 27px); }
 .setup .walk { animation: walk 2.8s ease-in-out infinite alternate; }
 .flow { fill: none; stroke: #ffd36b; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 11; animation: flow .9s linear infinite; }
 .flow-under { fill: none; stroke: #0c2347; stroke-opacity: .5; stroke-width: 9; stroke-linecap: round; }
+.plate { transform-box: fill-box; transform-origin: 50% 100%; }
 .pop { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-box: fill-box; transform-origin: center; }
 .ghost { animation: live 2.2s ease-in-out infinite; }
 .still .gym * { animation-play-state: paused !important; }
@@ -81,6 +85,7 @@ button.pin { pointer-events: auto; } button.pin:hover { background: #17386d; }
   body.moments .mast-top { flex-wrap: wrap; gap: 8px 12px; } body.moments .mast .eyebrow { display: none; } body.moments .mast-logo img { height: 46px; width: 46px; }
   .mo-anchors { gap: 6px; grid-template-columns: repeat(3, 1fr); padding: 0 var(--pad) 10px; } .mo-anchors button { padding: 7px 8px; } .mo-anchors b { font-size: clamp(12px, 3.45vw, 15px); letter-spacing: -.01em; white-space: nowrap; } .mo-anchors span { font-size: 12.5px; }
   .mo-hold { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; background: #0c2347; box-shadow: 0 8px 18px #0004; }
+  .mo-anchors .full { display: none; } .mo-anchors .brief { display: inline; } .plate { transform: scale(1.5); }
   .whole { display: none; } /* The first time button and a tap on the picture do the same. */
   .gym .sway, .gym .arm { animation: none; } /* Only the balls move across the whole gym: easier on a phone's battery. */
   .stage { height: min(74vw, 46dvh); border-radius: 0; border-width: 1px 0; } .mo-times { border-radius: 0; border-width: 0 0 1px; scrollbar-width: none; padding: 6px var(--pad); }

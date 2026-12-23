@@ -14,7 +14,7 @@
   var steps = {};
   DATA.phases.forEach(function (p, i) { p.steps.forEach(function (s, j) { steps[s.id] = { n: (i + 1) + '.' + (j + 1), title: s.title }; }); });
 
-  el.innerHTML = '<div class="mo-anchors" role="group" aria-label="The three pictures">' + anchors.map(function (a) { return '<button type="button" data-anchor="' + a.id + '"><b>' + esc(a.name) + '</b><span>' + esc(a.when) + '</span></button>'; }).join('') + '</div>' +
+  el.innerHTML = '<div class="mo-anchors" role="group" aria-label="The three pictures">' + anchors.map(function (a) { return '<button type="button" data-anchor="' + a.id + '"><b>' + (a.short ? '<i class="full">' + esc(a.name) + '</i><i class="brief">' + esc(a.short) + '</i>' : esc(a.name)) + '</b><span>' + esc(a.when) + '</span></button>'; }).join('') + '</div>' +
     '<div class="mo-hold"><div class="stage" id="stage"><div class="cam" id="cam-gym"></div><div class="veil"></div><div class="cam" id="cam-glow"></div><div class="pins" id="pins"></div><button type="button" class="whole" id="whole">' + ic('home') + 'Whole gym</button></div>' +
     '<div class="mo-times" id="mo-times" role="group" aria-label="Times"></div></div>' +
     '<div class="mo-panel" id="mo-panel" aria-live="polite"></div>';
@@ -105,7 +105,11 @@
       var q = sc.spots[shot.ghost];
       s += '<g class="ghost" transform="translate(' + q[0] + ' ' + (q[1] + 48) + ')" fill="#ffffff26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="4 3"><path d="M-7-15V0M7-15V0"/><rect x="-8" y="-36" width="16" height="21" rx="7"/><circle cy="-43" r="7"/></g>';
     }
-    (shot.bubbles || []).forEach(function (b, i) { s += bubble(sc.spots[b[0]], b[1], i); });
+    (shot.bubbles || []).forEach(function (b, i) {
+      // A coach's words go above the nameplate.
+      var at = sc.spots[b[0]], up = /^coach/.test(b[0]) ? 22 * (grow() > 1 ? 1.5 : 1) : 0;
+      s += bubble([at[0], at[1] - up], b[1], i);
+    });
     return s;
   }
   function pause(node, off) { try { if (off) node.pauseAnimations(); else node.unpauseAnimations(); } catch (error) { /* still picture */ } }
@@ -119,6 +123,7 @@
       void now.getBoundingClientRect();
       now.classList.remove('out');
     }
+    stage.setAttribute('data-anchor-scene', anchor.id);
     stage.classList.toggle('lit', !!shot.light);
     stage.classList.toggle('night', !!shot.night);
     // The gym holds still while one part is lit. A ball that is lit is left out of the still picture.

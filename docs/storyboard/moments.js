@@ -1,7 +1,7 @@
 // The guide's Moments view: three fixed pictures of the gym (drawn by gym.js), and for each the times around it. A time
 // never changes the picture: it lights part of it, moves in, and says how that part is prepared, run or reported.
 //
-// anchor: { id, name, when, off, base (what the wall shows), shots }
+// anchor: { id, name, short (on a phone), when, base (what the wall shows), shots }
 // shot:   { id, time, label, part: before|now|after, title, text, why, light: tags, cam: tags to frame when not the lit ones,
 //           pins: [{ at: spot, name, text, go: shot id, to: [x, y] in pixels }], steps: step ids, wall, gold: tag,
 //           numbers, bubbles: [[spot, words]], path: [[spot, spot, ...]] (two spots make an arc, more a walk along the floor),
@@ -246,15 +246,14 @@ module.exports = [
     ]
   },
   {
-    id: 'coaching', name: 'Coaching day', when: 'Fri + Sat', base: 'off', whyLabel: 'Why it matters',
+    id: 'coaching', name: 'Coaching + open play', short: 'Coaching', when: 'Fri + Sat', base: 'plain', whyLabel: 'Why it matters',
     shots: [
       {
-        id: 'all', time: 'Fri 7:20 PM', label: 'The whole gym', part: 'now', title: 'Lessons and open play, side by side',
-        text: 'A Friday night: coaches with adults in one row, coaches with kids in the next, and open play on every other table. No round robin tonight.',
+        id: 'all', time: 'Fri 7:20 PM', label: 'The whole gym', part: 'now', title: 'Coaching and open play',
+        text: 'A different kind of night. Coaches work with their students on two rows of tables, and open play fills the third. No round robin, no score sheets.',
         pins: [
-          { at: 'table-a4', name: 'Adult lessons', text: 'One coach, one student, one table', go: 'adults', to: [-150, -70] },
-          { at: 'table-b5', name: 'Kids’ lessons', text: 'Booked by a parent or guardian', go: 'kids', to: [90, 150] },
-          { at: 'table-c2', name: 'Open play', text: 'Everyone else, on the other tables', go: 'open', to: [60, -110] },
+          { at: 's3', name: 'Coaching', text: 'Every one of these lessons was booked online', go: 'lesson', to: [70, -190] },
+          { at: 'table-c4', name: 'Open play', text: 'Turn up, sign in, find a game', go: 'open', to: [100, 90] },
           { at: 'desk', name: 'The desk', text: 'Already knows who has a lesson', go: 'desk', to: [-30, 110] }
         ],
         steps: ['coach-3-desk', 'coach-4-tables']
@@ -262,33 +261,55 @@ module.exports = [
       {
         id: 'offer', time: 'Weeks before', label: 'Coaches offer', part: 'before', title: 'It starts with a coach’s free evening',
         text: 'Coaches pick their open times and tables on the coaching page, up to two months ahead. They reply **YES** to one email and the times appear for booking.',
-        why: 'Each gold table was a time slot weeks before it was a lesson.',
-        light: ['lesson'], bubbles: [['coach-a', 'Fridays at 7? Yes.']],
+        why: 'Every court here was an open time on a calendar before it was a lesson.',
+        light: ['coach', 'court-s1'], cam: ['court-s1', 'coach'], bubbles: [['student-s1', 'Fridays at 7 works for me']],
         pins: [
-          { at: 'coach-c', name: 'Coaches', text: 'Times, table and an optional rate', to: [-80, 30] },
-          { at: 'table-b5', name: 'Up to four tables', text: 'The app never gives one table to two coaches', to: [70, 90] }
+          { at: 'coach-s2', name: 'Coaches', text: 'Set their times, table and lesson rates', to: [-120, 40] },
+          { at: 's1', name: 'A time on offer', text: 'The app never gives one table to two coaches', to: [-70, 120] }
         ],
         steps: ['coach-1-offer']
       },
       {
         id: 'book', time: 'Any time before', label: 'Students book', part: 'before', title: 'Pick a coach, pick a time',
-        text: 'A student chooses an open time and sends a request. The coach answers **YES** or **NO**, and both then get *Lesson confirmed* with each other’s contact details.',
-        why: 'Everyone arrives knowing who, when and which coach. No one sorts it out at the door.',
-        light: ['lesson', 'parent'], bubbles: [['kid-b', '7:00, 25 minutes']],
+        text: 'A student picks a lesson length and an open time, checks the details in the confirm box and sends the request. The coach hears about it at once.',
+        why: 'Nobody has to know the coach, or catch them at the gym, to get a lesson.',
+        light: ['court-s3'], bubbles: [['student-s3', 'Friday at 7:00, please']],
         pins: [
-          { at: 'kid-a', name: 'Under 18', text: 'The form asks for a parent or guardian', to: [80, 50] },
-          { at: 'adult-a', name: 'Adults', text: 'Lessons run 25 or 50 minutes', to: [70, -90] }
+          { at: 'student-s3', name: 'The student', text: 'Chooses 25 or 50 minutes', to: [70, 100] },
+          { at: 'coach-s3', name: 'The coach', text: 'Any rate they list shows before booking', to: [-130, 60] }
         ],
         steps: ['coach-2-book']
       },
       {
-        id: 'watch', time: 'Any time', label: 'Nothing stuck', part: 'before', title: 'No request gets forgotten',
-        text: 'A coach who has not answered gets a reminder. **Coach Admin** shows the club every booking, with anything **Stuck** at the top.',
-        why: 'A request nobody answered would be a student standing here with no coach.',
+        id: 'answer', time: 'Within two days', label: 'Coach answers', part: 'before', title: 'One word settles it: YES',
+        text: 'The coach replies **YES** or **NO** by email or text. Then both get *Lesson confirmed*, with each other’s contact details.',
+        why: 'Both people walk in knowing who, when and where. Nobody sorts it out at the door.',
+        light: ['court-s3'], bubbles: [['coach-s3', 'YES']], path: [['coach-s3', 'student-s3']],
+        pins: [
+          { at: 's3', name: 'Lesson confirmed', text: 'The time leaves the booking board', to: [30, 120] },
+          { at: 'student-s3', name: 'No answer?', text: 'The coach gets one reminder after two hours', to: [80, 80] }
+        ],
+        steps: ['coach-2-book']
+      },
+      {
+        id: 'change', time: 'Any time before', label: 'Plans change', part: 'before', title: 'A cancelled time is an open time',
+        text: 'Students cancel or move a lesson themselves. The coach is told, and the time opens up for someone else. Change of heart? **UNDO** puts it back while the time is still free.',
+        why: 'An empty court this Friday can still be filled today.',
+        light: ['court-s4'],
+        pins: [
+          { at: 's4', name: 'This court', text: 'Cancelled at noon, booked again by dinner', to: [-20, 120] },
+          { at: 'coach-s4', name: 'The coach', text: 'Hears about every change by email', to: [120, 40] }
+        ],
+        steps: ['coach-2-book']
+      },
+      {
+        id: 'watch', time: 'All week', label: 'Nothing stuck', part: 'before', title: 'The club sees every booking',
+        text: '**Coach Admin** lists every lesson and what it is waiting for, with anything **Stuck** at the top. The club can remind a coach, or answer for one who asked.',
+        why: 'A forgotten request would be a student standing here with no coach.',
         light: ['lesson'],
         pins: [
-          { at: 'adult-a', name: 'Waiting on a coach', text: 'Reminded once, after two hours', to: [60, -100] },
-          { at: 'coach-d', name: 'The club can step in', text: 'Remind, accept or decline for a coach who asked', to: [30, 130] }
+          { at: 's1', name: 'Every court', text: 'Waiting, confirmed, or stuck, at a glance', to: [-110, 110] },
+          { at: 's4', name: 'Every change on record', text: 'Look up any booking by its code', to: [40, 130] }
         ],
         steps: ['coach-5-watch']
       },
@@ -299,55 +320,42 @@ module.exports = [
         light: ['desk', 'crew', 'arriving'],
         pins: [
           { at: 'organizer', name: 'Tonight’s lessons', text: 'Coach, student and time, marked **Confirmed**', to: [-10, -110] },
-          { at: 'arriving', name: 'A student arrives', text: 'Pays the play fee like everyone else', to: [110, -40] }
+          { at: 'arriving', name: 'A student arrives', text: 'Pays the play fee like everyone else', to: [110, 60] }
         ],
         steps: ['coach-3-desk', 'signin-4-pay']
       },
       {
-        id: 'adults', time: '7:00 PM', label: 'The adults’ row', part: 'now', title: 'Working on one thing at a time',
-        text: 'At one table a coach feeds ball after ball from a basket. At the next, a coach stands beside the student and guides the stroke.',
-        why: 'This is what the booking pages are for: a coach and a student who both show up ready.',
-        light: ['adults', 'coach'],
+        id: 'lesson', time: '7:00 PM', label: 'The lessons', part: 'now', title: 'This is what all the emails were for',
+        text: 'One coach, one student, one table. One feeds ball after ball from a basket, one guides the stroke by hand, one sets out cones for footwork.',
+        why: 'With times, tables and changes settled by the app, the coach only has to coach.',
+        light: ['lesson'],
         pins: [
-          { at: 'coach-a', name: 'Coach', text: 'Feeding from the basket', to: [-70, -80] },
-          { at: 'coach-b', name: 'Coach', text: 'Side by side, fixing the stroke', to: [-20, -110] },
-          { at: 'adult-b', name: 'Student', text: 'Books again when it clicks', to: [70, 110] }
+          { at: 's1', name: 'Ball after ball', text: 'The same shot until it sticks', to: [-110, 100] },
+          { at: 's2', name: 'Hands on', text: 'A coach beside the student', to: [-120, 90] },
+          { at: 's4', name: 'Footwork', text: 'Getting to the ball in time', to: [60, 130] }
         ],
         steps: ['coach-3-desk', 'coach-4-tables']
       },
       {
-        id: 'kids', time: '7:00 PM', label: 'The kids’ row', part: 'now', title: 'The club’s next players',
-        text: 'Kids’ lessons run in the row by the bleachers, where parents can sit and watch. Expect hopping, and a lot of balls on the floor.',
-        why: 'The booking carries the parent or guardian’s name, so the coach knows who to talk to.',
-        light: ['kids', 'parent', 'bleachers'], cam: ['kids', 'parent'],
-        pins: [
-          { at: 'coach-c', name: 'Coach', text: 'One coach for each table', to: [-60, -70] },
-          { at: 'kid-b', name: 'A junior player', text: 'A 25-minute lesson is an option too', to: [80, 20] },
-          { at: 'parent', name: 'Parents', text: 'Right behind the action', to: [-30, 90] }
-        ],
-        steps: ['coach-2-book', 'coach-3-desk']
-      },
-      {
-        id: 'open', time: 'All evening', label: 'Open play', part: 'now', title: 'Everyone else just plays',
-        text: 'On Fridays the rest of the floor is open play. On Saturdays the round robin needs 12 tables, and lessons and open play share what is left.',
-        why: 'The desk shows lesson times but not table numbers. On Saturdays, count lesson tables out before the groups go to theirs.',
+        id: 'open', time: 'All evening', label: 'Open play', part: 'now', title: 'And everyone else just plays',
+        text: 'Open play runs beside the lessons all evening. Players sign in at the desk with **Open**, take a free table and rotate.',
+        why: 'On Saturdays the round robin needs 12 tables, so count the lesson tables out before the groups go to theirs.',
         light: ['openplay'],
         pins: [
-          { at: 'table-c3', name: 'Open play', text: 'Sign in at the desk with **Open**', to: [60, 90] },
-          { at: 'table-b2', name: 'Free tables', text: 'Bring a friend or find a partner', to: [-30, -120] }
+          { at: 'table-c2', name: 'A game in progress', text: 'Bring a friend or find a partner', to: [70, -110] },
+          { at: 'table-c4', name: 'A free table', text: 'The layout shifts with the night', to: [90, 80] }
         ],
         steps: ['coach-4-tables']
       },
       {
-        id: 'next', time: 'Afterwards', label: 'The next one', part: 'after', title: 'The next lesson books itself',
-        text: 'Students book again, move or cancel from their own list. When a lesson is cancelled, its time opens up for someone else.',
-        why: 'An empty gold table next Friday can still be filled this week.',
-        light: ['lesson'], bubbles: [['adult-a', 'Same time next week?']],
+        id: 'next', time: 'Afterwards', label: 'The next one', part: 'after', title: 'See you next week?',
+        text: 'The student pays the coach directly, and the next lesson is a few taps away on the same page.',
+        why: 'Regular lessons are what turn a first visit into a member who stays.',
+        light: ['court-s1', 'court-s2'], bubbles: [['student-s1', 'Same time next week?'], ['coach-s2', 'Much better!']],
         pins: [
-          { at: 'table-a5', name: 'A cancelled time', text: 'Goes back on the board while it is still ahead', to: [-60, 100] },
-          { at: 'coach-d', name: 'The coach', text: 'Told by email whenever something changes', to: [80, 120] }
+          { at: 's1', name: 'Book again', text: 'New times open as coaches add them', to: [60, 130] }
         ],
-        steps: ['coach-2-book', 'coach-5-watch']
+        steps: ['coach-2-book', 'coach-1-offer']
       }
     ]
   }
