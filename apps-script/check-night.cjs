@@ -49,6 +49,45 @@ const cases = {
     assert.equal(world.server.rows('RatingLedger').filter(r => r.session_id === 'session-' + DATE).length, 11);
   },
 
+  // What the desk points to and explains: one blue button at a time for the next step, the less-used buttons under More,
+  // and hover cards that borrow a control's title and always give it back.
+  async nextStepMenuAndTips() {
+    const world = sim.createWorld({ seed: 49 });
+    const tab = await deskWith(world, world.device());
+    const next = () => [].map.call(tab.window.document.querySelectorAll('.next-step'), el => el.id);
+    assert.equal(tab.$('#screen-control').textContent, 'Projector Controls');
+    assert.deepEqual(next(), ['print-sheets'], 'with groups made, printing is next');
+    const key = name => tab.window.document.dispatchEvent(new tab.window.KeyboardEvent('keydown', { key: name, bubbles: true }));
+    assert.ok(tab.$('#more-menu').hidden && tab.$('#more-menu').contains(tab.$('#clear-roster')), 'Clear roster waits under More');
+    tab.click(tab.$('#more-actions'));
+    assert.ok(!tab.$('#more-menu').hidden, 'More opens');
+    key('Escape');
+    assert.ok(tab.$('#more-menu').hidden, 'Escape closes it');
+    const arrow = tab.$('#groups [data-move][title]');
+    const words = arrow.getAttribute('title');
+    const over = new tab.window.Event('pointerover', { bubbles: true });
+    over.pointerType = 'mouse';
+    arrow.dispatchEvent(over);
+    await run(world, 1000);
+    assert.ok(!tab.$('#desk-tip').hidden && tab.$('#desk-tip').textContent.includes(words), 'the card shows the control\'s own words');
+    assert.equal(arrow.getAttribute('title'), null, 'without the browser\'s tooltip on top');
+    key('Escape');
+    assert.ok(tab.$('#desk-tip').hidden);
+    assert.equal(arrow.getAttribute('title'), words, 'and the title is put back');
+    tab.scoreMatch(0, 'one', 1);
+    await run(world, 4000);
+    assert.deepEqual(next(), [], 'during play nothing is next but the scores');
+    await scoreAll(world, tab);
+    await run(world, 20000);
+    assert.deepEqual(next(), ['finalize'], 'with every match in, finalizing is next');
+    tab.finalize();
+    await run(world, 60000);
+    assert.deepEqual(next(), []);
+    assert.equal(tab.$('#finalize').textContent, 'Finalized');
+    assert.ok(tab.$('#finalize').classList.contains('is-locked'));
+    assert.deepEqual(tab.errors, []);
+  },
+
   // One lost reply and one error: the desk retries by itself without alarming anyone.
   async singleBlipsStayQuiet() {
     const world = sim.createWorld({ seed: 12 });

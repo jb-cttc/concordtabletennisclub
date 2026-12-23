@@ -625,7 +625,7 @@ const cases = {
     board.close();
   },
 
-  // Projector screen on the main desk: the following board takes the layout, slide time, look and checks chosen there,
+  // Projector Controls on the main desk: the following board takes the layout, slide time, look and checks chosen there,
   // with no reads of the night, and a follower that opens later takes them too.
   async followScreen() {
     const world = sim.createWorld({ seed: 75 });
@@ -643,7 +643,7 @@ const cases = {
     const { projector, board } = await follower();
     const pressed = (b, key) => b.$('[data-set="' + key + '"] [aria-pressed="true"]').getAttribute('data-value');
     assert.ok(board.$('.wall'), 'a new computer starts on the wall');
-    assert.ok(projector.$('#screen-control').hidden, 'the following desk has no Projector screen control');
+    assert.ok(projector.$('#screen-control').hidden, 'the following desk has no Projector Controls');
     assert.ok(!main.$('#screen-control').hidden);
     const choose = (key, value) => main.click(main.$('#screen-panel [data-screen="' + key + '"] [data-value="' + value + '"]'));
     main.click(main.$('#screen-control'));
@@ -654,7 +654,7 @@ const cases = {
     await run(world, 15000);
     assert.ok(board.$('.carousel'), 'the projector shows the carousel');
     assert.equal(pressed(board, 'concept'), 'carousel', 'and its own settings strip says so');
-    assert.match(main.status(), /Projector screen: Layout Carousel/);
+    assert.match(main.status(), /Projector: Layout Carousel/);
     const reads = world.traffic.filter(log => log.tab === projector && log.sentAt >= since).map(log => log.name);
     assert.ok(reads.every(name => name === 'getDeskStamps'), 'a screen choice reads nothing else: ' + reads.join(', '));
     choose('look', 'green');
@@ -1251,7 +1251,7 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
-  // Club notices from the desk's Projector screen panel: suggestions from the home page's closures, worded from tonight;
+  // Club notices from the desk's Projector Controls: suggestions from the home page's closures, worded from tonight;
   // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
   // following projector too, as plain text; Clear and printing stop them.
   async clubNotices() {
@@ -1368,8 +1368,11 @@ const cases = {
 };
 
 (async () => {
-  for (const [name, test] of Object.entries(cases)) {
+  const only = process.argv.slice(2);
+  const names = Object.keys(cases).filter(name => !only.length || only.includes(name));
+  for (const name of names) {
+    const test = cases[name];
     try { await test(); } catch (error) { console.error('Player board check failed: ' + name); throw error; }
   }
-  console.log('Player board checks passed: ' + Object.keys(cases).length + ' cases');
+  console.log('Player board checks passed: ' + names.length + ' cases');
 })().catch(error => { console.error(error); process.exit(1); });

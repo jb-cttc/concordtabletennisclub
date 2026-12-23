@@ -143,7 +143,7 @@ const cases = {
     assert.match(bar.textContent, /Publishing to the club site in|Publishing started|Published/);
     assert.equal(JSON.parse(JSON.stringify(world.server.run('getPublishState'))).sessionId, EQ, 'for the Equalizer');
     assert.equal(world.server.rows('RatingLedger').filter(r => r.session_id === EQ).length, 8);
-    assert.equal(tab.$('#finalize').textContent, '🔒 Finalized');
+    assert.equal(tab.$('#finalize').textContent, 'Finalized');
     // Finalizing moved only EQ ratings; the directory shows the new ones, the RR ratings as they were.
     world.server.rows('Players').forEach(p => assert.equal(Number(p.current_rating), rrRatings[p.player_id], 'no RR rating changes'));
     const eqNow = Number(world.server.rows('EqualizerRatings').find(r => r.player_id === someone.player_id).eq_rating);

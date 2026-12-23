@@ -40,7 +40,7 @@ function noteDeskEvent(sessionDate, event) {
   touchDeskEvent_(sessionDate, event);
   return true;
 }
-// The projector screen chosen on the main desk (Projector screen, Index.html): the layout, slide time, look, payment
+// The projector screen chosen on the main desk (Projector Controls, Index.html): the layout, slide time, look, payment
 // checks and ratings a following board shows. Only what the desk chose is kept; one cache write per choice, returned
 // with the stamps, so a follower reads it with no extra call.
 function deskScreenKey_(sessionDate) { return 'desk-stamp:' + sessionDate + ':screen'; }
@@ -67,13 +67,13 @@ function requestFollowRefresh(sessionDate, build) {
 function setFollowScreen(sessionDate, choice) {
   validateSessionDate_(sessionDate);
   var clean = cleanScreen_(choice);
-  if (!Object.keys(clean).length) throw new Error('Projector screen: nothing to show.');
+  if (!Object.keys(clean).length) throw new Error('Projector Controls: nothing to show.');
   // The time makes the same choice made again (after a change on the projector itself) count as new.
   clean.at = Date.now();
   CacheService.getScriptCache().put(deskScreenKey_(sessionDate), JSON.stringify(clean), 21600);
   return clean;
 }
-// Club notices from the main desk (Projector screen, Index.html): up to 4 short notices and whether to show the gym
+// Club notices from the main desk (Projector Controls, Index.html): up to 4 short notices and whether to show the gym
 // calendar, for the Player board while players sign in. Plain text, trimmed; kind colors the notice. Sending none
 // clears them. One cache write per send, returned with the stamps, so a follower reads it with no extra call.
 var DESK_NOTICES_MAX_ = 4;

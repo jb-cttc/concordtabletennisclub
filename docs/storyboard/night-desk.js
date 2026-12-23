@@ -35,7 +35,7 @@ const phases = [
       subtext: 'The date is the key for everything: the session id is `session-YYYY-MM-DD`, and payments, Voice texts, volunteers and promotions are all looked up by it.',
       caveats: ['A desk page left open since yesterday still shows yesterday. It does not roll over at midnight.', 'The picker follows the laptop\'s own time zone. A laptop set to another zone shows a different "today" near midnight.'],
       exceptions: [
-        X('The page was left open from a previous night', 'The picker still shows that night. Sign-ins would be added to the old night\'s session (finalized nights are locked; an unfinalized one is not).', 'Reload the page at the start of every night, or set the date and click **Load session**. Check the header date before the first sign-in.', 'gap', 'apps-script/Index.html:568'),
+        X('The page was left open from a previous night', 'The picker still shows that night, and an amber **Past night** label sits beside its date. Sign-ins would still be added to the old night\'s session (finalized nights are locked; an unfinalized one is not).', 'Reload the page at the start of every night, or pick tonight in **Session date**. Check the large date over the groups before the first sign-in.', 'gap', 'apps-script/Index.html:568'),
         X('The laptop\'s clock or time zone is wrong', 'The desk opens on the date the laptop believes it is.', 'Set the laptop to Pacific time with automatic time.', 'partial', 'apps-script/Index.html:568')],
       screen: { kind: 'desk', highlight: ['header-date', 'status-bar'], status: 'No session exists for this date. Add players to begin.', note: 'The date picker and the status bar on a fresh night.' },
       tech: {
@@ -189,7 +189,7 @@ const phases = [
         limits: [], tests: [T(PB, 'roundRobinNight', 'Moves reach the board with ▲.')], untested: [],
         simulate: 'desk-sim: tab.movePlayer(id, "-1"); then addPlayer; assert nobody else moved.' } },
     { id: 'signin-6-notices', title: 'Club notices on the projector', who: 'Desk volunteer', when: 'Any time before the sheets print',
-      summary: 'In **Projector screen** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.',
+      summary: 'In **Projector Controls** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.',
       subtext: 'A new send shows at once. A following projector shows the same within about 10 seconds. Up to 4 notices; plain text only. This computer remembers what it sent for the night and the last notices typed here; the suggestions come from the website each time.',
       caveats: ['The notices last for the night (6 hours on Google): send them again on another night.', 'Closures are suggested only when the home page lists them (data/closures.json).'],
       exceptions: [
@@ -199,12 +199,12 @@ const phases = [
       screen: { kind: 'board', highlight: ['panels'], status: 'Signing in · groups can still change', note: 'Club notices beside the gym calendar, while players sign in.' },
       tech: {
         entry: [E(I, 2763, 'suggestNotices', 'One suggestion per week and kind of night, in the next 21 days, worded from tonight.'), E(I, 2862, 'sendNotices', 'Checks the count, then setFollowNotices.'), E(I, 2886, 'noticesFor', 'What this desk\'s board shows: what it sent, or what the main desk sent when following.'), E(I, 2897, 'followNotices', 'A following desk takes the main desk\'s notices from the stamps.'), E(ID, 92, 'setFollowNotices', 'Up to 4, trimmed, plain text; one cache write for 6 hours.'), E(ID, 81, 'cleanNotices_', 'Also run on the way out with the stamps.'), E(B, 2128, 'noticesHTML', 'The cards and the calendar, escaped.'), E(B, 1085, 'noteCheck', 'Every minute for 15 s while the picture carries notices; a new send at once.')],
-        state: ['cttc-club-notices-v1 (this computer: the night\'s list and what it sent)', 'cttc-club-notices-own-v1 (the last 6 typed here)', 'desk-stamp:<date>:notices (Google cache, 6 h)'], writes: ['setFollowNotices: one cache write per send'], reads: ['site data/closures.json (when Projector screen opens, and for the calendar)', 'getDeskStamps (a following desk, as before)'],
+        state: ['cttc-club-notices-v1 (this computer: the night\'s list and what it sent)', 'cttc-club-notices-own-v1 (the last 6 typed here)', 'desk-stamp:<date>:notices (Google cache, 6 h)'], writes: ['setFollowNotices: one cache write per send'], reads: ['site data/closures.json (when Projector Controls open, and for the calendar)', 'getDeskStamps (a following desk, as before)'],
         invariants: ['Notices show only while players sign in: never after the sheets print.', 'A typed notice is plain text on the board: no markup from the desk reaches the page.', 'At most 4 notices; Google refuses more and trims each to 80 and 120 characters.', 'A following projector reads nothing new: the notices come with the stamps it already reads.', 'Clear from projector stops the slide on every board within about 10 seconds.'],
         limits: ['One cache write per send; no Sheet, no timer on Google.', 'Every 60 s for 15 s on the board; a new send within 1.5 s on this desk\'s board, about 10 s on a following one.'],
         tests: [T(PB, 'clubNotices', 'Suggestions and their wording, send, plain text, calendar, every minute for 15 s, a follower, the limit, Clear, printing stops them.')],
         untested: ['The real website\'s closures file from Google\'s desk page (the preview and the tests serve a copy).'],
-        simulate: 'desk-sim: createWorld({ site }) serving closures; open Projector screen, tick, Send; read .notes on the board. Real browser: the offline preview with the site\'s data routed to the repository copy.' } }
+        simulate: 'desk-sim: createWorld({ site }) serving closures; open Projector Controls, tick, Send; read .notes on the board. Real browser: the offline preview with the site\'s data routed to the repository copy.' } }
   ],
   findings: []
 },
@@ -223,9 +223,9 @@ const phases = [
       tech: {
         entry: [E(P, 294, 'print', 'Collects groups and matches from cttcDesk.print(), fetches records with an 8 s timeout.'), E(P, 243, 'tournamentSheets', 'One sheet per group; Table # is group.groupNumber; matches in state.matches order.'), E(B, 2218, 'printed', 'Records { at, groups, first, order } for tonight.'), E(B, 2288, 'sheetOrder', 'For each group, pairs of places in the printed lineup.')],
         state: ['print mark in localStorage cttc-player-board-printed-v1'], writes: ['saveSessionPrint (document property cttc-print:session-<date>)'], reads: ['getPlayerRecordsForPrint'],
-        invariants: ['The schedule on the paper lists matches in the same order and with the same sides as the scoring section.', 'Table # on the paper equals the group number on the desk.'],
+        invariants: ['The schedule on the paper lists matches in the same order and with the same sides as the scoring section.', 'Table # on the paper equals the group number on the desk.', 'At most one button is filled blue, the next thing to do: Print RR Sheets once groups are made, none during play, Finalize once every match is in.'],
         limits: ['Records fetch: 8 s, then --/--.', 'Print mark: 8000 characters, kept 21 days.'],
-        tests: [T('apps-script/check-print.cjs', '', 'Sheet content.'), T(PB, 'playOrderAfterPrint', 'The printed order is kept with the mark.')],
+        tests: [T('apps-script/check-print.cjs', '', 'Sheet content.'), T(PB, 'playOrderAfterPrint', 'The printed order is kept with the mark.'), T('apps-script/check-night.cjs', 'nextStepMenuAndTips', 'The one blue button through the night, the More menu, the hover cards.')],
         untested: ['The printed page layout itself (only the DOM is checked).', 'Cancelling the print dialog.'],
         simulate: 'desk-sim: tab.window.cttcPlayerBoard.printed(); read world.server.run("getAppState", date).printed.' } },
     { id: 'print-2-share', title: 'Every device learns the sheets printed', who: 'Second device', when: 'Within a minute of printing',
@@ -308,7 +308,7 @@ const phases = [
   steps: [
     { id: 'board-1-layouts', title: 'Pick a layout: Wall, Carousel or Spotlight', who: 'Owner', when: 'Before play, or from the main desk',
       summary: '**Wall** shows every group at once; **Carousel** slides through two groups at a time; **Spotlight + names** shows one group large beside an A–Z list. The board is drawn at 1920×1080 and scaled to the screen, so a 4:3 projector gets bars above and below.',
-      subtext: 'The main desk can change the projector\'s layout without walking over: **Projector screen** next to Player board.',
+      subtext: 'The main desk can change the projector\'s layout without walking over: **Projector Controls** next to Player board.',
       caveats: ['On Wall, more than 8 groups do not fit names at full width (see findings). Carousel never truncates in the measurements.'],
       exceptions: [
         X('9 groups on Wall', 'Panels get narrow; long names are cut off with an ellipsis: 43 of 54 names in the measurement, at every screen size.', 'Switch to Carousel on big nights.', 'gap', 'apps-script/PlayerBoard.html:717'),

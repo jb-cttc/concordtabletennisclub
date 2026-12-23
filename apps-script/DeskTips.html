@@ -1,0 +1,200 @@
+<script>
+// Hover descriptions for the desk (styles in DeskTheme.html). One small card explains whatever the mouse or the keyboard
+// is on: the words below for the desk's main parts, or a control's own title or data-tip, which the scripts keep up to
+// date (who paid and how, why a button is off). The browser's own tooltip is held back while the card shows. On a touch
+// screen there is no hover, so the small (i) beside a heading opens its card with a tap.
+(function () {
+  // [selector, heading, words]. The first match wins, so the more particular comes first. A control's own title, when it
+  // has one, is added under the words. Heading '' shows the words alone.
+  var HELP = [
+    ['#date', 'Session date', 'The night you are working on. Pick another date to open that night.'],
+    ['#load', 'Reload', 'Reads this night again from Google Sheets.'],
+    ['#show-tour', 'Tour', 'A step-by-step walk through the desk, on an example night. Nothing is saved.'],
+    ['.change-link', 'Request a change', 'Send a question or an idea to the CTTC Tech Team. The page is public, so leave out names and payments.'],
+    ['#mode-pill[data-mode="dev"]', 'Test copy', 'New code is tried here first. It still uses the real club Sheet.'],
+    ['#mode-pill[data-mode="live"]', 'Live desk', 'The released version, used on club nights.'],
+    ['#save', 'Save to Sheets', 'Saves this night to Google Sheets now. Changes also save by themselves a moment after you make them.'],
+    ['#finalize.is-locked', 'Finalized', 'Results are locked and ratings are updated.'],
+    ['#finalize', 'Finalize', 'The last step of the night: checks every match, updates ratings and locks the results. They then publish to the club site and go out by email. It asks first.'],
+    ['#correct-result', 'Correct a result', 'Fixes one score of the latest finalized night, even after the club site shows it.'],
+    ['#more-actions', 'More', 'Save a copy on this device, or clear the roster.'],
+    ['#device-save', 'Save on device', 'Keeps a copy in this browser without contacting Google. Useful when the internet is down.'],
+    ['#clear-roster', 'Clear roster', 'Removes everyone from tonight\u2019s list. It asks first.'],
+    ['#rebuild', 'Rebuild by rating', 'Sorts everyone into groups by rating again and moves last week\u2019s winners up. Moves made by hand are replaced.'],
+    ['#print-sheets', 'Print sheets', 'One score sheet per group. After printing, late arrivals join a group without moving anyone.'],
+    ['#player-board', 'Player board', 'Opens the window for the gym TV: groups, sign-ins and scores. It follows this desk.'],
+    ['#screen-control', 'Projector Controls', 'Changes what the gym screen shows, from here: layout, look, ratings and club notices.'],
+    ['#screen-refresh', 'Refresh projector', 'Makes the projector laptop read the whole night again.'],
+    ['#toggle-organizer', '', 'Folds the groups and Open Play away while you enter scores.'],
+    ['#session-meta', '', 'Whether this night is still open or finalized, how many times it has been saved, and how recent the ratings are.'],
+    ['#promotion-context', 'Promotions', 'Last time\u2019s group winners start one group above the group they won, unless their rating already puts them there. Rebuild by rating applies this again.'],
+    ['.leader td:first-child', '', 'Group winner'],
+    ['.promotion-badge', '', 'Won their group last time, so they start one group higher.'],
+    ['.standings th:nth-child(4)', 'Rating', 'Where each rating will land once the night is finalized, with the change in brackets.'],
+    ['.needs-balance .group-head .count', '', 'This group is outside the size you chose. Rebuild by rating evens the groups out.']
+  ];
+  // The (i) beside each heading: what the section is for, in a sentence or two.
+  var SECTIONS = [
+    ['.directory-section', 'Player directory', 'Everyone the club knows. RR adds a player to tonight\u2019s round robin; Open adds them to Open Play / Coaching. The pencil edits a name, rating or email.'],
+    ['.add-section', 'Add a player', 'For someone new to the club. They are saved to the directory, then you choose where they play tonight.'],
+    ['.voice-suggestions', 'Voice signups', 'Texts to the club number for this date. A check mark means the text says they are coming and the name matches one player. A question mark means look first.'],
+    ['.volunteer-signups', 'Tonight\u2019s volunteers', 'Who signed up to open or close tonight. Add the ones who are also playing.'],
+    ['.clover-payments:not(.venmo-payments)', 'Clover card payments', 'Card payments taken tonight. The desk matches the cards it knows; tell it who the others are for and it remembers the card.'],
+    ['.venmo-payments', 'Venmo payments', 'Venmo payments received tonight, matched to players the same way as cards.'],
+    ['.zeffy-passes', 'Zeffy play passes', 'Players with a monthly pass. They are covered, so there is nothing to collect.'],
+    ['.open-play-section', 'Open Play / Coaching', 'Players here tonight who are not in the round robin. Confirmed lessons appear by themselves.']
+  ];
+  // Where a menu opens below on hover, the card goes above.
+  var ABOVE = '.payment-trigger, .member-badge, .ball';
+  var DELAY_MS = 450;
+  var tip = document.createElement('div');
+  tip.id = 'desk-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  var current = null;
+  var timer = null;
+  var held = null;
+  var watcher = new MutationObserver(function () { if (current) { hold(current); fill(current); place(current); } });
+
+  function entryFor(el) { return HELP.filter(function (entry) { return entry[2] && el.matches(entry[0]); })[0] || null; }
+  function sourceOf(node) {
+    for (var el = node && node.closest ? node : null; el && el !== document.body; el = el.parentElement) {
+      if (el.cttcHelp || el.getAttribute('title') || el.getAttribute('data-tip') || (el === current && held) || entryFor(el)) return el;
+    }
+    return null;
+  }
+  // While the card shows, the title attribute is set aside so the browser does not show it too, and put back after.
+  function hold(el) {
+    var title = el.getAttribute('title');
+    if (!title) return;
+    held = title;
+    watcher.disconnect();
+    el.removeAttribute('title');
+    watcher.observe(el, { attributes: true, attributeFilter: ['title', 'data-tip'] });
+  }
+  function release(el) {
+    watcher.disconnect();
+    if (held && !el.getAttribute('title')) el.setAttribute('title', held);
+    held = null;
+  }
+  function fill(el) {
+    var help = el.cttcHelp || entryFor(el);
+    var own = held || el.getAttribute('data-tip') || '';
+    var heading = help ? help[1] : '';
+    var words = help ? help[2] + (own ? '\n' + own : '') : own;
+    tip.replaceChildren();
+    if (heading) tip.appendChild(document.createElement('b')).textContent = heading;
+    if (words) tip.appendChild(document.createElement('span')).textContent = words;
+  }
+  function place(el) {
+    var at = el.getBoundingClientRect();
+    var width = tip.offsetWidth;
+    var height = tip.offsetHeight;
+    var below = at.bottom + 8;
+    var above = at.top - height - 8;
+    var top = el.matches(ABOVE) ? (above >= 8 ? above : below) : (below + height <= window.innerHeight - 8 ? below : above);
+    tip.style.left = Math.max(12, Math.min(window.innerWidth - width - 12, at.left + at.width / 2 - width / 2)) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function show(el) {
+    hide();
+    if (!el.isConnected || document.body.classList.contains('tour-active') || el.classList.contains('open')) return;
+    current = el;
+    watcher.observe(el, { attributes: true, attributeFilter: ['title', 'data-tip'] });
+    hold(el);
+    fill(el);
+    if (!tip.textContent) { hide(); return; }
+    tip.hidden = false;
+    el.setAttribute('aria-describedby', 'desk-tip');
+    if (el.classList.contains('help')) el.setAttribute('aria-expanded', 'true');
+    place(el);
+  }
+  function hide() {
+    clearTimeout(timer);
+    tip.hidden = true;
+    if (!current) return;
+    release(current);
+    current.removeAttribute('aria-describedby');
+    if (current.classList.contains('help')) current.setAttribute('aria-expanded', 'false');
+    current = null;
+  }
+  document.addEventListener('pointerover', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var el = sourceOf(event.target);
+    if (el === current && el) return;
+    var quick = !!current;
+    hide();
+    if (el) timer = setTimeout(function () { show(el); }, quick ? 120 : DELAY_MS);
+  });
+  document.documentElement.addEventListener('pointerleave', hide);
+  document.addEventListener('focusin', function (event) {
+    var el = event.target;
+    var keyboard = false;
+    try { keyboard = el.matches('button:focus-visible, a:focus-visible'); } catch (error) { /* an old browser: hover only */ }
+    if (keyboard && sourceOf(el) === el) show(el);
+  });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, true);
+  document.addEventListener('click', function (event) {
+    var help = event.target.closest && event.target.closest('.help');
+    var open = help && current === help && help.cttcPinned;
+    hide();
+    if (help) { help.cttcPinned = !open; if (!open) show(help); }
+  }, true);
+
+  SECTIONS.forEach(function (entry) {
+    var heading = document.querySelector(entry[0] + ' > h2');
+    if (!heading) return;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'help';
+    button.textContent = 'i';
+    button.setAttribute('aria-label', 'About ' + entry[1]);
+    button.setAttribute('aria-expanded', 'false');
+    button.cttcHelp = entry;
+    heading.after(button);
+  });
+})();
+</script>
+<script>
+// The More menu beside Finalize, and the phone's three tabs (Check-in, Groups, Scores): on a small screen the desk shows
+// one of them at a time, and on a wide one the tabs are not there and everything shows (DeskTheme.html).
+(function () {
+  var button = document.getElementById('more-actions');
+  var menu = document.getElementById('more-menu');
+  function toggle(open) {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+  button.addEventListener('click', function () { toggle(menu.hidden); });
+  // The tour opens the menu to point inside it, so its own buttons leave the menu as it set it.
+  document.addEventListener('click', function (event) { if (!button.contains(event.target) && !document.body.classList.contains('tour-active')) toggle(false); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    toggle(false);
+    button.focus();
+  });
+
+  var workspace = document.querySelector('.workspace');
+  var tabs = document.getElementById('phone-tabs');
+  function show(pane) {
+    workspace.setAttribute('data-pane', pane);
+    tabs.querySelectorAll('button').forEach(function (tab) { tab.setAttribute('aria-pressed', String(tab.getAttribute('data-pane') === pane)); });
+  }
+  tabs.addEventListener('click', function (event) {
+    var tab = event.target.closest('[data-pane]');
+    if (tab) show(tab.getAttribute('data-pane'));
+  });
+  // The tour points at parts of the page: bring up the tab, or the menu, that holds the one it wants.
+  var reveal = window.cttcReveal;
+  window.cttcReveal = function (target) {
+    if (target.closest('.sidebar')) show('people');
+    else if (target.closest('#matches, #equalizer')) show('scores');
+    else if (target.closest('.night-side')) show('groups');
+    toggle(!!target.closest('#more-menu'));
+    if (reveal) reveal(target);
+  };
+})();
+</script>

@@ -1,23 +1,23 @@
 <style>
 .event-switch{margin-right:4px}
 #group-size[hidden],#eq-options[hidden],#matches[hidden],#promotion-context[hidden],#equalizer[hidden]{display:none!important}
-.eq-roster .group-list li{grid-template-columns:minmax(0,1fr) auto auto auto}
+.eq-roster .group-list li{grid-template-columns:minmax(0,1fr) auto auto auto}.eq-roster .group-list .rr-remove{order:1}
 .eq-options{display:inline-flex;gap:9px;flex-wrap:wrap;align-items:center}
 .eq-options[hidden]{display:none}
 .equalizer[hidden]{display:none}
-.eq-chip{display:inline-block;border-radius:9px;background:var(--red);color:#fff;font:700 11px Arial,sans-serif;line-height:1;padding:3px 6px;margin-left:6px;vertical-align:1px}
-.eq-rating{font:12px Arial,sans-serif;color:var(--muted);font-weight:400;margin-left:5px}
+.eq-chip{display:inline-block;border-radius:9px;background:var(--bad);color:#fff;font:700 11px var(--font);line-height:1;padding:3px 6px;margin-left:6px;vertical-align:1px}
+.eq-rating{font:12px var(--font);color:var(--muted);font-weight:400;margin-left:5px}
 .eq-team{display:block}
-.match.eq-waiting{color:var(--muted);background:#fafbfa}
+.match.eq-waiting{color:var(--muted);background:var(--soft)}
 .match.eq-waiting .player-cell{font-style:italic}
-.eq-foot{font:12px Arial,sans-serif;color:var(--muted)}
-.eq-notice{font:13px Arial,sans-serif;background:#fff8e6;border:1px solid #ecd9a4;border-radius:6px;padding:10px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eq-foot{font:12px var(--font);color:var(--muted)}
+.eq-notice{font:13px var(--font);background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:var(--radius);padding:10px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .eq-notice .hint{flex-basis:100%;margin:0;color:var(--muted)}
-.eq-notice select{padding:5px;border:1px solid #aeb7b1;border-radius:4px;font:13px Arial,sans-serif}
-.eq-champion{font:15px Arial,sans-serif;background:#eef6f0;border:1px solid #b9d6c3;border-radius:6px;padding:12px 14px;margin:0 0 12px}
-.eq-places{font:13px Arial,sans-serif;margin:6px 0 0;padding:0;list-style:none;columns:2 220px}.eq-places b{display:inline-block;min-width:64px;color:var(--muted);font-weight:400}
-.eq-section-note{font:12px Arial,sans-serif;color:var(--muted);padding:8px 14px 0;margin:0}
-.eq-sitout{font:13px Arial,sans-serif;color:var(--muted);margin:0 0 12px}
+.eq-notice select{padding:5px;border:1px solid var(--line-2);border-radius:var(--radius-s);font:13px var(--font)}
+.eq-champion{font:15px var(--font);background:var(--ok-soft);border:1px solid var(--ok-line);border-radius:var(--radius);padding:12px 14px;margin:0 0 12px}
+.eq-places{font:13px var(--font);margin:6px 0 0;padding:0;list-style:none;columns:2 220px}.eq-places b{display:inline-block;min-width:64px;color:var(--muted);font-weight:400}
+.eq-section-note{font:12px var(--font);color:var(--muted);padding:8px 14px 0;margin:0}
+.eq-sitout{font:13px var(--font);color:var(--muted);margin:0 0 12px}
 </style>
 <script>
 // The Equalizer workspace on the desk (plan: GitHub issue #104). The desk keeps one roster and one sidebar (directory,
@@ -374,7 +374,7 @@ window.CTTCEqualizerDesk = function (desk) {
     var rows = table.order.map(function (sideId) {
       var row = table.rows.filter(function (r) { return r.id === sideId; })[0];
       var won = table.complete && table.winnerId === sideId;
-      return '<tr' + (won ? ' class="leader"' : '') + '><td>' + (won ? '🏆 ' : '') + esc(sideName(ev, sideId).join(' & ')) + '</td><td>' + row.wins + '-' + row.losses + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td>' + ev.sideRatings[sideId] + '</td></tr>';
+      return '<tr' + (won ? ' class="leader"' : '') + '><td>' + esc(sideName(ev, sideId).join(' & ')) + '</td><td>' + row.wins + '-' + row.losses + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td>' + ev.sideRatings[sideId] + '</td></tr>';
     }).join('');
     var note = table.note ? '<p class="tiebreak-note">' + esc(ev.sides.reduce(function (text, side) { return text.split(side.id).join(sideName(ev, side.id).join(' & ')); }, table.note)) + '</p>' : '';
     var matches = view.matches.filter(function (m) { return m.bracket === 'G' && m.group === table.number; });

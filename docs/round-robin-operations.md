@@ -19,6 +19,25 @@ runs only where the repository variable `CTTC_DEPLOY_ENABLED` is `true` (set
 in jb-cttc on 2026-09-30), so forks cannot deploy or email. Seth's workflow
 must stay disabled so only one repository deploys and emails.
 
+## Finding your way around the desk
+
+- **Colours mean one thing.** Blue is something to press, green is done or paid,
+  amber needs a look, red removes something or failed. At most one button in the
+  toolbar is filled blue: the next step of the night (**Print RR Sheets**, later
+  **Finalize**).
+- **Hover for an explanation.** Resting the mouse on a control (or reaching it with
+  Tab) shows a short description; the **(i)** beside a section heading does the same
+  with a tap. **?** in the header starts the tour.
+- **⋯** beside Finalize holds **Save on device** and **Clear roster**.
+- **On a phone** the desk shows one part at a time: **Check-in**, **Groups** or
+  **Scores**.
+
+For developers: colours, icons and button styles are in `apps-script/DeskTheme.html`,
+and the hover words, the ⋯ menu and the phone tabs in `apps-script/DeskTips.html`.
+The cash flow, Clover, Volunteer Admin, Coach Admin and Email list pages carry their
+own copy of the colours, because they are served without includes. The Player board
+keeps its own look, made for reading across the gym.
+
 ## Club and Year Records
 
 The private Google Sheet holds the raw `AccessPlayers` import and a separate, record-only `RecordArchive` baseline with `RecordArchiveEvents`. Match records are wins/losses, not games won/lost. They are keyed by `player_id`, never matched by display name. The Access `Player` counters are the historical authority; they do not need to be reconstructed by summing old matches. Access league 17 is the 2026 season. The printed year follows the selected session date.
@@ -193,7 +212,7 @@ payments.
   the desk says so: allow pop-ups for the desk and click again.
 - **Layout.** A computer that has never opened the board starts on **Wall** (every
   group at once). A layout picked in the settings strip is remembered on that computer.
-- **Club notices while players sign in.** In **Projector screen** on the main desk,
+- **Club notices while players sign in.** In **Projector Controls** on the main desk,
   **Club notices** suggests the closures from the home page for the next three weeks
   (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*). Tick
   any, change their words, or type your own; tick **Show the gym calendar** for the
@@ -249,7 +268,7 @@ payments.
     answer off.
   - It also follows the main desk's switch between **Round robin** and **Equalizer**,
     even when the switch moves no players.
-  - **Projector screen** on the main desk (next to **Player board**) changes the
+  - **Projector Controls** on the main desk (next to **Player board**) changes the
     following board without going to that laptop: layout (Carousel, Wall, Spotlight +
     names), slide time, look, payment checks and ratings, within about 10 seconds.
     Only what is picked there is sent; a choice stays until the next one, on the desk

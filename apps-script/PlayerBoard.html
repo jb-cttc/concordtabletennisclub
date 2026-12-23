@@ -1278,7 +1278,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     if (model.key !== lastKey || touring || noting) { lastKey = model.key; rebuild(); return; }
     render(model.focus);
   }
-  // The main desk's Projector screen choice, while this board follows it: only the settings the desk chose.
+  // The main desk's Projector Controls choice, while this board follows it: only the settings the desk chose.
   function applySettings(choice) {
     if (!choice || typeof choice !== 'object') return false;
     var concept = S.concept;
@@ -2108,7 +2108,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     };
   }
 
-  // ---- Club notices while players sign in (Projector screen on the desk; window.cttcNotices in Index.html) ----
+  // ---- Club notices while players sign in (Projector Controls on the desk; window.cttcNotices in Index.html) ----
   var CLUB_NIGHTS = { 1: true, 3: true, 5: true, 6: true };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // One month of the gym calendar, as on the home page: closed, 10 tables, holiday and club nights; tonight ringed.
@@ -2359,7 +2359,7 @@ body { margin: 0; background: #050605; overflow: hidden; font-family: Arial, Hel
     setFollow: function (on) { return window.cttcDesk && window.cttcDesk.setFollow ? window.cttcDesk.setFollow(on) : { on: false, message: '' }; },
     followTick: function () { return window.cttcDesk && window.cttcDesk.followTick ? window.cttcDesk.followTick() : { on: false }; },
     followChanged: function (on, message) { if (alive() && win.cttcBoardPage.setFollow) win.cttcBoardPage.setFollow(on, message); },
-    // The main desk's Projector screen choice reaching a following board: false while no board window is up.
+    // The main desk's Projector Controls choice reaching a following board: false while no board window is up.
     followScreen: function (choice) { return alive() && win.cttcBoardPage.applySettings ? win.cttcBoardPage.applySettings(choice) : false; },
     // Refresh projector reaching a following board: a full redraw from the desk's state, with a message if any.
     followRefresh: function (say) {

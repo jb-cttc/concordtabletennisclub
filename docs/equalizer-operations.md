@@ -27,7 +27,7 @@ starts and their memory, the desk controls, both formats, doubles, scoring and
 finishing, the printouts and how long a night takes. Nothing in it is saved. On a
 round robin night **?** opens the usual desk tour.
 
-1. **Open the date** as usual (Session date, Load session). Sign players in
+1. **Open the date** as usual (**Session date**; **Reload** reads it again). Sign players in
    from the directory or Voice signups as for a round robin.
 2. **Choose the Equalizer** with the **Round robin | Equalizer** switch in the
    toolbar. Everyone already signed in moves across at once, as long as the

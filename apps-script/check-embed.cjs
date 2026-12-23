@@ -68,8 +68,10 @@ assert.match(page, /<span id="mode-pill" class="mode-pill" data-mode="<\?= deskM
 const readyLine = "  if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }\n";
 assert.equal(page.split(readyLine).length, 2, 'the "opened" word is sent from one place');
 assert.doesNotMatch(page.replace(readyLine, ''), /cttc-switch|window\.top\./, 'otherwise the desk never talks to or navigates the page around it');
-assert.match(page, /body\[data-mode=dev\] \.top\{box-shadow:inset 0 6px 0 #e8c06a\}/, 'only the dev desk gets the amber strip');
-assert.doesNotMatch(page, /body\[data-mode=live\]/);
+assert.match(page, /<\?!= include\('DeskTheme'\) \?>/, 'the desk loads its theme');
+const theme = read('DeskTheme.html');
+assert.match(theme, /body\[data-mode="dev"\] \.top \{ box-shadow: inset 0 4px 0 var\(--gold\); \}/, 'only the dev desk gets the amber strip');
+assert.doesNotMatch(page + theme, /body\[data-mode="?live"?\]/);
 
 // Framing must be allowed for the club site to embed the desk; the guard above is what limits who may.
 assert.match(read('Code.js'), /\.setXFrameOptionsMode\(HtmlService\.XFrameOptionsMode\.ALLOWALL\)/);

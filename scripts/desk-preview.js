@@ -72,6 +72,7 @@ function seedSession(date) {
   sessions['session-' + date] = { sessionId: 'session-' + date, sessionDate: date, status: 'active', revision: 3, groups, matches };
 }
 seedSession('2026-09-28');
+seedSession('2026-09-23'); // the desk tour's example night
 
 // Publishing countdown stand-in: a short hold (PREVIEW_PUBLISH_SECONDS, default 20) instead of 2 minutes.
 const HOLD_MS = Number(process.env.PREVIEW_PUBLISH_SECONDS || 20) * 1000;

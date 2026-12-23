@@ -165,7 +165,7 @@ const player = (world, playerId) => table(world, 'Players').find(row => row.play
   const listedChanges = () => [...confirmStep().querySelectorAll('.player-editor-changes li')].map(li => li.textContent);
   const confirm = async () => { tab.click(editor.querySelector('[data-editor-confirm]')); await run(world, 5000); };
 
-  // Add: "+ Add another name" gives an empty row; the confirmation lists it.
+  // Add: "Add another name" gives an empty row; the confirmation lists it.
   await openEditor(ben);
   assert.deepEqual(aliasInputs().map(input => input.value), [], 'no other names yet');
   tab.click(editor.querySelector('[data-alias-add]'));
