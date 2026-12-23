@@ -71,7 +71,7 @@ const phases = [
       exceptions: [X('Someone ahead drops or never confirms', 'The next person moves up; the hourly sweep emails them *Good news: you play free*.', 'Nothing to do.', 'handled', SA + ':1155')],
       screen: { kind: 'calendar', highlight: ['free'], note: 'A ★ on special nights with a free spot left.' },
       tech: {
-        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 21, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 82, 'data-until', 'The same end date on the home page.'), E(SA, 1057, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
+        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 24, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 82, 'data-until', 'The same end date on the home page.'), E(SA, 1057, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
         state: ['Signups.free_night'], writes: ['FreeNightPasses tab (desk, hourly)'], reads: ['FreeNightPasses (volunteer app, cached 10 minutes)'],
         invariants: ['The desk and the volunteer app agree on who plays free each night.', 'The special\'s dates are the same in the volunteer app, the desk and the home page.'],
         limits: [], tests: [T('staffing-app/check-staffing.cjs', '', 'freeSpots_ and the special nights are the same in both apps.'), T('apps-script/check-free-night-passes.cjs', '', 'Pass holders passed over.')],
