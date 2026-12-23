@@ -3464,8 +3464,8 @@ button.winner-badge:focus-visible{outline:2px solid var(--brand);outline-offset:
     freeVolunteers = Object.assign({}, result.freeVolunteers || {});
     window.cttcSpecialNight = special;
     var banner = document.getElementById('free-night');
-    banner.hidden = !freeNight();
-    if (freeNight()) {
+    if (banner) banner.hidden = !freeNight();
+    if (banner && freeNight()) {
       banner.querySelector('.free-night-icon').textContent = special.icon;
       banner.querySelector('strong').textContent = special.greeting + ' Everyone plays free tonight.';
     }
