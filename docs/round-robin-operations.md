@@ -429,6 +429,20 @@ someone shown FREE pays anyway, record it as usual. The dates are
 `SPECIAL_NIGHTS` in `NightFees.js`, `PERK_NIGHTS` in `staffing-app/Code.js`
 and `data-until` on the home and First Visit pages; to end or extend the
 special, change all of them together.
+
+**Christmas Day 2026 (Friday, December 25) is free for everyone.** It is a $0
+night in the same `SPECIAL_NIGHTS` list (`fee: 0`, with its `icon` and
+`greeting`), and `FREE_FOR_ALL` in the volunteer app. Every payment button reads
+**🎄 Free!** and opens no menu, a banner says there is nothing to collect, the
+Player board shows nobody as unpaid, and the cash flow page counts everyone
+under *Played free*. A payment that comes in anyway is not matched by itself:
+refund it, or press **Not a desk fee**. A method recorded by mistake still shows
+on the button, so it can be set back to Unpaid. Only the nightly fee is waived:
+coaches charge for their lessons as usual. On the site the pay-ahead links give
+way to *🎄 Play free today. Merry Christmas!*, the pay page shows no way to pay,
+and the turnout app refuses to start a card checkout. The $5 special is back the
+next day by itself.
+
 Payment, Open Play and membership changes are kept on the device first and sync
 to the Sheet in the background, so they keep working when the connection
 drops. **Zeffy** is an optional monthly

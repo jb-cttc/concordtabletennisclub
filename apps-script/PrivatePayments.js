@@ -112,7 +112,7 @@ function getPrivatePaymentOverview(sessionDate, options) {
   var overview = { methods: byPlayer, coveredIds: coveredIds, passes: passes, unreadable: unreadable, firstVisitIds: firstVisitIdsOn_(sessionDate, playerRows) };
   var special = specialNight_(sessionDate);
   if (special) {
-    overview.special = { fee: special.fee };
+    overview.special = specialView_(special);
     overview.freeVolunteers = freeVolunteerFinder_()(sessionDate);
   }
   return overview;

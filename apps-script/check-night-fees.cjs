@@ -188,5 +188,51 @@ const plain = value => JSON.parse(JSON.stringify(value));
   fridayFlow.days[0].playerList.forEach(player => { owed[player.name] = [player.owed, !!player.volunteer]; });
   assert.deepEqual(owed, { [nameOf(opener)]: [0, true], [nameOf(closer)]: [0, true], [nameOf(waiting)]: [5, false], [nameOf(paying)]: [5, false] });
 
+  // A night free for everyone (Christmas Day 2026, fee 0): every button says so and opens nothing, a banner says it once,
+  // nobody owes or counts as unpaid, a volunteer needs no free spot, and the $5 special is back the day after.
+  const CHRISTMAS = '2026-12-25';
+  assert.deepEqual(['2026-12-24', CHRISTMAS, '2026-12-26'].map(date => ['visitor', 'member', 'junior'].map(status => ctx.nightFee_(status, false, date))), [[15, 10, 5], [0, 0, 0], [5, 5, 5]]);
+  assert.equal(ctx.nightFee_('visitor', true, CHRISTMAS), 0, 'a first visit too');
+  const party = sim.createWorld({ seed: 80, players: 5, date: CHRISTMAS });
+  const [guest, volunteer, payer] = party.players.map(player => player.player_id);
+  party.server.properties.CTTC_STAFFING_DB_ID = 'staffing-sheet';
+  const xmasRow = signup(9, volunteer, 'desk', 'confirmed', 1);
+  xmasRow[2] = CHRISTMAS;
+  party.server.context.SpreadsheetApp.openById = () => ({ getSheetByName: name => (name === 'Signups' ? { getDataRange: () => ({ getValues: () => [staffing[0].slice(), xmasRow.slice()] }) } : null) });
+  const gift = plain(party.server.run('getPrivatePaymentOverview', CHRISTMAS));
+  assert.deepEqual(gift.special, { fee: 0, icon: '🎄', greeting: 'Merry Christmas!' });
+  assert.deepEqual(gift.freeVolunteers, {}, 'no free spots to earn: everyone is free');
+  const tree = party.device().open();
+  await party.clock.run(15000);
+  [guest, volunteer, payer].forEach(id => tree.addPlayer(id));
+  await party.clock.run(30000);
+  const xdoc = tree.window.document;
+  const control = id => xdoc.querySelector('[data-payment-player="' + id + '"]');
+  [guest, volunteer, payer].forEach(id => {
+    const button = control(id).querySelector('.payment-trigger');
+    assert.equal(button.textContent, '🎄 Free!');
+    assert.equal(button.disabled, true, 'no list to record a payment from');
+    assert.equal(button.title, 'Everyone plays free tonight. Nothing to collect.');
+    button.click();
+    assert.ok(!control(id).classList.contains('open'));
+    assert.equal(tree.window.cttcPayments.status(id).paid, true, 'the Player board shows nobody as unpaid');
+  });
+  assert.equal(xdoc.querySelector('.free-star:not([hidden])'), null);
+  assert.equal(xdoc.querySelector('#free-night').hidden, false);
+  assert.match(xdoc.querySelector('#free-night').textContent, /🎄Merry Christmas! Everyone plays free tonight\.Nothing to collect: just check people in\. Coaches still charge/);
+  assert.match(xdoc.querySelector('.volunteer-signups .special-note').textContent, /^🎄 Merry Christmas! Everyone plays free tonight, volunteers included\.$/);
+  assert.ok(!/\$5 tonight|\$0/.test(xdoc.body.textContent + [...xdoc.querySelectorAll('[title],[data-tip]')].map(el => el.title + el.getAttribute('data-tip')).join(' ')), 'no price anywhere on the page');
+  let xday = plain(party.server.run('getCashFlow', CHRISTMAS, CHRISTMAS)).days[0];
+  assert.deepEqual([xday.players, xday.free.count, xday.unpaid.count, xday.outstanding, xday.due], [3, 3, 0, 0, 0], 'attendance counts, nobody owes');
+  // Money recorded anyway stays in view, so it can be put right.
+  party.server.run('setSessionPayment', CHRISTMAS, payer, 'cash');
+  tree.window.cttcPayments.refresh();
+  await party.clock.run(20000);
+  assert.equal(control(payer).querySelector('.payment-trigger').textContent, 'Cash ✓');
+  assert.equal(control(payer).querySelector('.payment-trigger').disabled, false, 'its list opens, to set it back to Unpaid');
+  assert.equal(control(guest).querySelector('.payment-trigger').textContent, '🎄 Free!');
+  assert.deepEqual(tree.errors, []);
+  assert.equal(page.window.document.querySelector('#free-night').hidden, true, 'no banner on a $5 night');
+
   console.log('Night fee checks passed: first visits, the organizer\'s choice, each night\'s status, Clover, the desk page, the Friday and Saturday special');
 })().catch(error => { console.error(error); process.exit(1); });

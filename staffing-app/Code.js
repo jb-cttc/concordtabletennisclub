@@ -83,6 +83,9 @@ var SITE_NOTES = { partial: 'Reduced play area, 10 tables max', holiday: 'Open o
 // the first 2 to sign up to close play free (freeSpots_). Dates are inclusive. The desk (apps-script/NightFees.js,
 // SPECIAL_NIGHTS) and the home page (index.html) carry the same dates; the desk charges the free volunteers nothing.
 var PERK_NIGHTS = [{ from: '2026-11-13', to: '2026-12-31', weekdays: [5, 6], fee: 5 }];
+// Nights free for everyone, the desk's $0 nights (NightFees.js; a check compares them): no free spots to earn, so nothing here
+// says anyone pays or that a volunteer spot is what makes them free.
+var FREE_FOR_ALL = [{ date: '2026-12-25', icon: '\ud83c\udf84', greeting: 'Merry Christmas!' }];
 var FREE_SPOTS = 2;
 var PART_WORDS = { open: 'open', close: 'close' };
 
@@ -1118,10 +1121,15 @@ function nightFree_(entries, now) {
   return freeSpots_(entries, now, entries.length ? zeffyPasses_()[entries[0].date] || {} : {});
 }
 
-// The special covering date, or null.
+// The night in FREE_FOR_ALL on date, or null.
+function freeForAll_(date) {
+  return FREE_FOR_ALL.filter(function (night) { return night.date === String(date || ''); })[0] || null;
+}
+
+// The special covering date, or null: none on a night free for everyone.
 function perkNight_(date) {
   date = String(date || '');
-  if (!validDate_(date)) return null;
+  if (!validDate_(date) || freeForAll_(date)) return null;
   var weekday = weekday_(date);
   return PERK_NIGHTS.filter(function (perk) { return date >= perk.from && date <= perk.to && perk.weekdays.indexOf(weekday) >= 0; })[0] || null;
 }
@@ -1288,6 +1296,7 @@ function board_(signups, closures, now) {
     ok: true, mode: mode_(), maxPicks: MAX_PICKS, textNumber: TEXT_NUMBER, today: horizon.today,
     // The special while any of its nights is still ahead: the page explains it once at the top.
     perk: PERK_NIGHTS.filter(function (perk) { return perk.to >= horizon.today; }).map(function (perk) { return { from: perk.from, to: perk.to, fee: perk.fee, spots: FREE_SPOTS }; })[0] || null,
+    freeForAll: FREE_FOR_ALL.filter(function (night) { return night.date >= horizon.today; }).map(function (night) { return { icon: night.icon, day: shortDay_(night.date) }; }),
     months: horizon.months.map(function (month) { return { year: month.year, month: month.month, title: MONTHS[month.month - 1] + ' ' + month.year }; }),
     positions: POSITIONS.map(function (spec) {
       return { id: spec.id, label: spec.label, part: spec.part, min: spec.min, full: spec.full || spec.min, max: spec.max, brief: spec.brief, does: spec.does, trained: spec.training.length > 0,
@@ -4325,6 +4334,8 @@ function batchMail_(batch, mine, now, bundle, signups) {
 
 // The reminder's line about the special: free tomorrow, or what everyone pays. null on an ordinary night.
 function freeReminder_(entries, signups, now) {
+  var gift = freeForAll_(entries[0].date);
+  if (gift) return { callout: gift.icon + ' **' + gift.greeting + ' Everyone plays free tomorrow.**', tone: 'free' };
   var perk = perkNight_(entries[0].date);
   if (!perk || (zeffyPasses_()[entries[0].date] || {})[entries[0].player_id]) return null;
   var spot = null;

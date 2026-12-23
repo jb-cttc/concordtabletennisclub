@@ -351,7 +351,7 @@ const rpc = {
       if (special) volunteer.free = sample[index][2];
       return volunteer;
     }) };
-    if (special) answer.special = { fee: special.fee };
+    if (special) answer.special = nightFees.specialView_(special);
     return answer;
   },
   sendVoiceConfirmation: function () { return { sent: true, reason: '' }; },
@@ -373,8 +373,8 @@ const rpc = {
     const overview = { methods: payments[date] || {}, coveredIds: [], passes: [], firstVisitIds: firstVisitsOn(date) };
     const special = specialNight(date);
     if (special) {
-      overview.special = { fee: special.fee };
-      overview.freeVolunteers = { [players[20].playerId]: 'open', [players[22].playerId]: 'close' };
+      overview.special = nightFees.specialView_(special);
+      overview.freeVolunteers = !special.fee ? {} : { [players[20].playerId]: 'open', [players[22].playerId]: 'close' };
     }
     return overview;
   },
@@ -571,7 +571,7 @@ const volunteerPreview = (function () {
     if (k % 2) add('tables', names[9 + k % 2]);
     if (k % 5 !== 2) add('lockup', names[(k + 1) % 4]);
     add('close', names[(k + 7) % 12]);
-    const special = nightFees.specialNight_(date);
+    const covering = nightFees.specialNight_(date), special = covering && covering.fee ? covering : null;
     if (special) { slots.desk[0].free = 'yes'; slots.lockup[0] && (slots.lockup[0].free = 'yes'); slots.tables[0].free = slots.tables[0].status === 'pending' ? 'held' : 'yes'; }
     const sat = wd === 6;
     nights.push({ date, day: DAYS[wd] + ', ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(), short: DAYS[wd].slice(0, 3) + ', ' + MONTHS[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCDate(),

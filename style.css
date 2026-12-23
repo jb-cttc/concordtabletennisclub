@@ -3002,6 +3002,51 @@ button.ball.zero.on { background: #e4ece6; border: 2px solid var(--green); color
   font-size: 0.95rem;
 }
 
+.text-cttc-free {
+  margin: -12px 0 28px;
+}
+
+/* A night free for everyone (pay.js, text.html): in place of the pay-ahead link, and of the ways to pay. */
+.free-today {
+  display: inline-block;
+  padding: 3px 13px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--green-tint);
+  color: var(--green-dark);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tonight-text-box .free-today {
+  margin-left: 10px;
+}
+
+@media (max-width: 560px) {
+  .tonight-text-box .free-today {
+    margin: 6px 0 2px;
+  }
+}
+
+.pay-free {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  background: var(--green-tint);
+}
+
+.pay-free p {
+  margin: 0;
+}
+
+.pay-free-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
 .text-cttc-pay .pay-pilot-tag {
   margin-right: 4px;
   vertical-align: 1px;

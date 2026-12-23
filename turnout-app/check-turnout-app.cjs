@@ -435,6 +435,15 @@ closures = { days: { '2026-11-27': 'full' } };
 assert.equal(prepay(openPlayFriday).reason, 'closed', 'a closed Friday');
 closures = { days: {} };
 cache = {};
+// Christmas Day is free for everyone: no checkout starts, whatever amount an old page shows.
+clock = Date.parse('2026-12-25T18:00:00Z');
+const beforeChristmas = checkouts.length;
+for (const amount of ['0', '5', '10']) {
+  const answer = prepay(Object.assign({}, ada, { date: '2026-12-25', amount }));
+  assert.deepEqual([answer.ok, answer.reason], [false, 'free']);
+  assert.match(answer.error, /Everyone plays free today/);
+}
+assert.equal(checkouts.length, beforeChristmas, 'nothing reached Clover');
 clock = Date.parse('2027-01-08T18:00:00Z'); // a Friday after the special: the usual fees
 assert.equal(prepay(Object.assign({}, ada, { kind: 'visitor', date: '2027-01-08', amount: '15' })).ok, true, 'a Friday at the usual fee');
 assert.equal(checkouts[checkouts.length - 1].payload.shoppingCart.lineItems[0].price, 1500);

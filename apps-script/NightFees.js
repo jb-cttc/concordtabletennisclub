@@ -18,7 +18,10 @@ var FIRST_VISIT_HEADERS = ['session_date', 'player_id', 'first_visit', 'updated_
 // The Friday and Saturday special: on these nights everyone pays fee (junior, member, visitor and first visit alike), and the
 // volunteers who earned a free night (Volunteers.js, freeVolunteers_) pay nothing. Dates are inclusive, Pacific. The home
 // page (index.html, data-until) and the volunteer app (staffing-app/Code.js, PERK_NIGHTS) carry the same dates.
-var SPECIAL_NIGHTS = [{ from: '2026-11-13', to: '2026-12-31', weekdays: [5, 6], fee: 5 }];
+// The first entry that covers a date wins. fee 0 is a night free for everyone (Christmas Day 2026): the payment buttons show
+// the icon and Free!, a banner carries the greeting, nobody owes anything, and no volunteer spot is needed to play free. The
+// volunteer app lists the same nights in FREE_FOR_ALL. Coaches' own lesson fees are not the club's and are not touched.
+var SPECIAL_NIGHTS = [{ from: '2026-12-25', to: '2026-12-25', weekdays: [5], fee: 0, icon: '🎄', greeting: 'Merry Christmas!' }, { from: '2026-11-13', to: '2026-12-31', weekdays: [5, 6], fee: 5 }];
 
 // The special that covers date ('YYYY-MM-DD'), or null.
 function specialNight_(date) {
@@ -28,6 +31,11 @@ function specialNight_(date) {
   return SPECIAL_NIGHTS.filter(function (special) {
     return date >= special.from && date <= special.to && special.weekdays.indexOf(weekday) >= 0;
   })[0] || null;
+}
+
+// What the desk's page is told about a special night: its fee, and for a night free for everyone its icon and greeting.
+function specialView_(special) {
+  return special.fee === 0 ? { fee: 0, icon: special.icon, greeting: special.greeting } : { fee: special.fee };
 }
 
 // date and free are optional: without a date the usual fees apply. free: the player earned a free night as a volunteer.

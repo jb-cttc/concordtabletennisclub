@@ -230,6 +230,9 @@ rows = night([payment('2026-10-07', 5, { cardholderName: 'AVERY PARK' })], { cov
 assert.deepEqual([rows[0].state, rows[0].reason, rows[0].playerIds], ['matched', 'pays-for', ['p6']], 'Avery\'s card pays their junior Kai\'s $5');
 rows = night([payment('2026-10-07', 5, { cardholderName: 'AVERY PARK' })], { covered: { p1: true }, paysFor: { p1: ['p6'] }, date: '2026-11-13' });
 assert.deepEqual([rows[0].state, rows[0].playerIds], ['matched', ['p6']], 'on a $5 special night too: Avery\'s own $5 is not a second fit');
+rows = night([payment('2026-10-07', 5, { cardholderName: 'AVERY PARK' })], { date: '2026-12-25' });
+assert.equal(rows[0].state, 'needs-action', 'on a night free for everyone a payment is never matched by itself');
+assert.match(rows[0].note, /^Paid \$5, but everyone plays free tonight\. Refund it, or press Not a desk fee/);
 rows = night([payment('2026-10-07', 10, { cardholderName: 'AVERY PARK' })], { covered: { p1: true }, paysFor: { p1: ['p6'] } });
 assert.deepEqual([rows[0].state, rows[0].payerCovered, rows[0].playerIds, rows[0].notePlayerId], ['needs-action', true, [], 'p1']);
 assert.deepEqual(rows[0].suggestions.slice(0, 1), ['p6'], 'the players they pay for come first');
