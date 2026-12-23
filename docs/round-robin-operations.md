@@ -3,10 +3,10 @@
 ## Systems
 
 - **Public site** (GitHub Pages, `concordtabletennisclub.com`). Reads committed
-  `data/*.json`. Before cutover, the scheduled workflow scrapes the club's
-  Drive session reports (`scripts/fetch-and-parse.js`). After cutover
-  (`CTTC_LIVE_START_DATE` set), it publishes finalized sessions from the
-  private Google Sheet instead (`scripts/publish-finalized-sessions.js`).
+  `data/*.json`. The workflow publishes finalized sessions from the private
+  Google Sheet (`scripts/publish-finalized-sessions.js`); the first live session
+  is `CTTC_LIVE_START_DATE`. Sessions through September 28, 2026 were imported from
+  the club's MS Access reports (`scripts/fetch-and-parse.js`).
 - **Owner desk** (`apps-script/`, Google Apps Script bound to the round-robin
   Sheet, deployed for the club account only). Rosters, groups, scores, Open
   Play, payments, membership, Voice signups, and the club's one Gmail reader
@@ -868,9 +868,8 @@ text, player ids and long ids replaced. The full detail stays in the private
 
 ## Live publication cutover (go-live checklist)
 
-> **The desk is the record.** Finalizing is always available. MS Access is
-> still entered in parallel and only used to double-check the desk's results
-> ([parallel operations](parallel-operations.md)).
+> **The desk is the record.** Finalizing is always available. The club no longer
+> uses MS Access.
 
 1. Give the service account (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) Viewer access to
    the round-robin Sheet and enable the Sheets API for its project.
@@ -880,10 +879,7 @@ text, player ids and long ids replaced. The full detail stays in the private
 3. Run `npm run preflight:live` with those settings in a trusted terminal.
    It only reads the Sheet and lists what it would publish.
 4. Confirm the club site's ratings match the desk (`ratingSyncStatus` shows
-   the latest Access session). Access entry continues in parallel; review
-   each session with `npm run compare:parallel` (see
-   [parallel operations](parallel-operations.md)) and stop Access only after
-   the agreed clean period.
+   the last session on the site).
 5. **Bring the record archive up to the last Access session** (not required
    to finalize). Until the 9/28 Access matches are added to
    `RecordArchiveEvents`, printed club and year records leave them out, and

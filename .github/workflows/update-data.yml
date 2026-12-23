@@ -3,10 +3,6 @@ name: Update Data and Deploy
 on:
   workflow_dispatch:
     inputs:
-      full_refresh:
-        description: "Full hard refresh: refetch and reparse every session (ignores the raw data cache)"
-        type: boolean
-        default: false
       send_email:
         description: "Also send the session summary email (the desk sets this 2 minutes after the site is published)"
         type: boolean
@@ -78,35 +74,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Refresh session list
-        if: ${{ vars.CTTC_LIVE_START_DATE == '' }}
-        run: npm run build:sessions
-
-      - name: Refresh parsed data
-        if: ${{ vars.CTTC_LIVE_START_DATE == '' }}
-        run: npm run build:data
-        env:
-          CTTC_FETCH_DELAY_MS: 250
-          CTTC_FULL_REFRESH: ${{ github.event.inputs.full_refresh == 'true' }}
-
+      # The desk is the only source of results. Without its settings this step stops the run, so nothing else is published.
       - name: Publish finalized Google sessions
-        if: ${{ vars.CTTC_LIVE_START_DATE != '' }}
         run: npm run publish:finalized
         env:
           CTTC_LIVE_START_DATE: ${{ vars.CTTC_LIVE_START_DATE }}
           GOOGLE_ROUND_ROBIN_DATABASE_ID: ${{ secrets.GOOGLE_ROUND_ROBIN_DATABASE_ID }}
           GOOGLE_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_EMAIL }}
           GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
-
-      # Parallel operations: Access is still entered, so keep reading its reports for the admin-only
-      # comparison (npm run compare:parallel). Nothing from this step is published to the site.
-      - name: Scrape Access reports for comparison only
-        if: ${{ vars.CTTC_LIVE_START_DATE != '' }}
-        continue-on-error: true
-        run: npm run build:sessions && npm run build:data
-        env:
-          CTTC_ACCESS_DIR: .cache/access-parallel
-          CTTC_FETCH_DELAY_MS: 250
 
       # The club's exception from Coach Admin (the desk starts this run with coach_exception): adds or removes a coach in
       # showWhilePending and rebuilds coaching.html from the stored statuses, before the certification check below, which
@@ -130,7 +105,7 @@ jobs:
 
       - name: Commit generated data
         run: |
-          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/latest-round-robin.json data/parse-report.json data/coach-certifications.json coaching.html .cache/session-raw-cache.json .cache/access-parallel/sessions.json"
+          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/latest-round-robin.json data/parse-report.json data/coach-certifications.json coaching.html"
           EXISTING=""
           for f in $FILES; do
             [ -e "$f" ] && EXISTING="$EXISTING $f"
