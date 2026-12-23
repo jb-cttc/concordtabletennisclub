@@ -126,11 +126,11 @@ jobs:
         run: npm run check:usatt-coaches
 
       - name: Refresh public indexes and verify data
-        run: npm run build:roster && npm run build:player-index && npm run build:latest-email && npm run check:data
+        run: npm run build:roster && npm run build:player-index && npm run build:latest-email && npm run build:latest-results && npm run check:data
 
       - name: Commit generated data
         run: |
-          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/parse-report.json data/coach-certifications.json coaching.html .cache/session-raw-cache.json .cache/access-parallel/sessions.json"
+          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/latest-round-robin.json data/parse-report.json data/coach-certifications.json coaching.html .cache/session-raw-cache.json .cache/access-parallel/sessions.json"
           EXISTING=""
           for f in $FILES; do
             [ -e "$f" ] && EXISTING="$EXISTING $f"
@@ -152,6 +152,8 @@ jobs:
           cp .nojekyll CNAME _site/
           cp *.html style.css navtoggle.js standings.js turnout.js tonight-launch.js pay.js favicon.svg _site/
           cp -R data _site/
+          # The repository keeps the data files readable (one value a line); visitors get the same data without the spaces.
+          node scripts/compact-site-data.js _site/data
           cp -R assets _site/
           # The volunteer sign-up page, served from the site itself (it calls the staffing app with fetch, no Google sign-in).
           cp staffing-app/Index.html _site/volunteer-app.html

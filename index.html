@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Concord Table Tennis Club</title>
+  <meta name="description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Concord Table Tennis Club">
   <meta property="og:title" content="Concord Table Tennis Club">
   <meta property="og:description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:url" content="https://concordtabletennisclub.com/">
-  <link rel="stylesheet" href="style.css?v=2026121803">
-  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="CTTC">
   <meta name="theme-color" content="#FAF8F3">
-  <meta property="og:image" content="https://concordtabletennisclub.com/assets/logo.png">
+  <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/icon-512.png">
 </head>
 <body>
 
@@ -473,28 +474,19 @@
     })
     .catch(function () {});
 
-  // Latest session results
-  fetch("data/site-status.json")
+  // The newest round robin's results, from their own small file (scripts/build-latest-results.js).
+  fetch("data/latest-round-robin.json")
     .then(function (r) { return r.json(); })
-    .then(function (status) {
-      // The newest round robin (an Equalizer has its own results).
-      var date = status.latestRoundRobinDate || status.latestSessionDate;
-      if (!date) return;
-      var year = date.split("-")[0];
-      return fetch("data/session-details-" + year + ".json")
-        .then(function (r) { return r.json(); })
-        .then(function (sessions) {
-          var session = sessions.find(function (s) { return s.date === date && s.variant !== "equalizer"; });
-          if (!session || !session.groups || !session.groups.length) return;
+    .then(function (session) {
+      if (!session || !session.groups || !session.groups.length) return;
 
-          document.getElementById("latest-results-date").textContent = formatDate(date);
-          renderGroups(session.groups, document.getElementById("latest-results-groups"));
+      document.getElementById("latest-results-date").textContent = formatDate(session.date);
+      renderGroups(session.groups, document.getElementById("latest-results-groups"));
 
-          var archiveLink = document.getElementById("latest-results-archive-link");
-          archiveLink.href = "roundrobins.html#s-" + date;
+      var archiveLink = document.getElementById("latest-results-archive-link");
+      archiveLink.href = "roundrobins.html#s-" + session.date;
 
-          document.getElementById("latest-results").hidden = false;
-        });
+      document.getElementById("latest-results").hidden = false;
     })
     .catch(function () {});
 }());

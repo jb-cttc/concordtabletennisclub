@@ -11,6 +11,8 @@ const { publishedEqualizer } = require('./lib/equalizer-fixture');
 const html = site.read('roundrobins.html');
 const block = (html.match(/<script>[\s\S]*?<\/script>/g) || []).find(text => text.includes('var PILOTS'));
 assert.ok(block, 'the Equalizer script was found');
+const files = (html.match(/<script>[\s\S]*?<\/script>/g) || []).find(text => text.includes('function siteFile('));
+assert.ok(files, 'the script that shares the data files was found');
 const body = /<body>([\s\S]*)<\/body>/.exec(html)[1].replace(/<script[\s\S]*?<\/script>/g, '').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
 
 const session = publishedEqualizer();
@@ -26,6 +28,7 @@ async function page(sessions, details) {
   };
   dom.window.Element.prototype.scrollIntoView = () => {};
   dom.window.eval(site.read('standings.js'));
+  dom.window.eval(files.replace(/^<script>|<\/script>$/g, ''));
   dom.window.eval(block.replace(/^<script>|<\/script>$/g, ''));
   for (let i = 0; i < 10; i += 1) await settle();
   return { dom, fetched, $: s => dom.window.document.querySelector(s), $$: s => [...dom.window.document.querySelectorAll(s)] };
