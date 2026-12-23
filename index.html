@@ -93,19 +93,21 @@
   </section>
 
   <section class="notice closures" aria-labelledby="closures-heading">
-    <h2 id="closures-heading">Gym closures and holiday hours</h2>
-    <ul id="closure-list"></ul>
-    <div class="volunteer-bar">
-      <button id="volunteer-launch" class="subscribe-launch" type="button" aria-controls="volunteer-app" aria-expanded="false" hidden>
-        <span aria-hidden="true">&#128197;</span>
-        <span id="volunteer-label">Volunteer signups</span>
-      </button>
-      <!-- The club's own page for the volunteer schedule and training (the desk's ?view=volunteers): opens only for the club account. -->
-      <a id="volunteer-admin-launch" class="organizer-launch" href="volunteer-admin.html" target="_blank" rel="noopener">
-        <span aria-hidden="true">&#128274;</span>
-        Volunteer Admin
-      </a>
+    <div class="closures-head">
+      <h2 id="closures-heading">Gym closures and holiday hours</h2>
+      <div class="volunteer-bar">
+        <button id="volunteer-launch" class="subscribe-launch" type="button" aria-controls="volunteer-app" aria-expanded="false" hidden>
+          <span aria-hidden="true">&#128197;</span>
+          <span id="volunteer-label">Volunteer signups</span>
+        </button>
+        <!-- The club's own page for the volunteer schedule and training (the desk's ?view=volunteers): opens only for the club account. -->
+        <a id="volunteer-admin-launch" class="organizer-launch" href="volunteer-admin.html" target="_blank" rel="noopener">
+          <span aria-hidden="true">&#128274;</span>
+          Volunteer Admin
+        </a>
+      </div>
     </div>
+    <ul id="closure-list"></ul>
     <div id="volunteer-app" class="volunteer-app" hidden>
       <p id="volunteer-loading" class="coaching-loading" role="status">Loading volunteer signups&hellip;</p>
       <iframe id="volunteer-frame" title="Volunteer signups: open and close the club"></iframe>
@@ -263,7 +265,8 @@
   }
 
   // Closures come from data/closures.json, which the volunteer sign-up app reads too, so a closed night asks for no
-  // volunteers. The list is the text version; the calendar shows the same days.
+  // volunteers. The list is the text version; the calendar shows the same days. A note leaves the list the day after its last
+  // date ("until"), days gone by are faded, and the key names only the colours in the months shown.
   // The calendar shows the current month and the next two, Pacific time ("2026-12", ...), the same months as the volunteer
   // and coaching calendars, so it moves on by itself on the 1st.
   function calendarMonths(now) {
@@ -283,19 +286,34 @@
     return keys;
   }
 
+  function clubToday(now) {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now); } catch (error) { return ""; }
+  }
+
   function drawClosures(data) {
     var list = document.getElementById("closure-list");
     var root = document.getElementById("closure-calendar");
     if (!list || !root) return;
+    var closures = data.days || {};
+    var today = clubToday(new Date());
+    var stateOf = function (day) { return /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : ""; };
     (data.notices || []).forEach(function (notice) {
+      if (notice.until && notice.until < today) return;
       var item = document.createElement("li");
+      var key = document.createElement("i");
+      key.className = "cal-key cal-" + (stateOf(notice.until) || "open");
+      key.setAttribute("aria-hidden", "true");
+      item.appendChild(key);
       var when = document.createElement("strong");
       when.textContent = notice.when;
       item.appendChild(when);
-      item.appendChild(document.createTextNode(" " + notice.text));
+      item.appendChild(document.createTextNode(" "));
+      var text = document.createElement("span");
+      text.textContent = notice.text;
+      item.appendChild(text);
       list.appendChild(item);
     });
-    var closures = data.days || {};
+    var shown = {};
     var names = ["January", "February", "March", "April", "May", "June", "July",
                  "August", "September", "October", "November", "December"];
     var openDays = { 1: true, 3: true, 5: true, 6: true }; // Mon, Wed, Fri, Sat
@@ -325,12 +343,17 @@
         var dow = new Date(year, month, d).getDay();
         var cell = document.createElement("span");
         cell.textContent = d;
-        var state = /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : "";
-        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "");
+        var state = stateOf(day);
+        if (state) shown[state] = true;
+        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : "");
         grid.appendChild(cell);
       }
       box.appendChild(grid);
       root.appendChild(box);
+    });
+    ["full", "partial", "holiday"].forEach(function (state) {
+      var key = document.querySelector("#closure-legend .cal-" + state);
+      if (key) key.parentNode.hidden = !shown[state];
     });
   }
   fetch("data/closures.json")

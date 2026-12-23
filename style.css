@@ -347,48 +347,87 @@ main {
   margin: 8px 0 0;
 }
 
+/* The title with its buttons, then the notes in two columns (the date column as wide as its longest date), then the months. */
+.closures {
+  padding: 14px 18px 16px;
+}
+
+.closures-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
 .closures h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 1.1rem;
   border-bottom: 0;
   padding-bottom: 0;
 }
 
 .closures ul {
+  display: grid;
+  grid-template-columns: auto max-content 1fr;
+  gap: 6px 10px;
   list-style: none;
-  margin: 0;
+  margin: 14px 0 0;
   padding: 0;
 }
 
+.closures ul:empty {
+  display: none;
+}
+
 .closures li {
-  display: flex;
-  gap: 16px;
-  margin: 4px 0;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0;
 }
 
 .closures li strong {
-  flex: 0 0 190px;
+  margin-right: 10px;
+}
+
+.closures li .cal-key {
+  position: relative;
+  top: 2px;
+  margin-right: 0;
 }
 
 @media (max-width: 560px) {
-  .closures li {
-    flex-direction: column;
-    gap: 0;
-    margin: 8px 0;
+  .closures ul {
+    grid-template-columns: auto 1fr;
+    row-gap: 10px;
   }
 
-  .closures li strong {
-    flex: none;
+  .closures li span {
+    grid-column: 2;
+  }
+
+  .volunteer-bar :is(.subscribe-launch, .organizer-launch) {
+    padding: 7px 9px;
+    font-size: 0.8rem;
+    gap: 5px;
   }
 }
 
 .volunteer-bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 8px;
+}
+
+/* For the club account only, so quieter than the sign-up button beside it. */
+.volunteer-bar .organizer-launch:not(:hover) {
+  background: transparent;
+  color: var(--red);
 }
 
 .volunteer-app {
@@ -403,7 +442,8 @@ main {
 
 .volunteer-app[hidden],
 .closure-calendar[hidden],
-.closure-legend[hidden] {
+.closure-legend[hidden],
+.closure-legend [hidden] {
   display: none;
 }
 
@@ -417,8 +457,8 @@ main {
 .closure-calendar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 16px 24px;
-  margin-top: 16px;
+  gap: 16px 28px;
+  margin-top: 18px;
 }
 
 .cal-title {
@@ -474,11 +514,15 @@ main {
   font-weight: 600;
 }
 
+.cal-day.cal-past {
+  opacity: 0.4;
+}
+
 .closure-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 12px;
+  margin: 14px 0 0;
   font-size: 0.8rem;
   color: var(--muted);
 }
