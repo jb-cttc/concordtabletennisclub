@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "da66ecdeca611b9e01b19513ffccbe3fd43a310a",
+  "commit": "65183e8d2cd41f1602e9b9501a35c1e906ed873e",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -308,7 +308,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:493"
+       "evidence": "docs/round-robin-operations.md:498"
       }
      ],
      "screen": {
@@ -585,7 +585,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:553"
+       "evidence": "docs/round-robin-operations.md:558"
       }
      ],
      "screen": {
@@ -1224,7 +1224,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:526"
+       "evidence": "docs/round-robin-operations.md:531"
       }
      ],
      "screen": {
@@ -1250,7 +1250,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4784,
+        "line": 4793,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -1286,7 +1286,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:606",
+      "docs/round-robin-operations.md:611",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1300,7 +1300,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4784"
+      "apps-script/Index.html:4793"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -1693,7 +1693,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4602"
+       "evidence": "apps-script/Index.html:4611"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -1707,7 +1707,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4635"
+       "evidence": "apps-script/Index.html:4644"
       }
      ],
      "screen": {
@@ -1733,7 +1733,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4582,
+        "line": 4591,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -1898,7 +1898,7 @@
        },
        {
         "file": "apps-script/CoachAdminPage.html",
-        "line": 831,
+        "line": 843,
         "symbol": "renderCenter",
         "note": "The control center."
        }
@@ -1971,7 +1971,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4635"
+      "apps-script/Index.html:4644"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -2041,7 +2041,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2561,
+        "line": 2562,
         "symbol": "DESK_BUILD",
         "note": "The page keeps its own fingerprint for Refresh projector."
        }
@@ -2093,14 +2093,14 @@
        "happens": "The picker still shows that night, and an amber **Past night** label sits beside its date. Sign-ins would still be added to the old night's session (finalized nights are locked; an unfinalized one is not).",
        "handling": "Reload the page at the start of every night, or pick tonight in **Session date**. Check the large date over the groups before the first sign-in.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:598"
+       "evidence": "apps-script/Index.html:599"
       },
       {
        "when": "The laptop's clock or time zone is wrong",
        "happens": "The desk opens on the date the laptop believes it is.",
        "handling": "Set the laptop to Pacific time with automatic time.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:598"
+       "evidence": "apps-script/Index.html:599"
       }
      ],
      "screen": {
@@ -2116,13 +2116,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 598,
+        "line": 599,
         "symbol": "today",
         "note": "new Date(now - getTimezoneOffset) .toISOString().slice(0,10): the browser's local date."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1060,
+        "line": 1061,
         "symbol": "(club date)",
         "note": "Elsewhere the page uses Intl with timeZone America/Los_Angeles; the two can differ on a laptop not set to Pacific."
        },
@@ -2186,7 +2186,7 @@
        "happens": "The line reads **Promotion history unavailable:** with the error. Ratings stay as the desk last had them; the next load tries again.",
        "handling": "Carry on: groups build by rating without promotions. Move last week's winners up by hand with the arrows if needed.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:1441"
+       "evidence": "apps-script/Index.html:1442"
       },
       {
        "when": "This is the first time this weekday has been played",
@@ -2200,7 +2200,7 @@
        "happens": "Winners are matched by exact display name, so a renamed winner is not promoted.",
        "handling": "Move them up by hand. A desk control to link old and new names would fix it for good.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:1580"
+       "evidence": "apps-script/Index.html:1581"
       }
      ],
      "screen": {
@@ -2216,7 +2216,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1587,
+        "line": 1588,
         "symbol": "load",
         "note": "Starts fetchHistory in parallel, calls getAppState, then setGroups."
        },
@@ -2228,13 +2228,13 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1534,
+        "line": 1535,
         "symbol": "syncRatings",
         "note": "Calls syncRatingsFromPublicSite once per page; failures are silent."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1555,
+        "line": 1556,
         "symbol": "fetchHistory",
         "note": "sessions.json then session-details-YYYY.json from the site."
        },
@@ -2246,7 +2246,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1566,
+        "line": 1567,
         "symbol": "loadHistory",
         "note": "Group winners by name: byName[name] (line 1515)."
        }
@@ -2304,14 +2304,14 @@
        "happens": "**The device copy contains players no longer in the directory. Download it for review.**",
        "handling": "Download it and keep Google's version; re-add anyone missing by hand.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:957"
+       "evidence": "apps-script/Index.html:958"
       },
       {
        "when": "Nobody notices the notice",
        "happens": "Edits are blocked (pendingRecovery) until a choice is made, so the desk does not quietly fork.",
        "handling": "Answer it before signing anyone in.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:911"
+       "evidence": "apps-script/Index.html:912"
       }
      ],
      "screen": {
@@ -2327,13 +2327,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 911,
+        "line": 912,
         "symbol": "offerDeviceDraft",
         "note": "Compares the device draft with the loaded session."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 717,
+        "line": 718,
         "symbol": "persistDeviceDraft",
         "note": "Writes the draft to localStorage on every change."
        }
@@ -2379,7 +2379,7 @@
        "happens": "**The browser blocked the Player board window. Allow pop-ups for this page, then click Player board again.**",
        "handling": "Allow pop-ups for the desk in the browser's address bar.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:2196"
+       "evidence": "apps-script/PlayerBoard.html:2237"
       },
       {
        "when": "The projector laptop opened before the main desk started the night",
@@ -2400,13 +2400,13 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2196,
+        "line": 2237,
         "symbol": "open",
         "note": "Opens or reuses the named window and writes the board page when its fingerprint differs."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2576,
+        "line": 2577,
         "symbol": "startFollow",
         "note": "Follow mode on the projector's desk."
        }
@@ -2453,8 +2453,8 @@
      "title": "The default date depends on the laptop, and an open page never rolls over",
      "detail": "today() uses the browser's own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
      "evidence": [
-      "apps-script/Index.html:598",
-      "apps-script/Index.html:1060"
+      "apps-script/Index.html:599",
+      "apps-script/Index.html:1061"
      ],
      "confirmed": "read code only",
      "suggest": "Default the picker with the Pacific formatter at line 1003, and warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago."
@@ -2465,7 +2465,7 @@
      "title": "Promotions match last week's winners by display name",
      "detail": "If last week's Group 3 winner \"Dev M.\" is renamed \"Dev Malhotra\" in the directory, the promotion silently does not happen.",
      "evidence": [
-      "apps-script/Index.html:1580"
+      "apps-script/Index.html:1581"
      ],
      "confirmed": "read code only",
      "suggest": "Publish player ids with session details and match by id, falling back to name and aliases."
@@ -2518,13 +2518,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1180,
+        "line": 1181,
         "symbol": "addToRoster",
         "note": "Refuses while locked, pending recovery or following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1148,
+        "line": 1149,
         "symbol": "organize",
         "note": "O.organize then O.applyPromotions, then setGroups."
        },
@@ -2548,7 +2548,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1110,
+        "line": 1111,
         "symbol": "keepArrangement",
         "note": "arrangedByHand() or playAfterPrint() switches to insert."
        }
@@ -2846,7 +2846,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4169,
+        "line": 4178,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
@@ -2906,7 +2906,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 3726,
+        "line": 3735,
         "symbol": "paymentSection",
         "note": "One section builder for Clover and for Venmo."
        }
@@ -3009,7 +3009,7 @@
        "happens": "A confirm names what would be lost (\"Manual moves are replaced; promotions are reapplied.\").",
        "handling": "Cancel it.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1114"
+       "evidence": "apps-script/Index.html:1115"
       }
      ],
      "screen": {
@@ -3023,13 +3023,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1222,
+        "line": 1223,
         "symbol": "move",
         "note": "Moves within groupArrays and records movedUp."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1114,
+        "line": 1115,
         "symbol": "rebuildQuestion",
         "note": "The confirm text before a rebuild."
        }
@@ -3074,21 +3074,21 @@
        "happens": "**Pick up to 4 notices: N are ticked.** Nothing is sent.",
        "handling": "Untick some.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2915"
+       "evidence": "apps-script/Index.html:2916"
       },
       {
        "when": "The website cannot be reached",
        "happens": "No suggestions and no calendar; typed notices still send.",
        "handling": "Type the notice.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2816"
+       "evidence": "apps-script/Index.html:2817"
       },
       {
        "when": "The sheets print",
        "happens": "The notices stop: the table map, then the scores.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1085"
+       "evidence": "apps-script/PlayerBoard.html:1111"
       }
      ],
      "screen": {
@@ -3103,25 +3103,25 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2816,
+        "line": 2817,
         "symbol": "suggestNotices",
         "note": "One suggestion per week and kind of night, in the next 21 days, worded from tonight."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2915,
+        "line": 2916,
         "symbol": "sendNotices",
         "note": "Checks the count, then setFollowNotices."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2939,
+        "line": 2940,
         "symbol": "noticesFor",
         "note": "What this desk's board shows: what it sent, or what the main desk sent when following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2950,
+        "line": 2951,
         "symbol": "followNotices",
         "note": "A following desk takes the main desk's notices from the stamps."
        },
@@ -3139,13 +3139,13 @@
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2128,
+        "line": 2164,
         "symbol": "noticesHTML",
         "note": "The cards and the calendar, escaped."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1085,
+        "line": 1111,
         "symbol": "noteCheck",
         "note": "Every minute for 15 s while the picture carries notices; a new send at once."
        }
@@ -3212,14 +3212,14 @@
        "happens": "The print waits for a save; offline, the device copy is used.",
        "handling": "Reconnect and print again if the sheets must carry records.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:2048"
+       "evidence": "apps-script/Index.html:2050"
       },
       {
        "when": "The print dialog is cancelled",
        "happens": "unconfirmed: whether the mark is made before or after the dialog.",
        "handling": "If no sheets came out, use **Undo the print** in Print labels.",
        "status": "partial",
-       "evidence": "apps-script/Print.html:294"
+       "evidence": "apps-script/Print.html:298"
       }
      ],
      "screen": {
@@ -3234,25 +3234,25 @@
       "entry": [
        {
         "file": "apps-script/Print.html",
-        "line": 294,
+        "line": 298,
         "symbol": "print",
         "note": "Collects groups and matches from cttcDesk.print(), fetches records with an 8 s timeout."
        },
        {
         "file": "apps-script/Print.html",
-        "line": 243,
+        "line": 247,
         "symbol": "tournamentSheets",
         "note": "One sheet per group; Table # is group.groupNumber; matches in state.matches order."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2218,
+        "line": 2259,
         "symbol": "printed",
         "note": "Records { at, groups, first, order } for tonight."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2288,
+        "line": 2329,
         "symbol": "sheetOrder",
         "note": "For each group, pairs of places in the printed lineup."
        }
@@ -3315,7 +3315,7 @@
        "happens": "The mark waits in the outbox and is sent when the connection returns.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:2251"
+       "evidence": "apps-script/PlayerBoard.html:2292"
       }
      ],
      "screen": {
@@ -3332,7 +3332,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2251,
+        "line": 2292,
         "symbol": "fromGoogle",
         "note": "Applies Google's mark unless this device's own change is newer or still in the outbox."
        },
@@ -3419,7 +3419,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1160,
+        "line": 1161,
         "symbol": "buildMatches",
         "note": "Uses keptPairs whenever a print mark exists."
        }
@@ -3470,14 +3470,14 @@
        "happens": "That group goes; every other group keeps its printed number, so Table #3's sheet is still Group 3 on the desk, the board and the results. No sheet is named to replace. (Before Nov 11, 2026 the later groups were renumbered.)",
        "handling": "Nothing to do; the table is free.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:994"
+       "evidence": "apps-script/Index.html:995"
       },
       {
        "when": "A player with scores is removed",
        "happens": "Their matches and scores are dropped from the night.",
        "handling": "Use a forfeit instead if the results should count.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:1204"
+       "evidence": "apps-script/Index.html:1205"
       }
      ],
      "screen": {
@@ -3492,25 +3492,25 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1204,
+        "line": 1205,
         "symbol": "removeFromRoster",
         "note": "After print: setGroups with the player filtered out (no reorganize)."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 994,
+        "line": 995,
         "symbol": "setGroups",
         "note": "With KEEP_NUMBERS after the print, each group keeps its number and an emptied group goes; numbers from Google, device copies and merges are kept too. Before the print, groups are numbered 1, 2, 3."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1623,
+        "line": 1659,
         "symbol": "groupsByNumber",
         "note": "Group N at index N - 1, [] for a gap: how the print mark records groups."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1630,
+        "line": 1666,
         "symbol": "changedGroups",
         "note": "Compares each group with the printed sheet of the same number; a gone group has no sheet to replace."
        }
@@ -3575,25 +3575,25 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2331,
+        "line": 2372,
         "symbol": "labels",
         "note": "Late and updated, or null."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2341,
+        "line": 2382,
         "symbol": "keepAsPrinted",
         "note": "Rewrites the mark with the current groups and order."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2350,
+        "line": 2391,
         "symbol": "forgetPrint",
         "note": "Shares { undone: true }."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1329,
+        "line": 1330,
         "symbol": "renderPrintLabels",
         "note": "Shows the note only while a label exists."
        }
@@ -3625,33 +3625,35 @@
      "title": "The projector shows where each group plays",
      "who": "Players",
      "when": "Right after the sheets print",
-     "summary": "Printing the sheets plays a table map on the projector before the scores: each group in turn, **Group 3 plays here**, its players in large type in sheet order (by rating) beside the gym floor, with its two tables lit gold and a dotted path up the aisle from the RR sheets table. 10 seconds a group, twice round, then the board's chosen layout with live scores.",
+     "summary": "Printing the sheets plays the club logo show on the projector (about 6 seconds: the board fades out, the logo turns into a porcelain badge, its paddle smashes the ball away as a fireball), then a table map before the scores: each group in turn, **Group 3 plays here**, its players in large type in sheet order (by rating) beside the gym floor, with its two tables lit gold and a dotted path up the aisle from the RR sheets table. 10 seconds a group, twice round, then the board's chosen layout with live scores.",
      "subtext": "The floor is the laminated map at the desk: three columns of tables, Open Play at the top left, and the bottom-right pair Group 7's on a 7-group night, Open Play otherwise. Group 8 takes the top-left pair; a Group 9 is told to ask at the desk.",
      "caveats": [
-      "A board that sees the print more than 3 minutes later (opened late, or a projector that lost Google for a while) skips the tour.",
+      "A board that sees the print more than 3 minutes later (opened late, or a projector that lost Google for a while) skips the show and the tour.",
+      "A computer without 3D graphics, or set to reduce motion, skips the logo show and starts the table map at once. **Logo show** in the strip tells you before the night.",
+      "On the laptop that prints, its own board may wait until the print window closes.",
       "The floor is fixed in the code (FLOOR): a night in another room, or tables moved, shows the usual layout."
      ],
      "exceptions": [
       {
        "when": "The desk prints again (a reprint)",
-       "happens": "The tour plays again.",
-       "handling": "Nothing to do; pick a layout in the strip to skip it.",
+       "happens": "The logo show and the tour play again.",
+       "handling": "Nothing to do; a click on the board or a key skips the show, a layout in the strip skips both.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:978"
+       "evidence": "apps-script/PlayerBoard.html:1002"
       },
       {
        "when": "Someone wants to show it again",
-       "happens": "**Table map** in the board's settings strip plays it again.",
+       "happens": "**Table map** in the board's settings strip plays the tour again, **Logo show** the show.",
        "handling": "Press Esc on the projector laptop to bring back the strip.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1388"
+       "evidence": "apps-script/PlayerBoard.html:1416"
       },
       {
        "when": "The print is undone",
-       "happens": "The tour ends and the board goes back to sign-in.",
+       "happens": "The show or the tour ends and the board goes back to sign-in.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:978"
+       "evidence": "apps-script/PlayerBoard.html:1002"
       }
      ],
      "screen": {
@@ -3666,43 +3668,55 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 978,
+        "line": 1002,
         "symbol": "tourCheck",
         "note": "A print mark the board has not seen, under 3 minutes old, starts the tour; no mark ends it."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 960,
+        "line": 971,
         "symbol": "tourStart",
         "note": "Steps: each group, twice round."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 986,
+        "line": 984,
+        "symbol": "introStart",
+        "note": "The logo show over the board; tour.wait holds the board still until it reveals the tour."
+       },
+       {
+        "file": "apps-script/PlayerBoardIntro.html",
+        "line": 354,
+        "symbol": "play",
+        "note": "Draws the show with WebGL 2 on a canvas over the board; false when this computer cannot."
+       },
+       {
+        "file": "apps-script/PlayerBoard.html",
+        "line": 1012,
         "symbol": "floorSVG",
         "note": "The floor, with the focused group's tables and the path from the RR sheets table."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 941,
+        "line": 951,
         "symbol": "FLOOR",
         "note": "Table positions and each group's two tables."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1059,
+        "line": 1085,
         "symbol": "tourFill",
         "note": "Draws the tour in the board body in place of the layout."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2098,
+        "line": 2134,
         "symbol": "rosters",
         "note": "Each group's sign-in list, sent with the picture after a print."
        }
       ],
       "state": [
-       "tour { on, steps, i, seenAt }"
+       "tour { on, wait, steps, i, seenAt }"
       ],
       "writes": [],
       "reads": [
@@ -3710,11 +3724,13 @@
       ],
       "invariants": [
        "Every print a board sees within 3 minutes plays the tour once on it, following boards too; then the chosen layout.",
+       "The logo show always ends in the table map: finished, skipped, failed or not possible, Group 1 then has its full 10 seconds.",
        "Each group slide lights exactly that group's two tables and shows all its players, in sheet order (highest rating first).",
-       "Picking a layout or undoing the print ends the tour at once.",
-       "The tour never changes what the desk saves: it only draws."
+       "Picking a layout or undoing the print ends the show and the tour at once.",
+       "The show and the tour never changes what the desk saves: they only draw."
       ],
       "limits": [
+       "Logo show: the table map appears about 6 s in; 30 s at most, however slow the computer.",
        "10 s × groups × 2: 120 s for 6 groups."
       ],
       "tests": [
@@ -3725,11 +3741,17 @@
        },
        {
         "file": "apps-script/check-player-board.cjs",
+        "case": "logoShow",
+        "covers": "Plays once a print, the board waits for it, undo or a layout stops it, and a computer that cannot play it goes straight to the tour."
+       },
+       {
+        "file": "apps-script/check-player-board.cjs",
         "case": "roundRobinNight",
         "covers": "A print plays the tour; clicking the layout ends it."
        }
       ],
       "untested": [
+       "The look and smoothness of the logo show: only a real browser draws it. Try **Logo show** on the projector laptop.",
        "A following projector playing the tour (it reads the same print mark).",
        "The floor matching the room on the night: compare with the laminated map."
       ],
@@ -3761,14 +3783,14 @@
        "happens": "Panels get narrow; long names are cut off with an ellipsis: 43 of 54 names in the measurement, at every screen size.",
        "handling": "Switch to Carousel on big nights.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:717"
+       "evidence": "apps-script/PlayerBoard.html:727"
       },
       {
        "when": "Groups of 7 or 8 on Spotlight",
        "happens": "2 names cut off in the measurement.",
        "handling": "Use Wall or Carousel for big groups.",
        "status": "gap",
-       "evidence": "apps-script/PlayerBoard.html:889"
+       "evidence": "apps-script/PlayerBoard.html:899"
       }
      ],
      "screen": {
@@ -3782,25 +3804,25 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1355,
+        "line": 1383,
         "symbol": "fit",
         "note": "scale = min(w/1920, h/1080); centered."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 717,
+        "line": 727,
         "symbol": "wallFill",
         "note": "cols = n ≤ 2 ? n : n ≤ 4 ? 2 : ceil(n/2); at most two rows; .many at 4+ columns."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 635,
+        "line": 645,
         "symbol": "carouselFill",
         "note": "Two panels at a time."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 889,
+        "line": 899,
         "symbol": "spotFill",
         "note": "One panel and the index."
        }
@@ -3848,7 +3870,7 @@
        "happens": "The strip stays up over the bottom rows.",
        "handling": "Use the browser's own full screen (F11) or zoom out.",
        "status": "partial",
-       "evidence": "apps-script/PlayerBoard.html:1459"
+       "evidence": "apps-script/PlayerBoard.html:1494"
       }
      ],
      "screen": {
@@ -3862,7 +3884,7 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1459,
+        "line": 1494,
         "symbol": "showStrip",
         "note": "Hidden exactly while document.fullscreenElement is set."
        }
@@ -3907,14 +3929,14 @@
        "happens": "After 90 seconds: **Following the main desk: Google has not answered for N min. Showing the last picture.**",
        "handling": "Check the main desk's status bar; the projector catches up by itself.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1331"
+       "evidence": "apps-script/PlayerBoard.html:1359"
       },
       {
        "when": "The projector's desk tab is closed or reloaded",
        "happens": "**Not connected to the desk. Click Player board on the desk to reconnect.**",
        "handling": "Reopen the desk tab and click Player board.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1343"
+       "evidence": "apps-script/PlayerBoard.html:1371"
       }
      ],
      "screen": {
@@ -3930,7 +3952,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2598,
+        "line": 2599,
         "symbol": "followCheck",
         "note": "Reads getDeskStamps, then only the changed areas."
        },
@@ -3996,7 +4018,7 @@
        "happens": "Older pages keep running until reloaded and may not carry the new field when they save.",
        "handling": "Reload every device right after a release.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:2561"
+       "evidence": "apps-script/Index.html:2562"
       }
      ],
      "screen": {
@@ -4017,13 +4039,13 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2561,
+        "line": 2562,
         "symbol": "DESK_BUILD",
         "note": "Compared with refresh.build."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2162,
+        "line": 2200,
         "symbol": "VERSION",
         "note": "Fingerprint of the board page; open() rewrites a window with another."
        }
@@ -4073,7 +4095,7 @@
        "happens": "No countdown or notice, at any time.",
        "handling": "Nothing to do; load tonight on the desk.",
        "status": "handled",
-       "evidence": "apps-script/PlayerBoard.html:1164"
+       "evidence": "apps-script/PlayerBoard.html:1190"
       }
      ],
      "screen": {
@@ -4088,25 +4110,25 @@
       "entry": [
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1176,
+        "line": 1202,
         "symbol": "rules",
         "note": "On every tick (render and every 5 s; every second during a countdown or a flash): shows the rules in force, flashing for their first 2 minutes, or the stage pill."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1140,
+        "line": 1166,
         "symbol": "ruleSteps",
         "note": "The four steps for the night: 20:55 open soon; 21:00 open; 21:20 open + best of 3 soon; 21:25 both. On a Saturday 16:55, 17:00, 17:20, 17:25."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 1164,
+        "line": 1190,
         "symbol": "ruleNow",
         "note": "The step whose time has come on the board's night in Pacific time, and seconds to the next."
        },
        {
         "file": "apps-script/PlayerBoard.html",
-        "line": 2095,
+        "line": 2131,
         "symbol": "date",
         "note": "The desk sends the night's date with each board picture."
        }
@@ -4161,8 +4183,8 @@
      "title": "Wall layout cuts off names on nights with 8 or 9 groups",
      "detail": "With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show \"Dev Malh…\".",
      "evidence": [
-      "apps-script/PlayerBoard.html:717",
-      "apps-script/PlayerBoard.html:889"
+      "apps-script/PlayerBoard.html:727",
+      "apps-script/PlayerBoard.html:899"
      ],
      "confirmed": "measured in a real browser on the local preview: Playwright compared each name's full width with its box at 6 screen sizes, 3 layouts, 36 to 54 players (docs/storyboard/repro/measure-board.js).",
      "suggest": "Wrap long names to two lines or shrink the name font to fit on Wall when there are more than 4 columns; add a Playwright measurement to the test suite for 9 groups."
@@ -4192,7 +4214,7 @@
        "happens": "Tap the right numbers on both lines; the last value wins.",
        "handling": "Watch the standings change as you enter.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2199"
+       "evidence": "apps-script/Index.html:2200"
       },
       {
        "when": "A player did not play a match",
@@ -4213,13 +4235,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1413,
+        "line": 1414,
         "symbol": "data-score",
         "note": "Each ball carries the match's index in state.matches."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2199,
+        "line": 2200,
         "symbol": "(click handler)",
         "note": "Reads state.matches[Number(dataset.score)]."
        },
@@ -4281,7 +4303,7 @@
        "happens": "**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**",
        "handling": "Reconnect, wait for \"Changes saved to Google Sheets\", then finalize.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1941"
+       "evidence": "apps-script/Index.html:1943"
       },
       {
        "when": "Finalize stopped partway (Google timed out)",
@@ -4723,19 +4745,19 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 717,
+        "line": 718,
         "symbol": "persistDeviceDraft",
         "note": "localStorage first."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 664,
+        "line": 665,
         "symbol": "canAutoSync",
         "note": "When autosave may run."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1700,
+        "line": 1702,
         "symbol": "save",
         "note": "saveSessionDraft with the revision."
        },
@@ -4796,7 +4818,7 @@
        "happens": "**Checking Google Sheets before saving again...** then it either confirms or merges.",
        "handling": "Keep going.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1810"
+       "evidence": "apps-script/Index.html:1812"
       }
      ],
      "screen": {
@@ -4811,19 +4833,19 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1788,
+        "line": 1790,
         "symbol": "withSaveTimeout",
         "note": "Slow-reply message."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1810,
+        "line": 1812,
         "symbol": "reconcile",
         "note": "Asks Google what it holds before sending again."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1803,
+        "line": 1805,
         "symbol": "contentKey",
         "note": "Compares groups and matches ignoring order."
        },
@@ -4900,13 +4922,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2512,
+        "line": 2513,
         "symbol": "quietForRefresh",
         "note": "The once-a-minute refresh."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 899,
+        "line": 900,
         "symbol": "applyCopy",
         "note": "Applies Google's version."
        }
@@ -4948,7 +4970,7 @@
      "evidence": [
       "apps-script/SessionService.js:235",
       "apps-script/SessionService.js:188",
-      "apps-script/Index.html:1803"
+      "apps-script/Index.html:1805"
      ],
      "confirmed": "read code only",
      "suggest": "Accept, or save the match order with the matches once printed."
