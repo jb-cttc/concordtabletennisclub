@@ -223,13 +223,16 @@ payments.
   projector shows them too. Up to 4 at a time. **Clear from projector** stops them. They
   last for the night: send them again another night (the suggestions come back by
   themselves).
-- **After printing: the table map.** Printing the sheets plays a table map on the
-  board before the scores: each group in turn, its players by rating (as on the sheet)
+- **After printing: the logo show, then the table map.** Printing the round robin
+  sheets plays a short logo show on the board (about 6 seconds; a click on the board or
+  a key skips it), then a table map before the scores: each group in turn, its players by rating (as on the sheet)
   beside the gym floor, with its two tables lit and a path from the RR sheets table.
   It goes twice round the groups, 10 seconds a group (two minutes for 6 groups), then
   back to the chosen layout with live scores. A following
-  projector plays it too. **Table map** in the settings strip plays it again; picking a
-  layout skips it. The floor follows the laminated map at the desk: Open Play at the
+  projector plays it too. **Table map** in the settings strip plays it again, and
+  **Logo show** the show; picking a layout skips both. A computer without 3D graphics,
+  or set to reduce motion, goes straight to the table map: click **Logo show** to see
+  whether the projector laptop can play it. The floor follows the laminated map at the desk: Open Play at the
   top left, Group 7's pair at the bottom right (Open Play on a smaller night), Group 8
   at the top left on a big night.
 - **Late-night rules: 9:00 PM all tables open, 9:25 PM best of 3** (on a Saturday,

@@ -1251,6 +1251,70 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
+  // The logo show between the print and the table map (PlayerBoardIntro.html). It needs real graphics, so a stand-in
+  // plays it here: what is checked is the handshake, that the board waits for it and nothing gets stuck behind it.
+  async logoShow() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 30);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    boardClick(board, '[data-set="concept"] [data-value="wall"]');
+    await run(world, 500);
+    assert.equal(board.w.cttcBoardIntro.play(() => {}), false, 'the real show declines a window without 3D graphics');
+    boardClick(board, '#bc-logo');
+    assert.match(board.$('#board-notice').textContent, /cannot play the logo show/, 'and Logo show says so');
+    // From here a computer that can play it.
+    board.w.HTMLElement.prototype.animate = () => ({ cancel() {}, finished: Promise.resolve() });
+    board.w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+    let reveal = null, plays = 0;
+    board.w.cttcBoardIntro = { play(done) { plays += 1; reveal = done; return true; }, stop() { reveal = null; } };
+    const mark = tab.window.cttcPlayerBoard;
+    const top = board.$('.b-stage').textContent;
+    mark.printed();
+    await run(world, 400);
+    assert.equal(plays, 1, 'printing plays the show');
+    assert.ok(board.$('.wall') && !board.$('.tour'), 'the board it fades out from stays under it');
+    tab.window.cttcPlayerBoard.changed();
+    await run(world, 6000);
+    assert.equal(plays, 1, 'once for a print, whatever else the desk sends');
+    assert.equal(board.$('.b-stage').textContent, top, 'nothing redraws under it');
+    reveal();
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'then the table map');
+    await run(world, 9500);
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'and Group 1 has its whole 10 seconds after the show');
+    await run(world, 700);
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 2 plays here');
+    // Undone while it plays: straight back to sign-in.
+    mark.forgetPrint();
+    await run(world, 1000);
+    mark.printed();
+    await run(world, 400);
+    assert.equal(plays, 2, 'a new print plays it again');
+    mark.forgetPrint();
+    await run(world, 1000);
+    assert.equal(reveal, null, 'undoing the print stops the show');
+    assert.ok(board.$('.wall') && !board.$('.tour'));
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
+    // A layout picked while it plays: that layout, with scores.
+    mark.printed();
+    await run(world, 400);
+    boardClick(board, '[data-set="concept"] [data-value="carousel"]');
+    assert.equal(reveal, null, 'picking a layout stops the show');
+    assert.ok(board.$('.carousel') && !board.$('.tour'));
+    assert.match(board.$('.b-stage').textContent, /Sheets printed/);
+    // Table map in the strip has no show; Logo show has no table map.
+    boardClick(board, '#bc-tour');
+    assert.equal(plays, 3);
+    assert.ok(board.$('.tour'));
+    boardClick(board, '[data-set="concept"] [data-value="carousel"]');
+    boardClick(board, '#bc-logo');
+    assert.equal(plays, 4);
+    assert.ok(board.$('.carousel') && !board.$('.tour'), 'the board carries on under it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
   // Club notices from the desk's Projector Controls: suggestions from the home page's closures, worded from tonight;
   // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
   // following projector too, as plain text; Clear and printing stop them.

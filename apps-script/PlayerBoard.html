@@ -596,6 +596,9 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
 .bc .full { border: 0; border-radius: 4px; background: #f2c14e; color: #14213a; padding: 6px 11px; font: 700 12px var(--font-name); cursor: pointer; }
 .bc .tour-btn { border: 1px solid rgba(255, 255, 255, .5); border-radius: 4px; background: transparent; color: #fff; padding: 5px 10px; font: 700 12px var(--font-name); cursor: pointer; }
 .bc button:focus-visible, .bc input:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
+/* The logo show after a print (PlayerBoardIntro.html): over the board, under the settings strip. A click skips it. */
+#board-intro { position: fixed; inset: 0; z-index: 9; display: block; width: 100%; height: 100%; cursor: pointer; }
+.bc.hidden ~ #board-intro { cursor: none; }
 .board-notice { position: fixed; left: 50%; top: 16px; z-index: 11; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 16px; border: 1px solid #e0a21b; border-radius: 6px; background: #fff5de; color: #855000; font: 700 15px/1.35 var(--font-name); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 
 </script>
@@ -954,12 +957,13 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     groups: { 1: ['a5', 'b5'], 2: ['a4', 'b4'], 3: ['a3', 'b3'], 4: ['b1', 'b2'], 5: ['c1', 'c2'], 6: ['c3', 'c4'], 7: ['c5', 'c6'], 8: ['a1', 'a2'] },
     sheets: { x: 430, y: 566, w: 150, h: 40 }
   };
-  // Each print plays the tour once: each group in turn, its players by rating beside the floor with its two tables lit,
+  // Each print plays the logo show (PlayerBoardIntro.html, about 8 seconds) and then the tour once: each group in turn, its players by rating beside the floor with its two tables lit,
   // twice round, then the chosen layout. It plays on every board showing that print within 3 minutes of it,
   // following ones too. Table map in the settings strip plays it again.
   var TOUR_FRESH = 3 * 60 * 1000;
   var TOUR_GROUP_SECS = 10;
-  var tour = { on: false, steps: [], i: 0, timer: null, seenAt: null };
+  // wait: the logo show is on. The board it covers stays as it was, and the first group starts its 10 seconds after it.
+  var tour = { on: false, wait: false, steps: [], i: 0, timer: null, seenAt: null };
   function tourGroups() {
     var list = model && model.rosters ? model.rosters.map(function (p) { return { key: p.key, html: p.big }; }) : panels(false);
     return list.filter(function (p) { return /^g\d+$/.test(p.key); });
@@ -975,9 +979,22 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     tour.on = true;
     return true;
   }
+  // The logo show over the board; what comes next is ready underneath before it lifts. A computer that cannot play it
+  // (no 3D graphics, reduced motion, a covered window) goes straight to the tour.
+  function introStart() {
+    if (!window.cttcBoardIntro || !motionOK()) return;
+    if (!window.cttcBoardIntro.play(function () { if (!tour.wait) return; tour.wait = false; rebuild(); })) return;
+    stopTimers();
+    tour.wait = true;
+  }
+  function introStop() {
+    tour.wait = false;
+    if (window.cttcBoardIntro) window.cttcBoardIntro.stop();
+  }
   function tourEnd() {
     if (!tour.on) return false;
     tour.on = false;
+    introStop();
     clearTimeout(tour.timer);
     return true;
   }
@@ -988,7 +1005,9 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     if (at === tour.seenAt) return false;
     tour.seenAt = at;
     var age = Date.now() - at;
-    return age < TOUR_FRESH && age > -TOUR_FRESH && tourStart();
+    if (!(age < TOUR_FRESH && age > -TOUR_FRESH && tourStart())) return false;
+    introStart();
+    return true;
   }
   function floorSVG(focus) {
     var tonight = {};
@@ -1248,6 +1267,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     else spotBuild();
   }
   function render(focus) {
+    if (tour.wait) return;
     board.dataset.look = S.look;
     board.classList.toggle('no-pay', !S.pay);
     board.classList.toggle('no-rating', !S.rating);
@@ -1267,6 +1287,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     else spotFill(false);
   }
   function rebuild() {
+    if (tour.wait) return;
     stopTimers();
     fx.flying = {};
     fx.glowAt = {};
@@ -1392,7 +1413,14 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     // Picking a layout ends the table map tour.
     if (key === 'concept') { tourEnd(); rebuild(); } else render();
   });
-  document.getElementById('bc-tour').addEventListener('click', function () { if (model && tourStart()) rebuild(); });
+  document.getElementById('bc-tour').addEventListener('click', function () { if (!model) return; introStop(); if (tourStart()) rebuild(); });
+  // The logo show by itself, over whatever the board shows: to see it, or to try a projector, without printing.
+  document.getElementById('bc-logo').addEventListener('click', function () {
+    if (tour.wait || (window.cttcBoardIntro && motionOK() && window.cttcBoardIntro.play(function () {}))) return;
+    notice.textContent = 'This computer cannot play the logo show (it needs 3D graphics, and animations turned on). Printing goes straight to the table map here.';
+    notice.hidden = false;
+    setTimeout(function () { notice.hidden = true; }, 8000);
+  });
   document.getElementById('bc-secs').addEventListener('input', function (event) {
     S.secs = Number(event.target.value);
     saveSettings();
@@ -1495,6 +1523,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
   // A newer page is about to replace this one in the same window: stop everything that repeats here.
   function retire() {
     stopTimers();
+    introStop();
     clearTimeout(note.timer);
     clearTimeout(hideTimer);
     beats.forEach(function (id) { clearInterval(id); });
@@ -2150,6 +2179,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
   // ---- The window ----
   var STYLE = source('player-board-style');
   var PAGE = source('player-board-page');
+  var INTRO = source('player-board-intro');
   var CONTROLS = '<div class="grp"><span class="lbl">Layout</span><span class="seg" data-set="concept"><button type="button" data-value="carousel">Carousel</button><button type="button" data-value="wall">Wall</button><button type="button" data-value="spot">Spotlight + names</button></span></div>' +
     '<div class="grp"><label for="bc-secs" class="lbl">Slide every</label><input id="bc-secs" type="range" min="10" max="20" step="1"><output id="bc-secs-out" for="bc-secs"></output></div>' +
     '<div class="grp"><span class="lbl">Look</span><span class="seg" data-set="look"><button type="button" data-value="desk">Desk</button><button type="button" data-value="green">Dark</button></span></div>' +
@@ -2157,6 +2187,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     '<label title="For a second computer: this board shows the changes made on the main desk, checking every 10 seconds"><input id="bc-follow" type="checkbox"> Follow the main desk</label><span class="note" id="bc-follow-note"></span>' +
     '<span class="awake" id="bc-awake" role="status"></span>' +
     '<button type="button" class="tour-btn" id="bc-tour" title="Show where each group plays: twice round the groups, then back to this layout">Table map</button>' +
+    '<button type="button" class="tour-btn" id="bc-logo" title="Play the club logo show that comes before the table map when the sheets print. Click the board or press a key to skip it">Logo show</button>' +
     '<button type="button" class="full" id="bc-full">Full screen</button>';
   var CHOOSER = '<div class="chooser" id="board-chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title" hidden><div class="chooser-card">' +
     '<h1 id="chooser-title">What is this screen for?</h1>' +
@@ -2170,7 +2201,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     var hash = 5381;
     for (var i = 0; i < text.length; i += 1) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
     return hash.toString(36) + '.' + text.length;
-  })(STYLE + PAGE + CONTROLS + CHOOSER);
+  })(STYLE + PAGE + INTRO + CONTROLS + CHOOSER);
   function setup(w) {
     var doc = w.document;
     if (w.cttcBoardPage && w.cttcBoardPage.retire) w.cttcBoardPage.retire();
@@ -2179,9 +2210,12 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     doc.documentElement.innerHTML = '<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CTTC Player Board</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet"><style>' + STYLE + '</style></head>' +
       '<body><div id="screen"><div class="board" id="board" data-look="desk"></div></div><div class="board-notice" id="board-notice" role="status" hidden></div><div class="bc" id="board-controls" role="group" aria-label="Board settings">' + CONTROLS + '</div>' + CHOOSER + '</body>';
     doc.title = 'CTTC Player Board';
-    var script = doc.createElement('script');
-    script.textContent = PAGE;
-    doc.body.appendChild(script);
+    // The logo show is its own script, before the page: if it failed, the board would still run.
+    [INTRO, PAGE].forEach(function (code) {
+      var script = doc.createElement('script');
+      script.textContent = code;
+      doc.body.appendChild(script);
+    });
   }
   function alive() {
     try { return !!win && !win.closed && !!win.cttcBoardPage; } catch (error) { return false; }
