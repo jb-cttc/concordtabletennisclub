@@ -374,7 +374,8 @@ const cases = {
     const marks = () => Object.fromEntries([...doc.querySelectorAll('.voice-suggestions li')].map(li =>
       [li.querySelector('.voice-sender span').textContent, li.querySelector('.voice-check').textContent]));
     assert.deepEqual(marks(), { [ava.display_name]: '✓', [ben.display_name]: '?', 'Unknown number ending 0103': '?' });
-    assert.match(doc.querySelector('.voice-suggestions .voice-preview-button[title*="Latest text"]').title, /doesn't say they're coming/, 'the ? says why');
+    assert.ok([...doc.querySelectorAll('.voice-why')].some(line => /^\? Latest text doesn't say they're coming/.test(line.textContent)), 'the ? says why, under the messages');
+    assert.ok(![...doc.querySelectorAll('.voice-preview')].some(box => box.matches('[title], [data-tip]') || box.querySelector('[title], [data-tip]')), 'no hover words over the messages');
     const addAll = doc.querySelector('.voice-add-all');
     assert.equal(addAll.textContent, 'Add all ✓ (1)');
     assert.match(doc.querySelector('.voice-suggestions .hint').textContent, /every minute until 7:30 PM/);

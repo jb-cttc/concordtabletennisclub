@@ -4772,7 +4772,8 @@ function paymentSection(S) {
 .voice-preview-text{display:none;position:fixed;left:var(--voice-preview-left,0px);top:var(--voice-preview-top,0px);width:min(360px,calc(100vw - 24px));max-height:min(300px,55vh);overflow:auto;padding:10px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 14px #0c23472b;z-index:1000;font:13px var(--font);white-space:pre-wrap;overflow-wrap:anywhere}
 .voice-preview:hover .voice-preview-text,.voice-preview:focus-within .voice-preview-text,.voice-preview.open .voice-preview-text{display:block}
 .voice-preview-text time{display:block;margin-bottom:3px;color:var(--muted);font:11px var(--font)}
-.voice-preview-text p{margin:0 0 12px}.voice-preview-text p:last-child{margin:0}
+.voice-preview-text p{margin:0 0 12px}.voice-preview-text p:last-of-type{margin:0}
+.voice-why{display:block;margin-top:9px;padding-top:7px;border-top:1px solid var(--line);color:var(--muted);font:12px/1.4 var(--font)}
 .voice-hide{margin-left:auto;padding:2px 7px;font:12px var(--font)}
 .voice-group{margin:4px 0 8px}
 .voice-group summary{cursor:pointer;padding:6px 0;font:700 13px var(--font);color:var(--muted)}
@@ -4884,12 +4885,12 @@ function paymentSection(S) {
     var badge = document.createElement('button');
     badge.type = 'button';
     badge.className = 'voice-preview-button';
-    badge.title = 'Read messages';
     badge.setAttribute('aria-expanded', 'false');
     var icon = document.createElement('span');
     icon.textContent = '\u2709';
     icon.setAttribute('aria-hidden', 'true');
-    // ✓: the latest text says they are coming and the contact name is exactly one player. ?: anything else; the title says why.
+    // ✓: the latest text says they are coming and the contact name is exactly one player. ?: anything else. The line under the messages says why.
+    // No hover words (title) here: they would cover the messages, which open in the same place.
     var mark = document.createElement('span');
     mark.className = 'voice-check ' + (suggestion.validated ? 'ok' : 'ask');
     mark.textContent = suggestion.validated ? '\u2713' : '?';
@@ -4898,7 +4899,6 @@ function paymentSection(S) {
     count.className = 'voice-preview-count';
     count.textContent = String(suggestion.messages.length);
     badge.append(icon, mark, count);
-    badge.title = (suggestion.validated ? 'Says they are coming; matches ' + (names[suggestion.linkedPlayerId] || 'one player') : (suggestion.check || 'Check this one')) + '. Read messages';
     badge.setAttribute('aria-label', suggestion.messages.length + ' messages from ' + suggestion.senderName + (suggestion.validated ? ', validated' : ', needs a check: ' + (suggestion.check || '')));
     var text = document.createElement('div');
     text.className = 'voice-preview-text';
@@ -4910,6 +4910,10 @@ function paymentSection(S) {
       line.textContent = entry.text;
       text.append(time, line);
     });
+    var why = document.createElement('small');
+    why.className = 'voice-why';
+    why.textContent = (suggestion.validated ? '\u2713 Says they are coming; matches ' + (names[suggestion.linkedPlayerId] || 'one player') : '? ' + (suggestion.check || 'Check this one'));
+    text.appendChild(why);
     function position() {
       var bounds = badge.getBoundingClientRect();
       var height = text.getBoundingClientRect().height || 300;

@@ -547,7 +547,7 @@ saved contact name show only the last four digits of their number.
 
 Each sender's envelope carries a mark. **✓** means the latest text says they
 are coming and their Voice contact name is exactly one active player (or an
-`Aliases` name of one). **?** means look first; hovering the envelope says
+`Aliases` name of one). **?** means look first; the line under the messages says
 why ("Latest text doesn't say they're coming", "Contact name isn't exactly
 one player", ...). These are the same checks as the
 [automatic answers](#automatic-answers). **Add all ✓** adds every ✓ sender
