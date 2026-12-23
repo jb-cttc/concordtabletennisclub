@@ -513,7 +513,10 @@ broken file never reopens a closed night. Per date:
   area, 10 tables max" / "Open on holiday".
 
 Each notice also carries `until`, the last date it is about: the home page drops
-the notice the day after, so past closures leave the list by themselves.
+the notice the day after, so past closures leave the list by themselves. A
+special night's notice may also carry `icon` (an emoji, shown by the notice, on
+that day of the calendar and in the desk's club notices) and `board` (`head` and
+`sub`, the words the desk suggests for the projector).
 
 The private **Closures** tab is an extra, owner-only way to close a night;
 both count. If a night that already has confirmed sign-ups becomes closed, the

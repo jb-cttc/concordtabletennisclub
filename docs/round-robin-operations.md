@@ -216,7 +216,9 @@ payments.
   group at once). A layout picked in the settings strip is remembered on that computer.
 - **Club notices while players sign in.** In **Projector Controls** on the main desk,
   **Club notices** suggests the closures from the home page for the next three weeks
-  (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*). Tick
+  (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*; a special
+  night can bring its own words and emoji from there, `board` and `icon` in
+  `data/closures.json`). Tick
   any, change their words, or type your own; tick **Show the gym calendar** for the
   home page's calendar; then **Send to projector**. Until the sheets print, the board
   shows them every minute for 15 seconds, then goes back to the groups; a following

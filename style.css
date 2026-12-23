@@ -482,6 +482,7 @@ main.filled-from-data {
 }
 
 .cal-day {
+  position: relative;
   color: #999;
   border-radius: 4px;
 }
@@ -512,6 +513,19 @@ main.filled-from-data {
   background: var(--green);
   color: #fff;
   font-weight: 600;
+}
+
+/* A special night's emoji (data/closures.json, icon): by its note, and on the corner of its day. */
+.cal-icon {
+  font-style: normal;
+  line-height: 1;
+}
+
+.cal-day .cal-icon {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  font-size: 0.95rem;
 }
 
 .cal-day.cal-past {

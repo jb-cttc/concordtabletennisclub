@@ -298,11 +298,13 @@
     var closures = data.days || {};
     var today = clubToday(new Date());
     var stateOf = function (day) { return /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : ""; };
+    var icons = {}; // a special night's emoji, by its date
     (data.notices || []).forEach(function (notice) {
       if (notice.until && notice.until < today) return;
       var item = document.createElement("li");
       var key = document.createElement("i");
-      key.className = "cal-key cal-" + (stateOf(notice.until) || "open");
+      key.className = notice.icon ? "cal-icon" : "cal-key cal-" + (stateOf(notice.until) || "open");
+      if (notice.icon) { key.textContent = notice.icon; icons[notice.until] = notice.icon; }
       key.setAttribute("aria-hidden", "true");
       item.appendChild(key);
       var when = document.createElement("strong");
@@ -347,6 +349,12 @@
         var state = stateOf(day);
         if (state) shown[state] = true;
         cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : "");
+        if (icons[day]) {
+          var icon = document.createElement("i");
+          icon.className = "cal-icon";
+          icon.textContent = icons[day];
+          cell.appendChild(icon);
+        }
         grid.appendChild(cell);
       }
       box.appendChild(grid);

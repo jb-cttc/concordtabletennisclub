@@ -2829,6 +2829,7 @@
   var noticeState = { date: '', items: [], calendar: false };
   var shownNotices = null;
   var closureDays = null;
+  var closureNotices = [];
   var closureAsked = false;
   var noticeList = document.getElementById('notice-list');
   function readStored(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (error) { return fallback; } }
@@ -2841,18 +2842,21 @@
   function shortDay(iso) { return utcDay(iso).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }); }
   function andList(words) { return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1]; }
   function capital(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
-  // One suggestion per week and kind of night, in date order.
+  // One suggestion per week and kind of night, in date order. A special night whose note on the site has its own words for
+  // the projector (board, with its icon) gets those: 'This Friday: free play for everyone!'.
   function suggestNotices(tonight, closures) {
     var days = (closures && closures.days) || {};
+    var specials = ((closures && closures.notices) || []).filter(function (notice) { return notice && notice.board && notice.board.head; });
     var weekOf = function (iso) { return plusDays(iso, -utcDay(iso).getUTCDay()); };
     var thisWeek = weekOf(tonight);
     var buckets = [];
     for (var i = 0; i < NOTICE_DAYS; i += 1) {
       var iso = plusDays(tonight, i);
       if (!/^(full|partial|holiday)$/.test(String(days[iso]))) continue;
-      var key = weekOf(iso) + ':' + days[iso];
+      var special = specials.filter(function (notice) { return notice.until === iso; })[0];
+      var key = special ? iso + ':special' : weekOf(iso) + ':' + days[iso];
       var bucket = buckets.filter(function (b) { return b.key === key; })[0];
-      if (!bucket) { bucket = { key: key, week: weekOf(iso), kind: days[iso], days: [] }; buckets.push(bucket); }
+      if (!bucket) { bucket = { key: key, week: weekOf(iso), kind: days[iso], special: special, days: [] }; buckets.push(bucket); }
       bucket.days.push(iso);
     }
     return buckets.map(function (b) {
@@ -2865,6 +2869,7 @@
       });
       var when = andList(names);
       var list = b.days.map(shortDay).join(' · ');
+      if (b.special) return { id: 'c:' + b.key, kind: b.kind, head: (b.special.icon ? b.special.icon + ' ' : '') + capital(when) + ': ' + b.special.board.head, sub: list + (b.special.board.sub ? ' · ' + b.special.board.sub : '') };
       var wholeWeek = b.kind === 'full' && CLUB_NIGHTS.every(function (dow) { return days[plusDays(b.week, dow)] === 'full'; });
       if (b.kind === 'full') return { id: 'c:' + b.key, kind: 'full', head: wholeWeek ? 'Closed all ' + (rel ? rel + ' week' : 'the week of ' + shortDay(b.week).replace(/^\w+, /, '')) : 'Closed ' + when, sub: list };
       if (b.kind === 'partial') return { id: 'c:' + b.key, kind: 'partial', head: capital(when) + ': 10 tables max', sub: list + ' · open with a reduced play area' };
@@ -2872,9 +2877,9 @@
     });
   }
   function closures() {
-    if (closureDays || closureAsked) return Promise.resolve(closureDays ? { days: closureDays } : null);
+    if (closureDays || closureAsked) return Promise.resolve(closureDays ? { days: closureDays, notices: closureNotices } : null);
     closureAsked = true;
-    return siteJson('closures.json').then(function (data) { closureDays = (data && data.days) || {}; return data; }).catch(function () { closureAsked = false; return null; });
+    return siteJson('closures.json').then(function (data) { closureDays = (data && data.days) || {}; closureNotices = (data && data.notices) || []; return data; }).catch(function () { closureAsked = false; return null; });
   }
   function saveNotices() { writeStored(NOTICE_KEY, { date: noticeState.date, items: noticeState.items, calendar: noticeState.calendar, sent: noticeState.sent || null }); }
   function noticeNote(text, kind) { var el = document.getElementById('notice-note'); el.textContent = text; el.className = 'hint' + (kind === 'error' ? ' error' : ''); }
