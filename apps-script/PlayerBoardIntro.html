@@ -2,8 +2,8 @@
 // The logo show on the Player board: when the round robin sheets print, the board fades to navy, the club logo comes up,
 // turns into a bevelled porcelain badge and is held there, turning, while a glimmer of light crosses it. A point of light
 // cuts the ball out of it, then the paddle; the ball bounces on top until the paddle is ready. In slow motion the paddle
-// meets the ball, which catches fire from that side and flies off as a fireball; the flames clear on the table map tour
-// (PlayerBoard.html, tourCheck). About 16 seconds to the tour.
+// plays a forehand topspin loop: the ball catches fire where it is brushed and arcs away as a fireball, and the scene
+// burns off the table map tour behind it (PlayerBoard.html, tourCheck). About 16 seconds to the tour.
 // It only draws, on a canvas over the board, with the graphics chip (WebGL 2). A browser without it, or a device that
 // asks for less motion, goes straight to the tour, and so does anything that goes wrong here. A click or a key skips it.
 // The logo is assets/logo.png redrawn as outlines, so it is sharp on any screen and needs nothing from the internet.
@@ -21,12 +21,12 @@
   var INK = { dark: '#004ab3', light: '#46a1eb', cream: '#fff8e5', red: '#df3612' };
   // The clock, in seconds. Everything below is worked out from the time alone, so any moment can be drawn by itself.
   // ball and paddle: when the light starts to cut each one out; FREE: how long until it is loose.
-  var T = { cover: 0.7, logo: 0.5, porcelain: 1.8, glimmer: 5.2, ball: 8.4, paddle: 10.1, hit: 14, reveal: 16.23, end: 17.85 };
+  var T = { cover: 0.7, logo: 0.5, porcelain: 1.8, glimmer: 5.2, ball: 8.4, paddle: 10.1, hit: 14.3, reveal: 16.2, end: 18.1 };
   var RISE = 1.9, SWEEP = 1.9, CUT = { ball: 0.85, paddle: 1.1 }, FREE = { ball: 1.15, paddle: 1.3 };
   // The part of the logo that is the badge (logo pixels), and the texture size for one logo pixel.
   var BX = 212, BY = 107, BW = 600, BH = 864, CX = 512, CY = 539, SCALE = 1.5;
-  // The ball's flight across the screen: from the paddle, over the badge, out at the right.
-  var P0 = [-262, -20], PC = [190, 420], P1 = [1230, -230];
+  // The ball's flight: off the paddle at about 40 degrees, up over the badge, and down hard at the end as topspin dips.
+  var P0 = [-262, -20], PC = [330, 480], P1 = [1250, -250];
   var FLIGHT = 0.82;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -41,6 +41,33 @@
   var SLOW = 0.1, S0 = -0.7, S1 = -0.35, S2 = 1.25, S3 = 1.7;
   function lost(a, b, d) { var k = clamp((d - a) / (b - a), 0, 1); return (b - a) * (k * k * k - k * k * k * k / 2) + Math.max(0, d - b); }
   function action(d) { return d - (1 - SLOW) * (lost(S0, S1, d) - lost(S2, S3, d) - lost(S0, S1, 0)); }
+  // The stroke is a forehand topspin loop as coaches teach it. The bat starts below and behind the ball, tip down; it
+  // pauses; it comes forward and up in nearly a straight line, face closed about 40 degrees, tip toward us, and brushes
+  // up the back of the ball (10 to 11 o'clock); it finishes high with the tip up, the salute.
+  // Each pose: where the middle of the blade is, which way the tip points, which way the red rubber faces.
+  var READY = { at: [-585, -60, 60], tip: [-0.5, 0.8, 0.3], face: [0.25, -0.05, 0.96] };
+  var BACK = { at: [-600, -376, 60], tip: [-0.42, -0.66, 0.62], face: [0.8, -0.1, 0.46] };
+  var MEET = { at: [-290, 2, 4], tip: [-0.32, 0.18, 0.93], face: [0.71, -0.56, 0.36] };
+  var SALUTE = { at: [-150, 268, 30], tip: [0.42, 0.86, 0.3], face: [0.5, -0.42, 0.75] };
+  var DRAW0 = -0.85, DRAW1 = -0.42, SWING = 0.3, FINISH = 0.42, SPIN = 30;
+  function unit(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function lean(a, b, k) { return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]; }
+  function pose(a, b, k, j) { return { at: lean(a.at, b.at, k), tip: unit(lean(a.tip, b.tip, j === undefined ? k : j)), face: unit(lean(a.face, b.face, j === undefined ? k : j)) }; }
+  // The bat on the action's clock.
+  function stroke(x) {
+    if (x < DRAW1) { var from = pose(READY, BACK, ss(DRAW0, DRAW1, x)), g = 58 * ss(DRAW0, DRAW1, x); from.at = [from.at[0] - MEET.face[0] * g, from.at[1] - MEET.face[1] * g, from.at[2]]; return from; }
+    // The face closes on the ball only at the last moment, so the brush is a touch and not a push.
+    if (x < 0) { var k = clamp((x + SWING) / SWING, 0, 1); var p = pose(BACK, MEET, k * k, Math.pow(k, 3)), gap = 58 * (1 - Math.exp(x / 0.05)); p.at = [p.at[0] - MEET.face[0] * gap, p.at[1] - MEET.face[1] * gap, p.at[2]]; return p; }
+    return pose(MEET, SALUTE, out(x / FINISH), ss(0, 1, out(x / FINISH)));
+  }
+  // Turns the paddle (drawn flat, handle down to the right) so that its tip and its face point as asked.
+  function facing(tip, face) {
+    var d = tip[0] * face[0] + tip[1] * face[1] + tip[2] * face[2], n = unit([face[0] - d * tip[0], face[1] - d * tip[1], face[2] - d * tip[2]]), a = -0.6474, b = 0.7621;
+    var s = [tip[1] * n[2] - tip[2] * n[1], tip[2] * n[0] - tip[0] * n[2], tip[0] * n[1] - tip[1] * n[0]];
+    return [s[0] * b + tip[0] * a, s[1] * b + tip[1] * a, s[2] * b + tip[2] * a, -s[0] * a + tip[0] * b, -s[1] * a + tip[1] * b, -s[2] * a + tip[2] * b, n[0], n[1], n[2]];
+  }
+  function times(m, v) { return [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]]; }
+  function both(a, b) { return times(a, b.slice(0, 3)).concat(times(a, b.slice(3, 6)), times(a, b.slice(6))); }
   // A value through a list of [time, value], easing to rest at each.
   function keys(t, list) { for (var i = 1; i < list.length; i += 1) if (t < list[i][0]) return mix(list[i - 1][1], list[i][1], ss(list[i - 1][0], list[i][0], t)); return list[list.length - 1][1]; }
 
@@ -132,6 +159,8 @@
   var NOISE = 'float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n' +
     'float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }\n' +
     'float fbm(vec2 p) { return noise(p) * .53 + noise(p * 2.03 + 7.1) * .27 + noise(p * 4.1 + 3.7) * .2; }\n' +
+    'vec3 blaze(float t) { return vec3(.50, .03, .0) * smoothstep(0., .3, t) + vec3(1.0, .27, .012) * smoothstep(.18, .6, t) + vec3(.18, .72, .1) * smoothstep(.5, .95, t) + vec3(.1, .5, .8) * smoothstep(.88, 1.25, t); }\n' +
+    'float curl(vec2 q, float t) { vec2 w = vec2(fbm(q + vec2(0., t * .7)), fbm(q + vec2(5.2, 1.3 - t * .5))) - .5; return fbm(q * vec2(1., 1.5) + w * 2.1); }\n' +
     'vec3 fire(float f) { return vec3(1.25, .16, .02) * smoothstep(0., .35, f) + vec3(.15, .5, .03) * smoothstep(.2, .65, f) + vec3(.05, .42, .55) * smoothstep(.6, 1.05, f); }\n';
   // The room the glaze reflects: a dark hall, one large soft lamp up on the left, a tall strip on the right, a pale floor line.
   var LAMPS = 'float lamp(vec2 p, vec2 c, vec2 s, float e) { vec2 d = abs(p - c) - s; return 1. - smoothstep(-e, e, max(d.x, d.y)); }\n' +
@@ -160,8 +189,8 @@
     '  float w = dot(v_at.xy, vec2(.86, .5)) - u_sweep + dot(n.xy, vec2(.86, .5)) * 90.; float band = exp(-w * w / 4200.) + .6 * exp(-(w + 165.) * (w + 165.) / 520.); c += vec3(1., 1., 1.04) * band * (.8 + 1.5 * length(rel));\n' +
     // Firelight on the glaze.
     '  vec3 l = vec3(u_fire.xy, 170.) - v_at; float d = length(l); l /= d; float near = u_fire.w / (1. + d * d / 52000.); c += vec3(1.5, .5, .1) * near * (max(dot(n, l), 0.) * (base * 1.5 + .12) + pow(max(dot(reflect(-l, n), eye), 0.), 26.) * 1.3);\n' +
-    '  if (u_hot > 0.) { vec3 b = u_turn * ball; float q = u_hot * 1.75 - .2 - (.5 - .5 * dot(b, normalize(vec3(-.85, -.25, .45)))) + (fbm(b.xy * 3.2 + u_time * .35) - .5) * .55 * (1. - u_hot), hot = smoothstep(0., .22, q); float ember = exp(-pow((q - .02) / .1, 2.));\n' +
-    '    c = mix(c * (1. - .5 * ember), mix(vec3(1.7, 1.0, .2), vec3(1.75, 1.6, 1.2), clamp(b.z, 0., 1.) * hot), hot); c += vec3(1.6, .42, .04) * ember; }\n' +
+    '  if (u_hot > 0.) { vec3 b = u_turn * ball; float q = u_hot * 1.75 - .2 - (.5 - .5 * dot(b, normalize(vec3(-.8, .5, .35)))) + (fbm(b.xy * 3.2 + u_time * .35) - .5) * .55 * (1. - u_hot), hot = smoothstep(0., .22, q); float ember = exp(-pow((q - .02) / .1, 2.)); vec3 g = b * u_spin; float cells = curl(g.xy * 2.3 + g.z * 1.7, u_time * .5), veins = 1. - abs(2. * curl(g.yx * 3.6 + g.z * 2.4 + 9., u_time * .7) - 1.); vec3 skin = blaze(.62 + .5 * pow(clamp(b.z, 0., 1.), .7) * (.55 + .9 * (cells - .3)) + .35 * (veins - .6) + .25 * pow(1. - clamp(b.z, 0., 1.), 3.));\n' +
+    '    c = mix(c * (1. - .5 * ember), skin, hot); c += vec3(1.6, .42, .04) * ember; }\n' +
     '   c = c / (1. + max(max(c.r, max(c.g, c.b)) - .92, 0.) * .75);\n' +
     '  o = vec4(mix(flat_, pow(clamp(c, 0., 1.), vec3(1. / 2.2)), max(lit, u_hot)) * a + vec3(.35, .55, .8) * rim * a * .35 * (1. - lit), a); }'];
   // The cut: a white-hot point of light running round the edge, with the groove it leaves cooling behind it.
@@ -192,34 +221,53 @@
   HEAD + NOISE + 'in vec2 v_p; out vec4 o; uniform float u_dark, u_pool, u_front, u_white, u_pop; uniform vec4 u_fire, u_ring, u_star, u_shade; uniform float u_hush;\n' +
     'void main() { if (u_front < .5) { float r = length(v_p * vec2(.75, 1.)); vec3 c = mix(vec3(.018, .045, .115), vec3(.10, .25, .52), u_pool * exp(-r * r / 210000.)); c += vec3(.95, .36, .06) * u_fire.w * .5 * exp(-length(v_p - u_fire.xy) / 330.);\n' +
     '    vec2 q = abs(v_p - u_shade.xy) - u_shade.zw; float sh = length(max(q, 0.)); c *= 1. - .6 * u_pool * exp(-sh * sh / 3200.); c += (hash(v_p) - .5) / 180.; c *= 1. - .62 * u_hush * smoothstep(60., 620., length(v_p - u_fire.xy)); o = vec4(c, 1.) * u_dark; return; }\n' +
-    '  float d = length(v_p - u_ring.xy), e = (d - u_ring.z) / (12. + u_ring.z * .07); vec3 c = vec3(1., .78, .5) * exp(-e * e) * u_ring.w;\n' +
+    '  float d = length(v_p - u_ring.xy); vec2 ray = (v_p - u_ring.xy) / max(d, 1.); float streak = fbm(ray * 5. + 2.) * noise(ray * 21.); vec3 c = (vec3(.55, .7, 1.) * exp(-pow((d - u_ring.z - 5.) / 7., 2.)) + vec3(1.2, .72, .32) * exp(-pow((d - u_ring.z + 4.) / 9., 2.)) + vec3(.9, .5, .22) * step(d, u_ring.z) * exp((d - u_ring.z) / (30. + u_ring.z * .22)) * streak * 1.3) * u_ring.w;\n' +
     '  vec2 q = v_p - u_star.xy; float s = u_star.z; c += vec3(1., .97, .9) * u_star.w * (exp(-abs(q.x) / (s * .9) - abs(q.y) / (s * .035)) + exp(-abs(q.y) / (s * .9) - abs(q.x) / (s * .035)) + .8 * exp(-dot(q, q) / (s * s * .02)));\n' +
     '  float near = length(v_p - u_fire.xy); c += vec3(1.4, .5, .1) * u_fire.w * (1. - .75 * u_hush) * (.55 * exp(-near / 90.) + .22 * exp(-near / 300.)); c += vec3(1., .66, .3) * u_pop * exp(-d / 520.);\n' +
     '  float a = clamp(u_white * 1.35 - (1. - u_white) * d / 2300., 0., 1.); a = clamp(a + (hash(v_p + a) - .5) / 90. * step(.004, a), 0., 1.); o = vec4(c * (1. - a * .6) + mix(vec3(1., .74, .36), vec3(1., .985, .94), a) * a, a); }'];
-  // The flame behind the ball: a ribbon along its flight, eaten into tongues by moving noise.
+  // The flame behind the ball: a ribbon along its flight. Bent noise tears it into tongues with bright threads and dark
+  // gaps; it is hottest at the ball, and its edges cool to red and then to smoke.
   var FLAME = [HEAD + VIEW + 'in vec4 a_rib; out vec2 v_s; void main() { v_s = a_rib.zw; gl_Position = see(vec3(a_rib.xy, 40.)); }',
-  HEAD + NOISE + 'in vec2 v_s; out vec4 o; uniform float u_time, u_heat; void main() { float s = v_s.x, y = v_s.y; vec2 q = vec2(s * 5.2 - u_time * 6.5, y * 1.7); q += (fbm(q * 1.3 + u_time * 1.4) - .5) * 1.1; float n = fbm(q);\n' +
-    '  float body = 1. - abs(y) * mix(1.75, 1.04, pow(s, .7)); float f = body * 1.25 + (n - .52) * mix(2.7, 1.1, s) - (1. - s) * .52; f = clamp(f, 0., 1.) * smoothstep(0., .16, s) * (1. - smoothstep(.95, 1., s)) * u_heat; f = pow(f, .82);\n' +
-    '  float core = f * (.45 + .75 * pow(s, 1.6)); o = vec4(fire(core * 1.12) * f * 1.3, f * .7); }'];
-  // The crown: flames that wake round the ball while time is slow, licking up and back from the blow.
+  HEAD + NOISE + 'in vec2 v_s; out vec4 o; uniform float u_time, u_heat, u_long; void main() { float s = v_s.x, y = v_s.y, x = (1. - s) * u_long; vec2 q = vec2(x * 1.15 - u_time * 7.5, y * 1.25);\n' +
+    '  float n = curl(q, u_time * 2.), fine = curl(q * vec2(2.1, 2.6) + 3.1, u_time * 3.), thread = 1. - abs(2. * fine - 1.);\n' +
+    '  float wide = mix(.42, .72, pow(s, .8)), off = (fbm(vec2(x * .7 - u_time * 4., 3.)) - .5) * .5 * (1. - s), body = 1. - abs(y + off) / wide;\n' +
+    '  float f = smoothstep(-.1, .75, body + (n - .5) * mix(2.5, 1.5, s) - (1. - s) * .28) * smoothstep(0., .14, s) * (1. - smoothstep(.93, 1., s)) * u_heat;\n' +
+    '  float hot = f * (.34 + .52 * pow(s, 1.7) + .5 * (thread - .55) + .35 * (n - .5)) + .3 * f * smoothstep(.35, 1., body) * s;\n' +
+    '  float smoke = smoothstep(-.75, .25, body + (n - .5) * 1.8) * (1. - f) * smoothstep(0., .3, s) * (1. - smoothstep(.8, .95, s)) * .5 * u_heat;\n' +
+    '  o = vec4(blaze(hot * 1.25) * (.25 + f) + vec3(.09, .035, .02) * smoke, clamp(f * .82 + smoke, 0., 1.)) ; }'];
+  // The crown: flames that wake round the ball while time is slow. The ball's topspin winds them round it, over the top
+  // and down the front.
   var CROWN = [HEAD + VIEW + 'in vec2 a_at; uniform vec3 u_pos; uniform float u_size; out vec2 v_q; void main() { v_q = a_at * 2. - 1.; gl_Position = see(u_pos + vec3(v_q * u_size, 0.)); }',
-  HEAD + NOISE + 'in vec2 v_q; out vec4 o; uniform float u_time, u_grow; uniform vec2 u_lean; void main() { float r = length(v_q); vec2 d = v_q / max(r, .001); float to = dot(d, u_lean) * .5 + .5, reach = mix(.06, .56, to * to) * u_grow + .02, y = (r - .3) / reach;\n' +
-    '  float n = fbm(d * 2.6 + vec2(r * 3.4) * d - u_lean * u_time * 1.5 + vec2(0., -u_time * .5)), f = clamp(1.12 - y + (n - .5) * 1.9, 0., 1.) * (1. - smoothstep(.72, 1., r)) * smoothstep(.16, .3, r) * u_grow; o = vec4(fire(f * 1.1) * f * 1.35, f * .75); }'];
+  HEAD + NOISE + 'in vec2 v_q; out vec4 o; uniform float u_time, u_grow, u_wind; uniform vec2 u_lean; void main() { float r = length(v_q); vec2 d = v_q / max(r, .001); float to = dot(d, u_lean) * .5 + .5, reach = mix(.07, .62, to * to) * u_grow + .02, y = (r - .29) / reach;\n' +
+    '  float w = u_wind - (r - .3) * 2.6; vec2 e = mat2(cos(w), sin(w), -sin(w), cos(w)) * d; float n = curl(e * 2.1 + e * r * 2.2 - e * u_time * .8, u_time), fine = 1. - abs(2. * curl(e * 4.6 + e * r * 5. - e * u_time * 1.3, u_time) - 1.);\n' +
+    '  float f = smoothstep(0., .8, 1.02 - y + (n - .5) * 2.3) * (1. - smoothstep(.75, 1., r)) * smoothstep(.17, .29, r) * min(1., u_grow * 1.4), hot = f * (.95 - .5 * clamp(y, 0., 1.) + .55 * (fine - .6)); o = vec4(blaze(hot * 1.1) * (.2 + f), f * .8); }'];
+  // The swish: the air the blade cuts through, so the path of the stroke, low to high, can be read.
+  var SWISH = [HEAD + VIEW + 'in vec4 a_rib; uniform float u_deep; out vec2 v_s; void main() { v_s = a_rib.zw; gl_Position = see(vec3(a_rib.xy, 20.)); }',
+  HEAD + NOISE + 'in vec2 v_s; out vec4 o; uniform float u_heat, u_alpha; void main() { float s = v_s.x, y = v_s.y, edge = smoothstep(1., .55, abs(y)), lines = .55 + .7 * noise(vec2(y * 13., s * 1.5)); float a = pow(s, 2.2) * edge * lines * u_alpha; o = vec4(mix(vec3(.5, .72, 1.1), vec3(1.4, .55, .12), u_heat) * a, a * .25); }'];
+  // The way out: the scene burns away from where the ball left, and the board is behind it. First it clears what has
+  // burnt; then it draws the burning edge: scorched, then white hot, with flames standing on it.
+  var BURN = [HEAD + 'in vec2 a_at; out vec2 v_p; uniform vec2 u_view; void main() { v_p = (a_at * 2. - 1.) * u_view; gl_Position = vec4(a_at * 2. - 1., 0., 1.); }',
+  HEAD + NOISE + 'in vec2 v_p; out vec4 o; uniform vec2 u_at; uniform float u_r, u_time, u_edge, u_glow; void main() { vec2 p = v_p; float d = length((p - u_at) * vec2(1., .92)), n = fbm(p / 210. + 4.) * .68 + fbm(p / 62. - 2.) * .32, m = d + (n - .5) * 520. * smoothstep(0., 500., u_r) - u_r;\n' +
+    '  if (u_edge < .5) { o = vec4(0., 0., 0., smoothstep(-3., 3., m)); return; }\n' +
+    '  float n2 = curl(vec2(p.x / 95., p.y / 120. - u_time * 3.2), u_time * 2.), n3 = 1. - abs(2. * curl(vec2(p.x / 46., p.y / 60. - u_time * 4.4), u_time * 2.5) - 1.);\n' +
+    '  float inner = m < 0. ? smoothstep(0., .7, 1. + m / 175. + (n2 - .62) * 2.2) : 0., rim = exp(-m * m / 90.), outer = m > 0. ? exp(-m / 80.) : 0.;\n' +
+    '  float hot = inner * (.5 + .55 * (n3 - .5) + .45 * exp(m / 45.)); vec3 c = blaze(hot * 1.2) * inner * 1.05 + vec3(1.7, 1.35, .75) * rim + vec3(1.2, .32, .04) * outer * (.35 + .5 * n2); float a = clamp(max(inner * .92 * smoothstep(.02, .3, hot), rim) + outer * .3, 0., 1.);\n' +
+    '  float g = min(.96, u_glow * (exp(-d / 330.) * 1.25 + exp(-d / 900.) * .4)); c = c * (1. - g * .5) + mix(vec3(1.05, .47, .15), vec3(1., .86, .62), g * g) * g; a = clamp(a + g * .94, 0., 1.); o = vec4(c, a); }'];
   // Sparks: each one's whole life is worked out from its number, so nothing is kept between frames.
-  var SPARK = [HEAD + VIEW + 'in vec4 a_seed; uniform float u_time, u_hit, u_flight, u_px; uniform vec2 u_p0, u_pc, u_p1; uniform float u_wall; out float v_heat; out float v_soft;\n' +
+  var SPARK = [HEAD + VIEW + 'in vec4 a_seed; uniform float u_time, u_hit, u_flight, u_px; uniform vec2 u_p0, u_pc, u_p1; uniform float u_wall; out float v_heat; out vec3 v_go;\n' +
     'void main() { float kind = a_seed.w, born, life = mix(.35, 1.5, a_seed.z * a_seed.z); vec2 at, go; float u = 0.;\n' +
-    '  if (kind < .3) { born = u_hit; float g = a_seed.x * 6.283; at = u_p0 + vec2(cos(g), sin(g)) * 40.; life *= .8; go = vec2(cos(g), sin(g)) * mix(150., 1150., a_seed.y * a_seed.y) + vec2(260., 90.); }\n' +
+    '  if (kind < .3) { born = u_hit; float g = a_seed.z > .25 ? .92 + (a_seed.x - .5) * 1.5 : a_seed.x * 6.283; at = u_p0 + vec2(-26., 22.) + vec2(cos(g), sin(g)) * 24.; life *= .8; go = vec2(cos(g), sin(g)) * mix(180., 1900., a_seed.y * a_seed.y); }\n' +
     '  else if (kind > .72) { born = u_hit + u_flight * .93; life = mix(.6, 1.5, a_seed.z); at = vec2(u_wall, -130. + (a_seed.x - .5) * 260.); float g = 3.1416 + (a_seed.x - .5) * 2.7; go = vec2(cos(g), sin(g)) * mix(350., 3300., a_seed.y * a_seed.z); u = .8; }\n' +
     '  else { u = pow(a_seed.x, .87); born = u_hit + u_flight * a_seed.x; float v = 1. - u; at = v * v * u_p0 + 2. * v * u * u_pc + u * u * u_p1; vec2 d = normalize(2. * v * (u_pc - u_p0) + 2. * u * (u_p1 - u_pc)); float g = (a_seed.y - .5) * 2.; at += vec2(-d.y, d.x) * g * mix(34., 130., u); go = -d * mix(-420., 260., a_seed.z) + vec2(-d.y, d.x) * g * 330.; }\n' +
     '  float t = u_time - born, k = t / life; if (t < 0. || k > 1.) { gl_Position = vec4(3., 3., 0., 1.); gl_PointSize = 0.; return; }\n' +
-    '  vec2 p = at + go * (1. - exp(-2.6 * t)) / 2.6 + vec2(sin(t * 7. + a_seed.x * 40.) * 13. * t, 120. * t - 330. * t * t * (.35 + a_seed.y)); v_heat = (1. - k) * smoothstep(.002, .03, t) * (.55 + .45 * sin(t * 31. + a_seed.y * 60.)); v_soft = kind;\n' +
-    '  gl_Position = see(vec3(p, 60.)); gl_PointSize = mix(5., 17., a_seed.y * a_seed.y) * (1. - k * .55) * mix(1., 1.9, u) * u_px; }',
-  HEAD + 'in float v_heat; in float v_soft; out vec4 o; void main() { float r = length(gl_PointCoord - .5) * 2.; float a = pow(max(0., 1. - r), 1.7) * v_heat; o = vec4(vec3(1.25, .34 + .5 * v_heat, .03 + .5 * v_heat * v_heat) * a * 1.4, min(1., a * 1.4)) * smoothstep(0., .12, v_heat); }'];
+    '  vec2 p = at + go * (1. - exp(-2.6 * t)) / 2.6 + vec2(sin(t * 7. + a_seed.x * 40.) * 13. * t, 120. * t - 330. * t * t * (.35 + a_seed.y)); v_heat = (1. - k) * smoothstep(.002, .03, t) * (.55 + .45 * sin(t * 31. + a_seed.y * 60.)); vec2 run = go * exp(-2.6 * t) + vec2(0., 120. - 660. * t * (.35 + a_seed.y)); float fast = clamp(length(run) / 420., 0., 1.); v_go = vec3(normalize(run + .001), mix(1., 4.5, fast));\n' +
+    '  gl_Position = see(vec3(p, 60.)); gl_PointSize = mix(5., 17., a_seed.y * a_seed.y) * (1. - k * .55) * mix(1., 1.9, u) * mix(1., 2.3, fast) * u_px; }',
+  HEAD + 'in float v_heat; in vec3 v_go; out vec4 o; void main() { vec2 p = (gl_PointCoord * 2. - 1.) * vec2(1., -1.); p = vec2(dot(p, v_go.xy), dot(p, vec2(-v_go.y, v_go.x)) * v_go.z); float r = length(p), a = pow(max(0., 1. - r), 1.6) * v_heat; o = vec4(vec3(1.3, .34 + .55 * v_heat, .03 + .55 * v_heat * v_heat) * a * 1.6, min(1., a * 1.3)) * smoothstep(0., .12, v_heat); }'];
 
   function program(gl, pair) {
     var p = gl.createProgram();
     [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach(function (type, i) { var s = gl.createShader(type); gl.shaderSource(s, pair[i]); gl.compileShader(s); gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('Logo show: ' + gl.getShaderInfoLog(s)); });
-    gl.bindAttribLocation(p, 0, pair === FLAME ? 'a_rib' : pair === SPARK ? 'a_seed' : pair === SIDE ? 'a_side' : pair === SEAM ? 'a_line' : pair === CHIP ? 'a_chip' : 'a_at');
+    gl.bindAttribLocation(p, 0, pair === FLAME || pair === SWISH ? 'a_rib' : pair === SPARK ? 'a_seed' : pair === SIDE ? 'a_side' : pair === SEAM ? 'a_line' : pair === CHIP ? 'a_chip' : 'a_at');
     if (pair === SIDE) gl.bindAttribLocation(p, 1, 'a_deep');
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Logo show: ' + gl.getProgramInfoLog(p));
@@ -285,12 +333,12 @@
   function stage(el) {
     var gl = el.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'high-performance' });
     if (!gl) return null;
-    var art = pictures(), quad = gl.createBuffer(), rib = gl.createBuffer(), seeds = gl.createBuffer(), SPARKS = 900, STEPS = 48;
+    var art = pictures(), quad = gl.createBuffer(), rib = gl.createBuffer(), seeds = gl.createBuffer(), SPARKS = 1500, STEPS = 48;
     var ribbon = new Float32Array((STEPS + 1) * 8), seed = new Float32Array(SPARKS * 4), r = 1;
     for (var i = 0; i < seed.length; i += 1) { r = (r * 16807) % 2147483647; seed[i] = r / 2147483647; }
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, seeds); gl.bufferData(gl.ARRAY_BUFFER, seed, gl.STATIC_DRAW);
-    var piece = program(gl, PIECE), room = program(gl, ROOM), flame = program(gl, FLAME), side = program(gl, SIDE), body = outline(gl), spark = program(gl, SPARK), cutter = program(gl, SEAM), chip = program(gl, CHIP), crown = program(gl, CROWN);
+    var piece = program(gl, PIECE), room = program(gl, ROOM), flame = program(gl, FLAME), side = program(gl, SIDE), body = outline(gl), spark = program(gl, SPARK), cutter = program(gl, SEAM), chip = program(gl, CHIP), crown = program(gl, CROWN), swish = program(gl, SWISH), burning = program(gl, BURN), sheet = gl.createBuffer(), SHEET = 26, swept = new Float32Array((SHEET + 1) * 8);
     var seams = { ball: seam(gl, 'M629 378A32 32 0 1 1 629.1 378Z', 90), paddle: seam(gl, LOGO.front, 260) }, STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1];
     Object.keys(art).forEach(function (k) { art[k].tc = texture(gl, art[k].color); art[k].tr = texture(gl, art[k].relief); });
     gl.enableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -311,22 +359,22 @@
       gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       // d: real seconds from the blow. since: the same on the action's clock, slow round the blow.
       var d = t - T.hit, since = action(d), hush = ss(S0 + 0.1, S1 + 0.15, d) * (1 - ss(S2 - 0.05, S3 - 0.05, d));
-      var dark = ss(0, T.cover, t) * (t < T.reveal ? 1 : 0), loose = T.ball + FREE.ball, free = T.paddle + FREE.paddle;
+      var dark = ss(0, T.cover, t) , loose = T.ball + FREE.ball, free = T.paddle + FREE.paddle;
       // How far along its flight the ball is, and the blows that shake the picture: the smash, then the ball leaving.
       var u = clamp(Math.pow(Math.max(0, since) / FLIGHT, 1.15), 0, 1), fly = along(u), leave = since - FLIGHT * 0.9;
       var jolt = (d > 0 ? 7 * Math.exp(-d * 9) : 0) + (d > S2 + 0.2 ? 11 * Math.exp(-(d - S2 - 0.2) * 6) : 0) + (leave > 0 ? 24 * Math.exp(-leave * 6) : 0);
       // The camera: back a little to give the ball room, in close for the blow, back out as it flies.
-      var zoom = keys(t, [[T.ball - 0.7, 1], [T.ball + 0.25, 1.75], [loose - 0.2, 1.85], [loose + 0.35, 0.92], [T.paddle + 0.5, 1.17], [free + 0.1, 1.17], [free + 1.2, 0.9], [T.hit + S2, 0.9], [T.hit + S3, 1]]) + 0.72 * hush;
+      var zoom = keys(t, [[T.ball - 0.7, 1], [T.ball + 0.25, 1.75], [loose - 0.2, 1.85], [loose + 0.35, 0.92], [T.paddle + 0.5, 1.17], [free + 0.1, 1.17], [free + 1.2, 0.88], [T.hit + S2, 0.88], [T.hit + S3 + 0.1, 0.96]]) + 0.66 * hush;
       var near = ss(T.ball - 0.7, T.ball + 0.25, t) * (1 - ss(loose - 0.2, loose + 0.35, t)), aim = ss(loose + 0.1, loose + 0.8, t) * (1 - ss(free + 0.1, free + 1.2, t));
       view = [base[0] / zoom, base[1] / zoom];
-      shake = [jolt * Math.sin(t * 91) - fly[0] * 0.62 * hush - 85 * near + 40 * aim, jolt * Math.cos(t * 77) - (fly[1] + 20) * 0.62 * hush - 150 * near - 125 * aim];
+      shake = [jolt * Math.sin(t * 91) - (fly[0] * 0.62 - 30) * hush - 85 * near + 40 * aim, jolt * Math.cos(t * 77) - (fly[1] * 0.8 - 30) * hush - 150 * near - 125 * aim];
       var burn = d > 0 ? ss(0, 0.8, d) * (1 - ss(FLIGHT * 0.95, FLIGHT + 0.5, since)) : 0;
       glow = [d > 0 ? fly[0] : P0[0], d > 0 ? fly[1] : P0[1], 0, burn * (1 - 0.45 * hush) * (1 + 0.12 * Math.sin(t * 23))];
 
-      var lit = ss(T.porcelain, T.porcelain + RISE, t), away = ss(T.ball + 0.7, loose + 0.9, t), gone = ss(0.34, 0.95, since);
+      var lit = ss(T.porcelain, T.porcelain + RISE, t), away = ss(T.ball + 0.7, loose + 0.9, t), gone = 0.3 * ss(0.3, 0.8, since);
       // It turns slowly, one side and then the other, and comes to rest facing the room.
       var ty = keys(t, [[T.porcelain, 0], [T.porcelain + RISE + 0.3, -0.8], [T.glimmer + 2.1, 0.66], [T.ball + 0.1, -0.12]]), tx = 0.15 * lit + 0.05 * Math.sin((t - T.porcelain) * 0.9) * lit;
-      var hop = 0.57, perch = loose + 0.75, toss = perch + 4 * hop;
+      var hop = 0.64, perch = loose + 0.75, toss = perch + 4 * hop;
       // The badge gives a little: when a piece breaks loose, at each landing of the ball, and at the blow.
       function kick(at, k) { var x = t - at; return x > 0 ? Math.exp(-x * k) * Math.sin(x * 16) : 0; }
       var knock = kick(loose - 0.02, 5) + kick(free - 0.02, 5) * 1.3, dip = 0;
@@ -369,24 +417,35 @@
       // Both show their cut while still in place; once loose, the cut stays behind on the badge, under them.
       var point = null;
       if (t >= loose) carve('ball', T.ball); if (t >= free) carve('paddle', T.paddle);
-      var lift = t - free, up = back(lift / 0.5), go = ss(free + 0.35, free + 1.5, t), slack = ss(free - 0.38, free, t) * (lift < 0 ? 1 : 0);
-      if (dark > 0 && t < T.reveal + 0.3) {
-        // The paddle works itself loose, stands off the badge, flips over once on its way to the left, waits for the toss,
-        // draws back, and comes through the ball. It turns about the end of its handle; the flip is about its middle.
-        var grip = [604, 588], held = [-560, -312, 60], isFree = lift > 0 ? 1 : 0, home = on(grip[0], grip[1], 2 + 10 * slack + 170 * up * isFree);
-        var paddle = function (x, alpha, extra) {
-          var flip = 6.2832 * ss(free + 0.4, free + 1.4, t), size = 1.05 * mix(1, 1.32, go), rest = 0.2 * go, wind = 0.3 * ss(-0.85, -0.4, x) * (1 - ss(-0.24, -0.04, x));
-          var swing = rest + flip + wind - 1.23 * Math.pow(clamp((x + 0.22) / 0.22, 0, 1), 2) - 1.15 * out(x / 0.45) + 0.04 * Math.sin(t * 46) * slack + 0.05 * Math.sin(t * 2.6) * go * (1 - ss(-0.9, -0.5, x));
-          var a = [-149 * size, 163 * size], c = Math.cos(flip + rest), s = Math.sin(flip + rest), c0 = Math.cos(rest), s0 = Math.sin(rest);
-          var place = extra || between(home, [held[0] + 120 * (1 - ss(-0.75, -0.2, x)), held[1], held[2]], go);
-          // Keep the middle of the paddle on its way while it flips.
-          if (flip > 0 && flip < 6.283) place = [place[0] + (c0 - c) * a[0] - (s0 - s) * a[1], place[1] + (s0 - s) * a[0] + (c0 - c) * a[1], place[2]];
-          var face = isFree ? turn(0.16 * up * (1 - go) + badgeTilt * (1 - go), ty * (1 - go) + 0.6 * go * ss(0.02, -0.3, x), swing) : slack > 0 ? turn(badgeTilt + 0.1 * slack, ty, swing) : badge.turn;
-          put(art.paddle, { pivot: grip, turn: face, pos: between(slack > 0 ? home : place, [-1150, -900, 60], ss(0.3, 0.8, x)), size: size, lit: lit, alpha: alpha, sweep: badge.sweep, cut: isFree ? mix(277 / 400, 1.01, ss(0, 0.45, lift)) : 277 / 400, slices: isFree && !extra && alpha === 1 ? 8 : 0, deep: 26 * lit, blur: extra ? 1 : 0 });
+      var lift = t - free, up = back(lift / 0.5), go = ss(free + 0.35, free + 1.35, t), slack = ss(free - 0.38, free, t) * (lift < 0 ? 1 : 0);
+      if (dark > 0) {
+        // The paddle works itself loose, stands off the badge, flips over once on its way to the left, and plays the
+        // stroke. It is carried by the middle of its blade.
+        var MID = [412, 362], isFree = lift > 0 ? 1 : 0, home = on(MID[0], MID[1], 2 + 10 * slack + 170 * up * isFree);
+        var off = isFree || slack > 0 ? turn((isFree ? 0.16 * up : 0.1 * slack) + tx, ty, 0.04 * Math.sin(t * 46) * slack) : badge.turn;
+        var rise = { at: home, tip: times(off, [-0.6474, 0.7621, 0]), face: times(off, [0, 0, 1]) };
+        var hold = function (x) {
+          var p = go < 1 ? pose(rise, READY, go) : stroke(x), flip = 6.2832 * ss(free + 0.35, free + 1.3, t), c = Math.cos(flip), s = Math.sin(flip);
+          if (go < 1) { p.tip = [p.tip[0] * c - p.tip[1] * s, p.tip[0] * s + p.tip[1] * c, p.tip[2]]; p.face = [p.face[0] * c - p.face[1] * s, p.face[0] * s + p.face[1] * c, p.face[2]]; }
+          else p.at[1] += 5 * Math.sin(t * 3) * (1 - ss(DRAW0, DRAW1, x)) * ss(free + 1.3, free + 1.7, t);
+          return p;
         };
-        var badgeTilt = tx;
-        if (isFree && go < 0.4) { var under = on(grip[0] + 30 * up, grip[1] + 40 * up, 3); paddle(since, 0.9 * (1 - go / 0.4), under); }
-        for (var smear = 5; smear > 0 && since > -0.22 && since < 0.3 && hush < 0.9; smear -= 1) paddle(since - smear * 0.011, 0.13 * (1 - hush));
+        var paddle = function (x, alpha, extra) {
+          var p = hold(x);
+          put(art.paddle, { pivot: MID, turn: go > 0 ? facing(p.tip, p.face) : off, pos: extra || p.at, size: 1.05 * mix(1, 1.32, go), lit: lit, alpha: alpha, sweep: badge.sweep, cut: isFree ? mix(277 / 400, 1.01, ss(0, 0.45, lift)) : 277 / 400, slices: isFree && !extra && alpha === 1 ? 14 : 0, deep: 24 * lit, blur: extra ? 1 : 0 });
+        };
+        if (isFree && go < 0.4) { var under = on(MID[0] + 30 * up, MID[1] + 40 * up, 3); paddle(since, 0.9 * (1 - go / 0.4), under); }
+        if (since > -SWING && since < FINISH + 0.1) {
+          // Where the blade has been over the last eighth of a second of the stroke.
+          for (var j = 0; j <= SHEET; j += 1) {
+            var back_ = Math.max(-SWING, since - 0.13 * (1 - j / SHEET)), q0 = stroke(back_), reach_ = 66, wx = -0.76, wy = 0.65;
+            swept.set([q0.at[0] + wx * reach_, q0.at[1] + wy * reach_, j / SHEET, 1, q0.at[0] - wx * reach_, q0.at[1] - wy * reach_, j / SHEET, -1], j * 8);
+          }
+          gl.bindBuffer(gl.ARRAY_BUFFER, sheet); gl.bufferData(gl.ARRAY_BUFFER, swept, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+          swish.use().set({ u_view: view, u_shake: shake, u_heat: ss(0, 0.1, since), u_alpha: 0.75 * ss(-SWING, -SWING * 0.4, since) * (1 - ss(0.12, FINISH, since)) });
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SHEET + 1) * 2);
+        }
+        for (var smear = 8; smear > 0 && since > -0.24 && since < 0.3 && hush < 0.9; smear -= 1) paddle(since - smear * 0.0055, 0.1 * (1 - hush));
         paddle(since, badge.alpha);
       }
       if (t < free) point = carve('paddle', T.paddle);
@@ -396,11 +455,11 @@
         var tail = Math.max(0, Math.pow(Math.max(0, since - 0.5) / FLIGHT, 1.05)), headU = clamp(Math.pow(since / FLIGHT, 1.15), 0, 1.12);
         tail = Math.min(tail, headU);
         for (var i = 0; i <= STEPS; i += 1) {
-          var s = i / STEPS, q = mix(tail, headU + 0.028 + 0.075 * u, s), a = along(q), b = along(q + 0.01), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nose = clamp((s - 0.87) / 0.13, 0, 1), wide_ = mix(0.4, 1, clamp((headU - tail) * 2.2, 0, 1)) * mix(110, 390, clamp(q, 0, 1)) * (0.4 + 0.6 * Math.sqrt(s)) * Math.sqrt(1 - nose * nose * 0.985);
+          var s = i / STEPS, q = mix(tail, headU + 0.028 + 0.075 * u, s), a = along(q), b = along(q + 0.01), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1, nose = clamp((s - 0.87) / 0.13, 0, 1), wide_ = mix(0.4, 1, clamp((headU - tail) * 2.2, 0, 1)) * mix(130, 430, clamp(q, 0, 1)) * (0.45 + 0.55 * Math.sqrt(s)) * Math.sqrt(1 - nose * nose * 0.985);
           ribbon.set([a[0] - dy / l * wide_, a[1] + dx / l * wide_, s, 1, a[0] + dy / l * wide_, a[1] - dx / l * wide_, s, -1], i * 8);
         }
         gl.bindBuffer(gl.ARRAY_BUFFER, rib); gl.bufferData(gl.ARRAY_BUFFER, ribbon, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-        flame.use().set({ u_view: view, u_shake: shake, u_time: since + 0.3 * d, u_heat: ss(0.12, 0.3, since) * (1 - ss(FLIGHT * 0.85, FLIGHT + 0.75, since)) });
+        flame.use().set({ u_view: view, u_shake: shake, u_time: since + 0.3 * d, u_long: 0.6 + (headU - tail) * 6.2, u_heat: ss(0.12, 0.3, since) * (1 - ss(FLIGHT + 0.1, FLIGHT + 0.9, since)) });
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, (STEPS + 1) * 2);
       }
       if (since < FLIGHT + 0.05 && t > T.logo) {
@@ -423,14 +482,16 @@
           squash = [1 + 0.17 * (1 - ss(0, 0.08, g)), 1 - 0.2 * (1 - ss(0, 0.08, g))];
         }
         if (since > 0) {
-          var next = along(u + 0.01); where = [fly[0], fly[1], 40]; big = mix(1.42, 4.3, u * u); angle = Math.atan2(next[1] - fly[1], next[0] - fly[0]);
-          var press = Math.exp(-Math.pow((d - 0.1) / 0.2, 2)), run = ss(0.12, 0.3, since) * 0.2; squash = [1 - 0.24 * press + run, 1 + 0.16 * press - run * 0.5];
+          var next = along(u + 0.01); where = [fly[0], fly[1], 40]; big = mix(1.42, 4.3, u * u); angle = mix(-0.57, Math.atan2(next[1] - fly[1], next[0] - fly[0]), ss(0.1, 0.24, since));
+          var press = Math.exp(-Math.pow((d - 0.1) / 0.2, 2)), run = ss(0.12, 0.3, since) * 0.2; squash = [1 - 0.17 * press + run, 1 + 0.1 * press - run * 0.5];
         }
         // Its spin keeps the action's clock too, so the stars roll slowly by at the blow.
         var roll = since - action(loose - T.hit), spin = age > 0 ? turn(6 * Math.PI * roll / action(loose - T.hit), 0.35 * Math.sin(roll * 1.7), 0.2 * Math.sin(roll * 1.1)) : STILL;
+        // Topspin: over the top and down the front, clockwise as we see it, from the moment of the brush.
+        if (since > 0) spin = both(turn(0, 0, -SPIN * since), spin);
         if (age > 0 && t < perch) { var shade = age / (perch - loose); put(art.ball, { pivot: [629, 346], turn: badge.turn, pos: on(629 + 40 * shade, 346 + 60 * shade, 4), size: badge.size * (1 + shade), lit: lit, alpha: 0.8 * (1 - ss(0.1, 0.6, shade)), blur: 1 }); }
         if (d > 0.02) {
-          crown.use().set({ u_view: view, u_shake: shake, u_pos: where, u_size: 32 * big / 0.3, u_time: since * 2 + d * 0.9, u_grow: ss(0.1, 1.15, d) * (1 - ss(0.3, 0.6, since)), u_lean: [-0.5 * (1 - u), 0.87] });
+          crown.use().set({ u_view: view, u_shake: shake, u_pos: where, u_size: 32 * big / 0.3, u_time: since * 2 + d * 0.8, u_wind: SPIN * since * 0.55, u_grow: ss(0.1, 1.15, d) * mix(1, 0.62, ss(0.3, 0.6, since)), u_lean: [-0.72, 0.69] });
           from(quad, 2); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
         put(art.ball, { pivot: [629, 346], turn: age > 0 ? turn(0, 0, angle) : badge.turn, pos: where, size: big, squash: squash, mark: ss(T.ball + CUT.ball * 0.6, loose, t), spin: spin, lit: lit, alpha: age > 0 ? 1 : badge.alpha, sweep: age > 0 ? 9999 : badge.sweep, hot: 0.6 * clamp(d / 1.15, 0, 1) + 0.4 * ss(0.1, 1.15, d), time: d });
@@ -442,11 +503,21 @@
       // Light over everything: the glint that ends the glimmer, the flash of each blow, and its ring.
       var glint = t - T.glimmer - SWEEP * 0.71, corner = on(764, 163, 6), star = [corner[0], corner[1], 260, glint > 0 && glint < 0.8 ? Math.sin(glint / 0.8 * Math.PI) * 1.1 : 0], ring = [0, 0, 1, 0];
       if (point) { var at = on(point.x, point.y, 6); star = [at[0], at[1], 84, 0.95 + 0.25 * Math.sin(t * 61)]; }
-      if (d > -0.03 && since < 0.5) { star = [mix(P0[0], fly[0], 0.5) + 14, mix(P0[1], fly[1], 0.5), mix(330, 190, ss(0, 0.4, d)), (0.85 * Math.exp(-d * 11) + 0.1 * hush * (1 + 0.4 * Math.sin(d * 19))) * ss(-0.03, 0.02, d)]; ring = [P0[0], P0[1], 40 + 900 * out(Math.max(0, since) / 0.5), Math.exp(-Math.max(0, since) * 7) * 0.75 * ss(0, 0.05, d)]; }
-      if (leave > 0) ring = [base[0] * 0.96, fly[1] * 0.8, 60 + 2300 * out(leave / 0.9), Math.exp(-leave * 3.6) * 0.9];
+      if (d > -0.03 && since < 0.5) { star = [mix(P0[0], fly[0], 0.5) + 14, mix(P0[1], fly[1], 0.5), mix(330, 190, ss(0, 0.4, d)), (0.85 * Math.exp(-d * 11) + 0.1 * hush * (1 + 0.4 * Math.sin(d * 19))) * ss(-0.03, 0.02, d)]; ring = [P0[0] - 30, P0[1] + 20, 40 + 900 * out(Math.max(0, since) / 0.5), Math.exp(-Math.max(0, since) * 7) * 0.7 * ss(0, 0.05, d)]; }
+      // In flight the ball carries its own flare.
+      if (since >= 0.22 && since < FLIGHT) star = [fly[0], fly[1], 520, ss(0.22, 0.36, since) * (0.34 + 0.05 * Math.sin(d * 70))];
       from(quad, 2);
-      room.use().set({ u_view: view, u_shake: shake, u_hush: hush, u_front: 1, u_fire: glow, u_ring: ring, u_star: star, u_pop: d > 0 ? 0.3 * Math.exp(-d * 6) : 0, u_white: leave > 0 ? ss(0, 0.1, leave) * (1 - ss(0.18, 1.0, leave)) : 0 });
+      room.use().set({ u_view: view, u_shake: shake, u_hush: hush, u_front: 1, u_fire: glow, u_ring: ring, u_star: star, u_pop: d > 0 ? 0.3 * Math.exp(-d * 6) : 0, u_white: 0 });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      // Then the scene burns away from where the ball went out.
+      var burnt = since - FLIGHT * 0.78;
+      if (burnt > 0) {
+        var k_ = burnt / 1.75, from_ = [base[0] * 1.04, along(0.9)[1]];
+        burning.use().set({ u_view: view, u_at: from_, u_r: -120 + 3100 * Math.pow(k_, 1.35) + 560 * out(k_ * 7), u_time: burnt, u_edge: 0, u_glow: 0 });
+        gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        burning.set({ u_edge: 1, u_glow: ss(0, 0.1, burnt) * Math.exp(-Math.max(0, burnt - 0.1) * 4.2) });
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
       if (since > 0) { from(seeds, 4); spark.use().set({ u_view: view, u_shake: shake, u_time: since, u_hit: 0, u_flight: FLIGHT, u_px: h / 1080 * mix(1, zoom, 0.5), u_p0: P0, u_pc: PC, u_p1: P1, u_wall: base[0] }); gl.drawArrays(gl.POINTS, 0, SPARKS); }
     }
     return { gl: gl, draw: draw };
