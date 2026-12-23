@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "5cbcd8ef2e20dc4648f88c26855af4652b142596",
+  "commit": "e50abf8b2679d4d513774c7ace8c40dbcc182bde",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -647,11 +647,9 @@
      ],
      "exceptions": [],
      "screen": {
-      "kind": "calendar",
-      "highlight": [
-       "night"
-      ],
-      "note": "Volunteer Admin: nights by position."
+      "kind": "site",
+      "view": "volunteers",
+      "note": "Volunteer Admin: nights by position, with changes waiting to be submitted."
      },
      "tech": {
       "entry": [
@@ -818,6 +816,7 @@
      ],
      "screen": {
       "kind": "site",
+      "view": "pay",
       "note": "The pay page: who's playing, the Pilot card option, the name picker and Pay $10 by card."
      },
      "tech": {
@@ -1840,7 +1839,8 @@
      ],
      "screen": {
       "kind": "site",
-      "note": "Coach Admin: Coach management folded, the control center below it."
+      "view": "coaches",
+      "note": "Coach Admin: the control center, with a stuck request first."
      },
      "tech": {
       "entry": [
@@ -2065,11 +2065,10 @@
      "title": "Check the desk is on tonight's date",
      "who": "Desk volunteer",
      "when": "On opening",
-     "summary": "The date picker starts on today's date as the laptop's clock sees it, unless the link carries `?date=`. If tonight has no session yet the status bar says **No session exists for this date. Add players to begin.**; if one was started earlier (on any device) it loads with **Session loaded. Changes are stored in Google Sheets.**",
+     "summary": "The date picker starts on the club's date in Pacific time, whatever time zone the laptop is set to, unless the link carries `?date=`. If tonight has no session yet the status bar says **No session exists for this date. Add players to begin.**; if one was started earlier (on any device) it loads with **Session loaded. Changes are stored in Google Sheets.**",
      "subtext": "The date is the key for everything: the session id is `session-YYYY-MM-DD`, and payments, Voice texts, volunteers and promotions are all looked up by it.",
      "caveats": [
-      "A desk page left open since yesterday still shows yesterday. It does not roll over at midnight.",
-      "The picker follows the laptop's own time zone. A laptop set to another zone shows a different \"today\" near midnight."
+      "A desk page left open since yesterday still shows yesterday. It does not roll over at midnight."
      ],
      "exceptions": [
       {
@@ -2080,9 +2079,9 @@
        "evidence": "apps-script/Index.html:603"
       },
       {
-       "when": "The laptop's clock or time zone is wrong",
-       "happens": "The desk opens on the date the laptop believes it is.",
-       "handling": "Set the laptop to Pacific time with automatic time.",
+       "when": "The laptop's clock is wrong",
+       "happens": "Another time zone does not matter: the desk works out the Pacific date (since Dec 23, 2026). A wrong clock does: the desk opens on the date that clock gives.",
+       "handling": "Turn on automatic date and time on the laptop.",
        "status": "partial",
        "evidence": "apps-script/Index.html:603"
       }
@@ -2102,13 +2101,13 @@
         "file": "apps-script/Index.html",
         "line": 603,
         "symbol": "today",
-        "note": "new Date(now - getTimezoneOffset) .toISOString().slice(0,10): the browser's local date."
+        "note": "The date in America/Los_Angeles, on a device in any time zone."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1064,
-        "symbol": "(club date)",
-        "note": "Elsewhere the page uses Intl with timeZone America/Los_Angeles; the two can differ on a laptop not set to Pacific."
+        "line": 1063,
+        "symbol": "pacificToday",
+        "note": "The same rule, for the group size kept for tonight."
        },
        {
         "file": "apps-script/Code.js",
@@ -2143,12 +2142,15 @@
         "file": "apps-script/check-session-startup.cjs",
         "case": "",
         "covers": "Startup history and loading a night."
+       },
+       {
+        "file": "apps-script/check-night-fees.cjs",
+        "case": "",
+        "covers": "The opening date at 7 PM Pacific on devices set to UTC, Tokyo and Pacific."
        }
       ],
       "untested": [
-       "A page left open across midnight.",
-       "A browser time zone other than Pacific.",
-       "The two different \"today\" calculations in Index.html (568 and 1003) agreeing."
+       "A page left open across midnight."
       ],
       "simulate": "In a sim world, set the clock to 00:10 the next day without reloading the tab and add a player: assert which session id the save goes to. Playwright: `context = browser.newContext({ timezoneId: \"America/New_York\" })` on the preview and read #date at 21:30 Pacific."
      }
@@ -2428,20 +2430,107 @@
       ],
       "simulate": "Preview + Playwright: click Player board, wait for the popup page, click #choose-follow; assert document.fullscreenElement."
      }
+    },
+    {
+     "id": "open-6-help",
+     "title": "Learn the desk as you go",
+     "who": "Desk volunteer",
+     "when": "Any time",
+     "summary": "The desk explains itself. Rest the mouse on a button for a short description, press the small **(i)** beside a heading for what that section is for, or press **?** at the top right for a step-by-step tour on an example night. One button at a time is filled in blue: the next step of the night, first **Print RR Sheets**, then **Finalize RR Results**.",
+     "subtext": "Each color has one meaning: blue is something to press, green is done or paid, amber needs a look, red removes something or failed.",
+     "caveats": [
+      "The tour opens a past night and saves nothing. Closing it goes back to the night you were on.",
+      "A phone or tablet has no hover: tap the (i) instead. The texts under **Voice signups** show no descriptions, so nothing covers a message."
+     ],
+     "exceptions": [
+      {
+       "when": "The example night cannot be loaded",
+       "happens": "**The example session could not load. Close the tour and try again.**",
+       "handling": "Close the tour and carry on; the descriptions still work.",
+       "status": "handled",
+       "evidence": "apps-script/Index.html:5484"
+      }
+     ],
+     "screen": {
+      "kind": "desk",
+      "highlight": [
+       "help"
+      ],
+      "note": "The ? tour button, and the (i) beside Player directory with its description open."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/DeskTips.html",
+        "line": 9,
+        "symbol": "HELP",
+        "note": "The words for each control; a control's own title is added under them."
+       },
+       {
+        "file": "apps-script/DeskTips.html",
+        "line": 38,
+        "symbol": "SECTIONS",
+        "note": "The words behind each (i)."
+       },
+       {
+        "file": "apps-script/Index.html",
+        "line": 1509,
+        "symbol": "renderNextStep",
+        "note": "Chooses the one blue button."
+       },
+       {
+        "file": "apps-script/DeskTheme.html",
+        "line": 7,
+        "symbol": "",
+        "note": "The colors, icons and font, which this guide's pictures use too."
+       }
+      ],
+      "state": [
+       "The tour's step, and the date to return to"
+      ],
+      "writes": [
+       "None."
+      ],
+      "reads": [
+       "getAppState(the example date) for the tour"
+      ],
+      "invariants": [
+       "The tour saves nothing and returns to the night it was opened from.",
+       "At most one of Print RR Sheets and Finalize RR Results is filled in blue.",
+       "No description covers a text message under Voice signups."
+      ],
+      "limits": [],
+      "tests": [
+       {
+        "file": "apps-script/check-night.cjs",
+        "case": "nextStepMenuAndTips",
+        "covers": "The one blue button through the night, the More menu, the hover cards."
+       },
+       {
+        "file": "apps-script/check-night.cjs",
+        "case": "tourReturnsToTonight",
+        "covers": "The tour shows its example date and closing it returns to tonight."
+       }
+      ],
+      "untested": [
+       "The tour from its first step to its last, and that it writes nothing."
+      ],
+      "simulate": "Preview (`PORT=3100 node scripts/desk-preview.js`): rest the mouse on Print RR Sheets, press the (i) beside Voice signups, then walk the ? tour and close it."
+     }
     }
    ],
    "findings": [
     {
      "severity": "low",
      "kind": "fragile",
-     "title": "The default date depends on the laptop, and an open page never rolls over",
-     "detail": "today() uses the browser's own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
+     "title": "An open page never rolls over to the next night",
+     "detail": "Nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
      "evidence": [
       "apps-script/Index.html:603",
       "apps-script/Index.html:1064"
      ],
      "confirmed": "read code only",
-     "suggest": "Default the picker with the Pacific formatter at line 1003, and warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago."
+     "suggest": "Warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago."
     },
     {
      "severity": "low",
@@ -2470,7 +2559,7 @@
      "summary": "Search the directory and click **RR** beside the name. The player joins the roster and the groups rebuild by rating in groups of 6 (or 5 where the numbers do not divide), with last week's winners moved up. The row shows **In RR**.",
      "subtext": "Before printing, every sign-in can move other players between groups. That is intended: the board says \"Signing in · groups can still change\".",
      "caveats": [
-      "Choosing **Groups of 5 / 6 / 7** rebuilds like **Rebuild by rating**.",
+      "Choosing 5, 6 or 7 under **Players per group** rebuilds like **Rebuild by rating**.",
       "On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.",
       "**Open** puts the player on Open Play / Coaching instead of the round robin."
      ],
@@ -2574,7 +2663,7 @@
      "title": "Add players who texted in",
      "who": "Desk volunteer",
      "when": "Through the evening",
-     "summary": "Players who text the club's Voice number appear under **Voice signups**, matched to directory names. **Add all** signs in every confident match; each row also has its own **RR** and **Hide**.",
+     "summary": "Players who text the club's Voice number appear under **Voice signups**, matched to directory names. **Add all ✓** signs in every confident match; each row also has its own **RR** and **Hide**, and a small line under a message says why it was matched or needs a look.",
      "subtext": "Texts arrive through Gmail. A timer reads the mailbox every few minutes in the evening, so a text can take minutes to show; **Refresh** reads at once.",
      "caveats": [
       "A match is a suggestion. Check it is the right person before adding, especially for first names only."
@@ -2600,7 +2689,7 @@
       "highlight": [
        "voice"
       ],
-      "note": "Voice signups with Add all and per-row RR."
+      "note": "Voice signups: Add all ✓ for the sure ones, RR on each row."
      },
      "tech": {
       "entry": [
@@ -3081,7 +3170,7 @@
       "highlight": [
        "panels"
       ],
-      "status": "Signing in · groups can still change",
+      "view": "notices",
       "note": "Club notices beside the gym calendar, while players sign in."
      },
      "tech": {
@@ -3445,7 +3534,7 @@
      "who": "Desk volunteer",
      "when": "During play",
      "summary": "Click **×** on their row. Only their matches leave the group's list; every other match stays where it is on the paper, with its score. Nobody else changes table, and every group keeps the number on its sheet (\"Table #\").",
-     "subtext": "Before Monday's fix this rebuilt the whole order and the screen stopped matching the paper.",
+     "subtext": "Before November 11, 2026 this rebuilt the whole order and the screen stopped matching the paper.",
      "caveats": [
       "Strike the player's matches through on the paper sheet."
      ],
@@ -3468,10 +3557,9 @@
      "screen": {
       "kind": "desk",
       "highlight": [
-       "group-row",
        "scoring"
       ],
-      "note": "A removed row, and the scoring list with the remaining matches in printed order."
+      "note": "The scoring list with the remaining matches in printed order."
      },
      "tech": {
       "entry": [
@@ -3553,7 +3641,6 @@
       "highlight": [
        "print-labels"
       ],
-      "status": "Print labels cleared: the groups as they are now count as printed.",
       "note": "The Print labels note with Clear labels and Undo the print."
      },
      "tech": {
@@ -3646,8 +3733,15 @@
       "highlight": [
        "panels"
       ],
+      "view": "map",
       "status": "Sheets printed · live scores",
-      "note": "Group 3 beside the gym floor, its two tables lit."
+      "note": "Group 3 beside the gym floor, its two tables lit; before it, the logo show.",
+      "more": [
+       {
+        "kind": "board",
+        "view": "logo"
+       }
+      ]
      },
      "tech": {
       "entry": [
@@ -3794,7 +3888,17 @@
       "highlight": [
        "panels"
       ],
-      "note": "Six groups on the Wall layout."
+      "note": "The Wall layout; below it, Carousel and Spotlight + names.",
+      "more": [
+       {
+        "kind": "board",
+        "view": "carousel"
+       },
+       {
+        "kind": "board",
+        "view": "spot"
+       }
+      ]
      },
      "tech": {
       "entry": [
@@ -3855,7 +3959,7 @@
      "title": "Go full screen; the settings strip goes away",
      "who": "Projector laptop",
      "when": "Once the board is up",
-     "summary": "The green settings strip stays up until **Full screen** is clicked, in every layout. In full screen it is gone and the mouse does not bring it back; **Esc** leaves full screen and the strip returns.",
+     "summary": "The navy settings strip stays up until **Full screen** is clicked, in every layout. In full screen it is gone and the mouse does not bring it back; **Esc** leaves full screen and the strip returns.",
      "subtext": "Outside full screen the strip sits over the bottom of the board: at 1280×720 it covered 3 to 4 rows in the measurements. That is expected now; full screen is the projector's mode.",
      "caveats": [
       "Change settings, then press Full screen last."
@@ -3941,8 +4045,9 @@
        "stage-pill",
        "panels"
       ],
+      "view": "carousel",
       "status": "Sheets printed · live scores",
-      "note": "Live standings on the projector."
+      "note": "Live scores on the projector, played matches in gold."
      },
      "tech": {
       "entry": [
@@ -4004,7 +4109,7 @@
      "who": "Projector laptop",
      "when": "Only if code is released mid-night",
      "summary": "**Refresh projector** on the main desk makes the projector read the night again; if its code is older it says **This laptop is running an older version of the desk than the main desk. Reload this page on this laptop...** Someone must reload the desk page on the projector laptop, then click **Player board**: the open board window is rewritten with the new code.",
-     "subtext": "Nothing on the main desk can reload the projector laptop. Until Monday's fix, a board window left open kept its old code even after that reload.",
+     "subtext": "Nothing on the main desk can reload the projector laptop. Until November 11, 2026, a board window left open kept its old code even after that reload.",
      "caveats": [
       "Avoid releasing during play. If you must, reload every open desk afterwards: main, projector, phones."
      ],
@@ -4099,7 +4204,7 @@
       "highlight": [
        "stage-pill"
       ],
-      "status": "All tables open · Best of 3",
+      "view": "rules",
       "note": "From 9:25 PM (Saturday 5:25 PM) both rules in the header, each with a red dot; gold countdowns come 5 minutes before each, and each notice flashes for its first 2 minutes."
      },
      "tech": {
@@ -4329,8 +4434,7 @@
       "highlight": [
        "finalize-button"
       ],
-      "status": "Session finalized. Ratings are now authoritative.",
-      "note": "The Finalize RR Results button."
+      "note": "Finalize RR Results turns blue once every match is complete."
      },
      "tech": {
       "entry": [
@@ -4516,10 +4620,9 @@
      "screen": {
       "kind": "phone",
       "highlight": [
-       "status-bar"
+       "phone-tabs"
       ],
-      "status": "Session loaded. Changes are stored in Google Sheets.",
-      "note": "A finalized night on a second device."
+      "note": "The desk on a phone: Check-in, Groups and Scores are tabs."
      },
      "tech": {
       "entry": [
@@ -4590,7 +4693,7 @@
      "screen": {
       "kind": "desk",
       "highlight": [
-       "finalize-button"
+       "correct-button"
       ],
       "status": "Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.",
       "note": "Correct a result sits beside the lock on a finalized round robin."
