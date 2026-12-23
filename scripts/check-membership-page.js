@@ -18,6 +18,15 @@ assert.doesNotMatch(html, /script\.google\.com/, 'the desk address lives in cash
 const meeting = /<a id="meeting-launch"[^>]*>([\s\S]*?)<\/a>/.exec(html);
 assert.ok(meeting, 'the Executive Committee Meeting button is on the page');
 assert.match(meeting[0], /class="organizer-launch" href="meeting\.html" target="_blank" rel="noopener" title="Club Google account sign-in required"/);
+// Every locked button on the site is the same: the shared style, a lock, a new tab, and the sign-in note.
+let locked = 0;
+for (const page of ['index.html', 'coaching.html', 'membership.html', 'roundrobins.html']) {
+  for (const link of require('./lib/site-build').read(page).match(/<a\b[^>]*>\s*<span aria-hidden="true">&#128274;/g) || []) {
+    locked += 1;
+    assert.match(link, /class="organizer-launch" href="[\w-]+\.html" target="_blank" rel="noopener" title="Club Google account sign-in required"/, page + ': locked buttons match');
+  }
+}
+assert.equal(locked, 6);
 assert.match(meeting[1], /&#128274;[\s\S]*Executive Committee Meeting/, 'locked, like the other club-account buttons');
 assert.match(html, /href="index\.html">Home<\/a> page to see which nights need help/, 'volunteers are pointed to the home page');
 

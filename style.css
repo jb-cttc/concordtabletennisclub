@@ -409,12 +409,6 @@ main {
   .closures li span {
     grid-column: 2;
   }
-
-  .volunteer-bar :is(.subscribe-launch, .organizer-launch) {
-    padding: 7px 9px;
-    font-size: 0.8rem;
-    gap: 5px;
-  }
 }
 
 .volunteer-bar {
@@ -424,11 +418,6 @@ main {
   gap: 8px;
 }
 
-/* For the club account only, so quieter than the sign-up button beside it. */
-.volunteer-bar .organizer-launch:not(:hover) {
-  background: transparent;
-  color: var(--red);
-}
 
 .volunteer-app {
   position: relative;
@@ -1054,23 +1043,19 @@ h2.announcement-tag {
   margin-bottom: 0;
 }
 
-.organizer-launch {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: #fff;
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-}
-
+/* Every button that opens a page needing the club's sign-in (Organize, Coach Admin, Volunteer Admin, the ones on
+   Membership): a lock and a red outline, quieter than the solid buttons meant for everyone. */
 .organizer-launch {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  border: 1px solid var(--red);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--red);
+  cursor: pointer;
+  font: inherit;
   text-decoration: none;
-  border-color: var(--red);
-  background: var(--red);
-  color: #fff;
   padding: 7px 13px;
   font-size: 0.86rem;
   font-weight: 600;
@@ -1078,8 +1063,7 @@ h2.announcement-tag {
 }
 
 .organizer-launch:hover {
-  border-color: #6b1414;
-  background: #6b1414;
+  background: var(--red);
   color: #fff;
 }
 
@@ -1675,13 +1659,22 @@ footer {
   }
 
   .page-title-row {
+    flex-wrap: wrap;
     align-items: center;
+    gap: 10px 16px;
     margin-bottom: 24px;
+  }
+
+  .title-actions {
+    justify-content: flex-start;
+    gap: 8px;
   }
 
   .organizer-launch,
   .subscribe-launch {
-    padding: 6px 10px;
+    gap: 5px;
+    padding: 7px 9px;
+    font-size: 0.8rem;
   }
 
   .two-col {
