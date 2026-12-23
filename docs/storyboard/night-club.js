@@ -51,7 +51,7 @@ const phases = [
         X('Nobody signs up for lock-up or the desk', 'The night stays at Needs people; the owner\'s daily summary lists it.', 'Share to WhatsApp, or ask someone trained directly.', 'partial', SF + ':374')],
       screen: { kind: 'calendar', highlight: ['legend', 'night'], note: 'Night markers: ! needs people, + minimum crew, ✓ fully staffed, × closed.' },
       tech: {
-        entry: [E('index.html', 359, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
+        entry: [E('index.html', 382, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
           E('staffing-app/Index.html', 906, 'firstBoard', 'Draws the early answer, or asks itself; a second request after 6 seconds.'),
           E(SA, 1192, 'cachedBoard_', 'One shared calendar in the script cache; save_ starts a new one on every Signups write.'),
           E(SA, 1230, 'boardLapse_', 'When the clock alone changes the calendar: tonight\'s cutoff, a pending deadline, midnight.'),
