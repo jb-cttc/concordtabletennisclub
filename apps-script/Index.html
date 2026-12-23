@@ -599,9 +599,9 @@
   window.addEventListener('unhandledrejection', function (event) {
     try { reportOnce('page error', 'unhandled: ' + (event && event.reason && event.reason.message || String(event && event.reason))); } catch (ignored) { /* never interrupts the desk */ }
   });
+  // The club's date (Pacific), whatever time zone the laptop is set to: at 7 PM it is already tomorrow in UTC.
   function today() {
-    var now = new Date();
-    return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
   function shortDate(value) {
     return new Date(value + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });

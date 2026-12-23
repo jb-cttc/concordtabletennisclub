@@ -107,10 +107,10 @@
 
 <script src="navtoggle.js"></script>
 <script>
-  // The Friday and Saturday $5 note hides itself from its data-until date.
+  // The Friday and Saturday $5 note hides itself from its data-until date. The club's date (Pacific), not the visitor's or UTC.
+  var clubDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 10);
   document.querySelectorAll('[data-until]').forEach(function (el) {
-    var until = el.getAttribute('data-until').split('-');
-    if (new Date() >= new Date(+until[0], until[1] - 1, +until[2])) el.remove();
+    if (clubDate >= el.getAttribute('data-until')) el.remove();
   });
 </script>
 

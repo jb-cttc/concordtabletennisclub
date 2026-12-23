@@ -193,7 +193,9 @@ const plain = value => JSON.parse(JSON.stringify(value));
   const CHRISTMAS = '2026-12-25';
   assert.deepEqual(['2026-12-24', CHRISTMAS, '2026-12-26'].map(date => ['visitor', 'member', 'junior'].map(status => ctx.nightFee_(status, false, date))), [[15, 10, 5], [0, 0, 0], [5, 5, 5]]);
   assert.equal(ctx.nightFee_('visitor', true, CHRISTMAS), 0, 'a first visit too');
-  const party = sim.createWorld({ seed: 80, players: 5, date: CHRISTMAS });
+  // At 7 PM Pacific, when it is already December 26 in UTC (start is in daylight time, an hour ahead of December's).
+  const party = sim.createWorld({ seed: 80, players: 5, date: CHRISTMAS, start: '20:00' });
+  assert.equal(new Date(party.clock.now()).toISOString(), '2026-12-26T03:00:00.000Z');
   const [guest, volunteer, payer] = party.players.map(player => player.player_id);
   party.server.properties.CTTC_STAFFING_DB_ID = 'staffing-sheet';
   const xmasRow = signup(9, volunteer, 'desk', 'confirmed', 1);
@@ -233,6 +235,15 @@ const plain = value => JSON.parse(JSON.stringify(value));
   assert.equal(control(guest).querySelector('.payment-trigger').textContent, '🎄 Free!');
   assert.deepEqual(tree.errors, []);
   assert.equal(page.window.document.querySelector('#free-night').hidden, true, 'no banner on a $5 night');
+  // The desk opens on the club's date (Pacific) on a laptop set to any time zone: Friday until midnight, then Saturday.
+  const todayCode = / {2}function today\(\) \{\n[\s\S]*?\n {2}\}/.exec(require('node:fs').readFileSync(__dirname + '/Index.html', 'utf8'))[0];
+  for (const zone of ['UTC', 'Asia/Tokyo', 'America/Los_Angeles']) {
+    process.env.TZ = zone;
+    for (const [instant, date] of [['2026-12-25T00:01:00-08:00', CHRISTMAS], ['2026-12-25T19:00:00-08:00', CHRISTMAS], ['2026-12-25T23:59:00-08:00', CHRISTMAS], ['2026-12-26T00:01:00-08:00', '2026-12-26']]) {
+      const At = class extends Date { constructor(...args) { super(...(args.length ? args : [instant])); } };
+      assert.equal(new Function('Date', todayCode + '; return today();')(At), date, instant + ' on a laptop in ' + zone);
+    }
+  }
 
   console.log('Night fee checks passed: first visits, the organizer\'s choice, each night\'s status, Clover, the desk page, the Friday and Saturday special');
 })().catch(error => { console.error(error); process.exit(1); });
