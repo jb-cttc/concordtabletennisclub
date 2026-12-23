@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "7db41dcdfc32a6fb3343804a0113ad060a9be837",
+  "commit": "5cbcd8ef2e20dc4648f88c26855af4652b142596",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -2077,14 +2077,14 @@
        "happens": "The picker still shows that night, and an amber **Past night** label sits beside its date. Sign-ins would still be added to the old night's session (finalized nights are locked; an unfinalized one is not).",
        "handling": "Reload the page at the start of every night, or pick tonight in **Session date**. Check the large date over the groups before the first sign-in.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:602"
+       "evidence": "apps-script/Index.html:603"
       },
       {
        "when": "The laptop's clock or time zone is wrong",
        "happens": "The desk opens on the date the laptop believes it is.",
        "handling": "Set the laptop to Pacific time with automatic time.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:602"
+       "evidence": "apps-script/Index.html:603"
       }
      ],
      "screen": {
@@ -2100,7 +2100,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 602,
+        "line": 603,
         "symbol": "today",
         "note": "new Date(now - getTimezoneOffset) .toISOString().slice(0,10): the browser's local date."
        },
@@ -2437,7 +2437,7 @@
      "title": "The default date depends on the laptop, and an open page never rolls over",
      "detail": "today() uses the browser's own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
      "evidence": [
-      "apps-script/Index.html:602",
+      "apps-script/Index.html:603",
       "apps-script/Index.html:1064"
      ],
      "confirmed": "read code only",
@@ -2910,6 +2910,7 @@
       ],
       "invariants": [
        "A payment belongs to a player id and a date, not to a group or a position.",
+       "The night is the club's date, Pacific, on any device: at 7 PM it is already tomorrow in UTC.",
        "Adding a card payer from Clover only puts them in this device's draft or Open Play, as the directory's buttons do; it changes nothing on Clover, and only a payment the desk knows the player for (matched, or a payer whose amount needs a look) suggests anyone.",
        "A payment made ahead online matches only the player whose name or alias is exactly the one picked, and only at that player's fee; the picked name comes before any card the desk knows.",
        "A Credit marked by hand matches a card payment by itself only when each is the only one at that amount, within 15 minutes, on a payment the organizer never undid; no card is learned from it.",
