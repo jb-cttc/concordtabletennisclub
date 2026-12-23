@@ -37,6 +37,7 @@
   .row > * { flex: 1 1 140px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .day { margin: 14px 0 6px; font-weight: 700; }
+  .closed { margin: 0 0 6px; padding: 10px 12px; border: 2px dashed #bbb; border-radius: 8px; color: #555; }
   .slots { display: flex; flex-wrap: wrap; gap: 10px; }
   .cal { display: grid; gap: 8px; margin: 6px 0 14px; }
   .crow { display: flex; align-items: center; gap: 10px; }
@@ -328,9 +329,10 @@
         clear2(grids);
         var open = boardFor(result, length).filter(function (entry) { return entry.status === 'open' && fits(entry, length); });
         if (!open.length) grids.appendChild(el('p', { text: 'No ' + length + ' minute lessons are open right now. Try the other length, join a waitlist below, or check back soon.' }));
-        result.days.forEach(function (day) {
+        eachDay(result, function (day) {
           grids.appendChild(el('div', { 'class': 'day', text: day.day }));
-          grids.appendChild(dayGrid(day, result, length, pick, watch, change));
+          if (day.closed) grids.appendChild(closedNote());
+          else grids.appendChild(dayGrid(day, result, length, pick, watch, change));
         });
       }
       function pick(entry, button) {
@@ -404,6 +406,13 @@
       el('p', { 'class': 'legend', text: 'Each coach sets their own rate, paid directly to the coach. The regular session fee is paid at the front desk.' +
         (unlisted ? ' Coaches not listed here have not posted a rate.' : '') })]);
   }
+  // The days in date order, with the nights the gym is closed among them (from the home page's list), so a missing Friday or
+  // Saturday is explained. An app from before this sends no closed list.
+  function eachDay(result, draw) {
+    result.days.concat((result.closed || []).map(function (day) { return { date: day.date, day: day.day, closed: true }; }))
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(draw);
+  }
+  function closedNote() { return el('p', { 'class': 'closed', text: 'The gym is closed. No coaching this day.' }); }
   function dayGrid(day, result, length, pick, watch, change) {
     var begin = toMinutes(day.start);
     var rows = (toMinutes(day.end) - begin) / 30;
@@ -1207,9 +1216,9 @@
         button.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       clear2(grids);
-      data.days.forEach(function (day) {
+      eachDay(data, function (day) {
         grids.appendChild(el('div', { 'class': 'day', text: day.day }));
-        grids.appendChild(coachGrid(day));
+        grids.appendChild(day.closed ? closedNote() : coachGrid(day));
       });
       var wantedKeys = wanted.map(slotKey);
       var adds = wantedKeys.filter(function (key) { return baseKeys.indexOf(key) < 0; }).length;

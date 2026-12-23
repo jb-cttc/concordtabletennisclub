@@ -17,6 +17,9 @@ const APP = path.join(ROOT, 'coaching-app');
 const PORT = Number(process.env.PORT || 3200);
 const LOCAL = 'http://localhost:' + PORT;
 
+const siteClosures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/closures.json'), 'utf8')).days;
+const closedDates = Object.keys(siteClosures).filter(date => siteClosures[date] === 'full').concat((process.env.CLOSED || '').split(',').filter(Boolean));
+
 const grids = {};
 const outbox = [];
 const properties = {};
@@ -42,6 +45,7 @@ const makeSheet = name => {
   const grid = grids[name] = [];
   return {
     getLastRow: () => grid.length,
+    getMaxColumns: () => 100,
     getDataRange: () => ({ getValues: () => grid.map(line => line.slice()) }),
     getRange: (row, column, rows, columns) => {
       const handle = {
@@ -78,6 +82,8 @@ books['preview-desk'] = {
     VoiceTexts: { getDataRange: () => ({ getValues: () => [['message_id', 'received_at', 'from', 'subject', 'text']]
       .concat(inbox.map(message => [message.getId(), String(message.getDate().getTime()), message.getFrom(), message.getSubject(), message.getPlainBody()])) }) },
     MailReader: { getLastRow: () => 2, getRange: () => ({ getValues: () => [[String(Date.now() - 60000)]] }) },
+    // Which nights the gym is closed (apps-script/GymClosures.js): the site's own list, and CLOSED=2027-01-08,... for more.
+    GymClosures: { getDataRange: () => ({ getValues: () => [['closed_date']].concat(closedDates.map(date => [date])) }) },
     // Who the club's coaching page shows (apps-script/CoachList.js): here, every coach the app lists.
     CoachList: { getDataRange: () => ({ getValues: () => [['shown_coach']].concat(context.CLUB_COACHES.map(coach => [coach[0]])) }) }
   }[name] || null)

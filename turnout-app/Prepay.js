@@ -6,8 +6,9 @@
 // matches the payment to the player by the name on the checkout's one line (cloverPrepayOf_) and the amount.
 //
 // Script properties (set by the owner in the app's Project Settings, never in the repository): CLOVER_CHECKOUT_TOKEN, the
-// Clover Ecommerce private token made for Hosted checkout, and CLOVER_MERCHANT_ID. The app also keeps one counter,
-// PREPAY_COUNT_<date>, for the daily cap.
+// Clover Ecommerce private token made for Hosted checkout, and CLOVER_MERCHANT_ID. The app also keeps, for tonight only, one
+// counter, PREPAY_COUNT_<date>, for the daily cap, and PREPAY_PAID_<date>, the names whose checkouts were paid, so they
+// count on the Tonight page before the desk opens (paidAhead_ in Code.js).
 //
 // Nothing here says whether a name is in the desk's directory or what a player's status is: the page is public, so a
 // typed name is never looked up, and a wrong fee is left to the desk, where the payment waits for the organizer.
@@ -27,6 +28,9 @@ var PREPAY_OPEN_PLAY_DAYS = [5];
 var PREPAY_DAILY_CAP = 150;
 var PREPAY_WARN_AT = 120;
 var PREPAY_COUNT_PREFIX = 'PREPAY_COUNT_';
+var PREPAY_PAID_PREFIX = 'PREPAY_PAID_';
+// A checkout's name is kept this long under its random reference, waiting for Clover to send the player back paid.
+var PREPAY_REF_SECONDS = 3 * 3600;
 var PREPAY_CLOVER = 'https://api.clover.com/invoicingcheckoutservice/v1/checkouts';
 var PREPAY_SORRY = {
   invalid: 'Something on the page was missing. Reload the page and try again.',
@@ -68,13 +72,14 @@ function prepay_(params, now) {
   if (count === PREPAY_WARN_AT) log_('warn', 'prepay_cap_near', clock.date, '', 'count=' + count + ' cap=' + PREPAY_DAILY_CAP);
 
   var ref = 'P' + code_(CTTCTurnout.nameKey(name));
+  var paidRef = Utilities.getUuid().replace(/-/g, '');
   var response;
   try {
     response = UrlFetchApp.fetch(PREPAY_CLOVER, {
       method: 'post',
       contentType: 'application/json',
       headers: { Authorization: 'Bearer ' + token, 'X-Clover-Merchant-Id': merchant },
-      payload: JSON.stringify(prepayCheckout_(name, kind, clock.date, dollars)),
+      payload: JSON.stringify(prepayCheckout_(name, kind, clock.date, dollars, paidRef)),
       muteHttpExceptions: true
     });
   } catch (error) {
@@ -89,8 +94,56 @@ function prepay_(params, now) {
     log_('error', 'prepay_failed', clock.date, ref, 'HTTP ' + code + ' ' + clean_(answer.message || answer.error && answer.error.message || ''));
     return prepayNo_('unavailable');
   }
+  try {
+    CacheService.getScriptCache().put('prepay-ref:' + paidRef, JSON.stringify({ date: clock.date, key: CTTCTurnout.nameKey(name) }), PREPAY_REF_SECONDS);
+  } catch (error) { /* the payment still works; it counts on the Tonight page once the desk adds the player */ }
   log_('step', 'prepay_started', clock.date, ref, 'kind=' + kind + ' amount=$' + dollars + ' count=' + count);
   return { ok: true, href: href, amount: dollars };
+}
+
+// The pay page, when Clover sends the player back paid (?paid=<date>&ref=<reference>): {prepaid, ref}. Only the app and
+// Clover's paid address hold the reference, so a page someone types up counts nobody. Answers {ok, counted}, never a name.
+// Counted before the round robin's sign-up closes; an open play Friday has no Tonight page to count on. A reload counts once.
+function prepaid_(params, now) {
+  var ref = String(params.ref || '');
+  var no = { ok: true, counted: false };
+  if (!/^[0-9a-f]{32}$/.test(ref)) return no;
+  var cache = CacheService.getScriptCache();
+  var kept = null;
+  try { kept = JSON.parse(cache.get('prepay-ref:' + ref) || 'null'); } catch (error) { kept = null; }
+  var clock = {
+    date: Utilities.formatDate(now, TZ, 'yyyy-MM-dd'),
+    minutes: Number(Utilities.formatDate(now, TZ, 'H')) * 60 + Number(Utilities.formatDate(now, TZ, 'm'))
+  };
+  var hours = CTTCTurnout.night(clock.date);
+  if (!kept || !kept.key || kept.date !== clock.date || !hours || clock.minutes >= hours.closes) return no;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return no;
+  try {
+    var paid = prepayPaid_(clock.date);
+    if (paid.indexOf(kept.key) < 0) {
+      var properties = PropertiesService.getScriptProperties();
+      properties.setProperty(PREPAY_PAID_PREFIX + clock.date, JSON.stringify(paid.concat(kept.key)));
+      Object.keys(properties.getProperties()).forEach(function (name) {
+        if (name.indexOf(PREPAY_PAID_PREFIX) === 0 && name !== PREPAY_PAID_PREFIX + clock.date) properties.deleteProperty(name);
+      });
+      // The next look at the Tonight page works the counts out again.
+      cache.remove('turnout');
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true, counted: true };
+}
+
+// The name keys whose card checkouts for date were paid.
+function prepayPaid_(date) {
+  try {
+    var keys = JSON.parse(PropertiesService.getScriptProperties().getProperty(PREPAY_PAID_PREFIX + date) || '[]');
+    return Array.isArray(keys) ? keys.map(String) : [];
+  } catch (error) {
+    return [];
+  }
 }
 
 function prepayNo_(reason, amount) {
@@ -134,13 +187,13 @@ function prepayFee_(kind, date) {
 // the fee and the name picked, which is what the desk matches on.
 // No customer is sent: Clover's page locks a customer name it is given, and the name the desk knows a player by can
 // differ from the name on their card, so the player fills in their own details on Clover's page.
-function prepayCheckout_(name, kind, date, dollars) {
+function prepayCheckout_(name, kind, date, dollars, ref) {
   var noon = new Date(date + 'T12:00:00Z');
   var day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][noon.getUTCDay()] + ' ' +
     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][noon.getUTCMonth()] + ' ' + noon.getUTCDate();
   return {
     shoppingCart: { lineItems: [{ name: (prepayOpenPlay_(date) ? 'CTTC open play, ' : 'CTTC round robin, ') + day, price: dollars * 100, unitQty: 1, note: PREPAY_KINDS[kind] + ': ' + name }] },
-    redirectUrls: { success: SITE + '/pay.html?paid=' + date, failure: SITE + '/pay.html?prepay=failed', cancel: SITE + '/pay.html?prepay=cancelled' }
+    redirectUrls: { success: SITE + '/pay.html?paid=' + date + (ref ? '&ref=' + ref : ''), failure: SITE + '/pay.html?prepay=failed', cancel: SITE + '/pay.html?prepay=cancelled' }
   };
 }
 

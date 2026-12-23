@@ -26,6 +26,7 @@ const START = Date.parse('2026-10-02T17:00:00Z'); // Friday 10:00 AM Pacific (PD
 let clock = START;
 class FakeDate extends Date { static now() { return clock; } }
 const grids = {};
+const widths = {};
 const textFormatted = new Set();
 const cleared = [];
 const books = {};
@@ -67,6 +68,8 @@ const makeSheet = name => {
   };
   return {
     getLastRow: () => grid.length,
+    getMaxColumns: () => widths[name] || 26,
+    insertColumnsAfter: (after, count) => { assert.equal(after, widths[name] || 26); widths[name] = after + count; },
     getDataRange: () => ({ getValues: () => grid.map(line => line.slice()) }),
     getRange: range,
     deleteRow: row => { grid.splice(row - 1, 1); },
@@ -125,6 +128,8 @@ let textReads = 0;
 // Who the coaching page shows, as the desk copies it to its hidden CoachList tab (apps-script/CoachList.js); absent until the
 // desk makes it.
 let coachListGrid = null;
+// The nights the gym is closed, as the desk copies them to its hidden GymClosures tab (apps-script/GymClosures.js).
+let closuresGrid = null;
 // The volunteer app's part of the owner's daily summary, as its hourly sweep writes it to a hidden tab of the desk Sheet
 // (staffing-app/Code.js writeDigest_); absent until it does.
 let digestGrid = null;
@@ -139,6 +144,7 @@ books['desk-sheet-id'] = {
     },
     MailReader: { getLastRow: () => 2, getRange: () => ({ getValues: () => [[String(readerStopped ? clock - 46 * 60000 : clock - 30 * 60000)]] }) },
     CoachList: coachListGrid && { getDataRange: () => ({ getValues: () => coachListGrid.map(line => line.slice()) }) },
+    GymClosures: closuresGrid && { getDataRange: () => ({ getValues: () => closuresGrid.map(line => line.slice()) }) },
     StaffingDigest: digestGrid && { getDataRange: () => ({ getValues: () => digestGrid.map(line => line.slice()) }) },
     AppWake: { getLastRow: () => 2, getRange: (row, column) => ({ getValues: () => [[row === 2 && column === 1 ? WAKE_KEY : row === 2 && column === 2 ? ADMIN_KEY : 'key']] }) },
     // Every app's timer run time for the day (the desk's apps-script/JobRuntime.js); absent until the desk makes it.
@@ -236,6 +242,9 @@ context.LOG_KEEP = 1e6;
 // The owner's daily summary is checked on its own (below), so the other checks count only their own emails.
 const SUMMARY_HOUR = context.SUMMARY_HOUR;
 context.SUMMARY_HOUR = 99;
+// So are the day-before reminders.
+const LESSON_REMIND_FROM = context.LESSON_REMIND_FROM;
+context.LESSON_REMIND_FROM = '99:00';
 const run = (name, ...args) => JSON.parse(JSON.stringify(context[name](...args) ?? null));
 const hours = count => count * 3600 * 1000;
 const mailTo = (address, from = 0) => sent.slice(from).filter(message => message.to.toLowerCase() === address);
@@ -419,7 +428,7 @@ assert.deepEqual(timers(), ['sweep every 60']);
 activeEmail = '';
 assert.equal(properties.COACHING_DB_ID, 'private-book-id');
 assert.equal(properties.COACHING_PUBLIC_ID, 'public-book-id');
-assert.equal(grids.Requests[0].length, 28);
+assert.equal(grids.Requests[0].length, 30);
 assert.deepEqual(grids.Schedule[0], ['date', 'day', 'start', 'end', 'coach', 'status', 'student', 'summary']);
 assert.match(grids.About[0][0], /does not change any booking/);
 
@@ -2341,6 +2350,187 @@ assert.ok(grids.Schedule.slice(1).every(line => /^Coach [A-Z][a-z]+$/.test(line[
   assert.match(act('accept', 'f'.repeat(16)).message, /not found/);
   assert.ok(!JSON.stringify(grids.Log.filter(line => /^club-action/.test(line[2]))).includes('@'), 'club actions are logged as codes');
   assertPublicIsAnonymous();
+}
+
+// ---- Nights the gym is closed: nothing is offered, booked or accepted, and what was already there is cancelled ----
+{
+  cache = {};
+  clock += hours(1);
+  // Everything here is put back afterwards: it moves the clock days ahead of the checks below.
+  const kept = { clock: clock, properties: Object.assign({}, properties), inbox: inbox.length, mailbox: mailbox.length, grids: JSON.parse(JSON.stringify(grids)) };
+  const closureId = addCoach('Cal Coach', 'cal@example.com', '(925) 555-0163');
+  check();
+  let friday = new Date(clock + 9 * 86400000);
+  // A weekend no other check uses.
+  const used = day => grids.Availability.concat(grids.Requests).some(line => line.includes(new Date(+day).toISOString().slice(0, 10)));
+  while (friday.getUTCDay() !== 5 || used(friday) || used(+friday + 86400000)) friday = new Date(+friday + 86400000);
+  const date = friday.toISOString().slice(0, 10);
+  const saturday = new Date(+friday + 86400000).toISOString().slice(0, 10);
+  assert.ok(saturday <= context.lastBookable_(context.pacificNow_().date), 'both days can be booked');
+  publish(closureId, 'Cal Coach', [slot(date, '19:00', 60, 3), slot(date, '20:00', 60, 3), slot(date, '21:00', 60, 3), slot(saturday, '15:00', 60, 3), slot(saturday, '16:00', 60, 3)]);
+  const open = () => run('openSlots').slots.filter(entry => entry.coach === 'Coach Cal');
+  const on = day => open().filter(entry => entry.date === day);
+  const close = (...dates) => { closuresGrid = [['closed_date']].concat(dates.map(day => [day])); cache = {}; };
+  const row = email => { const line = latestRequest(email); return [cell('Requests', line, 'status'), cell('Requests', line, 'cancelled_by')]; };
+  const send = (name, email, picked) => { cache = {}; clock += 60000; assert.equal(run('requestSlot', { key: picked.key, name, email }).ok, true); };
+  assert.equal(open().length, 5);
+  send('Fia Student', 'fia@example.com', on(date)[0]);
+  check();
+  say('Cal Coach', 'YES');
+  assert.equal(statusOf('fia@example.com'), 'confirmed');
+  send('Gil Student', 'gil@example.com', on(date)[0]);
+  check();
+  assert.equal(statusOf('gil@example.com'), 'pending');
+  const gilAsked = askedBy('cal@example.com', /^Lesson request from Gil Student/);
+  const staleKey = on(date)[0].key;
+  const saturdayKey = on(saturday)[0].key;
+  send('Hope Student', 'hope@example.com', on(saturday)[0]);
+  check();
+
+  // The closure is published. Before any sweep, the pages already show the day as closed, with nothing to pick on it.
+  close(date);
+  let page = run('openSlots');
+  assert.equal(on(date).length, 0);
+  assert.equal(on(saturday).length, 1, 'other days are as they were');
+  assert.deepEqual(page.closed.filter(day => day.date === date), [{ date, day: context.dayLabel_(date) }]);
+  assert.ok(!page.board.some(entry => entry.date === date) && !page.days.some(day => day.date === date));
+  assert.ok(!JSON.stringify(page.schedule).includes('Fia'), 'the lessons on it are off the public list');
+  let board = run('coachBoard', closureId);
+  assert.ok(!board.days.some(day => day.date === date) && board.closed.some(day => day.date === date));
+  assert.equal(board.board.filter(entry => entry.date === date).length, 0);
+  // A page left open from before is refused, for a student, a move and a coach.
+  assert.match(run('requestSlot', { key: staleKey, name: 'Ivo Student', email: 'ivo@example.com' }).message, /no longer available/);
+  assert.match(run('studentChange', { key: saturdayKey, action: 'move', to: staleKey, contact: 'hope@example.com' }).message, /no longer open/);
+  assert.match(propose(closureId, [slot(date, '21:30', 30)]).message, /^The gym is closed on Friday, /);
+
+  // The coach's YES to a request on that night, before the sweep: not a booking. Both sides are told once, and why.
+  let before = sent.length;
+  let textsBefore = textsTo('Cal Coach').length;
+  answerMail('cal@example.com', 'YES', gilAsked);
+  assert.deepEqual(row('gil@example.com'), ['cancelled', 'closure']);
+  assert.deepEqual(row('fia@example.com'), ['cancelled', 'closure'], 'the confirmed lesson too');
+  assert.deepEqual(row('hope@example.com'), ['pending', ''], 'the Saturday request still waits for its coach');
+  const told = () => sent.slice(before).filter(message => /^No lesson, the gym is closed: Fri /.test(message.subject));
+  assert.deepEqual(told().map(message => message.to).sort(), ['cal@example.com', 'cal@example.com', 'fia@example.com', 'gil@example.com']);
+  assert.match(told().find(message => message.to === 'fia@example.com').body, /The gym is closed on Friday, .*, so Student Fia's lesson with Coach Cal at 7:00 PM will not go ahead\./);
+  assert.match(told().find(message => message.to === 'fia@example.com').body, /Coach Cal is being told too/);
+  assert.equal(sent.slice(before).filter(message => /confirmed/i.test(message.subject)).length, 0, 'nothing says the lesson is on');
+  assert.equal(textsTo('Cal Coach').slice(textsBefore).filter(body => /The gym is closed on Fri .* will not go ahead/.test(body)).length, 2);
+  before = sent.length;
+  cache = {};
+  context.sweep();
+  assert.equal(told().length, 0, 'told once');
+  const admin = body => JSON.parse(context.doPost({ postData: { contents: JSON.stringify(Object.assign({ fn: 'admin', key: ADMIN_KEY }, body)) } }).text);
+  const shown = admin({ action: 'overview' }).lessons.find(entry => entry.student === 'Fia Student');
+  assert.equal(shown.attention, 'done');
+  assert.match(shown.steps.map(step => step.text).join('|'), /Cancelled because the gym is closed that day/);
+  assert.equal(context.dayCounts_(context.rows_('Log'), context.pacificNow_().date).gymClosed, 2, 'for the daily summary');
+
+  // The coach changes other times meanwhile: the closed night's times are neither shown as removed nor lost.
+  assert.equal(propose(closureId, mine(closureId).concat([slot(saturday, '17:00', 60, 3)])).ok, true);
+  assert.doesNotMatch(mailTo('cal@example.com').pop().body, /Remove: /);
+  say('Cal Coach', 'YES');
+  assert.equal(on(saturday).length, 2);
+  // The closure comes off the list: the times are offered again (the cancelled lessons stay cancelled).
+  close();
+  assert.equal(on(date).length, 3);
+
+  // A list sent before a closure, answered after it: the rest is published, and the coach is told what was not.
+  assert.equal(propose(closureId, mine(closureId).filter(entry => entry.date !== saturday || entry.start !== '17:00').filter(entry => entry.start !== '19:00')
+    .concat([slot(date, '19:00', 30, 3)])).ok, true);
+  close(date);
+  assert.ok(!run('coachBoard', closureId).pending.some(entry => entry.date === date), 'the page does not send a closed night back');
+  say('Cal Coach', 'YES');
+  assert.ok(textsTo('Cal Coach').slice(-3).some(body => /could not be added because the gym is closed that day\./.test(body)));
+  assert.equal(on(saturday).length, 1);
+
+  // UNDO of a cancelled lesson on a night that has closed since stays cancelled, and says why.
+  close();
+  send('Jan Student', 'jan@example.com', on(date)[0]);
+  check();
+  say('Cal Coach', 'YES');
+  say('Cal Coach', 'YES');
+  assert.equal(statusOf('jan@example.com'), 'confirmed');
+  cancelLesson('jan@example.com');
+  close(date);
+  replyTo('jan@example.com', 'UNDO', /^Coaching lesson cancelled/);
+  assert.deepEqual(row('jan@example.com'), ['cancelled', 'student']);
+  assert.match(mailTo('jan@example.com').pop().body, /the gym is closed that day/);
+
+  // No list yet, or one that cannot be read, closes nothing.
+  for (const grid of [null, [], [['something else'], [date]]]) {
+    closuresGrid = grid;
+    cache = {};
+    assert.equal(on(date).length, 3);
+  }
+  assertPublicIsAnonymous();
+
+  // ---- The day before a lesson, the student and the coach are reminded ----
+  closuresGrid = null;
+  cache = {};
+  if (statusOf('hope@example.com') === 'pending') replyTo('cal@example.com', 'YES', /^Lesson request from Hope Student/);
+  assert.equal(statusOf('hope@example.com'), 'confirmed');
+  const pick = start => on(saturday).find(entry => entry.start === start);
+  send('Hope Junior', 'hope@example.com', pick('16:00'));
+  replyTo('cal@example.com', 'YES', /^Lesson request from Hope Junior/);
+  assert.equal(statusOf('hope@example.com'), 'confirmed');
+  context.LESSON_REMIND_FROM = LESSON_REMIND_FROM;
+  const pacificAt = (day, time) => { for (const offset of [7, 8]) { const at = Date.parse(day + 'T' + time + ':00Z') + hours(offset); if (pacific(at) === day + ' ' + time) return at; } throw new Error('no such time'); };
+  const reminded = () => sent.slice(before).filter(message => /^Reminder: (your coaching|\d+ lessons?) /.test(message.subject));
+  const dayBefore = field => requestBy('hope@example.com').filter(line => cell('Requests', line, 'status') === 'confirmed').map(line => !!cell('Requests', line, field));
+  const sweepAt = (day, time) => { clock = pacificAt(day, time); cache = {}; before = sent.length; context.sweep(); return reminded(); };
+  const thursday = new Date(+friday - 86400000).toISOString().slice(0, 10);
+  assert.equal(sweepAt(thursday, '12:00').length, 0, 'not two days before');
+  assert.equal(sweepAt(date, '08:59').length, 0, 'not before 9 AM Pacific');
+  // The day's emails are spent: nothing is marked as sent, and the next sweep tries again.
+  const full = quota;
+  quota = 10;
+  assert.equal(sweepAt(date, '09:00').length, 0);
+  assert.deepEqual([dayBefore('student_day_before'), dayBefore('coach_day_before')], [[false, false], [false, false]]);
+  quota = full;
+  let both = sweepAt(date, '17:30');
+  assert.deepEqual(both.map(message => message.to).sort(), ['cal@example.com', 'hope@example.com'], 'one each, though it is Saturday in UTC and there are two lessons');
+  const toStudent = both.find(message => message.to === 'hope@example.com');
+  assert.match(toStudent.subject, /^Reminder: your coaching lessons tomorrow, Sat .*, 3:00 PM$/);
+  assert.match(toStudent.body, /Hope Student[\s\S]*Hope Junior/);
+  assert.match(toStudent.body, /Cal Coach, cal@example\.com, \(925\) 555-0163/);
+  assert.match(toStudent.body, /Can't make it\?/i);
+  const toCoach = both.find(message => message.to === 'cal@example.com');
+  assert.match(toCoach.subject, /^Reminder: 2 lessons tomorrow, Sat /);
+  assert.match(toCoach.body, /3:00[\s\S]*Hope Student, hope@example\.com[\s\S]*4:00[\s\S]*Hope Junior/);
+  assert.deepEqual([dayBefore('student_day_before'), dayBefore('coach_day_before')], [[true, true], [true, true]]);
+  assert.equal(sweepAt(date, '18:30').length, 0, 'once');
+  assert.equal(statusOf('hope@example.com'), 'confirmed');
+  // One confirmed today has just had its own emails; a coach with no email gets a text; a closed night gets neither.
+  const reset = (field, value) => requestBy('hope@example.com').forEach(line => { line[column('Requests', field)] = value; });
+  reset('student_day_before', '');
+  reset('coach_day_before', '');
+  reset('updated_at', new Date(clock).toISOString());
+  assert.equal(sweepAt(date, '19:30').length, 0, 'confirmed today');
+  reset('updated_at', new Date(clock - hours(48)).toISOString());
+  closuresGrid = [['closed_date'], [saturday]];
+  assert.equal(sweepAt(date, '20:30').length, 0, 'closed: they are told that instead');
+  assert.deepEqual(row('hope@example.com'), ['cancelled', 'closure']);
+  closuresGrid = null;
+  reset('status', 'confirmed');
+  reset('cancelled_by', '');
+  ['student_emailed', 'coach_emailed', 'coach_texted'].forEach(field => reset(field, 'confirmed'));
+  reset('student_day_before', new Date(clock).toISOString());
+  reset('updated_at', new Date(clock - hours(48)).toISOString());
+  coachRow(closureId)[column('Coaches', 'email')] = '';
+  textsBefore = textsTo('Cal Coach').length;
+  assert.equal(sweepAt(date, '21:30').length, 0);
+  assert.deepEqual(textsTo('Cal Coach').slice(textsBefore).filter(body => /Reminder/.test(body)).map(body => body.replace(/, Sat \w+ \d+/, ', Sat')),
+    ['CTTC: Reminder: 2 lessons tomorrow, Sat: 3:00 PM Student Hope (50 min, Table 3); 4:00 PM Student Hope (50 min, Table 3).']);
+  coachRow(closureId)[column('Coaches', 'email')] = 'cal@example.com';
+  context.LESSON_REMIND_FROM = '99:00';
+  clock = kept.clock;
+  inbox.length = kept.inbox;
+  mailbox.length = kept.mailbox;
+  Object.keys(properties).forEach(key => { delete properties[key]; });
+  Object.assign(properties, kept.properties);
+  Object.keys(kept.grids).forEach(name => { grids[name].splice(0, grids[name].length, ...kept.grids[name]); });
+  cache = {};
 }
 
 // ---- Coach initials, and students who opt in to texts by texting STUDENT ----

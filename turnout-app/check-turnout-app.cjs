@@ -51,6 +51,7 @@ const Utilities = {
     return pattern.replace('yyyy', d.getUTCFullYear()).replace('MM', pad(d.getUTCMonth() + 1)).replace('dd', pad(d.getUTCDate()))
       .replace(/^H$/, String(d.getUTCHours())).replace(/^m$/, String(d.getUTCMinutes()));
   },
+  getUuid: () => require('node:crypto').randomUUID(),
   DigestAlgorithm: { SHA_256: 'sha256' },
   computeDigest: (algorithm, value) => Array.from(require('node:crypto').createHash(algorithm).update(String(value)).digest()).map(byte => (byte > 127 ? byte - 256 : byte))
 };
@@ -360,13 +361,15 @@ const started = prepay(ada);
 assert.deepEqual(started, { ok: true, href: 'https://checkout.clover.com/pay/abc123', amount: 10 });
 assert.equal(checkouts.length, 1);
 const sent = checkouts[0];
+const paidRef = /&ref=([0-9a-f]{32})$/.exec(sent.payload.redirectUrls.success)[1];
+assert.ok(!JSON.stringify(started).includes(paidRef), 'the page is not told the reference: only Clover\'s paid address carries it');
 assert.equal(sent.options.method, 'post');
 assert.equal(sent.options.headers.Authorization, 'Bearer tok-secret-123');
 assert.equal(sent.options.headers['X-Clover-Merchant-Id'], 'MERCHANT123');
 assert.deepEqual(sent.payload, {
   shoppingCart: { lineItems: [{ name: 'CTTC round robin, Mon Oct 26', price: 1000, unitQty: 1, note: 'Member: Ada Every' }] },
   redirectUrls: {
-    success: 'https://concordtabletennisclub.com/pay.html?paid=2026-10-26',
+    success: 'https://concordtabletennisclub.com/pay.html?paid=2026-10-26&ref=' + paidRef,
     failure: 'https://concordtabletennisclub.com/pay.html?prepay=failed',
     cancel: 'https://concordtabletennisclub.com/pay.html?prepay=cancelled'
   }
@@ -499,9 +502,106 @@ Object.keys(context.PREPAY_KINDS).forEach(kind => {
   });
 });
 
+// ---- Paid ahead counts on the Tonight page, before the desk is open ----
+// A fresh Monday: nobody signed in, nobody texted, the usual directory.
+const sessionPlayers = tabs.SessionPlayers;
+tabs.SessionPlayers = [sessionPlayers[0]];
+properties = { DESK_SHEET_ID: 'desk-sheet', CLOVER_CHECKOUT_TOKEN: 'tok-secret-123', CLOVER_MERCHANT_ID: 'MERCHANT123', 'PREPAY_PAID_2026-10-21': '["old night"]' };
+cache = {};
+messages = [];
+clock = at('12:00');
+const paidBack = ref => JSON.parse(context.doGet({ parameter: { prepaid: '1', ref } }).body);
+const payAs = (name, extra) => {
+  assert.equal(prepay(Object.assign({}, ada, { name }, extra)).ok, true, name);
+  return /&ref=([0-9a-f]{32})$/.exec(checkouts[checkouts.length - 1].payload.redirectUrls.success)[1];
+};
+const look = () => { delete cache.turnout; return call('turnout'); };
+const playing = seen => seen.unrated.texted + seen.unrated.here + seen.brackets.reduce((sum, b) => sum + b.here + b.texted, 0);
+const adaRef = payAs('Ada Every');
+assert.equal(playing(call('turnout')), 0, 'starting a checkout counts nobody: it is not paid yet');
+assert.deepEqual(paidBack('0'.repeat(32)), { ok: true, counted: false }, 'a made-up reference');
+assert.deepEqual(paidBack('ada'), { ok: true, counted: false });
+assert.deepEqual(paidBack(adaRef), { ok: true, counted: true });
+assert.deepEqual(paidBack(adaRef), { ok: true, counted: true }, 'a reload');
+assert.equal(properties['PREPAY_PAID_2026-10-26'], '["ada every"]', 'kept once');
+assert.equal(properties['PREPAY_PAID_2026-10-21'], undefined, 'earlier nights are dropped');
+const afterPay = call('turnout');
+assert.equal(playing(afterPay), 1, 'on the next look, without waiting out the minute\'s cache');
+assert.equal(afterPay.brackets[4].texted, 1, 'at her rating, with those who texted');
+assert.equal(afterPay.brackets[4].likely, 0, 'no longer only likely');
+assert.match(rowsOf('paid_counted').slice(-1)[0][5], /^by=card zone=1200–1399$/);
+// Someone new to the desk, and an alias.
+assert.equal(paidBack(payAs('Zed Newcomer', { kind: 'intro' })).counted, true);
+assert.equal(paidBack(payAs('Faye A')).counted, true);
+assert.equal(playing(look()), 3);
+assert.equal(look().unrated.texted, 1, 'the newcomer waits at the front desk');
+// Texting as well, or signing in at the desk, never counts anyone twice.
+messages = [text('Ada Every', 'Coming tonight', at('11:00')), text('Zed Newcomer', 'I am coming', at('11:05'))];
+assert.equal(playing(look()), 3);
+tabs.SessionPlayers.push(['s-now', 'p-ada', 1, 1240, '']);
+assert.equal(playing(look()), 3);
+assert.equal(look().brackets[4].here, 1, 'signed in beats paid');
+tabs.SessionPlayers.pop();
+// "Can't make it" after paying takes them off; the desk's open play list does too.
+messages = [text('Ada Every', 'Sorry, can\'t make it tonight', at('13:00'))];
+assert.equal(playing(look()), 2);
+messages = [];
+tabs.OpenPlay = [['session_date', 'player_id', 'updated_at'], ['2026-10-26', 'p-fay', ''], ['2026-10-19', 'p-ada', '']];
+assert.equal(playing(look()), 2, 'Fay is on open play tonight; Ada was last week');
+delete tabs.OpenPlay;
+
+// Venmo payments the desk's mail reader recorded: an adult's fee, today, before sign-up closes, from exactly one player.
+const venmo = (payer, amount, time, id, kind = 'paid', day = 0) => ['m' + id, id, new FakeDate(at(time) + day * 86400000), kind, payer, amount, '', '', ''];
+const venmoHead = ['message_id', 'payment_id', 'paid_at', 'kind', 'payer', 'amount', 'memo', 'text', 'created_at'];
+delete properties['PREPAY_PAID_2026-10-26'];
+tabs.VenmoPayments = [venmoHead, venmo('Bo Mondays', 10, '11:30', 'v1'), venmo('Dee Texter', 25, '11:31', 'v2'), venmo('Cy Desk', 5, '11:32', 'v3'),
+  venmo('Eli Twin', 10, '11:33', 'v4'), venmo('Nobody Known', 10, '11:34', 'v5'), venmo('Gus Unrated', 10, '11:35', 'v6', 'unreadable'),
+  venmo('Ada Every', 10, '11:36', 'v7', 'paid', -1), venmo('Ada Every', 10, '19:20', 'v8')];
+let seen = look();
+assert.equal(playing(seen), 1, 'only Bo: not $25, not $5 (a parent for a junior), not two players of one name, not a stranger, not yesterday, not after sign-up closed');
+assert.equal(seen.brackets[1].texted, 1);
+assert.match(rowsOf('paid_counted').slice(-1)[0][5], /^by=venmo zone=600–799$/);
+// The desk's Venmo links decide first, and what the desk set aside, undid or saw refunded does not count.
+tabs.VenmoLinks = [['link_key', 'player_id', 'source', 'updated_at'], ['venmo:nobody known', 'p-dee', 'hand', ''], ['venmo:bo mondays', '', 'hand', '']];
+seen = look();
+assert.deepEqual([playing(seen), seen.brackets[6].texted, seen.brackets[1].texted], [1, 1, 0]);
+delete tabs.VenmoLinks;
+const matchHead = ['payment_id', 'session_id', 'player_id', 'how', 'amount', 'card', 'paid_at', 'updated_at'];
+['held', 'ignored', 'refunded'].forEach(how => {
+  tabs.VenmoMatches = [matchHead, ['venmo-v1', 'session-2026-10-26', how === 'refunded' ? 'p-bo' : '', how, 10, '', '', '']];
+  assert.equal(playing(look()), 0, how);
+});
+tabs.VenmoMatches = [matchHead, ['venmo-v1', 'session-2026-10-26', 'p-bo', 'name', 10, '', '', '']];
+assert.equal(playing(look()), 1, 'matched at the desk');
+delete tabs.VenmoMatches;
+properties['PREPAY_PAID_2026-10-26'] = '["bo mondays"]';
+assert.equal(playing(look()), 1, 'by card and by Venmo: once');
+tabs.CloverMatches = [matchHead, ['c1', 'session-2026-10-26', 'p-bo', 'refunded', 10, '', '', '']];
+assert.equal(playing(look()), 0, 'refunded at the desk');
+delete tabs.CloverMatches;
+delete tabs.VenmoPayments;
+// Too late to play, an open play Friday, and a reference from another day count nobody.
+const lateRef = payAs('Cy Desk');
+clock = at('19:15');
+assert.equal(paidBack(lateRef).counted, false, 'sign-up has closed');
+clock = Date.parse('2026-10-27T17:00:00Z');
+assert.equal(paidBack(lateRef).counted, false, 'the next day');
+clock = Date.parse('2026-11-06T18:00:00Z');
+assert.equal(paidBack(payAs('Cy Desk', { date: '2026-11-06' })).counted, false, 'a Friday has no Tonight page');
+// The Pacific day and minute decide, in winter too: 3:14 PM on a Saturday counts, and its sign-up closes at 3:15.
+clock = Date.parse('2026-11-14T23:14:00Z');
+const saturdayRef = payAs('Cy Desk', { date: '2026-11-14', amount: '5' });
+assert.equal(paidBack(saturdayRef).counted, true);
+tabs.VenmoPayments = [venmoHead, ['m9', 'v9', new FakeDate('2026-11-14T23:14:00Z'), 'paid', 'Bo Mondays', 5, '', '', '']];
+assert.equal(look().brackets[1].texted, 1, 'the $5 night: everyone\'s fee');
+delete tabs.VenmoPayments;
+tabs.SessionPlayers = sessionPlayers;
+cache = {};
+clock = at('10:00');
+
 // The log never holds a name or the token.
 const allLog = JSON.stringify(logRows());
-['Ada', 'Every', 'José', 'Prince', 'tok-secret'].forEach(word => assert.ok(!allLog.includes(word), word + ' is not in the log'));
+['Ada', 'Every', 'José', 'Prince', 'Zed', 'Bo ', 'Mondays', 'tok-secret'].forEach(word => assert.ok(!allLog.includes(word), word + ' is not in the log'));
 // And the turnout answer is unchanged: doGet without prepay still answers the counts.
 assert.equal(JSON.parse(context.doGet({ parameter: {} }).body).ok, true);
 

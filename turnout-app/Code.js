@@ -5,7 +5,7 @@
 //
 // It runs as the club owner and reads three things: the desk's private Sheet (script property DESK_SHEET_ID: Players,
 // Aliases, Sessions, SessionPlayers) for who has signed in at the desk tonight; the club's forwarded Google Voice texts
-// from today for who has texted, which the desk's one mail reader collects in that Sheet's VoiceTexts tab (the app never
+// from today for who has texted (and the Venmo payments it recorded today, for who has paid ahead), which the desk's one mail reader collects in that Sheet's VoiceTexts tab (the app never
 // searches Gmail: the club's apps share about 20,000 Gmail reads a day); and the site's published session-roster.json for who usually comes (turnout.js, copied
 // here as Turnout.js). What it answers is counts per rating zone and nothing else: never a name, a number or a text,
 // because the page is public and tells anyone who will be at the gym tonight. Steps and setup: docs/turnout-flow.md.
@@ -40,15 +40,17 @@ var LOG_KEEP = 2000;
 var LOG_REPEAT_SECONDS = 6 * 3600;
 var LOG_FAILURE_SECONDS = 600;
 
-// ?prepay=1 starts a card checkout for tonight (Prepay.js); anything else is the turnout answer.
+// ?prepay=1 starts a card checkout for tonight and ?prepaid=1 says one was paid (Prepay.js); anything else is the
+// turnout answer.
 function doGet(event) {
   var params = (event && event.parameter) || {};
-  var answer = params.prepay ? prepay_(params, new Date()) : turnout();
+  var answer = params.prepay ? prepay_(params, new Date()) : params.prepaid ? prepaid_(params, new Date()) : turnout();
   return ContentService.createTextOutput(JSON.stringify(answer)).setMimeType(ContentService.MimeType.JSON);
 }
 
 // The answer for the page: {ok, date, phase, today, updatedAt, brackets: [{label, min, max, here, texted, likely,
-// expected}], unrated: {here, texted}}. See CTTCTurnout.tally for what each count means.
+// expected}], unrated: {here, texted}}. texted is everyone who told the club today they are coming: by text, or by paying
+// ahead. See CTTCTurnout.tally for what each count means.
 function turnout() {
   var cache = CacheService.getScriptCache();
   var cached = cache.get('turnout');
@@ -143,9 +145,12 @@ function answer_(now) {
   });
 
   if (night.date === clock.date) {
+    var texters = {};
+    var notComing = {};
     voiceSenders_(desk, night.date).forEach(function (sender) {
       var ref = 'S' + code_(sender.key);
       if (sender.skip) {
+        if (sender.out) notComing[(sender.known && only(sender.key)) || sender.key] = true;
         logOnce_(night.date + ':' + ref + ':skip:' + sender.skip, LOG_REPEAT_SECONDS, 'step', 'text_skipped', night.date, ref, sender.skip);
         return;
       }
@@ -155,6 +160,18 @@ function answer_(now) {
       logOnce_(night.date + ':' + ref + ':counted', LOG_REPEAT_SECONDS, 'step', 'text_counted', night.date, ref,
         zone >= 0 ? 'zone=' + T.BRACKETS[zone].label : !sender.known ? 'front desk: no contact name' : 'front desk: contact name is not exactly one player');
       people.push({ key: id || 'voice:' + sender.key, rating: rating, status: 'texted' });
+      texters[sender.key] = true;
+    });
+    // Paid ahead by card or Venmo: coming too, so they count with those who texted (once, whichever they did). Not someone
+    // who has since texted that they can't make it, and not someone the desk has put on tonight's open play instead.
+    paidAhead_(desk, night.date, only).forEach(function (paid) {
+      var id = paid.id || only(paid.key);
+      if (notComing[id || paid.key] || (!id && texters[paid.key]) || (id && paid.elsewhere[id])) return;
+      var rating = id ? ratingOf(id) : null;
+      var zone = T.bracketIndex(rating);
+      logOnce_(night.date + ':' + paid.key + ':paid', LOG_REPEAT_SECONDS, 'step', 'paid_counted', night.date, 'P' + code_(paid.key),
+        'by=' + paid.by + (zone >= 0 ? ' zone=' + T.BRACKETS[zone].label : ' front desk'));
+      people.push({ key: id || 'name:' + paid.key, rating: rating, status: 'texted' });
     });
   }
 
@@ -183,6 +200,53 @@ function desk_() {
   var id = PropertiesService.getScriptProperties().getProperty('DESK_SHEET_ID');
   if (!id) throw new Error('Set the script property DESK_SHEET_ID to the id of the desk Sheet.');
   return SpreadsheetApp.openById(id);
+}
+
+// Who has paid ahead for the round robin on date, before its sign-up closes: [{key, id, by, elsewhere}]. By card, the names
+// Prepay.js kept when their checkouts were paid. By Venmo, today's payments of an adult's fee whose payer is exactly one
+// player (by the desk's Venmo links, then by name or alias): any other Venmo payment may be for something else, and a $5
+// one on an ordinary night is usually a parent paying for a junior, so those wait for the desk. A payment the desk has set
+// aside, undone or seen refunded does not count. elsewhere holds the players on tonight's open play.
+function paidAhead_(desk, date, only) {
+  var found = prepayPaid_(date).map(function (key) { return { key: key, id: null, by: 'card' }; });
+  var closes = CTTCTurnout.night(date).closes;
+  var fees = ['member', 'visitor', 'intro'].map(function (kind) { return prepayFee_(kind, date); });
+  var venmo = table_(desk, 'VenmoPayments').filter(function (row) {
+    var at = new Date(row.paid_at);
+    return String(row.kind) === 'paid' && Number(row.amount) > 0 && fees.indexOf(Number(row.amount)) >= 0 && at.getTime() > 0 &&
+      Utilities.formatDate(at, TZ, 'yyyy-MM-dd') === date &&
+      Number(Utilities.formatDate(at, TZ, 'H')) * 60 + Number(Utilities.formatDate(at, TZ, 'm')) < closes;
+  });
+  if (!found.length && !venmo.length) return [];
+  var links = {};
+  if (venmo.length) table_(desk, 'VenmoLinks').forEach(function (row) { if (row.link_key) links[String(row.link_key).trim()] = String(row.player_id || ''); });
+  // Payments the desk has decided against tonight, and players whose payment was refunded with none left standing.
+  var off = {};
+  var refunded = {};
+  var standing = {};
+  ['CloverMatches', 'VenmoMatches'].forEach(function (tab) {
+    table_(desk, tab).forEach(function (row) {
+      if (String(row.session_id) !== 'session-' + date) return;
+      var how = String(row.how);
+      if (how === 'held' || how === 'ignored' || how === 'refunded') off[String(row.payment_id)] = true;
+      if (row.player_id) (how === 'refunded' ? refunded : standing)[String(row.player_id)] = true;
+    });
+  });
+  venmo.forEach(function (row) {
+    if (off['venmo-' + (row.payment_id || row.message_id)]) return;
+    var key = CTTCTurnout.nameKey(row.payer);
+    var link = links['venmo:' + String(row.payer).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()];
+    // A link the desk cleared (a blank player) means that payer is not to be matched by name.
+    var id = link === undefined ? only(key) : link;
+    if (id) found.push({ key: key, id: id, by: 'venmo' });
+  });
+  var elsewhere = {};
+  table_(desk, 'OpenPlay').forEach(function (row) { if (day_(row.session_date) === date) elsewhere[String(row.player_id)] = true; });
+  return found.filter(function (paid) {
+    var id = paid.id || only(paid.key);
+    paid.elsewhere = elsewhere;
+    return !id || !refunded[id] || standing[id];
+  });
 }
 
 // A desk tab as objects keyed by header name, so the desk can add or move columns. A missing tab reads as empty.
@@ -231,9 +295,10 @@ function siteJson_(path) {
   return value;
 }
 
-// Everyone who texted the club's Google Voice number on date (Pacific): [{key, known, skip}]. key is the contact name's
+// Everyone who texted the club's Google Voice number on date (Pacific): [{key, known, skip, out}]. key is the contact name's
 // nameKey, or the number's digits when Voice has no contact name for it. skip says why a sender is not counted: only
-// commands for the other apps, a latest text that says they are not coming, or one that only asks a question.
+// commands for the other apps, a latest text that says they are not coming, or one that only asks a question. out is true when it says they are not
+// coming.
 function voiceSenders_(desk, date) {
   var reader = table_(desk, 'MailReader')[0];
   var readAt = reader ? Number(reader.read_at) || 0 : 0;
@@ -258,7 +323,7 @@ function voiceSenders_(desk, date) {
   var senders = Object.keys(latest).map(function (key) {
     var text = latest[key].text;
     var skip = NOT_COMING.test(text) ? 'latest text says not coming' : text.indexOf('?') >= 0 && !SAYS_COMING.test(text) ? 'latest text only asks a question' : '';
-    return { key: key, known: latest[key].known, skip: skip };
+    return { key: key, known: latest[key].known, skip: skip, out: NOT_COMING.test(text) };
   });
   Object.keys(commands).forEach(function (key) {
     if (!latest[key]) senders.push({ key: key, known: commands[key], skip: 'only commands for the coaching or volunteer apps' });

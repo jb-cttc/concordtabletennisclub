@@ -30,6 +30,10 @@ var HOLD_HOURS = 48;
 // at short notice).
 var REMIND_COACH_MS = 2 * 60 * 60 * 1000;
 var RELEASE_BEFORE_HOURS = 12;
+// The day before a lesson, the student and the coach are reminded, from this time on (Pacific, like the volunteers).
+var LESSON_REMIND_FROM = '09:00';
+// How long a read of the desk's list of closed nights is kept (closedNights_).
+var CLOSED_NIGHTS_SECONDS = 600;
 // A coach always gets at least this long to answer: when 12 hours before the lesson would leave less, the request waits
 // until the lesson starts instead.
 var MIN_ANSWER_MS = 2 * 60 * 60 * 1000;
@@ -148,7 +152,9 @@ var TABS = {
     'undo',
     // The coach's rate for this lesson (whole dollars) as the student saw and confirmed it on the page; '' when the coach lists
     // none. Every email about the lesson quotes this, even if the coach changes their rates later.
-    'rate'],
+    'rate',
+    // When the student, and the coach, were reminded the day before (see remindLessons_); empty until then.
+    'student_day_before', 'coach_day_before'],
   // One row per email that asked a student about everything waiting for their YES at once (see "Everything waiting, in one
   // email"). trigger is what that email was sent about ('' for a follow-up that only lists what is waiting); items is every
   // question it listed, space separated: 'v:' and a request id (confirm a new request) or 'c:', a request id and the change's
@@ -525,6 +531,64 @@ function stepLabel_(request, coach, now) {
   return waiting === 'student' ? 'Waiting for ' + studentName_(request) + ' to confirm' : waiting === 'coach' ? 'Waiting for ' + coach + ' to accept' : 'Booked';
 }
 
+// ---------- Nights the gym is closed ----------
+// The home page's list of closures (data/closures.json) decides, for this app as for the volunteer app and the Tonight page. The
+// app may not reach the web, so the desk copies the closed dates each hour to the hidden GymClosures tab of its Sheet (a
+// 'closed_date' heading, then one date a row; apps-script/GymClosures.js). On a closed date nothing is offered, requested, moved
+// to or accepted, and the sweep cancels what was already there and tells both sides (cancelClosed_). The coach's own times stay
+// saved, hidden, so they come back by themselves if the club takes the closure off the list.
+
+// The closed dates, as { '2027-01-22': true }. When the list cannot be read, no date is taken to be closed.
+function closedNights_() {
+  var cache = CacheService.getScriptCache();
+  var dates = null;
+  try { dates = JSON.parse(cache.get('closed-nights') || 'null'); } catch (error) { dates = null; }
+  if (!dates) {
+    try {
+      var tab = book_('DESK_SHEET_ID').getSheetByName('GymClosures');
+      var values = tab ? tab.getDataRange().getValues() : [];
+      dates = values.length && String(values[0][0]) === 'closed_date' ? values.slice(1).map(function (line) { return String(line[0]); }).filter(validDate_) : [];
+      cache.put('closed-nights', JSON.stringify(dates), CLOSED_NIGHTS_SECONDS);
+    } catch (error) {
+      logError_('read the closed nights', error);
+      dates = [];
+    }
+  }
+  var closed = {};
+  dates.forEach(function (date) { closed[date] = true; });
+  return closed;
+}
+
+// The closed coaching days still ahead in the booking window, for the pages to show: [{date, day}].
+function closedDays_() {
+  var closed = closedNights_();
+  var today = pacificNow_().date;
+  var last = lastBookable_(today);
+  return Object.keys(closed).filter(function (date) { return date >= today && date <= last && WINDOWS[weekday_(date)]; }).sort()
+    .map(function (date) { return { date: date, day: dayLabel_(date) }; });
+}
+
+// Call while holding the lock. Cancels a request or lesson because the gym is closed that day; the sweep tells both sides.
+function cancelForClosure_(request) {
+  request.status = 'cancelled';
+  request.cancelled_by = 'closure';
+  request.change = '';
+  request.change_at = '';
+  request.change_was = '';
+  request.updated_at = nowIso_();
+  save_('Requests', request);
+  logStep_(request, 'gym closed on ' + request.date);
+}
+
+// Call while holding the lock. Every request and lesson still ahead on a closed date.
+function cancelClosed_(requests, now) {
+  var closed = closedNights_();
+  var current = nowMinutes_();
+  requests.forEach(function (request) {
+    if (closed[request.date] && holds_(request, now) && wallMinutes_(request.date, request.start) > current) cancelForClosure_(request);
+  });
+}
+
 function active_(coach) { return String(coach.status).trim().toLowerCase() !== 'disabled'; }
 
 // The club has TABLES tables for coaching. The table asked for (prefer) if no other coach has it during any part of this slot,
@@ -557,8 +621,9 @@ function openSlots_(coaches, availability, requests, now) {
   var today = pacificNow_().date;
   var last = lastBookable_(today);
   var current = nowMinutes_();
+  var closed = closedNights_();
   return availability.filter(function (entry) {
-    return byId[entry.coach_id] && entry.confirmed === 'yes' && entry.date >= today && entry.date <= last &&
+    return byId[entry.coach_id] && entry.confirmed === 'yes' && !closed[entry.date] && entry.date >= today && entry.date <= last &&
       wallMinutes_(entry.date, entry.start) > current && !heldBy_(entry, requests, now);
   }).map(function (entry) {
     return {
@@ -608,8 +673,9 @@ function board_(coaches, availability, requests, now) {
   var today = pacificNow_().date;
   var last = lastBookable_(today);
   var current = nowMinutes_();
+  var closed = closedNights_();
   var entries = availability.filter(function (entry) {
-    return byId[entry.coach_id] && entry.confirmed === 'yes' && entry.date >= today && entry.date <= last && wallMinutes_(entry.date, entry.start) > current;
+    return byId[entry.coach_id] && entry.confirmed === 'yes' && !closed[entry.date] && entry.date >= today && entry.date <= last && wallMinutes_(entry.date, entry.start) > current;
   }).map(function (entry) {
     var holder = heldBy_(entry, requests, now);
     return {
@@ -640,7 +706,8 @@ function scheduleEntries_(slots, coaches, requests, now) {
   var entries = slots.map(function (slot) {
     return { date: slot.date, start: slot.start, minutes: slot.minutes, coach: slot.coach, status: 'Open', student: '', summary: slot.coach + ' is available' };
   });
-  requests.filter(function (request) { return holds_(request, now) && request.date >= today; }).forEach(function (request) {
+  var closed = closedNights_();
+  requests.filter(function (request) { return holds_(request, now) && request.date >= today && !closed[request.date]; }).forEach(function (request) {
     var coach = labels[request.coach_id] || 'a coach';
     var booked = effectiveStatus_(request, now) === 'confirmed';
     var step = stepLabel_(request, coach, now);
@@ -694,6 +761,7 @@ function openSlots() {
     ok: true,
     tables: TABLES,
     days: days,
+    closed: closedDays_(),
     board: board,
     slots: slots.map(publicSlot_),
     // Each coach's listed lesson rates, by coachId (board entries carry it), for coaches who list one.
@@ -712,6 +780,8 @@ function ensureHeaders_() {
   var version = Object.keys(TABS).map(function (name) { return name + ':' + TABS[name].join(','); }).join('|');
   if (properties.getProperty('HEADERS') === version) return;
   Object.keys(TABS).forEach(function (name) {
+    var short = TABS[name].length - tab_(name).getMaxColumns();
+    if (short > 0) tab_(name).insertColumnsAfter(tab_(name).getMaxColumns(), short);
     tab_(name).getRange(1, 1, 1, TABS[name].length).setNumberFormat('@').setValues([TABS[name]]).setFontWeight('bold');
   });
   properties.setProperty('HEADERS', version);
@@ -1083,11 +1153,11 @@ function expectedMessages_(request, coach) {
   var by = request.cancelled_by;
   var heard = !!request.verified_at;
   // A move's old request says nothing to the student: the new one's email covers it.
-  var student = status !== 'cancelled' || by === 'student' || by === 'withdrawn' || by === 'coach';
+  var student = status !== 'cancelled' || by === 'student' || by === 'withdrawn' || by === 'coach' || by === 'closure';
   var coachEmail = !!coach && !!cleanEmail_(coach.email) && (status === 'pending' || status === 'confirmed' || (status === 'expired' && heard) ||
-    (status === 'cancelled' && (by === 'coach' || (heard && (by === 'withdrawn' || by === 'student' || by === 'move')))));
+    (status === 'cancelled' && (by === 'coach' || (heard && (by === 'withdrawn' || by === 'student' || by === 'move' || by === 'closure')))));
   var coachText = !!coach && !!phoneDigits_(coach.phone) && !!request.coach_texted && status !== 'pending' && status !== 'unverified' &&
-    (status !== 'cancelled' || by === 'withdrawn' || by === 'student' || by === 'move' || by === 'coach');
+    (status !== 'cancelled' || by === 'withdrawn' || by === 'student' || by === 'move' || by === 'coach' || by === 'closure');
   return { student_emailed: student, coach_emailed: coachEmail, coach_texted: coachText };
 }
 
@@ -1145,6 +1215,8 @@ function lessonOverview_(request, coach, coaches, availability, now, nowWall) {
       actions.push('apply-change', 'drop-change');
     }
     add(started ? 'done' : 'next', (started ? 'Lesson time came: ' : 'Lesson: ') + dayLabel_(request.date) + ', ' + rangeLabel_(request.start, request.minutes));
+    if (request.student_day_before) add('done', 'Student reminded the day before', Date.parse(request.student_day_before));
+    if (request.coach_day_before) add('done', coachShown + ' reminded the day before', Date.parse(request.coach_day_before));
     if (!started) actions.push('cancel-coach', 'resend-student', 'resend-coach');
   }
   if (status === 'pending' && change) {
@@ -1155,7 +1227,7 @@ function lessonOverview_(request, coach, coaches, availability, now, nowWall) {
   if (status === 'expired') add('done', request.verified_at ? 'Expired: ' + coachShown + ' did not answer' : 'Expired: the student did not confirm');
   if (status === 'cancelled') {
     add('done', { student: 'Cancelled by the student', withdrawn: 'Withdrawn by the student before the coach answered', move: 'Moved by the student to another time',
-      coach: 'Cancelled by the club for ' + coachShown }[request.cancelled_by] || 'Cancelled');
+      coach: 'Cancelled by the club for ' + coachShown, closure: 'Cancelled because the gym is closed that day' }[request.cancelled_by] || 'Cancelled');
     var undoUntil = undoUntil_(request);
     if (undoUntil > now) add('now', 'The student can still UNDO, until ' + momentLabel_(undoUntil).replace(' Pacific Time', ''), undoUntil);
   }
@@ -1651,14 +1723,17 @@ function coachBoard(coachId) {
   var current = nowMinutes_();
   var days = [];
   var last = lastBookable_(today);
+  var closed = closedNights_();
   for (var date = today; date <= last; date = addDays_(date, 1)) {
     var window = WINDOWS[weekday_(date)];
-    if (window && wallMinutes_(date, window.end) > current) days.push({ date: date, day: dayLabel_(date), start: window.start, end: window.end });
+    if (window && !closed[date] && wallMinutes_(date, window.end) > current) days.push({ date: date, day: dayLabel_(date), start: window.start, end: window.end });
   }
   var pending = proposalOf_(coach, now);
+  // The page sends back every time it was given, so a time on a night that has closed since is left out.
+  if (pending) pending = pending.filter(function (slot) { return !closed[slot.date]; });
   return {
     ok: true, id: coach.coach_id, label: coach.label, name: coachName_(coach), ready: ready_(coach), email: !!cleanEmail_(coach.email), text: !!phoneDigits_(coach.phone),
-    tables: TABLES, days: days, textNumber: TEXT_NUMBER, until: MONTHS[Number(last.slice(5, 7)) - 1],
+    tables: TABLES, days: days, closed: closedDays_(), textNumber: TEXT_NUMBER, until: MONTHS[Number(last.slice(5, 7)) - 1],
     board: board_(rows_('Coaches'), rows_('Availability'), rows_('Requests'), now).map(function (entry) {
       return { date: entry.date, start: entry.start, slot: entry.slot, table: entry.table, coach: entry.coach, mine: entry.coachId === coach.coach_id, status: entry.status, student: entry.student, waiting: entry.waiting,
         change: entry.change };
@@ -1688,6 +1763,7 @@ function coachPropose(coachId, slots, rates) {
   }
   var current = nowMinutes_();
   var last = lastBookable_(pacificNow_().date);
+  var closed = closedNights_();
   var wanted = [];
   for (var i = 0; i < slots.length; i += 1) {
     var slot = slots[i] || {};
@@ -1700,6 +1776,7 @@ function coachPropose(coachId, slots, rates) {
       toMinutes_(start) < toMinutes_(window.start) || toMinutes_(start) + minutes > toMinutes_(window.end)) {
       return fail_('Coaching is on Fridays 7 to 10 PM and Saturdays 3 to 6 PM, in 30 or 60 minute times, up to the end of ' + MONTHS[Number(last.slice(5, 7)) - 1] + '.');
     }
+    if (closed[date]) return fail_('The gym is closed on ' + dayLabel_(date) + ', so no times can be offered that day. Reload the page and pick your times again.');
     if (wallMinutes_(date, start) > current) wanted.push({ date: date, start: start, minutes: minutes, table: table });
   }
   var lock = LockService.getScriptLock();
@@ -1777,10 +1854,11 @@ function coachPropose(coachId, slots, rates) {
 function sameSlot_(a, b) { return a.date === b.date && a.start === b.start && Number(a.minutes) === Number(b.minutes); }
 
 // Call while holding the lock. Compares the wanted times with the coach's published ones; a time with a request on it always
-// stays. Returns a refusal, or {wanted, add, remove}.
+// stays, and so does one on a night the gym is closed (the coach does not see it, and it comes back if the closure goes). Returns a refusal, or {wanted, add, remove}.
 function planChanges_(coach, wanted, availability, coaches, requests, now) {
   var current = nowMinutes_();
-  var mine = availability.filter(function (entry) { return entry.coach_id === coach.coach_id && wallMinutes_(entry.date, entry.start) > current; });
+  var closed = closedNights_();
+  var mine = availability.filter(function (entry) { return entry.coach_id === coach.coach_id && !closed[entry.date] && wallMinutes_(entry.date, entry.start) > current; });
   var held = mine.filter(function (entry) { return heldBy_(entry, requests, now); });
   var all = wanted.filter(function (slot) { return !held.some(function (entry) { return sameSlot_(entry, slot); }); }).concat(held.map(function (entry) {
     return { date: entry.date, start: entry.start, minutes: Number(entry.minutes), table: Number(entry.table) || 1 };
@@ -1831,7 +1909,8 @@ function proposalWhat_(times, rates) { return times && rates ? 'coaching times a
 // the same list is offered again with a new 48 hours (a new reference code), so one more YES publishes it. YES, some taken by
 // another coach since: the coach is told which, and to pick times again on the page. Returns what happened, for the log.
 function lateProposal_(coach, answer, channel, now) {
-  var wanted = expiredProposal_(coach, now) || [];
+  var closed = closedNights_();
+  var wanted = (expiredProposal_(coach, now) || []).filter(function (slot) { return !closed[slot.date]; });
   var rates = proposalRates_(coach);
   var rateLine = rates ? rateChanges_(coachRates_(coach), rates) : '';
   var sent = momentLabel_(Number(coach.ask_made));
@@ -1913,11 +1992,16 @@ function applyProposal_(coach, now) {
   var coaches = rows_('Coaches');
   var requests = rows_('Requests');
   var current = nowMinutes_();
-  var mine = availability.filter(function (entry) { return entry.coach_id === coach.coach_id && wallMinutes_(entry.date, entry.start) > current; });
+  var closed = closedNights_();
+  var mine = availability.filter(function (entry) { return entry.coach_id === coach.coach_id && !closed[entry.date] && wallMinutes_(entry.date, entry.start) > current; });
   var drop = mine.filter(function (entry) { return !heldBy_(entry, requests, now) && !wanted.some(function (slot) { return sameSlot_(entry, slot); }); });
   var keep = mine.filter(function (entry) { return drop.indexOf(entry) < 0; });
-  var result = { added: 0, removed: drop.length, skipped: 0 };
+  var result = { added: 0, removed: drop.length, skipped: 0, closed: 0 };
   wanted.forEach(function (slot) {
+    if (closed[slot.date]) {
+      result.closed += 1;
+      return;
+    }
     if (wallMinutes_(slot.date, slot.start) <= current || keep.some(function (entry) { return sameSlot_(entry, slot); })) return;
     var table = freeTable_(availability, coaches, coach.coach_id, slot.date, slot.start, slot.minutes, Number(slot.table));
     if (!table || keep.some(function (entry) { return entry.date === slot.date && overlaps_(entry.start, entry.minutes, slot.start, slot.minutes); })) {
@@ -2491,7 +2575,7 @@ function pacificDay_(at) { return Utilities.formatDate(new Date(Date.parse(at) |
 // yesterday (adminOverview_). counts holds the YES answers applied, by who answered what.
 function dayCounts_(log, day) {
   var counts = { 'student-v': 0, 'coach-request': 0, 'student-c': 0, 'coach-slots': 0 };
-  var out = { counts: counts, declined: 0, lists: 0, booked: 0, unanswered: 0, cancelledOnPage: 0, undone: 0, confirmed: 0 };
+  var out = { counts: counts, declined: 0, lists: 0, booked: 0, unanswered: 0, cancelledOnPage: 0, undone: 0, gymClosed: 0, confirmed: 0 };
   log.forEach(function (line) {
     if (pacificDay_(line.at) !== day) return;
     // New requests are no longer YES answers: the student confirms on the page and the request goes straight to the coach. They
@@ -2499,6 +2583,7 @@ function dayCounts_(log, day) {
     // YES either (from November 2026), and some are put back by an UNDO.
     if (line.kind === 'step:pending' && /booked on the page/.test(line.detail)) out.booked += 1;
     if (line.kind === 'step:cancelled' && /cancelled on the page/.test(line.detail)) out.cancelledOnPage += 1;
+    if (line.kind === 'step:cancelled' && /gym closed on/.test(line.detail)) out.gymClosed += 1;
     if (line.kind === 'step:confirmed' && /undone by the student/.test(line.detail)) out.undone += 1;
     if (line.kind === 'step:expired' && /coach did not answer/.test(line.detail)) out.unanswered += 1;
     var reply = /^reply:([a-z-]+):(yes|no|only)$/.exec(line.kind);
@@ -2567,7 +2652,8 @@ function summaryOf_(now, today) {
         ['No answer', unanswered + (unanswered === 1 ? ' request' : ' requests') + ' expired without the coach\'s answer'],
         ['Cancels and moves', cancelledOnPage + (cancelledOnPage === 1 ? ' lesson' : ' lessons') + ' cancelled on the page (' + undone + ' put back by UNDO), ' +
           counts['student-c'] + ' confirmed by the student\'s YES'], ['Coaching times', counts['coach-slots'] + ' lists published by the coach'],
-        ['NO answers', declined + ' applied'], ['One reply for a list', lists + (lists === 1 ? ' reply' : ' replies') + ' to an email listing several things']] },
+        ['NO answers', declined + ' applied'], ['One reply for a list', lists + (lists === 1 ? ' reply' : ' replies') + ' to an email listing several things']].concat(day.gymClosed ?
+          [['Gym closed', '**' + day.gymClosed + '** ' + (day.gymClosed === 1 ? 'lesson or request' : 'lessons or requests') + ' cancelled because the gym is closed that day; students and coaches are told']] : []) },
       complete ? '' : 'The log does not reach back to the start of yesterday, so these counts may be low.',
       'Each booking code opens that booking\'s whole story on the coaching app\'s ?log page.'
     ].concat(volunteers.lines)
@@ -2708,6 +2794,7 @@ function sweep_() {
     var coaches = ensureCoachIds_(rows_('Coaches'));
     var students = rows_('Students');
     var requests = rows_('Requests');
+    cancelClosed_(requests, now);
     requests.forEach(function (request) {
       var status = effectiveStatus_(request, now);
       if (status !== request.status) {
@@ -2732,6 +2819,7 @@ function sweep_() {
     });
     askCoaches_(coaches, requests, now);
     remindWaiting_(coaches, students, requests, now);
+    remindLessons_(coaches, students, requests);
     pruneBundles_(requests, now);
     notifyWaitlist_(coaches, now);
     var today = pacificNow_().date;
@@ -2807,6 +2895,79 @@ function remindWaiting_(coaches, students, requests, now) {
           { callout: lesson + ' is **waiting for ' + coachName_(coach) + ' to accept it.** We sent it and reminded the coach, so **nothing more is needed from you**. It is not booked until the coach accepts.', tone: 'action' },
           'If the coach has not answered by **' + deadline + '**, the request expires, the time is released and the club follows up. We email you as soon as the coach answers.', bookingLine_(request)], '', ['student-waiting-on-coach', request.request_id]);
     });
+  });
+}
+
+// Call while holding the lock. The day before, from LESSON_REMIND_FROM (Pacific): one email to each student with a confirmed
+// lesson tomorrow, and one to each coach listing all of theirs (a text for a coach with no email). A lesson confirmed or put
+// back today has just had its own emails, so on its own it asks for no reminder. The time is written only once the message was
+// accepted, so one that fails, or finds the day's emails spent, is tried again by the next sweep that day.
+function remindLessons_(coaches, students, requests) {
+  var today = pacificNow_();
+  if (today.time < LESSON_REMIND_FROM) return;
+  var tomorrow = addDays_(today.date, 1);
+  var lessons = requests.filter(function (request) { return request.status === 'confirmed' && request.date === tomorrow; })
+    .sort(function (a, b) { return a.start.localeCompare(b.start); });
+  if (!lessons.length || closedNights_()[tomorrow]) return;
+  var coachOf = function (request) { return coaches.filter(function (entry) { return entry.coach_id === request.coach_id; })[0]; };
+  var studentOf = function (request) { return students.filter(function (entry) { return entry.email === request.student_email; })[0]; };
+  // Everyone in key's group is told in one message, and field records it.
+  var each = function (key, field, send) {
+    var groups = {};
+    lessons.forEach(function (request) { (groups[request[key]] = groups[request[key]] || []).push(request); });
+    Object.keys(groups).forEach(function (id) {
+      var group = groups[id];
+      if (!group.some(function (request) { return !request[field] && pacificDay_(request.updated_at) !== today.date; })) return;
+      try {
+        if (!send(group)) return;
+      } catch (error) {
+        logError_('send a lesson reminder', error, group[0].request_id);
+        return;
+      }
+      group.forEach(function (request) {
+        request[field] = nowIso_();
+        save_('Requests', request);
+      });
+    });
+  };
+  each('student_email', 'student_day_before', function (group) {
+    group = group.filter(coachOf);
+    if (!group.length || !mailAvailable_()) return false;
+    var first = group[0];
+    var many = group.length > 1;
+    var blocks = [first.guardian_name ? 'Hello ' + first.guardian_name + ',' : 'Hello ' + first.student_name + ',',
+      { callout: '**Tomorrow, ' + dayLabel_(tomorrow) + ':** ' + (many ? group.length + ' coaching lessons.' : studentName_(first) + '\'s coaching lesson with ' + coachName_(coachOf(first)) + '.'), tone: 'good' }];
+    group.forEach(function (request) {
+      var coach = coachOf(request);
+      blocks.push({ rows: (many ? [['Student', request.student_name]] : []).concat(lessonRows_(request),
+        [['Coach', contactLabel_(coach.name, coach.email, coach.phone)]], rateRow_(request, 'your coach')) }, bookingLine_(request));
+    });
+    blocks.push({ rows: [['Arrival', property_('COACHING_ARRIVAL_TEXT', DEFAULT_ARRIVAL)], ['Payment', property_('COACHING_PAYMENT_TEXT', DEFAULT_PAYMENT)]] },
+      { heading: 'Can\'t make it?' }, 'Please cancel now, so your coach knows and someone else can have the time.', changeSteps_(first));
+    sendStudentMail_(first.student_email, 'Reminder: your coaching ' + (many ? 'lessons' : 'lesson') + ' tomorrow, ' + shortWhen_(tomorrow, first.start), blocks, '', ['student-day-before', first.request_id]);
+    return true;
+  });
+  each('coach_id', 'coach_day_before', function (group) {
+    var coach = coachOf(group[0]);
+    var count = group.length + (group.length === 1 ? ' lesson' : ' lessons');
+    if (!coach) return false;
+    if (cleanEmail_(coach.email)) {
+      if (!mailAvailable_()) return false;
+      sendMail_(cleanEmail_(coach.email), 'Reminder: ' + count + ' tomorrow, ' + shortWhen_(tomorrow, group[0].start), ['Hello ' + coachName_(coach) + ',',
+        { callout: '**You have ' + count + ' tomorrow, ' + dayLabel_(tomorrow) + '.**', tone: 'good' },
+        { rows: group.map(function (request) {
+          return [rangeLabel_(request.start, request.minutes), studentContact_(request, studentOf(request)) + '. Table ' + (Number(request.table) || 1) + (request.rate ? ', $' + request.rate : '') + '.' +
+            (request.note ? ' Note: ' + request.note : '')];
+        }) },
+        { rows: [['Where', LOCATION, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(LOCATION)], ['Arrival', property_('COACHING_ARRIVAL_TEXT', DEFAULT_ARRIVAL)]] },
+        'Need to cancel one? Reply to this email and the club will cancel it and tell the student.'], null, ['coach-day-before', group[0].request_id]);
+      return true;
+    }
+    if (!phoneDigits_(coach.phone)) return false;
+    sendText_(coach, 'CTTC: Reminder: ' + count + ' tomorrow, ' + shortWhen_(tomorrow, group[0].start).split(',')[0] + ': ' + group.map(function (request) {
+      return time12_(request.start) + ' ' + studentName_(request) + ' (' + lessonMinutes_(request.minutes) + ' min, Table ' + (Number(request.table) || 1) + ')';
+    }).join('; ') + '.', ['coach-day-before', group[0].request_id]);
+    return true;
   });
 }
 
@@ -3029,6 +3190,11 @@ function studentMail_(request, coach) {
     return { to: to, subject: 'Lesson cancelled by your coach', lines: [who,
       coachShown + ' had to cancel the lesson on ' + when + '. You can pick another time at ' + PAGE_URL] };
   }
+  if (request.status === 'cancelled' && request.cancelled_by === 'closure') {
+    return { to: to, subject: 'No lesson, the gym is closed: ' + shortWhen_(request.date, request.start), lines: [who,
+      { callout: '**The gym is closed on ' + dayLabel_(request.date) + '**, so ' + studentName_(request) + '\'s lesson with ' + coachShown + ' at ' + time12_(request.start) + ' will not go ahead. Sorry about that.', tone: 'action' },
+      (request.verified_at ? coachShown + ' is being told too. ' : '') + 'Nothing is needed from you. You can pick another time at ' + PAGE_URL] };
+  }
   return null;
 }
 
@@ -3074,6 +3240,11 @@ function coachMail_(request, coach, studentRow) {
       { callout: '**Done: the club cancelled your lesson with ' + request.student_name + ' on ' + when + '**, as you asked. ' + request.student_name + ' has been told, and the time is open again.', tone: 'good' },
       'If this was a mistake, reply to this email to tell the club.'] };
   }
+  if (request.status === 'cancelled' && request.cancelled_by === 'closure' && request.verified_at) {
+    return { to: to, subject: 'No lesson, the gym is closed: ' + shortWhen_(request.date, request.start), lines: [
+      { callout: '**The gym is closed on ' + dayLabel_(request.date) + '**, so the ' + time12_(request.start) + ' lesson with ' + request.student_name + ' will not go ahead.', tone: 'action' },
+      request.student_name + ' is being told too, so nothing is needed from you. Your times that day are off the schedule while the gym is closed.'] };
+  }
   // Told only if the coach had already heard about the request.
   if (request.status === 'cancelled' && (request.cancelled_by === 'student' || request.cancelled_by === 'move') && request.verified_at) {
     return { to: to, subject: 'Lesson cancelled by ' + request.student_name, lines: [request.student_name + (request.cancelled_by === 'move' ? ' moved the lesson on ' + when + ' to another time' :
@@ -3110,6 +3281,9 @@ function coachText_(request, coach, student) {
   if (request.status === 'cancelled' && request.cancelled_by === 'coach') {
     return { person: coach, text: 'CTTC: Done: the club cancelled ' + studentName_(request) + '\'s lesson on ' + when + ' as you asked. The student was told.' };
   }
+  if (request.status === 'cancelled' && request.cancelled_by === 'closure') {
+    return { person: coach, text: 'CTTC: The gym is closed on ' + when.split(',')[0] + ', so the ' + time12_(request.start) + ' lesson with ' + studentName_(request) + ' will not go ahead. The student is told.' };
+  }
   if (request.status === 'cancelled' && (request.cancelled_by === 'student' || request.cancelled_by === 'move')) {
     return { person: coach, text: 'CTTC: ' + studentName_(request) + (request.cancelled_by === 'move' ? ' moved the lesson on ' + when + ' to another time.' :
       ' cancelled the lesson on ' + when + '.') + ' The time is open again.' };
@@ -3130,6 +3304,7 @@ function studentText_(request, coach, student) {
   }[request.status];
   if (request.status === 'cancelled') {
     text = request.cancelled_by === 'coach' ? coachName_(coach) + ' cancelled your lesson on ' + when + '.' + again :
+      request.cancelled_by === 'closure' ? 'the gym is closed that day, so your lesson with ' + coachName_(coach) + ' on ' + when + ' will not go ahead.' + again :
       request.cancelled_by === 'move' ? null : request.cancelled_by === 'withdrawn' ? 'your request for ' + when + ' is cancelled. You are not booked.' :
         'your lesson on ' + when + ' is cancelled.' + (undoSince_(request) ? ' By mistake? Reply UNDO to our email.' : '');
   }
@@ -3401,11 +3576,12 @@ function answer_(coachId, ref, answer, channel) {
       if (answer === 'yes' && proposalOf_(coach, now)) {
         var done = applyProposal_(coach, now);
         var rateLine = done.rates ? ' Your lesson rates: ' + rateSummary_(done.rates) + '.' : '';
-        reply = !done.added && !done.removed && done.skipped ?
+        reply = !done.added && !done.removed && done.skipped && !done.closed ?
           'CTTC: ' + (rateLine ? 'Your rates are updated, but no times were added' : 'Nothing changed') + ': by the time you replied, other coaches had taken every table at those times. Please pick other times on the coaching page.' + rateLine :
           'CTTC: Done. ' + coachName_(coach) + ' now has ' + done.total + ' upcoming coaching time' + (done.total === 1 ? '' : 's') +
           ' (' + done.added + ' added, ' + done.removed + ' removed).' +
-          (done.skipped ? ' ' + done.skipped + ' could not be added because another coach took the table or it overlapped a lesson request.' : '') + rateLine +
+          (done.skipped ? ' ' + done.skipped + ' could not be added because another coach took the table or it overlapped a lesson request.' : '') +
+          (done.closed ? ' ' + done.closed + ' could not be added because the gym is closed that day.' : '') + rateLine +
           ' Students can request them at ' + PAGE_URL.replace('https://', '') + '.';
       } else if (expiredProposal_(coach, now)) {
         applied = false;
@@ -3419,7 +3595,12 @@ function answer_(coachId, ref, answer, channel) {
     } else {
       var request = rows_('Requests').filter(function (entry) { return entry.request_id === ref; })[0];
       status = request ? effectiveStatus_(request, now) : '';
-      if (status === 'pending') {
+      if (status === 'pending' && closedNights_()[request.date]) {
+        // The gym closed that day since: the sweep below tells the coach and the student, so no separate reply.
+        cancelForClosure_(request);
+        status = request.status;
+        applied = false;
+      } else if (status === 'pending') {
         request.status = status = answer === 'yes' ? 'confirmed' : 'declined';
         request.updated_at = nowIso_();
         save_('Requests', request);
@@ -3866,6 +4047,7 @@ function undoAnswer_(text) {
 // offered, someone else holds it, or the same student holds another lesson then. Call while holding the lock.
 function undoBlocked_(request, requests, now) {
   if (lessonStart_(request) <= now) return 'the lesson time has passed';
+  if (closedNights_()[request.date]) return 'the gym is closed that day';
   var coach = rows_('Coaches').filter(function (entry) { return entry.coach_id === request.coach_id; })[0];
   if (!coach || !active_(coach)) return 'the coach is no longer taking lessons on the schedule';
   var offered = rows_('Availability').filter(function (entry) {
@@ -4133,7 +4315,7 @@ function lateVerify_(request, requests, availability, now) {
   var offered = availability.some(function (entry) {
     return entry.coach_id === request.coach_id && entry.confirmed === 'yes' && entry.date === request.date && overlaps_(entry.start, entry.minutes, request.start, request.minutes);
   });
-  return !taken && offered && !!coachById_(request.coach_id);
+  return !taken && offered && !closedNights_()[request.date] && !!coachById_(request.coach_id);
 }
 
 // STUDENT turns on lesson texts for every student whose mobile number (or, for a saved Voice contact, name) matches; STOP turns

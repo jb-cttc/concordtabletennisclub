@@ -227,11 +227,23 @@
       return '<div class="pay-back pay-back-paid" role="status"><p><strong>Paid' + (paid[1] === today() ? ' for tonight' : ' for ' + longDay(paid[1])) +
         ' by card.</strong> Just check in at the desk. We&rsquo;re piloting this, so if the desk doesn&rsquo;t show you as paid, show them this page or Clover&rsquo;s receipt.</p>' +
         // The text counts players for tonight's round robin (the Tonight page); an open play night has none.
-        (paid[1] === today() && nightOf(paid[1]) === "round robin" ? '<p class="pay-note">Haven&rsquo;t texted yet? <a href="' + TEXT_LINK + '">Text CTTC: I&rsquo;ll join today</a> so you count on the Tonight page.</p>' : '') + '</div>';
+        (paid[1] === today() && nightOf(paid[1]) === "round robin" ? '<p class="pay-note pay-back-count">Haven&rsquo;t texted yet? <a href="' + TEXT_LINK + '">Text CTTC: I&rsquo;ll join today</a> so you count on the Tonight page.</p>' : '') + '</div>';
     }
     if (/[?&]prepay=cancelled(&|$)/.test(search)) return '<div class="pay-back" role="status"><p><strong>Card payment cancelled.</strong> Nothing was charged.</p></div>';
     if (/[?&]prepay=failed(&|$)/.test(search)) return '<div class="pay-back" role="status"><p><strong>The card payment did not go through,</strong> so nothing was charged. Try again, or pay at the desk.</p></div>';
     return "";
+  }
+
+  // Paid for tonight's round robin: tells the turnout app, by the reference Clover sent back, so the player counts on the
+  // Tonight page without a text. If it cannot be counted, the note keeps asking for the text.
+  function countPaid(root) {
+    var ref = /[?&]ref=([0-9a-f]{32})(&|$)/.exec(window.location.search);
+    var note = root.querySelector(".pay-back-count");
+    if (!ref || !note) return;
+    fetch(PREPAY_URL + "?prepaid=1&ref=" + ref[1], { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (answer) {
+      if (!answer || !answer.counted) return;
+      note.innerHTML = 'You count on the <a href="tonight.html">Tonight page</a> now, no text needed. Running late? <a href="' + TEXT_LINK + '">Text CTTC</a> so your spot is held.';
+    }).catch(function () { /* the note still asks for the text */ });
   }
 
   // A night free for everyone (fee 0): nothing to pay, so no way to pay is shown, only the monthly pass.
@@ -243,6 +255,7 @@
   function mount(root) {
     var freeToday = freeNight();
     root.innerHTML = returned() + (freeToday ? freeMarkup(freeToday) : MARKUP) + PASS;
+    countPaid(root);
     var one = function (selector) { return root.querySelector(selector); };
     one(".pay-pass").hidden = false;
     one(".pay-zeffy").href = ZEFFY;
