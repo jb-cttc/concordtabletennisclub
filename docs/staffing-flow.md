@@ -513,7 +513,10 @@ broken file never reopens a closed night. Per date:
   area, 10 tables max" / "Open on holiday".
 
 Each notice also carries `until`, the last date it is about: the home page drops
-the notice the day after, so past closures leave the list by themselves.
+the notice the day after, so past closures leave the list by themselves. A
+special night's notice may also carry `icon` (an emoji, shown by the notice, on
+that day of the calendar and in the desk's club notices) and `board` (`head` and
+`sub`, the words the desk suggests for the projector).
 
 The private **Closures** tab is an extra, owner-only way to close a night;
 both count. If a night that already has confirmed sign-ups becomes closed, the
@@ -628,7 +631,13 @@ matching count them at $0 (see
 
 **Ending or extending it.** Change the dates in `PERK_NIGHTS` (`Code.js`),
 `SPECIAL_NIGHTS` (`apps-script/NightFees.js`) and the `data-until` attributes
-on `index.html` and `firstvisit.html` together, then release both apps.
+on `index.html` and `firstvisit.html` together, then release both apps (a check
+in `check-staffing.cjs` fails while they disagree).
+
+**A night free for everyone** (Christmas Day 2026) is in `FREE_FOR_ALL`, the same
+night as the desk's $0 entry in `SPECIAL_NIGHTS`. It has no free spots to earn:
+the calendar shows no ★ that night, the note at the top says everyone plays free,
+and the reminder the day before says so too.
 
 ## 12. Volunteer Admin (the club's page)
 

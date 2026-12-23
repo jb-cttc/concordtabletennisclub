@@ -49,7 +49,7 @@ const HEAD_ICONS = '\n  <link rel="icon" href="assets/icons/icon-192.png" type="
 
 // The stylesheet's address, the same on every page so a visitor downloads it once. Raise the number when style.css changes
 // in a way an open visitor must not miss, then run this script.
-const STYLE_VERSION = '20261223';
+const STYLE_VERSION = '20261223b';
 function withStyle(html) {
   return html.replace(/(<link rel="stylesheet" href="style\.css)[^"]*(">)/, '$1?v=' + STYLE_VERSION + '$2');
 }

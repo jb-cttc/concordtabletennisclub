@@ -14,7 +14,7 @@
 
 // The desk's fees (apps-script/NightFees.js NIGHT_FEES and SPECIAL_NIGHTS); check-turnout-app.cjs checks they match.
 var PREPAY_FEES = { junior: 5, member: 10, visitor: 15, intro: 10 };
-var PREPAY_SPECIAL_NIGHTS = [{ from: '2026-11-13', to: '2026-12-31', weekdays: [5, 6], fee: 5 }];
+var PREPAY_SPECIAL_NIGHTS = [{ from: '2026-12-25', to: '2026-12-25', weekdays: [5], fee: 0, icon: '🎄', greeting: 'Merry Christmas!' }, { from: '2026-11-13', to: '2026-12-31', weekdays: [5, 6], fee: 5 }];
 var PREPAY_KINDS = { member: 'Member', visitor: 'Visitor', intro: 'First visit', junior: 'Under 18' };
 // Paying ahead closes at 8:30 PM on a round robin day (executive committee, November 2026), or when the night ends if
 // that is sooner (Saturday's ends at 6 PM).
@@ -31,6 +31,7 @@ var PREPAY_CLOVER = 'https://api.clover.com/invoicingcheckoutservice/v1/checkout
 var PREPAY_SORRY = {
   invalid: 'Something on the page was missing. Reload the page and try again.',
   closed: 'Paying ahead works on round robin days and Fridays until 8:30 PM. You can pay at the desk.',
+  free: 'Everyone plays free today, so there is nothing to pay. Just check in at the desk.',
   changed: 'This page is out of date. Reload it and try again.',
   busy: 'Paying ahead is not available right now. You can pay at the desk.',
   unavailable: 'Card payment is not available right now. You can pay at the desk.'
@@ -48,6 +49,8 @@ function prepay_(params, now) {
   if (String(params.date) !== clock.date) return prepayNo_('changed');
   if (!prepayOpen_(clock)) return prepayNo_('closed');
   var dollars = prepayFee_(kind, clock.date);
+  // A night free for everyone: a page left open from before never starts a payment.
+  if (dollars === 0) return prepayNo_('free');
   if (String(params.amount) !== String(dollars)) return prepayNo_('changed', dollars);
 
   var properties = PropertiesService.getScriptProperties();

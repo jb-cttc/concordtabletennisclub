@@ -10,7 +10,7 @@
   <meta property="og:title" content="Concord Table Tennis Club">
   <meta property="og:description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:url" content="https://concordtabletennisclub.com/">
-  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="stylesheet" href="style.css?v=20261223b">
   <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
@@ -85,6 +85,7 @@
       <div>
         <h3>$5 for everyone</h3>
         <p><strong>Only</strong> on Fridays and Saturdays, November 13 to December 31, everyone plays for <strong>$5</strong>: members, visitors, first-timers, and juniors.</p>
+        <p data-until="2026-12-26">🎄 <strong>Christmas Day, Friday, December 25, is free for everyone.</strong></p>
       </div>
       <div>
         <h3>Help open or close, play free</h3>
@@ -124,6 +125,7 @@
 
   <section aria-labelledby="fees-heading">
       <h2 id="fees-heading" style="margin-top:0">Fees</h2>
+      <p class="fee-special" data-until="2026-12-26">🎄 <strong>Christmas Day, Friday, December 25:</strong> free for everyone.</p>
       <p class="fee-special" data-until="2027-01-01"><strong>Fridays and Saturdays through December 31:</strong> $5 for everyone. Volunteers in the first 2 opening and first 2 closing spots play free.</p>
       <dl>
         <dt>Visitors</dt>
@@ -186,7 +188,7 @@
 <script src="navtoggle.js"></script>
 <script src="tonight-launch.js"></script>
 <script src="turnout.js"></script>
-<script src="pay.js?v=2026121803"></script>
+<script src="pay.js?v=2026122301"></script>
 
 <script>
 (function () {
@@ -267,7 +269,7 @@
 
   // Closures come from data/closures.json, which the volunteer sign-up app reads too, so a closed night asks for no
   // volunteers. The list is the text version; the calendar shows the same days. A note leaves the list the day after its last
-  // date ("until"), days gone by are faded, and the key names only the colours in the months shown.
+  // date ("until"), days gone by are faded, today is ringed, and the key names only the colours in the months shown.
   // The calendar shows the current month and the next two, Pacific time ("2026-12", ...), the same months as the volunteer
   // and coaching calendars, so it moves on by itself on the 1st.
   function calendarMonths(now) {
@@ -298,11 +300,13 @@
     var closures = data.days || {};
     var today = clubToday(new Date());
     var stateOf = function (day) { return /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : ""; };
+    var icons = {}; // a special night's emoji, by its date
     (data.notices || []).forEach(function (notice) {
       if (notice.until && notice.until < today) return;
       var item = document.createElement("li");
       var key = document.createElement("i");
-      key.className = "cal-key cal-" + (stateOf(notice.until) || "open");
+      key.className = notice.icon ? "cal-icon" : "cal-key cal-" + (stateOf(notice.until) || "open");
+      if (notice.icon) { key.textContent = notice.icon; icons[notice.until] = notice.icon; }
       key.setAttribute("aria-hidden", "true");
       item.appendChild(key);
       var when = document.createElement("strong");
@@ -346,7 +350,13 @@
         cell.textContent = d;
         var state = stateOf(day);
         if (state) shown[state] = true;
-        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : "");
+        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : day === today ? " cal-tonight" : "");
+        if (icons[day]) {
+          var icon = document.createElement("i");
+          icon.className = "cal-icon";
+          icon.textContent = icons[day];
+          cell.appendChild(icon);
+        }
         grid.appendChild(cell);
       }
       box.appendChild(grid);
@@ -453,10 +463,11 @@
     });
   })();
 
-  // The Friday and Saturday special (and its line under Fees) hides itself from its data-until date, local time.
+  // The Friday and Saturday special (and its line under Fees) hides itself from its data-until date. The club's date (Pacific),
+  // not the visitor's or UTC: at 7 PM it is already tomorrow in UTC.
+  var clubDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).slice(0, 10);
   document.querySelectorAll("[data-until]").forEach(function (el) {
-    var until = el.getAttribute("data-until").split("-");
-    if (new Date() >= new Date(+until[0], until[1] - 1, +until[2])) el.remove();
+    if (clubDate >= el.getAttribute("data-until")) el.remove();
   });
 
   // Notice from schedule.json (auto-hides once noticeUntil date has passed)
@@ -464,10 +475,7 @@
     .then(function (r) { return r.json(); })
     .then(function (s) {
       if (!s.notice) return;
-      if (s.noticeUntil) {
-        var today = new Date().toISOString().slice(0, 10);
-        if (today > s.noticeUntil) return;
-      }
+      if (s.noticeUntil && clubDate > s.noticeUntil) return;
       var el = document.getElementById("site-notice");
       el.textContent = s.notice;
       el.hidden = false;

@@ -24,7 +24,7 @@
 
   // The same fees and special as apps-script/NightFees.js (NIGHT_FEES, SPECIAL_NIGHTS); scripts/check-pay-page.js checks.
   var FEES = { member: 10, visitor: 15, intro: 10, junior: 5 };
-  var SPECIAL_NIGHTS = [{ from: "2026-11-13", to: "2026-12-31", weekdays: [5, 6], fee: 5 }];
+  var SPECIAL_NIGHTS = [{ from: "2026-12-25", to: "2026-12-25", weekdays: [5], fee: 0, icon: "🎄", greeting: "Merry Christmas!" }, { from: "2026-11-13", to: "2026-12-31", weekdays: [5, 6], fee: 5 }];
   var KINDS = [["member", "Member"], ["visitor", "Visitor"], ["intro", "First visit"], ["junior", "Under 18"]];
   var NOTES = { member: "member", visitor: "visitor", intro: "first visit", junior: "under 18" };
   var KIND_KEY = "cttc-pay-kind";
@@ -48,6 +48,11 @@
   function special(date) {
     var weekday = weekdayOf(date);
     return SPECIAL_NIGHTS.filter(function (s) { return date >= s.from && date <= s.to && s.weekdays.indexOf(weekday) >= 0; })[0] || null;
+  }
+  // Today's special when it is free for everyone, else null.
+  function freeNight() {
+    var tonight = special(today());
+    return tonight && tonight.fee === 0 ? tonight : null;
   }
   // "open play" on a Friday, else "round robin": what a night paid ahead is for.
   function nightOf(date) {
@@ -205,7 +210,8 @@
       '</div>' +
       '</div>' +
     '</div>' +
-    '<p class="pay-done" hidden>Paid? Show the desk your confirmation screen.</p>' +
+    '<p class="pay-done" hidden>Paid? Show the desk your confirmation screen.</p>';
+  var PASS =
     '<div class="pay-pass" hidden>' +
       '<a class="pay-method pay-zeffy" href="#" target="_blank" rel="noopener">' +
         '<span class="pay-method-name">Monthly pass on Zeffy</span>' +
@@ -228,9 +234,19 @@
     return "";
   }
 
+  // A night free for everyone (fee 0): nothing to pay, so no way to pay is shown, only the monthly pass.
+  function freeMarkup(night) {
+    return '<div class="pay-free" role="status"><span class="pay-free-icon" aria-hidden="true">' + night.icon + '</span>' +
+      '<p><strong>' + night.greeting + ' Everyone plays free today.</strong><br>There is nothing to pay. Just check in at the desk.</p></div>';
+  }
+
   function mount(root) {
-    root.innerHTML = returned() + MARKUP;
+    var freeToday = freeNight();
+    root.innerHTML = returned() + (freeToday ? freeMarkup(freeToday) : MARKUP) + PASS;
     var one = function (selector) { return root.querySelector(selector); };
+    one(".pay-pass").hidden = false;
+    one(".pay-zeffy").href = ZEFFY;
+    if (freeToday) return;
     var all = function (selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); };
     var tonight = special(today());
     var kind = FEES[stored()] ? stored() : "member";
@@ -409,16 +425,25 @@
       }
       render();
     });
-    one(".pay-pass").hidden = false;
-    one(".pay-zeffy").href = ZEFFY;
     render();
   }
 
   // The pilot's small links elsewhere on the site ("Want to be included?" on the home and Round Robins pages) work while
   // paying ahead is open (Fridays too), and are grayed out, saying why, otherwise.
-  openToday.then(function (open) {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { setOff(link, open.why); });
-  });
+  // On a night free for everyone a greeting takes their place (text.html does the same by itself).
+  var freeToday = freeNight();
+  if (freeToday) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) {
+      var note = document.createElement("span");
+      note.className = "free-today";
+      note.textContent = freeToday.icon + " Play free today. " + freeToday.greeting;
+      link.parentNode.replaceChild(note, link);
+    });
+  } else {
+    openToday.then(function (open) {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-prepay-link]"), function (link) { setOff(link, open.why); });
+    });
+  }
 
   var accounts = unlock();
   // Scanned while this page was already open: only the # part changes, so start again to read the key.

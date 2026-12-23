@@ -383,6 +383,8 @@ function cloverMatchNight_(payments, context) {
       row.note = ahead ? ahead + ': paid ' + cloverMoney_(dollars) + ', {player}\u2019s fee is ' + cloverMoney_(fee) + '. Check it, then Match.'
         : dollars > fee ? 'Paid ' + cloverMoney_(dollars) + ', fee is ' + cloverMoney_(fee) + ': ' + cloverMoney_(dollars - fee) + ' more. Who else does it cover?'
         : 'Paid ' + cloverMoney_(dollars) + ', fee is ' + cloverMoney_(fee);
+      // A night free for everyone (NightFees.js): nothing was due, so the money is probably to give back.
+      if ((specialNight_(context.date) || {}).fee === 0) row.note = (ahead ? ahead + ': paid ' : 'Paid ') + cloverMoney_(dollars) + ', but everyone plays free tonight. Refund it, or press Not a desk fee if it was for something else.';
       if (ahead) row.notePlayerId = who.playerId;
       return row;
     }

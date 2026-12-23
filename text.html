@@ -10,7 +10,7 @@
   <meta property="og:title" content="Text CTTC - Concord Table Tennis Club">
   <meta property="og:description" content="One tap texts the club that you're coming to today's round robin.">
   <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/text-icon-512.png">
-  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="stylesheet" href="style.css?v=20261223b">
   <!-- Its own Home Screen icon and name, beside the CTTC one (scripts/sync-nav.js leaves this page's head alone). -->
   <link rel="icon" href="assets/icons/text-icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/text-apple-touch-icon.png">
@@ -63,6 +63,21 @@
 })();
 </script>
 <script src="navtoggle.js"></script>
+<script>
+// A night free for everyone (the $0 night in pay.js SPECIAL_NIGHTS; scripts/check-pay-page.js checks they match): a greeting
+// in place of the pay-ahead link.
+(function () {
+  var FREE = { date: "2026-12-25", text: "🎄 Play free today. Merry Christmas!" };
+  var today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).slice(0, 10);
+  if (today !== FREE.date) return;
+  var link = document.querySelector(".text-cttc-pay");
+  var note = document.createElement("p");
+  note.className = "text-cttc-free";
+  note.innerHTML = '<span class="free-today"></span>';
+  note.firstChild.textContent = FREE.text;
+  link.parentNode.replaceChild(note, link);
+})();
+</script>
 
 </body>
 </html>

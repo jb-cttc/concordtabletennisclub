@@ -337,6 +337,65 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   assert.equal(win.document.querySelector('.pay-card-go').textContent, 'Pay $5 by card');
   assert.match(win.document.querySelector('.pay-card-who').textContent, /Tonight’s special · round robin Sat, Nov 28/);
 
+  // A night free for everyone (Christmas Day 2026): a greeting instead of every way to pay, desk key or not, and in place of
+  // the pay-ahead links; the $5 special is back the day after.
+  const CHRISTMAS = '2026-12-25T18:00:00-08:00';
+  for (const [html, url] of [[payPage, 'https://concordtabletennisclub.com/pay.html#card'], [home, 'https://concordtabletennisclub.com/'], [rr, 'https://concordtabletennisclub.com/roundrobins.html']]) {
+    win = open(html, CHRISTMAS, { url, sealedFor: sealed, kept: testKey });
+    await settle();
+    doc = win.document;
+    const widget = doc.querySelector('[data-pay]');
+    if (widget) {
+      assert.match(widget.querySelector('.pay-free').textContent, /^🎄Merry Christmas! Everyone plays free today\.There is nothing to pay\. Just check in at the desk\.$/);
+      assert.equal(widget.querySelector('.pay-venmo, .pay-zelle, .pay-card, .pay-amount'), null, 'no way to pay tonight\'s fee: ' + url);
+      assert.equal(widget.querySelector('.pay-pass').hidden, false, 'the monthly pass stays');
+      assert.match(widget.querySelector('.pay-zeffy').href, /^https:/);
+    }
+    assert.equal(doc.querySelector('[data-prepay-link]'), null);
+    if (html !== payPage) assert.equal(doc.querySelector('.tonight-text-box .free-today').textContent, '🎄 Play free today. Merry Christmas!');
+  }
+  for (const other of ['2026-12-24T18:00:00-08:00', '2026-12-26T14:00:00-08:00']) {
+    win = open(payPage, other, { sealedFor: sealed, kept: testKey });
+    await settle();
+    assert.equal(win.document.querySelector('.pay-free'), null, other);
+    assert.ok(win.document.querySelector('.pay-venmo'));
+  }
+  assert.equal(venmo(win.document).searchParams.get('amount'), '5', 'Saturday, December 26 is $5 again');
+  // By the club's clock, not UTC (at 7 PM Friday it is already the 26th there) and not the device's: every trigger on these
+  // pages turns on at midnight Thursday, Pacific, and off at midnight Friday, on a device set to any time zone.
+  const homeZone = process.env.TZ;
+  for (const zone of ['America/Los_Angeles', 'UTC', 'Asia/Tokyo']) {
+    process.env.TZ = zone;
+    for (const [instant, free, gone] of [['2026-12-24T23:59:00-08:00', false, false], ['2026-12-25T00:01:00-08:00', true, false], ['2026-12-25T15:59:00-08:00', true, false],
+      ['2026-12-25T16:01:00-08:00', true, false], ['2026-12-25T19:00:00-08:00', true, false], ['2026-12-25T23:59:00-08:00', true, false], ['2026-12-26T00:01:00-08:00', false, true]]) {
+      const at = instant + ' on a device in ' + zone;
+      doc = open(payPage, instant, { sealedFor: sealed, kept: testKey }).document;
+      assert.equal(!!doc.querySelector('.pay-free'), free, 'pay page: ' + at);
+      assert.equal(!!doc.querySelector('.pay-venmo'), !free, 'ways to pay: ' + at);
+      doc = open(site.read('text.html'), instant, { url: 'https://concordtabletennisclub.com/text.html' }).document;
+      assert.equal(!!doc.querySelector('.free-today'), free, 'text page: ' + at);
+      doc = open(rr, instant, { url: 'https://concordtabletennisclub.com/roundrobins.html' }).document;
+      assert.equal(!!doc.querySelector('.tonight-text-box .free-today'), free, 'Round Robins: ' + at);
+      doc = open(home, instant, { url: 'https://concordtabletennisclub.com/' }).document;
+      assert.equal(!!doc.querySelector('.tonight-text-box .free-today'), free, 'home page link: ' + at);
+      assert.equal(!doc.querySelector('.fee-special[data-until="2026-12-26"]'), gone, 'home page fees line: ' + at);
+      assert.ok(doc.querySelector('.fee-special[data-until="2027-01-01"]'), 'the $5 line stays: ' + at);
+      doc = open(site.read('firstvisit.html'), instant, { url: 'https://concordtabletennisclub.com/firstvisit.html' }).document;
+      assert.equal(!doc.querySelector('[data-until="2026-12-26"]'), gone, 'First Visit: ' + at);
+    }
+  }
+  if (homeZone === undefined) delete process.env.TZ; else process.env.TZ = homeZone;
+  // The text page has no pay.js: its own line says the same, on the same day.
+  const gift = page.SPECIAL_NIGHTS.filter(night => night.fee === 0)[0];
+  const text = site.read('text.html');
+  assert.ok(text.includes('{ date: "' + gift.from + '", text: "' + gift.icon + ' Play free today. ' + gift.greeting + '" }'), 'text.html matches pay.js');
+  assert.equal(gift.from, gift.to);
+  for (const [when, free] of [[CHRISTMAS, true], ['2026-12-26T14:00:00-08:00', false]]) {
+    doc = open(text, when, { url: 'https://concordtabletennisclub.com/text.html' }).document;
+    assert.equal(!!doc.querySelector('.free-today'), free);
+    assert.equal(!!doc.querySelector('.text-cttc-pay'), !free);
+  }
+
   // Back from Clover.
   win = open(payPage, MONDAY, { url: 'https://concordtabletennisclub.com/pay.html?paid=2026-11-23' });
   await settle();

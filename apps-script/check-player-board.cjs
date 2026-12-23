@@ -1425,6 +1425,11 @@ const cases = {
       'Closed all next week | Mon, Oct 19 · Wed, Oct 21 · Fri, Oct 23 · Sat, Oct 24',
       'Closed Mon, Nov 2 | Mon, Nov 2'
     ]);
+    // A special night's own words and emoji from the site; a holiday without them keeps the plain wording.
+    const special = { days: { '2026-12-25': 'holiday', '2027-01-01': 'holiday' }, notices: [{ when: 'Fri, Dec 25', until: '2026-12-25', icon: '🎄', text: 'Free play', board: { head: 'free play for everyone!', sub: 'Christmas Day' } }, { when: 'Fri, Jan 1', until: '2027-01-01', text: 'Open' }] };
+    const worded = night => Array.from(main.window.cttcNotices.suggest(night, special), n => [n.kind, n.head, n.sub].join(' | '));
+    assert.deepEqual(worded('2026-12-23'), ['holiday | 🎄 This Friday: free play for everyone! | Fri, Dec 25 · Christmas Day', 'holiday | Next Friday: open on the holiday | Fri, Jan 1 · regular hours']);
+    assert.equal(worded('2026-12-25')[0], 'holiday | 🎄 Tonight: free play for everyone! | Fri, Dec 25 · Christmas Day');
     const board = boardWindow(world, main);
     main.click(main.$('#player-board'));
     await run(world, 1000);

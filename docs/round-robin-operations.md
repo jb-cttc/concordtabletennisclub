@@ -216,7 +216,9 @@ payments.
   group at once). A layout picked in the settings strip is remembered on that computer.
 - **Club notices while players sign in.** In **Projector Controls** on the main desk,
   **Club notices** suggests the closures from the home page for the next three weeks
-  (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*). Tick
+  (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*; a special
+  night can bring its own words and emoji from there, `board` and `icon` in
+  `data/closures.json`). Tick
   any, change their words, or type your own; tick **Show the gym calendar** for the
   home page's calendar; then **Send to projector**. Until the sheets print, the board
   shows them every minute for 15 seconds, then goes back to the groups; a following
@@ -427,6 +429,20 @@ someone shown FREE pays anyway, record it as usual. The dates are
 `SPECIAL_NIGHTS` in `NightFees.js`, `PERK_NIGHTS` in `staffing-app/Code.js`
 and `data-until` on the home and First Visit pages; to end or extend the
 special, change all of them together.
+
+**Christmas Day 2026 (Friday, December 25) is free for everyone.** It is a $0
+night in the same `SPECIAL_NIGHTS` list (`fee: 0`, with its `icon` and
+`greeting`), and `FREE_FOR_ALL` in the volunteer app. Every payment button reads
+**🎄 Free!** and opens no menu, a banner says there is nothing to collect, the
+Player board shows nobody as unpaid, and the cash flow page counts everyone
+under *Played free*. A payment that comes in anyway is not matched by itself:
+refund it, or press **Not a desk fee**. A method recorded by mistake still shows
+on the button, so it can be set back to Unpaid. Only the nightly fee is waived:
+coaches charge for their lessons as usual. On the site the pay-ahead links give
+way to *🎄 Play free today. Merry Christmas!*, the pay page shows no way to pay,
+and the turnout app refuses to start a card checkout. The $5 special is back the
+next day by itself.
+
 Payment, Open Play and membership changes are kept on the device first and sync
 to the Sheet in the background, so they keep working when the connection
 drops. **Zeffy** is an optional monthly

@@ -1,9 +1,10 @@
 {
-  "about": "Gym closures and special hours, shown on the home page (list and calendar) and read by the volunteer sign-up app (staffing-app/), which asks for no volunteers on a closed night, and by the desk's automatic text answers, which tell texters the gym is closed. Edit this file only; days: full = closed, partial = open with a reduced play area, holiday = open on a holiday. notices: until = the last date the note is about, one of the days; the home page drops the note the day after. The home page calendar shows the current month and the next two by itself.",
+  "about": "Gym closures and special hours, shown on the home page (list and calendar) and read by the volunteer sign-up app (staffing-app/), which asks for no volunteers on a closed night, and by the desk's automatic text answers, which tell texters the gym is closed. Edit this file only; days: full = closed, partial = open with a reduced play area, holiday = open on a holiday. notices: until = the last date the note is about, one of the days; the home page drops the note the day after. A special night may add icon (an emoji, shown by the note, on that day of the calendar and in the desk's club notices) and board (head and sub: the words the desk suggests for the projector, after 'This Friday:'). The home page calendar shows the current month and the next two by itself.",
   "notices": [
     { "when": "Fri, Nov 13", "until": "2026-11-13", "text": "Closed" },
     { "when": "Mon, Dec 7 and Wed, Dec 9", "until": "2026-12-09", "text": "Closed (open as usual Fri, Dec 11 and Sat, Dec 12)" },
-    { "when": "Fri, Dec 25 and Fri, Jan 1", "until": "2027-01-01", "text": "Open on holiday (Christmas and New Year’s Day), regular hours" },
+    { "when": "Fri, Dec 25", "until": "2026-12-25", "icon": "🎄", "text": "Open on Christmas Day, 7pm to 10pm: free play for all members and guests. Just show up!", "board": { "head": "free play for everyone!", "sub": "Christmas Day, 7pm to 10pm · members and guests" } },
+    { "when": "Fri, Jan 1", "until": "2027-01-01", "text": "Open on holiday (New Year’s Day), regular hours" },
     { "when": "Fri, Jan 22", "until": "2027-01-22", "text": "Closed" }
   ],
   "days": {

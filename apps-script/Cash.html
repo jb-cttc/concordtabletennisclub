@@ -214,7 +214,7 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
 <div id="days" class="days"></div>
 <div class="footnote">
   <p>Targets are club-wide and saved for everyone. Only finished weeks or months wholly inside the chosen range count towards a target: the current week or month is "in progress", one cut off by the start or end of the range is "partial", and a week or month with no club nights is left empty. Those are drawn but never counted as met or missed. With Group by Day, each club night with players is a bar, and tonight counts once it is over.</p>
-  <p>Fees per night: Junior $5, Member $10, Visitor $15, and $10 on a player's first visit; on Fridays and Saturdays from November 13 to December 31, 2026, $5 for everyone, and nothing for the first 2 volunteers to open and the first 2 to close. A Zeffy monthly play pass covers the night, so pass holders are counted but owe $0. Expected is what was recorded as paid by Cash, Venmo, Zelle or Credit; outstanding is what unpaid players still owe.</p>
+  <p>Fees per night: Junior $5, Member $10, Visitor $15, and $10 on a player's first visit; on Fridays and Saturdays from November 13 to December 31, 2026, $5 for everyone, and nothing for the first 2 volunteers to open and the first 2 to close. December 25, 2026 was free for everyone. A Zeffy monthly play pass covers the night, so pass holders are counted but owe $0. Expected is what was recorded as paid by Cash, Venmo, Zelle or Credit; outstanding is what unpaid players still owe.</p>
   <p>Status is each player's status that night, from the desk's membership changes. A first visit is the night a new player's record was created, unless the desk changed it. Archived players count as visitors.</p>
   <p>Round robin players come from the saved roster and Open Play from the desk's Open Play list (Friday nights are Open Play only, and so were Saturdays before the Saturday round robin pilot began on October 31, 2026). "Paid, not on the sheet" is a payment recorded for someone on neither list, kept so no payment is lost.</p>
 </div>
@@ -375,11 +375,12 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
       return el('tr', {}, [el('td', { text: method[1] }), el('td', { className: 'num', text: String(item.count) }), el('td', { className: 'num', text: money(item.amount) })]);
     });
     body.push(el('tr', {}, [el('td', { text: 'Zeffy pass' }), el('td', { className: 'num', text: String(day.zeffy.count) }), el('td', { className: 'num', text: money(0) })]));
+    if (day.free.count) body.push(el('tr', {}, [el('td', { text: 'Played free' }), el('td', { className: 'num', text: String(day.free.count) }), el('td', { className: 'num', text: money(0) })]));
     body.push(el('tr', { className: day.unpaid.count ? 'unpaid-row' : '' }, [el('td', { text: 'Unpaid (still owed)' }), el('td', { className: 'num', text: String(day.unpaid.count) }), el('td', { className: 'num', text: money(day.unpaid.amount) })]));
     return el('div', {}, [el('h4', { text: 'By method' }), el('div', { className: 'scroll' }, [el('table', {}, [
       el('thead', {}, [el('tr', {}, [el('th', { text: 'Method' }), el('th', { className: 'num', text: 'Players' }), el('th', { className: 'num', text: 'Dollars' })])]),
       el('tbody', {}, body),
-      el('tfoot', {}, [el('tr', {}, [el('td', { text: 'Collected' }), el('td', { className: 'num', text: String(day.players - day.unpaid.count - day.zeffy.count) }), el('td', { className: 'num', text: money(day.expected) })])])
+      el('tfoot', {}, [el('tr', {}, [el('td', { text: 'Collected' }), el('td', { className: 'num', text: String(day.players - day.unpaid.count - day.zeffy.count - day.free.count) }), el('td', { className: 'num', text: money(day.expected) })])])
     ])])]);
   }
   function kindTable(day) {
@@ -444,7 +445,8 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
   }
   function playerList(day) {
     var rows = day.playerList.map(function (player) {
-      var methodTag = el('span', { className: 'tag' + (player.method === '' ? ' unpaid' : player.method === 'zeffy' ? ' zeffy' : ''), text: METHOD_NAMES[player.method] || player.method });
+      var free = player.method === '' && !player.owed;
+      var methodTag = el('span', { className: 'tag' + (free ? ' zeffy' : player.method === '' ? ' unpaid' : player.method === 'zeffy' ? ' zeffy' : ''), text: free ? 'Free' : METHOD_NAMES[player.method] || player.method });
       return el('tr', {}, [el('td', { text: player.name }), el('td', { text: (STATUS[player.status] || player.status) + (player.volunteer ? ' · volunteer, plays free' : player.firstVisit ? ' · first visit' : '') }), el('td', { text: KINDS[player.kind] }), el('td', {}, [methodTag]), el('td', { className: 'num', text: money(player.owed) })]);
     });
     return el('details', { className: 'players' }, [
@@ -660,7 +662,7 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
 
   // ---- Insights ----
   var WEEKDAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
-  var MIX_NAMES = { cash: 'Cash', venmo: 'Venmo', zelle: 'Zelle', credit: 'Credit', zeffy: 'Zeffy pass', unpaid: 'Unpaid' };
+  var MIX_NAMES = { cash: 'Cash', venmo: 'Venmo', zelle: 'Zelle', credit: 'Credit', zeffy: 'Zeffy pass', free: 'Played free', unpaid: 'Unpaid' };
   function smallTable(headers, rows) {
     return el('div', { className: 'scroll' }, [el('table', {}, [
       el('thead', {}, [el('tr', {}, headers.map(function (header) { return el('th', { className: header.num ? 'num' : '', text: header.text }); }))]),

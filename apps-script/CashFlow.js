@@ -94,7 +94,7 @@ function cashZeffyCoverage_(playerRows, players, linkRows) {
 }
 
 function cashTotals_() {
-  var totals = { players: 0, expected: 0, outstanding: 0, due: 0, zeffy: { count: 0 }, unpaid: { count: 0, amount: 0 }, methods: {}, kinds: {} };
+  var totals = { players: 0, expected: 0, outstanding: 0, due: 0, zeffy: { count: 0 }, free: { count: 0 }, unpaid: { count: 0, amount: 0 }, methods: {}, kinds: {} };
   CASH_METHODS.forEach(function (method) { totals.methods[method] = { count: 0, amount: 0 }; });
   CASH_KINDS.forEach(function (kind) { totals.kinds[kind] = { players: 0, expected: 0, outstanding: 0 }; });
   return totals;
@@ -104,6 +104,8 @@ function addCashPlayer_(totals, player) {
   totals.players += 1;
   totals.kinds[player.kind].players += 1;
   if (player.method === 'zeffy') totals.zeffy.count += 1;
+  // Nothing to pay: a volunteer in a free spot, or a night free for everyone.
+  else if (!player.method && !player.owed) totals.free.count += 1;
   else if (!player.method) {
     totals.unpaid.count += 1;
     totals.unpaid.amount += player.owed;
@@ -124,6 +126,7 @@ function addCashTotals_(totals, day) {
   totals.outstanding += day.outstanding;
   totals.due += day.due;
   totals.zeffy.count += day.zeffy.count;
+  totals.free.count += day.free.count;
   totals.unpaid.count += day.unpaid.count;
   totals.unpaid.amount += day.unpaid.amount;
   CASH_METHODS.forEach(function (method) {
@@ -392,7 +395,7 @@ function cashInsights_(days, previousDays, firstSeen, names, fromDate, toDate, p
   var attendance = 0;
   var collected = 0;
   var mix = {};
-  ['cash', 'venmo', 'zelle', 'credit', 'zeffy', 'unpaid'].forEach(function (method) { mix[method] = { count: 0, amount: 0 }; });
+  ['cash', 'venmo', 'zelle', 'credit', 'zeffy', 'free', 'unpaid'].forEach(function (method) { mix[method] = { count: 0, amount: 0 }; });
   var statusMix = { junior: 0, member: 0, visitor: 0 };
   var people = {};
   var weekdays = {};
@@ -404,19 +407,19 @@ function cashInsights_(days, previousDays, firstSeen, names, fromDate, toDate, p
     weekday.players += day.players;
     weekday.collected += day.expected;
     day.playerList.forEach(function (player) {
-      var method = player.method || 'unpaid';
+      var method = player.method || (player.owed ? 'unpaid' : 'free');
       mix[method].count += 1;
       mix[method].amount += player.method ? player.collected : player.owed;
       statusMix[player.status] = (statusMix[player.status] || 0) + 1;
       var person = people[player.playerId] || (people[player.playerId] = { name: player.name, status: player.status, nights: 0, paid: 0, unpaidNights: 0, owed: 0 });
       if (player.kind !== 'other') person.nights += 1;
       person.paid += player.collected;
-      if (!player.method) { person.unpaidNights += 1; person.owed += player.owed; }
+      if (method === 'unpaid') { person.unpaidNights += 1; person.owed += player.owed; }
     });
   });
   var share = function (part, whole) { return whole ? Math.round(part / whole * 1000) / 10 : 0; };
-  var methods = Object.keys(mix).map(function (method) {
-    return { method: method, count: mix[method].count, amount: cashMoney_(mix[method].amount), countShare: share(mix[method].count, attendance), amountShare: method === 'unpaid' || method === 'zeffy' ? null : share(mix[method].amount, collected) };
+  var methods = Object.keys(mix).filter(function (method) { return method !== 'free' || mix.free.count; }).map(function (method) {
+    return { method: method, count: mix[method].count, amount: cashMoney_(mix[method].amount), countShare: share(mix[method].count, attendance), amountShare: method === 'unpaid' || method === 'zeffy' || method === 'free' ? null : share(mix[method].amount, collected) };
   });
   // Ties go to the method listed first (cash, venmo, zelle, credit, zeffy), so the answer never depends on row order.
   var leader = function (candidates, key) {

@@ -120,7 +120,8 @@ function freeVolunteerFinder_(rows, passesOn) {
     date = String(date || '').slice(0, 10);
     if (found[date]) return found[date];
     var free = {};
-    if (specialNight_(date)) {
+    // On a night free for everyone there are no free spots to earn.
+    if ((specialNight_(date) || {}).fee) {
       passesOn = passesOn || zeffyPassFinder_();
       freeSpots_(byDate[date] || [], now, passesOn(date)).forEach(function (spot) {
         var playerId = spot.key.indexOf('p:') === 0 ? spot.key.slice(2) : '';
@@ -145,7 +146,7 @@ function listVolunteers(sessionDate) {
   var special = specialNight_(sessionDate);
   var answer = function (volunteers) {
     var result = { connected: signups.connected, volunteers: volunteers };
-    if (special) result.special = { fee: special.fee };
+    if (special) result.special = specialView_(special);
     return result;
   };
   if (!signups.connected) return answer([]);
@@ -155,7 +156,7 @@ function listVolunteers(sessionDate) {
   var order = VOLUNTEER_ROLES.map(function (role) { return role[0]; });
   var tonight = signups.rows.filter(function (entry) { return entry.date === sessionDate; });
   var freeBy = {};
-  if (special) {
+  if (special && special.fee) {
     freeSpots_(tonight, now, zeffyPassFinder_()(sessionDate)).forEach(function (spot) {
       spot.entries.forEach(function (entry) { freeBy[volunteerKey_(entry, players)] = spot.part; });
     });

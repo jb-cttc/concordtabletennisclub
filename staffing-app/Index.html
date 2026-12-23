@@ -876,7 +876,8 @@
     document.getElementById('perkKey').hidden = !board.perk;
     if (board.perk) {
       perkHint.textContent = '\ud83c\udf81 Fridays and Saturdays, ' + monthDay(board.perk.from) + ' to ' + monthDay(board.perk.to) + ': the first ' + board.perk.spots + ' people to sign up to open and the first ' +
-        board.perk.spots + ' to close play free that night (\u2605 on the calendar). Everyone else pays $' + board.perk.fee + '.';
+        board.perk.spots + ' to close play free that night (\u2605 on the calendar). Everyone else pays $' + board.perk.fee + '.' +
+        (board.freeForAll || []).map(function (night) { return ' ' + night.icon + ' Everyone plays free on ' + night.day + '.'; }).join('');
     }
     // On first opening, the next night still open for sign-ups (tonight, until an hour before the club opens) is shown at
     // once, so people see who is on and what is needed without a tap. Not when a My nights link opened the page (that list

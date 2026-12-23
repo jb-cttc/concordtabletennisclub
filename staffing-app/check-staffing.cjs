@@ -1750,6 +1750,20 @@ seedCheck();
   assert.equal(context.perkNight_('2026-11-13').fee, 5);
   assert.equal(context.perkNight_('2026-12-31'), null, 'December 31 is a Thursday');
   assert.equal(context.perkNight_('2026-12-26').fee, 5);
+  // Christmas Day is free for everyone: no free spots to earn, and the same night as the desk's $0 night.
+  const deskFees = {};
+  vm.runInNewContext(fs.readFileSync(__dirname + '/../apps-script/NightFees.js', 'utf8'), deskFees);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.FREE_FOR_ALL)), JSON.parse(JSON.stringify(deskFees.SPECIAL_NIGHTS.filter(entry => entry.fee === 0).map(entry => ({ date: entry.from, icon: entry.icon, greeting: entry.greeting })))), 'the desk\'s free nights');
+  assert.deepEqual(JSON.parse(JSON.stringify(context.PERK_NIGHTS)), JSON.parse(JSON.stringify(deskFees.SPECIAL_NIGHTS.filter(entry => entry.fee))), 'the desk\'s $5 nights');
+  assert.equal(context.perkNight_('2026-12-25'), null);
+  // The site's notes about a special go away the day after its last night (data-until).
+  const goneAfter = [...deskFees.SPECIAL_NIGHTS].map(entry => new Date(Date.parse(entry.to + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10)).sort();
+  for (const sitePage of ['index.html', 'firstvisit.html']) {
+    const untils = [...new Set([...fs.readFileSync(__dirname + '/../' + sitePage, 'utf8').matchAll(/data-until="([^"]+)"/g)].map(match => match[1]))].sort();
+    assert.deepEqual(untils, goneAfter, sitePage + ' says the special for as long as it runs');
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(board().freeForAll)), [{ icon: '🎄', day: 'Fri, Dec 25' }]);
+  assert.equal(context.freeReminder_([{ date: '2026-12-25', player_id: 'x', position: 'desk' }], [], clock).callout, '🎄 **Merry Christmas! Everyone plays free tomorrow.**');
   assert.equal(context.perkNight_('2026-11-07'), null, 'not before November 13');
   assert.equal(context.perkNight_('2027-01-02'), null, 'not after December 31');
   assert.equal(context.perkNight_('2026-11-23'), null, 'Mondays are ordinary');

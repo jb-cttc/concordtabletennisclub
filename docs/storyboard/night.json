@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "9948ea026af60ac670545c27c9c86a050cb3ea34",
+  "commit": "5cbcd8ef2e20dc4648f88c26855af4652b142596",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -234,25 +234,25 @@
       "entry": [
        {
         "file": "staffing-app/Code.js",
-        "line": 96,
+        "line": 99,
         "symbol": "POSITIONS",
         "note": "Each position, its capacity, opening or closing, and what counts as full."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 955,
+        "line": 958,
         "symbol": "canTake_",
         "note": "Directory, training and sign-up mode."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 1471,
+        "line": 1480,
         "symbol": "(submit)",
         "note": "Validates every pick; all or nothing."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 206,
+        "line": 209,
         "symbol": "doPost",
         "note": "The website calls the app with fetch, no cookies."
        }
@@ -308,7 +308,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:504"
+       "evidence": "docs/round-robin-operations.md:520"
       }
      ],
      "screen": {
@@ -320,7 +320,7 @@
       "entry": [
        {
         "file": "staffing-app/Code.js",
-        "line": 3902,
+        "line": 3911,
         "symbol": "sweep",
         "note": "Hourly: expiries, retries, free spots, closures."
        },
@@ -400,43 +400,43 @@
       "entry": [
        {
         "file": "index.html",
-        "line": 383,
+        "line": 393,
         "symbol": "prefetchBoard",
         "note": "Asks for the calendar once the home page has loaded; the app's page picks it up."
        },
        {
         "file": "staffing-app/Index.html",
-        "line": 906,
+        "line": 907,
         "symbol": "firstBoard",
         "note": "Draws the early answer, or asks itself; a second request after 6 seconds."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 1192,
+        "line": 1200,
         "symbol": "cachedBoard_",
         "note": "One shared calendar in the script cache; save_ starts a new one on every Signups write."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 1230,
+        "line": 1238,
         "symbol": "boardLapse_",
         "note": "When the clock alone changes the calendar: tonight's cutoff, a pending deadline, midnight."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 643,
+        "line": 646,
         "symbol": "closures_",
         "note": "Reads closures.json hourly, keeps the last good copy."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 96,
+        "line": 99,
         "symbol": "POSITIONS",
         "note": "`full` counts for Fully staffed."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 843,
+        "line": 846,
         "symbol": "dayContacts_",
         "note": "Each weekday's point of contact, from the Contacts tab that Volunteer Admin sets."
        }
@@ -481,12 +481,12 @@
      "title": "Friday and Saturday: early volunteers play free",
      "who": "Player",
      "when": "Nov 13 – Dec 31, 2026",
-     "summary": "On the special nights everyone pays **$5**, and the first 2 people to sign up to open and the first 2 to close play free, in sign-up order. Their emails say *You play free*; the calendar shows a ★ on nights with a free spot left.",
+     "summary": "On the special nights everyone pays **$5**, and the first 2 people to sign up to open and the first 2 to close play free, in sign-up order. Their emails say *You play free*; the calendar shows a ★ on nights with a free spot left. **Christmas Day (Fri, Dec 25) is free for everyone**, so there are no spots to earn that night.",
      "subtext": "The volunteer app and the desk each work out who plays free with the same rule, copied word for word (`freeSpots_`), from the same Signups rows and the desk's Zeffy pass list.",
      "caveats": [
       "Zeffy pass holders already play free, so they never take a free spot.",
       "A pick waiting for its YES holds its place but is free only once confirmed.",
-      "The special's dates are typed in three places (see findings)."
+      "The special's dates are typed in the volunteer app, the desk, the Pay page, the payment app and the site; checks fail while they disagree."
      ],
      "exceptions": [
       {
@@ -494,7 +494,7 @@
        "happens": "The next person moves up; the hourly sweep emails them *Good news: you play free*.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "staffing-app/Code.js:1147"
+       "evidence": "staffing-app/Code.js:1155"
       }
      ],
      "screen": {
@@ -514,7 +514,7 @@
        },
        {
         "file": "apps-script/NightFees.js",
-        "line": 21,
+        "line": 24,
         "symbol": "SPECIAL_NIGHTS",
         "note": "The same dates in the desk."
        },
@@ -526,7 +526,7 @@
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 1054,
+        "line": 1057,
         "symbol": "freeSpots_",
         "note": "Who plays free."
        },
@@ -555,7 +555,7 @@
        {
         "file": "staffing-app/check-staffing.cjs",
         "case": "",
-        "covers": "freeSpots_ is the same in both apps."
+        "covers": "freeSpots_ and the special nights are the same in both apps."
        },
        {
         "file": "apps-script/check-free-night-passes.cjs",
@@ -563,10 +563,8 @@
         "covers": "Pass holders passed over."
        }
       ],
-      "untested": [
-       "PERK_NIGHTS, SPECIAL_NIGHTS and the home page's data-until agreeing."
-      ],
-      "simulate": "A check that loads both files and compares the arrays."
+      "untested": [],
+      "simulate": "check-staffing.cjs and check-night-fees.cjs (Christmas Day, and the Saturday after)."
      }
     },
     {
@@ -585,7 +583,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:564"
+       "evidence": "docs/round-robin-operations.md:580"
       }
      ],
      "screen": {
@@ -599,7 +597,7 @@
       "entry": [
        {
         "file": "apps-script/Volunteers.js",
-        "line": 142,
+        "line": 143,
         "symbol": "listVolunteers",
         "note": "Reads Signups for the date by header name; never emails or phones."
        },
@@ -665,13 +663,13 @@
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 4479,
+        "line": 4490,
         "symbol": "adminApply_",
         "note": "Applies a reviewed change."
        },
        {
         "file": "staffing-app/Code.js",
-        "line": 4508,
+        "line": 4519,
         "symbol": "adminRun_",
         "note": "Checks the bucket; a contact change saves the Contacts tab and an AdminChanges row, and emails nobody."
        }
@@ -708,22 +706,7 @@
      }
     }
    ],
-   "findings": [
-    {
-     "severity": "medium",
-     "kind": "fragile",
-     "title": "The Friday/Saturday special's dates are typed in three places, and no test compares them",
-     "detail": "The dates live in the volunteer app (PERK_NIGHTS), the desk (SPECIAL_NIGHTS) and the home page (data-until). Today they agree. Extend the special into January in the desk only, and volunteers would be told they pay $5 and play free while the desk charges a different fee, or the reverse.",
-     "evidence": [
-      "staffing-app/Code.js:85",
-      "apps-script/NightFees.js:21",
-      "index.html:82",
-      "firstvisit.html:58"
-     ],
-     "confirmed": "read code only; checked the three values agree today and that no check compares them.",
-     "suggest": "Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match."
-    }
-   ]
+   "findings": []
   },
   {
    "short": "Advance texts",
@@ -806,6 +789,7 @@
      "caveats": [
       "Only on a round robin day or a Friday (open play, December 2026) the gym is open, until 8:30 PM (6 PM on Saturday, when the round robin ends).",
       "While paying ahead is off, the card button and the links stay in view, grayed out, and say why on hover or a tap (*The gym is closed today.*, *Paying ahead closed at 8:30 PM. You can pay at the desk.*); pressing them does nothing else.",
+      "On a night free for everyone (Christmas Day 2026) the links read **🎄 Play free today. Merry Christmas!**, the pay page shows no way to pay but the monthly pass, and the turnout app refuses to start a checkout.",
       "Paying does not count them on the Tonight page; the Paid message offers the text for that (not on a Friday, which has no round robin to count for).",
       "A Zeffy pass holder or a volunteer playing free has nothing to pay."
      ],
@@ -822,14 +806,14 @@
        "happens": "*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why.",
        "handling": "Pay at the desk.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:40"
+       "evidence": "turnout-app/Prepay.js:41"
       },
       {
        "when": "The page was left open from another day, or shows an old price",
        "happens": "*This page is out of date* / *Tonight's price is $10. Reload the page and try again.*",
        "handling": "Reload.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:40"
+       "evidence": "turnout-app/Prepay.js:41"
       }
      ],
      "screen": {
@@ -846,13 +830,13 @@
        },
        {
         "file": "pay.js",
-        "line": 268,
+        "line": 284,
         "symbol": "Card, ahead of time",
         "note": "The pilot option: name picker, review, the request."
        },
        {
         "file": "pay.js",
-        "line": 217,
+        "line": 223,
         "symbol": "returned",
         "note": "Back from Clover: paid, cancelled, declined."
        },
@@ -864,19 +848,19 @@
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 40,
+        "line": 41,
         "symbol": "prepay_",
         "note": "Checks, price, the Clover checkout, the log."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 110,
+        "line": 113,
         "symbol": "prepayOpen_",
         "note": "Round robin day or Friday, open, before 8:30 PM."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 122,
+        "line": 125,
         "symbol": "prepayFee_",
         "note": "The desk's fees and specials."
        }
@@ -1224,7 +1208,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:537"
+       "evidence": "docs/round-robin-operations.md:553"
       }
      ],
      "screen": {
@@ -1250,7 +1234,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4831,
+        "line": 4858,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -1286,7 +1270,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:617",
+      "docs/round-robin-operations.md:633",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1300,7 +1284,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4831"
+      "apps-script/Index.html:4858"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -1693,7 +1677,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4646"
+       "evidence": "apps-script/Index.html:4673"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -1707,7 +1691,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4681"
+       "evidence": "apps-script/Index.html:4708"
       }
      ],
      "screen": {
@@ -1733,7 +1717,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4626,
+        "line": 4653,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -1971,7 +1955,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4681"
+      "apps-script/Index.html:4708"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -2041,7 +2025,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2567,
+        "line": 2568,
         "symbol": "DESK_BUILD",
         "note": "The page keeps its own fingerprint for Refresh projector."
        }
@@ -2093,14 +2077,14 @@
        "happens": "The picker still shows that night, and an amber **Past night** label sits beside its date. Sign-ins would still be added to the old night's session (finalized nights are locked; an unfinalized one is not).",
        "handling": "Reload the page at the start of every night, or pick tonight in **Session date**. Check the large date over the groups before the first sign-in.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:601"
+       "evidence": "apps-script/Index.html:603"
       },
       {
        "when": "The laptop's clock or time zone is wrong",
        "happens": "The desk opens on the date the laptop believes it is.",
        "handling": "Set the laptop to Pacific time with automatic time.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:601"
+       "evidence": "apps-script/Index.html:603"
       }
      ],
      "screen": {
@@ -2116,13 +2100,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 601,
+        "line": 603,
         "symbol": "today",
         "note": "new Date(now - getTimezoneOffset) .toISOString().slice(0,10): the browser's local date."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1063,
+        "line": 1064,
         "symbol": "(club date)",
         "note": "Elsewhere the page uses Intl with timeZone America/Los_Angeles; the two can differ on a laptop not set to Pacific."
        },
@@ -2186,7 +2170,7 @@
        "happens": "The line reads **Promotion history unavailable:** with the error. Ratings stay as the desk last had them; the next load tries again.",
        "handling": "Carry on: groups build by rating without promotions. Move last week's winners up by hand with the arrows if needed.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:1450"
+       "evidence": "apps-script/Index.html:1451"
       },
       {
        "when": "This is the first time this weekday has been played",
@@ -2200,7 +2184,7 @@
        "happens": "Winners are matched by exact display name, so a renamed winner is not promoted.",
        "handling": "Move them up by hand. A desk control to link old and new names would fix it for good.",
        "status": "gap",
-       "evidence": "apps-script/Index.html:1588"
+       "evidence": "apps-script/Index.html:1589"
       }
      ],
      "screen": {
@@ -2216,7 +2200,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1595,
+        "line": 1596,
         "symbol": "load",
         "note": "Starts fetchHistory in parallel, calls getAppState, then setGroups."
        },
@@ -2228,13 +2212,13 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1542,
+        "line": 1543,
         "symbol": "syncRatings",
         "note": "Calls syncRatingsFromPublicSite once per page; failures are silent."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1563,
+        "line": 1564,
         "symbol": "fetchHistory",
         "note": "sessions.json then session-details-YYYY.json from the site."
        },
@@ -2246,7 +2230,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1574,
+        "line": 1575,
         "symbol": "loadHistory",
         "note": "Group winners by name: byName[name] (line 1515)."
        }
@@ -2304,14 +2288,14 @@
        "happens": "**The device copy contains players no longer in the directory. Download it for review.**",
        "handling": "Download it and keep Google's version; re-add anyone missing by hand.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:960"
+       "evidence": "apps-script/Index.html:961"
       },
       {
        "when": "Nobody notices the notice",
        "happens": "Edits are blocked (pendingRecovery) until a choice is made, so the desk does not quietly fork.",
        "handling": "Answer it before signing anyone in.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:914"
+       "evidence": "apps-script/Index.html:915"
       }
      ],
      "screen": {
@@ -2327,13 +2311,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 914,
+        "line": 915,
         "symbol": "offerDeviceDraft",
         "note": "Compares the device draft with the loaded session."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 720,
+        "line": 721,
         "symbol": "persistDeviceDraft",
         "note": "Writes the draft to localStorage on every change."
        }
@@ -2406,7 +2390,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2582,
+        "line": 2583,
         "symbol": "startFollow",
         "note": "Follow mode on the projector's desk."
        }
@@ -2453,8 +2437,8 @@
      "title": "The default date depends on the laptop, and an open page never rolls over",
      "detail": "today() uses the browser's own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
      "evidence": [
-      "apps-script/Index.html:601",
-      "apps-script/Index.html:1063"
+      "apps-script/Index.html:603",
+      "apps-script/Index.html:1064"
      ],
      "confirmed": "read code only",
      "suggest": "Default the picker with the Pacific formatter at line 1003, and warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago."
@@ -2465,7 +2449,7 @@
      "title": "Promotions match last week's winners by display name",
      "detail": "If last week's Group 3 winner \"Dev M.\" is renamed \"Dev Malhotra\" in the directory, the promotion silently does not happen.",
      "evidence": [
-      "apps-script/Index.html:1588"
+      "apps-script/Index.html:1589"
      ],
      "confirmed": "read code only",
      "suggest": "Publish player ids with session details and match by id, falling back to name and aliases."
@@ -2518,13 +2502,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1183,
+        "line": 1184,
         "symbol": "addToRoster",
         "note": "Refuses while locked, pending recovery or following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1151,
+        "line": 1152,
         "symbol": "organize",
         "note": "O.organize then O.applyPromotions, then setGroups."
        },
@@ -2548,7 +2532,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1113,
+        "line": 1114,
         "symbol": "keepArrangement",
         "note": "arrangedByHand() or playAfterPrint() switches to insert."
        }
@@ -2736,7 +2720,7 @@
      "title": "Take payment",
      "who": "Desk volunteer",
      "when": "At sign-in",
-     "summary": "Each row has a **Payment** button. Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader appear under **Clover card payments** and are matched to players by the name on the card. A payment made ahead online (the pay page's pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** (\"Paid ahead online, $10 (Member) at 10:05 AM\" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time (\"Likely Drew: marked Credit at 7:03 PM\"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and appear under **Venmo payments**, below Clover, the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*from Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Payers not signed in are listed under **Paid, not checked in** with RR and Open. Until **Turn on Venmo matching…** and **Confirm: turn on**, the Venmo section only shows what it would do. Zelle and Cash are chosen on the button.",
+     "summary": "Each row has a **Payment** button (on a night free for everyone, Christmas Day 2026, every one reads **🎄 Free!** and opens nothing, under a banner saying there is nothing to collect). Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader appear under **Clover card payments** and are matched to players by the name on the card. A payment made ahead online (the pay page's pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** (\"Paid ahead online, $10 (Member) at 10:05 AM\" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time (\"Likely Drew: marked Credit at 7:03 PM\"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and appear under **Venmo payments**, below Clover, the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*from Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Payers not signed in are listed under **Paid, not checked in** with RR and Open. Until **Turn on Venmo matching…** and **Confirm: turn on**, the Venmo section only shows what it would do. Zelle and Cash are chosen on the button.",
      "subtext": "Payments are kept per player per night. The Clover and Venmo lists check every minute while tonight is open.",
      "caveats": [
       "A card name that does not match a player waits under \"Cards to check\" on the Clover page; once linked, that card is remembered.",
@@ -2749,7 +2733,7 @@
        "happens": "Marked Credit at the desk, the player is ticked for the payment no card fits (\"Likely ...\"). A card the desk knows (the cardholder's) is asked about instead, with the cardholder ticked.",
        "handling": "Tick the right player and Match. When the same card has paid for them twice, save the offered \"pays for\" link.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:466"
+       "evidence": "apps-script/CloverPayments.js:468"
       },
       {
        "when": "A Zeffy pass holder pays for someone else (their junior, a friend)",
@@ -2763,14 +2747,14 @@
        "happens": "A $20 payment from a card the desk does not know: **For two?** offers pairs whose fees add up, those marked Credit (or linked) first. Ticking two asks **Whose card?**.",
        "handling": "Press the pair, choose whose card, Match. The card is remembered as theirs; after a second time the desk offers to save that they pay for the other.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:1022"
+       "evidence": "apps-script/CloverPayments.js:1024"
       },
       {
        "when": "A card was remembered for the wrong person (a match made by mistake)",
        "happens": "Each time that card pays, the desk marks the wrong player **Credit ✓** by itself.",
        "handling": "Tonight's match: **Undo** it under Matched (the card is forgotten). Any night: the player's pencil window shows **Clover cards** when they have one, or **Every night** opens the Clover payments page, where **Cards linked to players** lists every card the desk knows. **Unlink…** shows what changes and the matches made through the card (ticked to undo too), and **Confirm and unlink** does it and records it.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:1508"
+       "evidence": "apps-script/CloverPayments.js:1510"
       },
       {
        "when": "A player paid ahead online with the wrong fee, or a name the desk does not have",
@@ -2791,14 +2775,14 @@
        "happens": "The payer's name fits no player, so the payment waits with the note shown; a junior the note names at the junior fee is ticked.",
        "handling": "Check the note, Match with Remember this Venmo account on: next time that Venmo matches the junior by itself.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:431"
+       "evidence": "apps-script/CloverPayments.js:433"
       },
       {
        "when": "Someone pays by Venmo and by card (or was marked Credit)",
        "happens": "\"{player} is already marked Credit (paid twice?)\": the Venmo payment waits.",
        "handling": "Sort it out with the player; Not a desk fee if it was for something else.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:395"
+       "evidence": "apps-script/CloverPayments.js:397"
       },
       {
        "when": "Venmo for something other than a night (dues, a lesson)",
@@ -2846,31 +2830,31 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4213,
+        "line": 4240,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 466,
+        "line": 468,
         "symbol": "cloverCreditClues_",
         "note": "Credit marked by hand as the clue for payments no card fits: likely player, pairs, and the one case matched by itself."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1022,
+        "line": 1024,
         "symbol": "cloverPaysForOffers_",
         "note": "Offers to save \"X pays for Y\" once a card has covered the same player twice."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1055,
+        "line": 1057,
         "symbol": "addCloverPaysFor",
         "note": "Saves the offer after Confirm, with the pencil window's link checks."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1508,
+        "line": 1510,
         "symbol": "unlinkCloverCard",
         "note": "The Clover page's Unlink, after Review and Confirm: forgets a card and undoes the ticked matches made through it."
        },
@@ -2894,7 +2878,7 @@
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 431,
+        "line": 433,
         "symbol": "cloverNamed_",
         "note": "Players a Venmo note names, offered first; never a match by itself."
        },
@@ -2906,7 +2890,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 3770,
+        "line": 3797,
         "symbol": "paymentSection",
         "note": "One section builder for Clover and for Venmo."
        }
@@ -2926,6 +2910,7 @@
       ],
       "invariants": [
        "A payment belongs to a player id and a date, not to a group or a position.",
+       "The night is the club's date, Pacific, on any device: at 7 PM it is already tomorrow in UTC.",
        "Adding a card payer from Clover only puts them in this device's draft or Open Play, as the directory's buttons do; it changes nothing on Clover, and only a payment the desk knows the player for (matched, or a payer whose amount needs a look) suggests anyone.",
        "A payment made ahead online matches only the player whose name or alias is exactly the one picked, and only at that player's fee; the picked name comes before any card the desk knows.",
        "A Credit marked by hand matches a card payment by itself only when each is the only one at that amount, within 15 minutes, on a payment the organizer never undid; no card is learned from it.",
@@ -3009,7 +2994,7 @@
        "happens": "A confirm names what would be lost (\"Manual moves are replaced; promotions are reapplied.\").",
        "handling": "Cancel it.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1117"
+       "evidence": "apps-script/Index.html:1118"
       }
      ],
      "screen": {
@@ -3023,13 +3008,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1225,
+        "line": 1226,
         "symbol": "move",
         "note": "Moves within groupArrays and records movedUp."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1117,
+        "line": 1118,
         "symbol": "rebuildQuestion",
         "note": "The confirm text before a rebuild."
        }
@@ -3062,7 +3047,7 @@
      "title": "Club notices on the projector",
      "who": "Desk volunteer",
      "when": "Any time before the sheets print",
-     "summary": "In **Projector Controls** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.",
+     "summary": "In **Projector Controls** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**); a special night can bring its own words and emoji from there (**🎄 This Friday: free play for everyone!**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.",
      "subtext": "A new send shows at once. A following projector shows the same within about 10 seconds. Up to 4 notices; plain text only. This computer remembers what it sent for the night and the last notices typed here; the suggestions come from the website each time.",
      "caveats": [
       "The notices last for the night (6 hours on Google): send them again on another night.",
@@ -3074,14 +3059,14 @@
        "happens": "**Pick up to 4 notices: N are ticked.** Nothing is sent.",
        "handling": "Untick some.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2944"
+       "evidence": "apps-script/Index.html:2950"
       },
       {
        "when": "The website cannot be reached",
        "happens": "No suggestions and no calendar; typed notices still send.",
        "handling": "Type the notice.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2845"
+       "evidence": "apps-script/Index.html:2848"
       },
       {
        "when": "The sheets print",
@@ -3103,25 +3088,25 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2845,
+        "line": 2848,
         "symbol": "suggestNotices",
         "note": "One suggestion per week and kind of night, in the next 21 days, worded from tonight."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2944,
+        "line": 2950,
         "symbol": "sendNotices",
         "note": "Checks the count, then setFollowNotices."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2968,
+        "line": 2974,
         "symbol": "noticesFor",
         "note": "What this desk's board shows: what it sent, or what the main desk sent when following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2979,
+        "line": 2985,
         "symbol": "followNotices",
         "note": "A following desk takes the main desk's notices from the stamps."
        },
@@ -3212,7 +3197,7 @@
        "happens": "The print waits for a save; offline, the device copy is used.",
        "handling": "Reconnect and print again if the sheets must carry records.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:2057"
+       "evidence": "apps-script/Index.html:2058"
       },
       {
        "when": "The print dialog is cancelled",
@@ -3419,7 +3404,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1163,
+        "line": 1164,
         "symbol": "buildMatches",
         "note": "Uses keptPairs whenever a print mark exists."
        }
@@ -3470,14 +3455,14 @@
        "happens": "That group goes; every other group keeps its printed number, so Table #3's sheet is still Group 3 on the desk, the board and the results. No sheet is named to replace. (Before Nov 11, 2026 the later groups were renumbered.)",
        "handling": "Nothing to do; the table is free.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:997"
+       "evidence": "apps-script/Index.html:998"
       },
       {
        "when": "A player with scores is removed",
        "happens": "Their matches and scores are dropped from the night.",
        "handling": "Use a forfeit instead if the results should count.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:1207"
+       "evidence": "apps-script/Index.html:1208"
       }
      ],
      "screen": {
@@ -3492,13 +3477,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1207,
+        "line": 1208,
         "symbol": "removeFromRoster",
         "note": "After print: setGroups with the player filtered out (no reorganize)."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 997,
+        "line": 998,
         "symbol": "setGroups",
         "note": "With KEEP_NUMBERS after the print, each group keeps its number and an emptied group goes; numbers from Google, device copies and merges are kept too. Before the print, groups are numbered 1, 2, 3."
        },
@@ -3593,7 +3578,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1332,
+        "line": 1333,
         "symbol": "renderPrintLabels",
         "note": "Shows the note only while a label exists."
        }
@@ -3963,7 +3948,7 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2604,
+        "line": 2605,
         "symbol": "followCheck",
         "note": "Reads getDeskStamps, then only the changed areas."
        },
@@ -4029,7 +4014,7 @@
        "happens": "Older pages keep running until reloaded and may not carry the new field when they save.",
        "handling": "Reload every device right after a release.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:2567"
+       "evidence": "apps-script/Index.html:2568"
       }
      ],
      "screen": {
@@ -4050,7 +4035,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2567,
+        "line": 2568,
         "symbol": "DESK_BUILD",
         "note": "Compared with refresh.build."
        },
@@ -4225,7 +4210,7 @@
        "happens": "Tap the right numbers on both lines; the last value wins.",
        "handling": "Watch the standings change as you enter.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2200"
+       "evidence": "apps-script/Index.html:2201"
       },
       {
        "when": "A player did not play a match",
@@ -4246,13 +4231,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1416,
+        "line": 1417,
         "symbol": "data-score",
         "note": "Each ball carries the match's index in state.matches."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2200,
+        "line": 2201,
         "symbol": "(click handler)",
         "note": "Reads state.matches[Number(dataset.score)]."
        },
@@ -4322,7 +4307,7 @@
        "happens": "**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**",
        "handling": "Reconnect, wait for \"Changes saved to Google Sheets\", then finalize.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1950"
+       "evidence": "apps-script/Index.html:1951"
       },
       {
        "when": "Finalize stopped partway (Google timed out)",
@@ -4764,19 +4749,19 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 720,
+        "line": 721,
         "symbol": "persistDeviceDraft",
         "note": "localStorage first."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 667,
+        "line": 668,
         "symbol": "canAutoSync",
         "note": "When autosave may run."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1709,
+        "line": 1710,
         "symbol": "save",
         "note": "saveSessionDraft with the revision."
        },
@@ -4837,7 +4822,7 @@
        "happens": "**Checking Google Sheets before saving again...** then it either confirms or merges.",
        "handling": "Keep going.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:1819"
+       "evidence": "apps-script/Index.html:1820"
       }
      ],
      "screen": {
@@ -4852,31 +4837,31 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 1797,
+        "line": 1798,
         "symbol": "withSaveTimeout",
         "note": "Slow-reply message."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1819,
+        "line": 1820,
         "symbol": "reconcile",
         "note": "Asks Google what it holds before sending again."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 1812,
+        "line": 1813,
         "symbol": "contentKey",
         "note": "Compares groups and matches ignoring order."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 356,
+        "line": 357,
         "symbol": "AUTO_RETRY_LIMIT",
         "note": "Autosave retries before stopping."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 307,
+        "line": 308,
         "symbol": "cttcOutbox",
         "note": "Print mark, moves and similar small writes, retried across reloads."
        }
@@ -4941,13 +4926,13 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2518,
+        "line": 2519,
         "symbol": "quietForRefresh",
         "note": "The once-a-minute refresh."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 902,
+        "line": 903,
         "symbol": "applyCopy",
         "note": "Applies Google's version."
        }
@@ -4989,7 +4974,7 @@
      "evidence": [
       "apps-script/SessionService.js:235",
       "apps-script/SessionService.js:188",
-      "apps-script/Index.html:1812"
+      "apps-script/Index.html:1813"
      ],
      "confirmed": "read code only",
      "suggest": "Accept, or save the match order with the matches once printed."
