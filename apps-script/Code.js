@@ -36,7 +36,7 @@ function onOpen() {
 
 function showChangeGuide() {
   var html = HtmlService.createHtmlOutput(
-    '<div style="font:14px/1.5 Arial,sans-serif;padding:16px;color:#17211b">' +
+    '<div style="font:14px/1.5 Figtree,system-ui,Arial,sans-serif;padding:16px;color:#14213a">' +
     '<h2 style="margin:0 0 10px">Request a change</h2>' +
     '<p>The club keeps its app and website code on GitHub so changes can be reviewed, tested, and recovered. You do not need to edit code.</p>' +
     '<p>Open <a href="https://github.com/jb-cttc/concordtabletennisclub/issues/new" target="_blank" rel="noopener">New issue in the CTTC repository</a>, sign in to GitHub, and describe what you want or what went wrong in everyday language. A maintainer will handle review and deployment to Google.</p>' +

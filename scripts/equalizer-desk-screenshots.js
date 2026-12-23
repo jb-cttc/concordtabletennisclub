@@ -114,7 +114,7 @@ async function main() {
     await page.click('#equalizer [data-eq-match="' + id + '"] [data-side="0"][data-games="2"]');
     await shot(page, '04-best-of-5-winner-button', '#equalizer [data-eq-match="' + id + '"]');
     await page.click('#equalizer [data-eq-match="' + id + '"] button.winner-badge[data-side="0"]');
-    // During play the organizer folds the player list away (the round robin's own Collapse organizer).
+    // During play the organizer folds the player list away (the round robin's own Hide groups).
     await page.click('#toggle-organizer');
     for (let i = 0; i < 6; i += 1) await scoreNext(page, i % 2);
     await page.evaluate(() => window.scrollTo(0, 0));

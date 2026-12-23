@@ -15,5 +15,13 @@ for (const file of ['Index.html', 'Organizer.html', 'Print.html', 'EqualizerPrin
     }
   }
 }
-assert.ok(blocks >= 10, 'expected to find the desk inline scripts');
+// The Player board's own page and its logo show are kept as text here and run in the board's window.
+for (const [file, id] of [['PlayerBoard.html', 'player-board-page'], ['PlayerBoardIntro.html', 'player-board-intro']]) {
+  const html = fs.readFileSync(path.join(__dirname, file), 'utf8');
+  const match = html.match(new RegExp('<script type="text/plain" id="' + id + '">([\\s\\S]*?)</script>'));
+  assert.ok(match, file + ' holds ' + id);
+  blocks += 1;
+  try { new Function(match[1]); } catch (error) { assert.fail(file + ', ' + id + ': ' + error.message); }
+}
+assert.ok(blocks >= 12, 'expected to find the desk inline scripts');
 console.log('Inline script syntax checks passed: ' + blocks + ' blocks');

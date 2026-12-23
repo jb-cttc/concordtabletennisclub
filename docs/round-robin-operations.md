@@ -19,6 +19,27 @@ runs only where the repository variable `CTTC_DEPLOY_ENABLED` is `true` (set
 in jb-cttc on 2026-09-30), so forks cannot deploy or email. Seth's workflow
 must stay disabled so only one repository deploys and emails.
 
+## Finding your way around the desk
+
+- **Colours mean one thing.** Blue is something to press, green is done or paid,
+  amber needs a look, red removes something or failed. At most one button in the
+  toolbar is filled blue: the next step of the night (**Print RR Sheets**, later
+  **Finalize**).
+- **Hover for an explanation.** Resting the mouse on a control (or reaching it with
+  Tab) shows a short description; the **(i)** beside a section heading does the same
+  with a tap. **?** in the header starts the tour.
+- **⋯** beside Finalize holds **Save on device** and **Clear roster**.
+- **On a phone** the desk shows one part at a time: **Check-in**, **Groups** or
+  **Scores**.
+
+For developers: colours, icons and button styles are in `apps-script/DeskTheme.html`,
+and the hover words, the ⋯ menu and the phone tabs in `apps-script/DeskTips.html`.
+The cash flow, Clover, Volunteer Admin, Coach Admin and Email list pages carry their
+own copy of the colours, because they are served without includes. The Player board
+wears the same colours and font, from its own copy at the top of `apps-script/PlayerBoard.html`
+(it is a separate window), with sizes made for reading across the gym. Its **Dark** look is the same
+colours on navy.
+
 ## Club and Year Records
 
 The private Google Sheet holds the raw `AccessPlayers` import and a separate, record-only `RecordArchive` baseline with `RecordArchiveEvents`. Match records are wins/losses, not games won/lost. They are keyed by `player_id`, never matched by display name. The Access `Player` counters are the historical authority; they do not need to be reconstructed by summing old matches. Access league 17 is the 2026 season. The printed year follows the selected session date.
@@ -193,7 +214,7 @@ payments.
   the desk says so: allow pop-ups for the desk and click again.
 - **Layout.** A computer that has never opened the board starts on **Wall** (every
   group at once). A layout picked in the settings strip is remembered on that computer.
-- **Club notices while players sign in.** In **Projector screen** on the main desk,
+- **Club notices while players sign in.** In **Projector Controls** on the main desk,
   **Club notices** suggests the closures from the home page for the next three weeks
   (for example *This Friday and Saturday: 10 tables max*, *Closed all next week*). Tick
   any, change their words, or type your own; tick **Show the gym calendar** for the
@@ -202,13 +223,16 @@ payments.
   projector shows them too. Up to 4 at a time. **Clear from projector** stops them. They
   last for the night: send them again another night (the suggestions come back by
   themselves).
-- **After printing: the table map.** Printing the sheets plays a table map on the
-  board before the scores: each group in turn, its players by rating (as on the sheet)
+- **After printing: the logo show, then the table map.** Printing the round robin
+  sheets plays a short logo show on the board (about 16 seconds; a click on the board or
+  a key skips it), then a table map before the scores: each group in turn, its players by rating (as on the sheet)
   beside the gym floor, with its two tables lit and a path from the RR sheets table.
-  It goes twice round the groups, 10 seconds a group (two minutes for 6 groups), then
+  It goes four times round the groups, 7.5 seconds a group (three minutes for 6 groups), then
   back to the chosen layout with live scores. A following
-  projector plays it too. **Table map** in the settings strip plays it again; picking a
-  layout skips it. The floor follows the laminated map at the desk: Open Play at the
+  projector plays it too. **Table map** in the settings strip plays it again, and
+  **Logo show** the show; picking a layout skips both. A computer without 3D graphics,
+  or set to reduce motion, goes straight to the table map: click **Logo show** to see
+  whether the projector laptop can play it. The floor follows the laminated map at the desk: Open Play at the
   top left, Group 7's pair at the bottom right (Open Play on a smaller night), Group 8
   at the top left on a big night.
 - **Late-night rules: 9:00 PM all tables open, 9:25 PM best of 3** (on a Saturday,
@@ -249,7 +273,7 @@ payments.
     answer off.
   - It also follows the main desk's switch between **Round robin** and **Equalizer**,
     even when the switch moves no players.
-  - **Projector screen** on the main desk (next to **Player board**) changes the
+  - **Projector Controls** on the main desk (next to **Player board**) changes the
     following board without going to that laptop: layout (Carousel, Wall, Spotlight +
     names), slide time, look, payment checks and ratings, within about 10 seconds.
     Only what is picked there is sent; a choice stays until the next one, on the desk

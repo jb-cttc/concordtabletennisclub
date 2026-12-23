@@ -625,7 +625,7 @@ const cases = {
     board.close();
   },
 
-  // Projector screen on the main desk: the following board takes the layout, slide time, look and checks chosen there,
+  // Projector Controls on the main desk: the following board takes the layout, slide time, look and checks chosen there,
   // with no reads of the night, and a follower that opens later takes them too.
   async followScreen() {
     const world = sim.createWorld({ seed: 75 });
@@ -643,7 +643,7 @@ const cases = {
     const { projector, board } = await follower();
     const pressed = (b, key) => b.$('[data-set="' + key + '"] [aria-pressed="true"]').getAttribute('data-value');
     assert.ok(board.$('.wall'), 'a new computer starts on the wall');
-    assert.ok(projector.$('#screen-control').hidden, 'the following desk has no Projector screen control');
+    assert.ok(projector.$('#screen-control').hidden, 'the following desk has no Projector Controls');
     assert.ok(!main.$('#screen-control').hidden);
     const choose = (key, value) => main.click(main.$('#screen-panel [data-screen="' + key + '"] [data-value="' + value + '"]'));
     main.click(main.$('#screen-control'));
@@ -654,7 +654,7 @@ const cases = {
     await run(world, 15000);
     assert.ok(board.$('.carousel'), 'the projector shows the carousel');
     assert.equal(pressed(board, 'concept'), 'carousel', 'and its own settings strip says so');
-    assert.match(main.status(), /Projector screen: Layout Carousel/);
+    assert.match(main.status(), /Projector: Layout Carousel/);
     const reads = world.traffic.filter(log => log.tab === projector && log.sentAt >= since).map(log => log.name);
     assert.ok(reads.every(name => name === 'getDeskStamps'), 'a screen choice reads nothing else: ' + reads.join(', '));
     choose('look', 'green');
@@ -1199,7 +1199,7 @@ const cases = {
   },
 
   // Printing the sheets plays the table map: each group in turn, its players by rating beside the floor with its two
-  // tables lit, twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
+  // tables lit, four times round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
   // ends it.
   async tableMapTour() {
     const world = sim.createWorld({ seed: 59, players: 40 });
@@ -1222,8 +1222,8 @@ const cases = {
     groups.forEach(n => tables[n].split(' ').forEach(id => assert.equal(label(id), String(n), 'table ' + id + ' is Group ' + n + '’s')));
     assert.equal(label('a1'), 'Open', 'the top-left pair is Open Play');
     assert.equal(label('c5'), 'Open', 'no Group 7 tonight: Open Play');
-    // Each group beside its own two tables, its players by rating, with the path from the sheets table; twice round.
-    for (const round of [1, 2]) {
+    // Each group beside its own two tables, its players by rating, with the path from the sheets table; four times round.
+    for (const round of [1, 2, 3, 4]) {
       for (const [k, n] of groups.entries()) {
         assert.equal(title(), 'Group ' + n + ' plays here');
         assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
@@ -1233,11 +1233,11 @@ const cases = {
         const ratings = board.$$('.tour-side [data-panel="g' + n + '"] .row .rating').map(el => Number(el.textContent));
         assert.ok(ratings.length === names.length && ratings.every((r, i) => i === 0 || r <= ratings[i - 1]), 'highest rating first: ' + ratings.join(', '));
         assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
-        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 2', 'i'));
-        await run(world, 10000);
+        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 4', 'i'));
+        await run(world, 7500);
       }
     }
-    assert.equal(board.$('.tour'), null, 'the tour ends after two rounds');
+    assert.equal(board.$('.tour'), null, 'the tour ends after four rounds');
     assert.ok(board.$('.wall'), 'back to the chosen layout, with live scores');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     // Table map plays it again; undoing the print ends it.
@@ -1251,7 +1251,97 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
-  // Club notices from the desk's Projector screen panel: suggestions from the home page's closures, worded from tonight;
+  // The night changes while the table map runs (it takes about 3 minutes): a group added is in the next round, and with
+  // nobody left it gives way to the board.
+  async tableMapChanges() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 12);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    boardClick(board, '#bc-tour');
+    await run(world, 400);
+    const label = () => board.$('.tour-label').textContent;
+    assert.match(label(), /group 1 of 2 · round 1 of 4/i);
+    world.players.slice(12, 18).forEach(p => tab.addPlayer(p.player_id));
+    await run(world, 1000);
+    assert.equal(tab.desk().groups.length, 3, 'six more make a third group');
+    const seen = [];
+    for (let i = 0; i < 6; i += 1) { await run(world, 7500); seen.push(board.$('.tour-map h2').textContent.match(/\d+/)[0] + ' in round ' + label().match(/round (\d)/i)[1]); }
+    assert.deepEqual(seen, ['2 in round 1', '1 in round 2', '2 in round 2', '3 in round 2', '1 in round 3', '2 in round 3'], 'Group 3 joins at the next round');
+    tab.window.confirm = () => true;
+    tab.click(tab.$('#clear-roster'));
+    await run(world, 9000);
+    assert.equal(board.$('.tour'), null, 'nobody left: no table map');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // The logo show between the print and the table map (PlayerBoardIntro.html). It needs real graphics, so a stand-in
+  // plays it here: what is checked is the handshake, that the board waits for it and nothing gets stuck behind it.
+  async logoShow() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 30);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    boardClick(board, '[data-set="concept"] [data-value="wall"]');
+    await run(world, 500);
+    assert.equal(board.w.cttcBoardIntro.play(() => {}), false, 'the real show declines a window without 3D graphics');
+    boardClick(board, '#bc-logo');
+    assert.match(board.$('#board-notice').textContent, /cannot play the logo show/, 'and Logo show says so');
+    // From here a computer that can play it.
+    board.w.HTMLElement.prototype.animate = () => ({ cancel() {}, finished: Promise.resolve() });
+    board.w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+    let reveal = null, plays = 0;
+    board.w.cttcBoardIntro = { play(done) { plays += 1; reveal = done; return true; }, stop() { reveal = null; } };
+    const mark = tab.window.cttcPlayerBoard;
+    const top = board.$('.b-stage').textContent;
+    mark.printed();
+    await run(world, 400);
+    assert.equal(plays, 1, 'printing plays the show');
+    assert.ok(board.$('.wall') && !board.$('.tour'), 'the board it fades out from stays under it');
+    tab.window.cttcPlayerBoard.changed();
+    await run(world, 6000);
+    assert.equal(plays, 1, 'once for a print, whatever else the desk sends');
+    assert.equal(board.$('.b-stage').textContent, top, 'nothing redraws under it');
+    reveal();
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'then the table map');
+    await run(world, 7200);
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'and Group 1 has its whole 7.5 seconds after the show');
+    await run(world, 700);
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 2 plays here');
+    // Undone while it plays: straight back to sign-in.
+    mark.forgetPrint();
+    await run(world, 1000);
+    mark.printed();
+    await run(world, 400);
+    assert.equal(plays, 2, 'a new print plays it again');
+    mark.forgetPrint();
+    await run(world, 1000);
+    assert.equal(reveal, null, 'undoing the print stops the show');
+    assert.ok(board.$('.wall') && !board.$('.tour'));
+    assert.match(board.$('.b-stage').textContent, /Signing in/);
+    // A layout picked while it plays: that layout, with scores.
+    mark.printed();
+    await run(world, 400);
+    boardClick(board, '[data-set="concept"] [data-value="carousel"]');
+    assert.equal(reveal, null, 'picking a layout stops the show');
+    assert.ok(board.$('.carousel') && !board.$('.tour'));
+    assert.match(board.$('.b-stage').textContent, /Sheets printed/);
+    // Table map in the strip has no show; Logo show has no table map.
+    boardClick(board, '#bc-tour');
+    assert.equal(plays, 3);
+    assert.ok(board.$('.tour'));
+    boardClick(board, '[data-set="concept"] [data-value="carousel"]');
+    boardClick(board, '#bc-logo');
+    assert.equal(plays, 4);
+    assert.ok(board.$('.carousel') && !board.$('.tour'), 'the board carries on under it');
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // Club notices from the desk's Projector Controls: suggestions from the home page's closures, worded from tonight;
   // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
   // following projector too, as plain text; Clear and printing stop them.
   async clubNotices() {
@@ -1368,8 +1458,11 @@ const cases = {
 };
 
 (async () => {
-  for (const [name, test] of Object.entries(cases)) {
+  const only = process.argv.slice(2);
+  const names = Object.keys(cases).filter(name => !only.length || only.includes(name));
+  for (const name of names) {
+    const test = cases[name];
     try { await test(); } catch (error) { console.error('Player board check failed: ' + name); throw error; }
   }
-  console.log('Player board checks passed: ' + Object.keys(cases).length + ' cases');
+  console.log('Player board checks passed: ' + names.length + ' cases');
 })().catch(error => { console.error(error); process.exit(1); });

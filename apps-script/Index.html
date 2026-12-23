@@ -4,9 +4,10 @@
 <head>
 <base target="_top">
 <meta charset="UTF-8">
-<style>
-:root{--ink:#17211b;--muted:#657069;--line:#d8ddd9;--paper:#f5f7f4;--panel:#fff;--green:#176b45;--green2:#0f5235;--gold:#c99934;--red:#a43831}*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef2ed,#f8f7f1 48%,#edf2f3);color:var(--ink);font-family:Georgia,"Times New Roman",serif;letter-spacing:0}button,input,select{font:inherit}button{cursor:pointer}.top{background:#123f2b;color:#fff;border-bottom:5px solid var(--gold)}.top-inner{max-width:1480px;margin:auto;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-size:24px;font-weight:700}.brand small{display:block;margin-top:3px;color:#dce9e1;font:12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}.date-tools{display:flex;align-items:end;gap:10px}.date-tools label{font:12px Arial,sans-serif;color:#dce9e1}.date-tools input{display:block;margin-top:4px;border:1px solid #769181;background:#fff;color:var(--ink);padding:9px 11px;border-radius:4px}.shell{max-width:1480px;margin:auto;padding:24px 28px 48px}.statusbar{min-height:42px;padding:11px 14px;background:#e7eee9;border-left:4px solid var(--green);font:14px Arial,sans-serif;margin-bottom:18px}.statusbar.error{background:#f6e8e6;border-color:var(--red);color:#6f241f}.statusbar.busy{border-color:var(--gold)}.workspace{display:grid;grid-template-columns:minmax(270px,340px) 1fr;gap:22px;align-items:start}.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:sticky;top:18px}.section{padding:18px;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0}h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:12px}h3{font-size:17px}.search{width:100%;border:1px solid #aeb7b1;padding:10px 11px;border-radius:4px}.results{list-style:none;margin:10px 0 0;padding:0;max-height:280px;overflow:auto}.results li,.roster-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #edf0ed}.identity strong{display:block;font-size:14px}.identity span{font:12px Arial,sans-serif;color:var(--muted)}.icon,.small{border:1px solid #aeb7b1;background:#fff;border-radius:4px;padding:6px 9px;color:var(--ink)}.icon:hover,.small:hover{border-color:var(--green);color:var(--green)}.primary{border:0;background:var(--green);color:#fff;border-radius:4px;padding:10px 15px;font-weight:700}.primary:hover{background:var(--green2)}.danger{background:var(--red)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.toolbar-actions{display:flex;gap:9px;flex-wrap:wrap}.secondary{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:4px;padding:9px 13px;font-weight:700}.count{font:12px Arial,sans-serif;background:#e5ece7;border-radius:12px;padding:3px 8px}.empty{padding:48px 20px;text-align:center;border:1px dashed #aab5ae;background:rgba(255,255,255,.6);color:var(--muted)}.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}.group{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:6px;overflow:hidden}.group-head{padding:13px 14px;background:#f7f9f7;display:flex;justify-content:space-between}.group-list{list-style:none;margin:0;padding:0}.group-list li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px 13px;border-top:1px solid #edf0ed}.move{display:flex;gap:4px}.move button{width:30px;height:30px;padding:0}.matches{margin-top:22px}.match-group{margin:0 0 16px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}.match-group h3{padding:12px 14px;margin:0;background:#f0f4f1;border-bottom:1px solid var(--line)}.match{display:grid;grid-template-columns:minmax(120px,1fr) 58px 22px 58px minmax(120px,1fr) 90px;gap:8px;align-items:center;padding:9px 13px;border-bottom:1px solid #edf0ed}.match:last-child{border-bottom:0}.match select{width:58px;padding:7px;border:1px solid #aeb7b1;border-radius:4px}.match .right{text-align:right}.forfeit{font:12px Arial,sans-serif;color:var(--muted);display:flex;gap:5px;align-items:center}.new-player{display:grid;grid-template-columns:1fr 90px auto;gap:7px}.new-player input{min-width:0;border:1px solid #aeb7b1;padding:8px;border-radius:4px}.locked{opacity:.65;pointer-events:none}.hint{font:12px Arial,sans-serif;color:var(--muted);margin:7px 0 0}@media(max-width:850px){.top-inner,.toolbar{align-items:stretch;flex-direction:column}.date-tools{align-items:end}.workspace{grid-template-columns:1fr}.sidebar{position:static}.match{grid-template-columns:1fr 48px 16px 48px 1fr}.forfeit{justify-content:flex-end}.shell{padding:16px}.top-inner{padding:16px}.new-player{grid-template-columns:1fr 80px}.new-player button{grid-column:1/-1}}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The font never holds up the page: until it arrives (or if it never does) the desk shows in the computer's own. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<?!= include('DeskTheme') ?>
 </head>
 <body>
 <script>
@@ -21,35 +22,65 @@
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();
 </script>
-<header class="top"><div class="top-inner"><a class="top-logo" href="https://concordtabletennisclub.com/" target="_blank" rel="noopener" title="Concord Table Tennis Club homepage" aria-label="Concord Table Tennis Club homepage"><img src="https://concordtabletennisclub.com/assets/logo.png" alt=""></a><div class="brand">CTTC Desk<small>Concord Table Tennis Club</small></div><button id="show-tour" class="tour-launch" type="button" title="Show me how this all works" aria-label="Show me how this all works">?</button><div class="date-tools"><span id="network-activity" role="status" aria-live="polite"></span><span id="mode-pill" class="mode-pill" data-mode="<?= deskMode ?>"></span><label>Session date<input id="date" type="date"></label><button id="load" class="secondary" type="button">Load session</button><a class="change-link" href="https://github.com/jb-cttc/concordtabletennisclub/issues/new" target="_blank" rel="noopener">Request a change</a></div></div></header>
-<main class="shell"><div id="status" class="statusbar busy">Loading player directory...</div><div id="draft-recovery" class="draft-recovery" role="status" aria-live="polite" hidden><span id="draft-message"></span><div class="draft-actions"><button id="recover-draft" class="small" type="button" hidden>Recover draft</button><button id="export-draft" class="small" type="button" hidden>Download copy</button><button id="discard-draft" class="small" type="button" hidden>Discard device copy</button></div></div><div id="publish-bar" class="publish-bar" hidden></div><div id="follow-bar" class="follow-bar" role="status" hidden><span id="follow-text"></span><button id="stop-follow" class="small" type="button">Stop following</button></div><div class="workspace"><aside class="sidebar"><button id="toggle-side" class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the player panel" title="Hide the player panel">&laquo;</button><span class="side-label" aria-hidden="true">Player directory</span><section class="section"><h2>Player directory</h2><input id="search" class="search" type="search" placeholder="Search players" autocomplete="off"><ul id="results" class="results"></ul></section><section class="section"><h2>Add a player</h2><form id="new-player" class="new-player"><input id="new-name" required maxlength="80" placeholder="Full name"><input id="new-rating" type="number" min="0" max="4000" placeholder="Rating"><button class="small" type="submit">Add</button></form><p class="hint">New players are saved to the database immediately.</p></section></aside><section><div class="toolbar"><div><h1 style="font-size:28px;margin-bottom:4px">Session workspace</h1><p id="session-meta" class="hint"></p></div><div class="toolbar-actions"><div id="event-switch" class="group-size event-switch" role="group" aria-label="Event"><button type="button" data-event="rr" aria-pressed="true" title="The usual round robin: groups by rating">Round robin</button><button type="button" data-event="equalizer" aria-pressed="false" title="The Equalizer: head starts by rating, RR → Finals or Double Elimination">Equalizer</button></div><div id="eq-options" class="eq-options" hidden></div><div id="group-size" class="group-size" role="group" aria-label="Group size"><span>Groups of</span><button type="button" data-group-size="5" aria-pressed="false" title="Groups of 5 (or 4)">5</button><button type="button" data-group-size="6" aria-pressed="true" title="Groups of 6 (or 5)">6</button><button type="button" data-group-size="7" aria-pressed="false" title="Groups of up to 7: Groups 1-3 up to 6, the larger groups from the lowest-rated up">7</button></div><button id="rebuild" class="secondary" type="button">Rebuild by rating</button><button id="print-sheets" class="secondary" type="button">Print RR Sheets</button><button id="player-board" class="secondary" type="button" title="Open a window for the gym TV that follows this desk: groups, sign-ins, payment checks and scores">Player board</button><button id="screen-control" class="secondary" type="button" aria-expanded="false" aria-controls="screen-panel" title="Change the layout on a laptop whose Player board follows this desk">Projector screen</button><button id="clear-roster" class="secondary" type="button">Clear</button><button id="device-save" class="secondary" type="button">Save on device</button><button id="save" class="primary" type="button">Save to Sheets</button><button id="finalize" class="primary danger" type="button">Finalize RR Results</button><button id="correct-result" class="secondary" type="button" hidden title="Correct one score of this finalized night: the latest finalized night only, even once the club site shows it">Correct a result</button></div></div><div id="screen-panel" class="screen-panel" role="group" aria-label="Projector screen" hidden><p>For a laptop whose Player board follows this desk: it changes within about 10 seconds. A choice here stays until the next one, here or on that laptop.</p><div class="screen-choices"><div class="group-size" role="group" aria-label="Layout" data-screen="concept"><span>Layout</span><button type="button" data-value="carousel" aria-pressed="false">Carousel</button><button type="button" data-value="wall" aria-pressed="false">Wall</button><button type="button" data-value="spot" aria-pressed="false">Spotlight + names</button></div><div class="group-size" role="group" aria-label="Slide every" data-screen="secs"><span>Slide every</span><button type="button" data-value="10" aria-pressed="false">10s</button><button type="button" data-value="14" aria-pressed="false">14s</button><button type="button" data-value="20" aria-pressed="false">20s</button></div><div class="group-size" role="group" aria-label="Look" data-screen="look"><span>Look</span><button type="button" data-value="desk" aria-pressed="false">Desk</button><button type="button" data-value="green" aria-pressed="false">Dark</button></div><div class="group-size" role="group" aria-label="Payment checks" data-screen="pay"><span>Payment checks</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div><div class="group-size" role="group" aria-label="Ratings" data-screen="rating"><span>Ratings</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div></div><div id="notice-panel" class="notice-panel" role="group" aria-labelledby="notice-title"><h3 id="notice-title">Club notices <span>on the Player board every minute while players sign in, until the sheets print</span></h3><ul id="notice-list" class="notice-list"></ul><form id="notice-own" class="notice-own"><input id="notice-head" maxlength="80" placeholder="Your own notice" aria-label="Your own notice"><input id="notice-sub" maxlength="120" placeholder="Second line (optional)" aria-label="Second line"><button class="small" type="submit">Add</button></form><div class="notice-actions"><label><input id="notice-calendar" type="checkbox"> Show the gym calendar</label><button id="notice-send" class="small primary" type="button">Send to projector</button><button id="notice-clear" class="small" type="button">Clear from projector</button></div><p id="notice-note" class="hint" role="status"></p></div><button id="screen-refresh" class="small" type="button" title="The following laptop reads the whole night again and redraws its board">Refresh projector</button><button id="screen-close" class="small" type="button">Close</button></div><p id="promotion-context" class="hint promotion-context"></p><div id="summary-row" class="summary-row" hidden><p id="group-summary" class="group-summary"></p><button id="toggle-organizer" class="small" type="button" aria-expanded="true" aria-controls="organizer-fold">Collapse organizer</button><button id="print-labels" class="small print-labels" type="button" aria-expanded="false" aria-controls="print-labels-panel" hidden></button></div><div id="print-labels-panel" class="print-labels-panel" role="group" aria-label="Print labels" hidden><p id="print-labels-text"></p><div class="draft-actions"><button id="labels-keep" class="small" type="button">Clear labels</button><button id="labels-forget" class="small" type="button">Undo the print</button><button id="labels-cancel" class="small" type="button">Cancel</button></div></div><div id="empty" class="empty"><strong>No players on this roster.</strong><p class="hint">Search the directory and add today's participants.</p></div><div id="organizer-fold" class="fold"><div class="fold-inner"><div id="groups" class="groups"></div></div></div><div id="matches" class="matches"></div><div id="equalizer" class="equalizer matches" hidden></div></section></div></main>
-<style>
-.top-logo{display:block;flex:none;width:52px;height:52px}.top-logo img{display:block;width:100%;height:100%;object-fit:contain;clip-path:polygon(50% 11%,76% 14%,79% 17%,79% 81%,77% 85%,50% 95%,23% 85%,21% 81%,21% 17%,24% 14%);transform:scale(1.2)}.top-inner .brand{min-width:0}.tour-launch{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid #dce9e1;border-radius:50%;background:transparent;color:#fff;font:700 19px Arial,sans-serif}.tour-launch:hover,.tour-launch:focus-visible{background:#dce9e1;color:#123f2b}.date-tools{margin-left:auto}.change-link{align-self:center;color:#dce9e1;font:12px Arial,sans-serif;white-space:nowrap}.change-link:hover{color:#fff}
-@media(max-width:760px){.top-inner{flex-direction:row;flex-wrap:wrap;gap:10px;padding:12px 16px}.top-logo{width:42px;height:42px}.top-inner .brand{font-size:20px;flex:1}.date-tools{width:100%;margin-left:0;justify-content:space-between}.date-tools label{flex:1;max-width:220px}}
-.match-conflict .match-status{color:var(--red);font-weight:700}
-.mode-pill{font:600 11px Arial,sans-serif;letter-spacing:.04em;padding:3px 9px;border:1px solid currentColor;border-radius:999px;background:transparent;color:#c9d3cd;align-self:flex-start;margin-top:1px}
-.mode-pill[data-mode=dev]{color:#e8c06a}.mode-pill[data-mode=live]{color:#9fd6b0}
-body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
-.match .forfeit select{width:auto;max-width:200px;padding:5px;font:12px Arial,sans-serif}
-#network-activity{min-width:76px;min-height:14px;color:#dce9e1;font:12px Arial,sans-serif}button.request-pending,select.request-pending,label.request-pending{position:relative;pointer-events:none;opacity:.7}button.request-pending:after,select.request-pending:after,label.request-pending:after{content:'';display:inline-block;width:10px;height:10px;margin-left:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:cttc-spin .7s linear infinite}@keyframes cttc-spin{to{transform:rotate(360deg)}}
-.date-tools label.request-pending:after{position:absolute;left:-24px;bottom:0;margin-left:0}
-.date-tools button.request-pending:after{position:absolute;right:0;top:-16px;margin-left:0}
-.draft-recovery{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;margin:-6px 0 18px;border-left:4px solid var(--gold);background:#fff3d9;font:14px Arial,sans-serif}.draft-recovery[hidden],.draft-recovery button[hidden]{display:none}.draft-actions{display:flex;gap:8px;flex-wrap:wrap}
-.group-size{display:inline-flex;align-items:center;border:1px solid var(--green);border-radius:4px;overflow:hidden;font:13px Arial,sans-serif}.group-size span{padding:0 8px;color:var(--muted)}.group-size button{border:0;border-left:1px solid var(--green);background:#fff;color:var(--green);padding:9px 12px;font-weight:700}.group-size button[aria-pressed="true"]{background:var(--green);color:#fff}.group-size button:disabled{cursor:default}
-.workspace.draft-pending #groups,.workspace.draft-pending #matches,.workspace.draft-pending .toolbar-actions{pointer-events:none;opacity:.55}
-.workspace.lock-busy #groups,.workspace.lock-busy #matches,.workspace.lock-busy .toolbar-actions{pointer-events:none}.workspace.lock-busy #groups,.workspace.lock-busy #matches,.workspace.lock-busy .toolbar-actions button:not(#finalize){opacity:.55}.workspace.lock-busy #finalize{cursor:progress}
-#save{position:relative}#save.sync-ready::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#e8c06a;box-shadow:0 0 0 2px rgba(255,255,255,.45)}
-.shell{max-width:1650px}
-.workspace{grid-template-columns:minmax(270px,340px) minmax(0,1fr)}
-.groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
-@media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.date-tools{flex-wrap:wrap;justify-content:flex-start}#groups .group-list li{grid-template-columns:minmax(0,1fr) auto auto}#groups .group-list .identity{grid-column:1/-1}#groups .group-list .payment-control{justify-self:start}}
-</style>
+<header class="top"><div class="top-inner">
+  <a class="top-logo" href="https://concordtabletennisclub.com/" target="_blank" rel="noopener" title="Concord Table Tennis Club homepage" aria-label="Concord Table Tennis Club homepage"><img src="https://concordtabletennisclub.com/assets/logo.png" alt=""></a>
+  <div class="brand">CTTC Desk<small>Concord Table Tennis Club</small></div>
+  <span id="mode-pill" class="mode-pill" data-mode="<?= deskMode ?>"></span>
+  <div class="date-tools"><span id="network-activity" role="status" aria-live="polite"></span><label><span>Session date</span><input id="date" type="date" aria-label="Session date"></label><button id="load" class="top-button" type="button">Reload</button></div>
+  <a class="change-link top-button" href="https://github.com/jb-cttc/concordtabletennisclub/issues/new" target="_blank" rel="noopener">Request a change</a>
+  <button id="show-tour" class="tour-launch top-button" type="button" aria-label="Show me how this all works">?</button>
+</div></header>
+<main class="shell booting">
+<div id="status" class="statusbar busy">Loading player directory...</div>
+<div id="draft-recovery" class="draft-recovery" role="status" aria-live="polite" hidden><span id="draft-message"></span><div class="draft-actions"><button id="recover-draft" class="small" type="button" hidden>Recover draft</button><button id="export-draft" class="small" type="button" hidden>Download copy</button><button id="discard-draft" class="small remove" type="button" hidden>Discard device copy</button></div></div>
+<div id="publish-bar" class="publish-bar" hidden></div>
+<div id="follow-bar" class="follow-bar" role="status" hidden><span id="follow-text"></span><button id="stop-follow" class="small" type="button">Stop following</button></div>
+<nav id="phone-tabs" aria-label="Parts of the desk"><button type="button" data-pane="people" aria-pressed="true">Check-in</button><button type="button" data-pane="groups" aria-pressed="false">Groups</button><button type="button" data-pane="scores" aria-pressed="false">Scores</button></nav>
+<div class="workspace" data-pane="people">
+<aside class="sidebar"><button id="toggle-side" class="side-toggle" type="button" aria-expanded="true" aria-label="Hide the player panel" title="Hide the player panel">&laquo;</button><span class="side-label" aria-hidden="true">Player directory</span>
+  <section class="section directory-section"><h2>Player directory</h2><input id="search" class="search" type="search" placeholder="Search players" aria-label="Search players" autocomplete="off"><ul id="results" class="results"></ul></section>
+  <section class="section add-section"><h2>Add a player</h2><form id="new-player" class="new-player"><input id="new-name" required maxlength="80" placeholder="Full name" aria-label="Full name"><input id="new-rating" type="number" min="0" max="4000" placeholder="Rating" aria-label="Rating"><button class="small" type="submit">Add</button></form><p class="hint">New players are saved to the database immediately.</p></section>
+</aside>
+<section class="night-side">
+  <div class="night-head">
+    <div class="night-title"><h1 id="session-title">Session workspace</h1><span id="session-when" class="when" hidden></span><p id="session-meta" class="hint"></p></div>
+    <div class="toolbar-actions">
+      <button id="save" class="secondary" type="button">Save to Sheets</button>
+      <button id="finalize" class="secondary" type="button">Finalize RR Results</button>
+      <button id="correct-result" class="secondary" type="button" hidden>Correct a result</button>
+      <div class="menu-wrap"><button id="more-actions" class="secondary" type="button" aria-expanded="false" aria-controls="more-menu" aria-label="More actions">More</button><div id="more-menu" class="menu" role="group" aria-label="More actions" hidden><button id="device-save" class="secondary" type="button">Save on device</button><button id="clear-roster" class="secondary remove" type="button">Clear roster</button></div></div>
+    </div>
+  </div>
+  <div class="toolbar toolbar-actions">
+    <div class="tools"><span class="tools-name">Event</span><div class="tools-row">
+      <div id="event-switch" class="group-size event-switch" role="group" aria-label="Event"><button type="button" data-event="rr" aria-pressed="true" title="The usual round robin: groups by rating">Round robin</button><button type="button" data-event="equalizer" aria-pressed="false" title="The Equalizer: head starts by rating, RR → Finals or Double Elimination">Equalizer</button></div>
+      <div id="eq-options" class="eq-options" hidden></div>
+    </div></div>
+    <div id="group-tools" class="tools"><span class="tools-name">Players per group</span><div class="tools-row">
+      <div id="group-size" class="group-size" role="group" aria-label="Group size"><button type="button" data-group-size="5" aria-pressed="false" title="Groups of 5 (or 4)">5</button><button type="button" data-group-size="6" aria-pressed="true" title="Groups of 6 (or 5)">6</button><button type="button" data-group-size="7" aria-pressed="false" title="Groups of up to 7: Groups 1-3 up to 6, the larger groups from the lowest-rated up">7</button></div>
+      <button id="rebuild" class="secondary" type="button">Rebuild by rating</button>
+    </div></div>
+    <div class="tools"><span class="tools-name">Print and gym screen</span><div class="tools-row"><button id="print-sheets" class="secondary" type="button">Print RR Sheets</button><button id="player-board" class="secondary" type="button">Player board</button><button id="screen-control" class="secondary" type="button" aria-expanded="false" aria-controls="screen-panel">Projector Controls</button></div></div>
+  </div>
+  <div id="screen-panel" class="screen-panel" role="group" aria-label="Projector Controls" hidden>
+    <div class="screen-head"><h2>Projector Controls</h2><button id="screen-refresh" class="small" type="button">Refresh projector</button><button id="screen-close" class="small" type="button">Close</button></div>
+    <p>For a laptop whose Player board follows this desk: it changes within about 10 seconds. A choice here stays until the next one, here or on that laptop.</p>
+    <div class="screen-choices"><div class="group-size" role="group" aria-label="Layout" data-screen="concept"><span>Layout</span><button type="button" data-value="carousel" aria-pressed="false">Carousel</button><button type="button" data-value="wall" aria-pressed="false">Wall</button><button type="button" data-value="spot" aria-pressed="false">Spotlight + names</button></div><div class="group-size" role="group" aria-label="Slide every" data-screen="secs"><span>Slide every</span><button type="button" data-value="10" aria-pressed="false">10s</button><button type="button" data-value="14" aria-pressed="false">14s</button><button type="button" data-value="20" aria-pressed="false">20s</button></div><div class="group-size" role="group" aria-label="Look" data-screen="look"><span>Look</span><button type="button" data-value="desk" aria-pressed="false">Desk</button><button type="button" data-value="green" aria-pressed="false">Dark</button></div><div class="group-size" role="group" aria-label="Payment checks" data-screen="pay"><span>Payment checks</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div><div class="group-size" role="group" aria-label="Ratings" data-screen="rating"><span>Ratings</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div></div>
+    <div id="notice-panel" class="notice-panel" role="group" aria-labelledby="notice-title"><h3 id="notice-title">Club notices <span>on the Player board every minute while players sign in, until the sheets print</span></h3><ul id="notice-list" class="notice-list"></ul><form id="notice-own" class="notice-own"><input id="notice-head" maxlength="80" placeholder="Your own notice" aria-label="Your own notice"><input id="notice-sub" maxlength="120" placeholder="Second line (optional)" aria-label="Second line"><button class="small" type="submit">Add</button></form><div class="notice-actions"><label><input id="notice-calendar" type="checkbox"> Show the gym calendar</label><button id="notice-clear" class="small remove" type="button">Clear from projector</button><button id="notice-send" class="small primary" type="button">Send to projector</button></div><p id="notice-note" class="hint" role="status"></p></div>
+  </div>
+  <p id="promotion-context" class="hint promotion-context"></p>
+  <div id="summary-row" class="summary-row" hidden><p id="group-summary" class="group-summary"></p><button id="print-labels" class="small print-labels" type="button" aria-expanded="false" aria-controls="print-labels-panel" hidden></button><button id="toggle-organizer" class="small" type="button" aria-expanded="true" aria-controls="organizer-fold">Hide groups</button></div>
+  <div id="print-labels-panel" class="print-labels-panel" role="group" aria-label="Print labels" hidden><p id="print-labels-text"></p><div class="draft-actions"><button id="labels-keep" class="small" type="button">Clear labels</button><button id="labels-forget" class="small" type="button">Undo the print</button><button id="labels-cancel" class="small" type="button">Cancel</button></div></div>
+  <div id="empty" class="empty"><strong>No players on this roster.</strong><p class="hint">Search the directory and add today's participants.</p></div>
+  <div id="organizer-fold" class="fold"><div class="fold-inner"><div id="groups" class="groups"></div></div></div>
+  <div id="matches" class="matches"></div>
+  <div id="equalizer" class="equalizer matches" hidden></div>
+</section></div></main>
 <script>
 (function () {
   var pending = 0;
@@ -150,7 +181,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
 })();
 </script>
 <style>
-.tab-cover{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(245,247,244,.94)}.tab-cover[hidden]{display:none}.tab-cover-card{max-width:440px;padding:22px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;box-shadow:0 12px 32px #17211b33;font:15px/1.5 Arial,sans-serif}.tab-cover-card h2{font:700 21px/1.25 Georgia,serif;margin:0 0 10px}
+.tab-cover{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(242,245,250,.94)}.tab-cover[hidden]{display:none}.tab-cover-card{max-width:440px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 32px #0c234733;font:15px/1.5 var(--font)}.tab-cover-card h2{font:700 21px/1.25 var(--font);margin:0 0 10px}
 </style>
 <script>
 // Changes that must reach Google but should never make the desk wait: they are applied on the page at once, kept on
@@ -487,6 +518,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
   function setStatus(message, type) {
     status.textContent = message;
     status.className = 'statusbar' + (type ? ' ' + type : '');
+    if (type !== 'busy') status.parentNode.classList.remove('booting');
   }
   // A busy message that counts the seconds, so a slow Google reply does not look like a frozen page.
   function busyStatus(message) {
@@ -1285,7 +1317,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
         return '<li class="archived" data-archived="' + esc(p.playerId) + '"><div class="identity"><strong>' + esc(p.name) + editButton(p) + '</strong><span>' + bothRatings(p) + '</span>' + aka(p, query) + '<span class="archived-badge">Archived</span></div><button class="small make-active" data-activate="' + esc(p.playerId) + '">Make Active</button></li>';
       }));
     }
-    results.innerHTML = html.join('');
+    O.redraw(results, html);
   }
 
   // Late add (players) and Updated (groups) after a round robin print: a control beside the group summary that shows
@@ -1338,7 +1370,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
         var promo = state.promotions[id];
         return '<li' + (promo ? ' class="promoted"' : '') + '><div class="identity"><strong>' + esc(p.name) + (late && late.indexOf(id) < 0 ? ' <span class="late-badge" title="Signed in after the sheets printed">Late add</span>' : '') + '</strong><span>RR ' + p.currentRating + '</span><span class="other-rating">EQ ' + eqRatingOf(p) + '</span>' +
           (promo ? '<span class="promotion-badge">\u2191 ' + (promo.wonGroup ? 'Won ' + esc(promo.wonGroup) + ' on ' + shortDate(promo.date) : 'Promoted from Group ' + promo.fromGroup) + '</span>' : '') +
-          '</div><div class="move"><button class="icon" data-move="' + esc(id) + '" data-dir="-1" ' + (index === 0 ? 'disabled' : '') + ' title="Move up a group">\u2191</button><button class="icon" data-move="' + esc(id) + '" data-dir="1" ' + (index === state.groups.length - 1 ? 'disabled' : '') + ' title="Move down a group">\u2193</button></div><button class="icon rr-remove" data-drop="' + esc(id) + '" title="Remove from RR draft" aria-label="Remove ' + esc(p.name) + ' from RR draft">\u00d7</button></li>';
+          '</div><div class="move"><button class="icon" data-move="' + esc(id) + '" data-dir="-1" ' + (index === 0 ? 'disabled' : '') + ' title="Move up a group" aria-label="Move ' + esc(p.name) + ' up a group">\u2191</button><button class="icon" data-move="' + esc(id) + '" data-dir="1" ' + (index === state.groups.length - 1 ? 'disabled' : '') + ' title="Move down a group" aria-label="Move ' + esc(p.name) + ' down a group">\u2193</button></div><button class="icon rr-remove" data-drop="' + esc(id) + '" title="Remove from RR draft" aria-label="Remove ' + esc(p.name) + ' from RR draft">\u00d7</button></li>';
       }).join('') + '</ul></article>';
     }).join('');
   }
@@ -1388,7 +1420,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     if (window.cttcPlayerBoard) window.cttcPlayerBoard.changed();
     var done = 0;
     var total = state.matches.length;
-    var html = state.groups.map(function (group) {
+    var cards = state.groups.map(function (group) {
       var entries = [];
       state.matches.forEach(function (match, index) { if (match.groupNumber === group.groupNumber) entries.push({ match: match, index: index }); });
       var table = O.standings(group.playerIds, entries.map(function (entry) { return entry.match; }), player, O.ratingAdjustment);
@@ -1396,17 +1428,24 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
       var standings = '<table class="standings"><thead><tr><th>Player</th><th>W-L</th><th>Games</th><th>Rating</th></tr></thead><tbody>' + table.rows.map(function (row) {
         var change = row.projected - row.startRating;
         var won = table.winnerId === row.playerId;
-        return '<tr' + (won ? ' class="leader"' : '') + '><td>' + (won ? '\uD83C\uDFC6 ' : '') + esc(row.name) + (won && table.note ? '\u2020' : '') + '</td><td>' + row.wins + '-' + row.losses + (row.forfeits ? '<sup class="forfeit-mark">F</sup>' : '') + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td title="Session-start rating ' + row.startRating + '">' + row.projected + (change ? ' (' + (change > 0 ? '+' : '') + change + ')' : '') + '</td></tr>';
-      }).join('') + '</tbody></table>' + (table.note ? '<p class="tiebreak-note">\u2020 ' + esc(table.note) + '</p>' : '') + (table.forfeitNote ? '<p class="tiebreak-note"><sup class="forfeit-flag">F</sup> ' + esc(table.forfeitNote) + '</p>' : '');
+        return '<tr' + (won ? ' class="leader"' : '') + '><td>' + esc(row.name) + (won && table.note ? '\u2020' : '') + '</td><td>' + row.wins + '-' + row.losses + (row.forfeits ? '<sup class="forfeit-mark">F</sup>' : '') + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td title="Session-start rating ' + row.startRating + '">' + row.projected + (change ? ' (' + (change > 0 ? '+' : '') + change + ')' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+      var body = [standings];
+      if (table.note) body.push('<p class="tiebreak-note">\u2020 ' + esc(table.note) + '</p>');
+      if (table.forfeitNote) body.push('<p class="tiebreak-note"><sup class="forfeit-flag">F</sup> ' + esc(table.forfeitNote) + '</p>');
       var collapsed = !!collapsedGroups[group.groupNumber];
-      return '<section class="match-group' + (collapsed ? ' collapsed' : '') + '"><h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count">' + table.complete + ' / ' + table.total + ' complete</span></h3><div class="fold"><div class="fold-inner">' + standings + entries.map(function (entry) {
+      var head = '<h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"' + O.doneBar(table.complete, table.total) + '><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count' + (table.total && table.complete === table.total ? ' done' : '') + '">' + table.complete + ' / ' + table.total + ' complete</span></h3>';
+      entries.forEach(function (entry) {
         var m = entry.match;
         var matchState = O.matchState(m);
         var winnerId = O.matchWinner(m);
-        return '<div class="match match-' + matchState + '">' + playerCell(entry.index, 'one', m, winnerId) + ballScore(entry.index, 'one', m.playerOneGames, player(m.playerOneId).name) + '<span class="dash">\u2013</span>' + ballScore(entry.index, 'two', m.playerTwoGames, player(m.playerTwoId).name) + playerCell(entry.index, 'two', m, winnerId) + '<div class="match-foot"><span class="match-status">' + STATUS_TEXT[matchState] + '</span><label class="forfeit">Forfeit ' + forfeitSelect(entry.index, m) + '</label></div></div>';
-      }).join('') + '</div></div></section>';
-    }).join('');
-    matches.innerHTML = (total ? '<p class="match-progress">' + done + ' of ' + total + ' matches complete</p>' : '') + html;
+        body.push('<div class="match match-' + matchState + '">' + playerCell(entry.index, 'one', m, winnerId) + ballScore(entry.index, 'one', m.playerOneGames, player(m.playerOneId).name) + '<span class="dash">\u2013</span>' + ballScore(entry.index, 'two', m.playerTwoGames, player(m.playerTwoId).name) + playerCell(entry.index, 'two', m, winnerId) + '<div class="match-foot"><span class="match-status">' + STATUS_TEXT[matchState] + '</span><label class="forfeit">Forfeit ' + forfeitSelect(entry.index, m) + '</label></div></div>');
+      });
+      return { key: group.groupNumber, collapsed: collapsed, head: head, body: body, size: '--matches: ' + entries.length + '; --players: ' + group.playerIds.length };
+    });
+    renderNextStep();
+    var progress = total ? ['<p class="match-progress"' + O.doneBar(done, total) + '>' + done + ' of ' + total + ' matches complete</p>'] : [];
+    O.drawCards(matches, progress, cards);
   }
 
   function renderContext() {
@@ -1415,7 +1454,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
       return;
     }
     var names = state.winners.length ? ' (' + state.winners.length + ' eligible)' : '';
-    context.textContent = 'Promotions from ' + longDate(state.previousDate) + names + ': group winners are guaranteed one group above the group they won, unless their rating already places them there. Rebuild by rating reapplies them.';
+    context.textContent = 'Promotions from ' + longDate(state.previousDate) + names + '.';
   }
 
   function render() {
@@ -1423,9 +1462,13 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     if (window.cttcPlayerBoard) window.cttcPlayerBoard.changed();
     var isLocked = locked();
     var equalizer = state.event === 'equalizer';
+    // The lists first: taking away the button just pressed makes the browser lay out everything drawn before it.
+    renderDirectory();
+    renderGroups();
     document.querySelector('.workspace').classList.toggle('locked', isLocked);
     renderEventSwitch();
-    ['group-size', 'rebuild', 'device-save', 'save', 'promotion-context', 'matches'].forEach(function (id) { document.getElementById(id).hidden = equalizer; });
+    renderNight();
+    ['group-tools', 'group-size', 'rebuild', 'device-save', 'save', 'promotion-context', 'matches'].forEach(function (id) { document.getElementById(id).hidden = equalizer; });
     document.getElementById('print-sheets').textContent = equalizer ? 'Print EQ Sheets' : 'Print RR Sheets';
     document.getElementById('eq-options').hidden = !equalizer;
     document.getElementById('equalizer').hidden = !equalizer;
@@ -1437,22 +1480,37 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
       summary.classList.remove('warn');
       document.getElementById('clear-roster').disabled = !state.roster.length || isLocked || eqDesk.hasResults();
       document.getElementById('print-sheets').disabled = !eqDesk.printData();
-      renderGroups();
       eqDesk.render();
-      renderDirectory();
       renderFinalizeButton();
       return;
     }
-    document.getElementById('session-meta').textContent = (state.session ? 'Status: ' + state.session.status + ' · revision ' + state.session.revision : 'New unsaved session') + (ratingsThrough() ? ' · ratings current through ' + ratingsThrough() : '') + (state.ratingsCheckedAt ? ' (checked ' + new Date(state.ratingsCheckedAt).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ')' : '');
+    document.getElementById('session-meta').textContent = (state.session ? 'Status: ' + state.session.status + ' · revision ' + state.session.revision : 'New unsaved session') + (ratingsThrough() ? ' · ratings current through ' + shortDate(ratingsThrough()) + (ratingsThrough().slice(0, 4) === date.value.slice(0, 4) ? '' : ', ' + ratingsThrough().slice(0, 4)) : '') + (state.ratingsCheckedAt ? ' (checked ' + new Date(state.ratingsCheckedAt).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ')' : '');
     document.getElementById('empty').hidden = state.roster.length > 0;
     document.getElementById('clear-roster').disabled = !state.roster.length || isLocked;
     document.getElementById('print-sheets').disabled = !state.roster.length;
     renderGroupSize();
-    renderGroups();
     renderMatches();
     renderContext();
-    renderDirectory();
     renderFinalizeButton();
+  }
+  // The date at the top, marked when it is not tonight, so a page left open from another night is noticed.
+  function renderNight() {
+    var when = document.getElementById('session-when');
+    var other = date.value > today() ? 'Upcoming' : date.value < today() ? 'Past night' : '';
+    document.getElementById('session-title').textContent = date.value ? longDate(date.value) : 'Session workspace';
+    when.hidden = !date.value;
+    when.textContent = other || 'Tonight';
+    when.className = 'when' + (other ? ' other' : '');
+  }
+  // One button at a time is filled in: the night's next step. Print once players are in, until the sheets print or
+  // play starts; Finalize once every match is complete.
+  function renderNextStep() {
+    var equalizer = state.event === 'equalizer';
+    var open = !locked() && !lockBusy;
+    var finished = equalizer ? eqDesk.canFinalize() : state.matches.length > 0 && state.matches.every(function (match) { return O.matchState(match) === 'complete'; });
+    var printed = equalizer ? !eqDesk.printData() || eqDesk.hasResults() || !!(window.cttcPlayerBoard && window.cttcPlayerBoard.eqPrintedAt && window.cttcPlayerBoard.eqPrintedAt()) : !state.roster.length || playAfterPrint();
+    document.getElementById('finalize').classList.toggle('next-step', open && finished);
+    document.getElementById('print-sheets').classList.toggle('next-step', open && !finished && !printed);
   }
   // While a finalize or reopen is running the button stays disabled, so a slow reply cannot start a second one.
   var lockBusy = '';
@@ -1463,7 +1521,9 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     document.querySelector('.workspace').classList.toggle('lock-busy', !!lockBusy);
     date.disabled = !!lockBusy;
     document.getElementById('load').disabled = !!lockBusy;
-    finalizeButton.textContent = lockBusy === 'reopen' ? 'Reopening\u2026' : lockBusy ? 'Finalizing\u2026' : isLocked ? '\uD83D\uDD12 Finalized' : state.event === 'equalizer' ? 'Finalize Equalizer' : 'Finalize RR Results';
+    finalizeButton.textContent = lockBusy === 'reopen' ? 'Reopening\u2026' : lockBusy ? 'Finalizing\u2026' : isLocked ? 'Finalized' : state.event === 'equalizer' ? 'Finalize Equalizer' : 'Finalize RR Results';
+    finalizeButton.classList.toggle('is-locked', isLocked && !lockBusy);
+    renderNextStep();
     finalizeButton.title = lockBusy ? 'Waiting for Google Sheets to confirm.' : isLocked ? 'Click to reopen this session and reverse its rating changes.' : '';
     // Correct a result (CorrectResultWindow.html): a finalized round robin only, and never while a finalize or reopen runs.
     document.getElementById('correct-result').hidden = state.event === 'equalizer' || !isLocked || !!lockBusy;
@@ -1538,7 +1598,8 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     var pendingHistory = fetchHistory(sessionDate);
     var previousBase = savedPrintState;
     savedPrintState = null;
-    setStatus('Loading ' + sessionDate + '...', 'busy');
+    setStatus('Loading ' + longDate(sessionDate) + '...', 'busy');
+    if (document.querySelector('.booting')) document.getElementById('session-title').textContent = longDate(sessionDate);
     try {
       var askedAt = Date.now();
       var appStateRequest = call('getAppState', sessionDate);
@@ -2062,7 +2123,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     if (!show) return;
     var done = info.state === 'emailed';
     var failed = info.state === 'failed' || info.state === 'email_failed';
-    publishBar.className = 'publish-bar' + (done ? ' done' : failed ? ' failed' : '');
+    publishBar.className = 'publish-bar' + (done ? ' done' : failed ? ' failed' : /dispatched$/.test(info.state) ? ' working' : '');
     var clock = function (at) { return '<span class="publish-clock" id="publish-clock">' + clockText(at - (Date.now() + publish.offset)) + '</span>'; };
     var hint = function (text) { return '<span class="hint">' + text + '</span>'; };
     var button = function (call, label) { return '<button id="publish-now" class="small" type="button" data-call="' + call + '">' + label + '</button>'; };
@@ -2140,12 +2201,12 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     var games = Number(ball.dataset.games);
     m[key] = m[key] === games ? null : games;
     if (m.wonBy && !O.shortWin(m)) m.wonBy = null;
-    renderMatches();
+    var again = O.redrawAround(matches, ball, renderMatches, '[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
     persistDeviceDraft();
-    if (keyboard) {
-      var again = matches.querySelector('[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
-      if (again) again.focus();
-    }
+    if (again) again.classList.add('tapped');
+    // Once: a match that stays as it is must not pop again when its list is next shown.
+    if (again) setTimeout(function () { again.classList.remove('tapped'); }, 400);
+    if (again && keyboard) again.focus();
   }
   // A best-of-3 win needs exactly 2 games; the other player's games default to 0 and can still be changed to 1.
   function setWinner(badge, keyboard) {
@@ -2159,12 +2220,9 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
       if (m[theirKey] == null) m[theirKey] = 0;
       m.wonBy = id;
     } else return;
-    renderMatches();
+    var again = O.redrawAround(matches, badge, renderMatches, '[data-winner="' + badge.dataset.winner + '"][data-side="' + badge.dataset.side + '"]');
     persistDeviceDraft();
-    if (keyboard) {
-      var again = matches.querySelector('[data-winner="' + badge.dataset.winner + '"][data-side="' + badge.dataset.side + '"]');
-      if (again) again.focus();
-    }
+    if (again && keyboard) again.focus();
   }
   matches.addEventListener('click', function (e) {
     var ball = e.target.closest('[data-games]');
@@ -2208,7 +2266,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
       clearTimeout(foldingTimer);
       foldingTimer = setTimeout(function () { organizerFold.classList.remove('folding'); }, 400);
     }
-    organizerToggle.textContent = collapsed ? 'Expand organizer' : 'Collapse organizer';
+    organizerToggle.textContent = collapsed ? 'Show groups' : 'Hide groups';
     organizerToggle.setAttribute('aria-expanded', String(!collapsed));
   }
   organizerFold.addEventListener('transitionend', function (e) {
@@ -2281,7 +2339,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     if (pendingRecovery) return;
     if (e.target.dataset.forfeit == null) return;
     O.applyForfeit(state.matches[Number(e.target.dataset.forfeit)], e.target.value);
-    renderMatches();
+    O.redrawAround(matches, e.target, renderMatches, '[data-forfeit="' + e.target.dataset.forfeit + '"]');
     persistDeviceDraft();
   });
   search.addEventListener('input', renderDirectory);
@@ -2577,7 +2635,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
         follow.screenAt = 0;
         follow.oldCode = !!(refresh.build && DESK_BUILD && refresh.build !== DESK_BUILD);
       }
-      // The main desk's Projector screen choice, once per choice (and again when follow mode starts).
+      // The main desk's Projector Controls choice, once per choice (and again when follow mode starts).
       var screen = stamps && stamps.screen;
       if (screen && screen.at !== follow.screenAt && window.cttcPlayerBoard && window.cttcPlayerBoard.followScreen && window.cttcPlayerBoard.followScreen(screen)) follow.screenAt = screen.at;
       // The main desk's Club notices, once per send.
@@ -2674,7 +2732,7 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
   }
   document.getElementById('stop-follow').addEventListener('click', function () { stopFollow('stopped'); });
 
-  // ---- Projector screen: the main desk chooses what a following board shows (layout, slide time, look, checks) ----
+  // ---- Projector Controls: the main desk chooses what a following board shows (layout, slide time, look, checks) ----
   // Each choice is one cache write (setFollowScreen), handed to the follower with the stamps it already checks. Only
   // the settings chosen here are sent; this computer remembers them to show which are set.
   var SCREEN_KEY = 'cttc-follow-screen-v1';
@@ -2725,9 +2783,9 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
     screenSend.again = false;
     var said = screenSend.said;
     call('setFollowScreen', loadedDate || date.value, Object.assign({}, screenChoice)).then(function () {
-      if (!screenSend.again) setStatus('Projector screen: ' + said + '. A laptop following this desk changes within about 10 seconds.');
+      if (!screenSend.again) setStatus('Projector: ' + said + '. A laptop following this desk changes within about 10 seconds.');
     }).catch(function (error) {
-      if (!screenSend.again) setStatus('The projector screen choice did not reach Google: ' + (error && error.message || error) + '. Try again.', 'error');
+      if (!screenSend.again) setStatus('The projector choice did not reach Google: ' + (error && error.message || error) + '. Try again.', 'error');
     }).finally(function () {
       screenSend.busy = false;
       if (screenSend.again) sendScreen();
@@ -2924,48 +2982,51 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
 <style>
 .promotion-context{margin:-6px 0 10px}
 .results .identity .aka{display:block;font-size:12px;color:var(--muted);font-style:italic}
-.identity .other-rating{display:block;font-size:11.5px;color:var(--muted)}
 .identity .new-eq{color:var(--muted);font-size:11.5px}
-.group-summary{font:13px Arial,sans-serif;margin:0 0 12px;color:var(--muted)}
-.group-summary.warn,.group.needs-balance .count{color:#8a5a00;font-weight:700}
-.group.needs-balance{border-top-color:var(--gold)}
-.group-list li.promoted{background:#fbf6e6}
-.promotion-badge{display:block;margin-top:2px;font:11px Arial,sans-serif;color:#7a5200;font-weight:700}
-.follow-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin:-6px 0 18px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px;background:#fff;color:var(--muted);font:13px/1.5 Arial,sans-serif}
+.group-summary{font:14px var(--font);margin:0 0 12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.group-summary.warn{color:var(--warn);font-weight:700}
+.group.needs-balance .group-head .count{background:var(--gold);color:var(--navy)}
+.group-list li.promoted{background:var(--warn-soft)}
+.promotion-badge{display:block;margin-top:2px;font:12px var(--font);color:var(--warn);font-weight:700}
+.follow-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin:-6px 0 18px;border:1px solid var(--brand-line);border-radius:var(--radius-s);background:#fff;color:var(--muted);font:13px/1.5 var(--font)}
 .follow-bar[hidden]{display:none}
-.screen-panel{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin:0 0 14px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px;background:var(--panel);color:var(--muted);font:13px/1.5 Arial,sans-serif}
+.screen-panel{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 14px;flex-wrap:wrap;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow);border:1px solid var(--brand-line);border-radius:var(--radius-s);background:var(--panel);color:var(--muted);font:13px/1.5 var(--font)}
 .screen-panel[hidden]{display:none}
 .screen-panel p{margin:0;flex:1 1 100%}
+.screen-head{flex:1 1 100%;display:flex;align-items:center;gap:8px}
+.screen-head h2{display:flex;align-items:center;gap:9px;margin:0 auto 0 0;color:var(--ink)}
+.screen-head h2::before{width:19px;height:19px;color:var(--brand)}
 .screen-choices{display:flex;flex-wrap:wrap;gap:8px 10px;flex:1 1 auto}
-.screen-choices .group-size button{padding:7px 10px}
+.screen-choices .group-size button{padding:5px 11px}
 .notice-panel{flex:1 1 100%;display:grid;gap:8px;padding:10px 0 4px;border-top:1px solid var(--line)}
-.notice-panel h3{margin:0;font:700 14px/1.3 Arial,sans-serif;color:var(--ink,#1d2b24)}
+.notice-panel h3{margin:0;font:700 14px/1.3 var(--font);color:var(--ink)}
 .notice-panel h3 span{font-weight:400;color:var(--muted)}
 .notice-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .notice-list li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr) 84px;gap:6px 8px;align-items:center}
-.notice-list li.empty{display:block}
-.notice-list input[type=text]{min-width:0;padding:5px 7px;font:13px Arial,sans-serif;border:1px solid var(--line);border-radius:4px}
+.notice-list li.empty{display:block;padding:4px 0;border:0;background:none;text-align:left}
+.notice-list input[type=text]{min-width:0;min-height:34px;padding:5px 9px;font:13px var(--font);border:1px solid var(--line);border-radius:var(--radius-s)}
 .notice-list .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .notice-own{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr) 84px;gap:6px 8px}
 .notice-own::before{content:"";width:13px}
 .notice-list .tag,.notice-list [data-forget]{justify-self:start}
-.notice-own input{min-width:0;padding:5px 7px;font:13px Arial,sans-serif;border:1px solid var(--line);border-radius:4px}
+.notice-own input{min-width:0;min-height:34px;padding:5px 9px;font:13px var(--font);border:1px solid var(--line);border-radius:var(--radius-s)}
 .notice-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .notice-actions .primary,.notice-actions .primary:hover{color:#fff;padding:7px 13px}
 @media (max-width:700px){.notice-list li{grid-template-columns:auto minmax(0,1fr);align-items:start}.notice-list li>:not([type=checkbox]){grid-column:2}.notice-list li [type=checkbox]{margin-top:8px}.notice-list li+li{padding-top:6px;border-top:1px solid var(--line)}.notice-own{grid-template-columns:1fr}.notice-own::before{display:none}}
 .workspace.following{pointer-events:none;opacity:.55}
 .workspace.following #player-board,.workspace.following #toggle-organizer,.workspace.following #toggle-side,.workspace.following .match-group h3{pointer-events:auto}
-.late-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#fff3d9;border:1px solid #c99934;color:#7a5200;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
-.match-progress{font:13px Arial,sans-serif;color:var(--muted);margin:0 0 10px}
+.late-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font:650 11px/1.4 var(--font);vertical-align:2px;white-space:nowrap}
+.match-progress{display:flex;align-items:center;gap:12px;white-space:nowrap;font:14px var(--font);font-variant-numeric:tabular-nums;color:var(--muted);margin:0 0 10px}
+.match-progress::after{content:"";flex:0 1 180px;min-width:40px;height:6px;border-radius:3px;background:linear-gradient(#3aa06a,#3aa06a) 0 0/var(--done,0%) 100% no-repeat,#dfe6f0}
 .match-group h3{display:flex;justify-content:space-between;align-items:center}
 .summary-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .summary-row[hidden]{display:none}
 .summary-row .group-summary{margin:0}
 .summary-row .print-labels{display:inline-flex;align-items:center;gap:7px}
 .summary-row .print-labels::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
-.summary-row .print-labels[aria-expanded=true]{background:#f7f9f7}
+.summary-row .print-labels[aria-expanded=true]{background:var(--soft)}
 .summary-row .print-labels[hidden],.print-labels-panel[hidden]{display:none}
-.print-labels-panel{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin:-4px 0 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:4px;background:var(--panel);color:var(--muted);font:13px/1.5 Arial,sans-serif}
+.print-labels-panel{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:10px 14px;margin:-4px 0 14px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--panel);color:var(--muted);font:13px/1.5 var(--font)}
 .print-labels-panel p{margin:0;flex:1 1 360px}
 .print-labels-panel b{color:var(--ink);font-weight:600}
 .fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
@@ -2974,55 +3035,61 @@ body[data-mode=dev] .top{box-shadow:inset 0 6px 0 #e8c06a}
 .fold.collapsed>.fold-inner,.fold.folding>.fold-inner,.match-group>.fold>.fold-inner{overflow:hidden}
 .fold.collapsed>.fold-inner,.match-group.collapsed>.fold>.fold-inner{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .3s}
 .fold.instant,.fold.instant>.fold-inner{transition:none}
-.match-group h3[data-toggle-group]{cursor:pointer;user-select:none;transition:background .15s ease,border-color .3s ease}
-.match-group h3[data-toggle-group]:hover{background:#e4ece6}
-.match-group h3[data-toggle-group]:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.match-group h3[data-toggle-group]{cursor:pointer;user-select:none;transition:background-color .15s ease,border-color .3s ease}
+.match-group h3[data-toggle-group]:hover{background-color:var(--brand-soft)}
+.match-group h3[data-toggle-group]:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .match-group.collapsed h3{border-bottom-color:transparent}
 .group-title{display:inline-flex;align-items:center}
-.chev{display:inline-block;width:1.2em;color:var(--green);transition:transform .3s ease}
+.chev{display:inline-block;width:18px;height:18px;margin-right:6px;overflow:hidden;text-indent:40px;background:var(--brand);-webkit-mask:var(--i-chevron) center/contain no-repeat;mask:var(--i-chevron) center/contain no-repeat;transition:transform .3s ease}
+#toggle-organizer::before{transition:transform .3s ease}#toggle-organizer[aria-expanded="false"]::before{transform:rotate(-90deg)}
 .match-group.collapsed .chev{transform:rotate(-90deg)}
 @media(prefers-reduced-motion:reduce){.fold,.fold>.fold-inner,.chev{transition:none}}
-.standings{width:100%;border-collapse:collapse;font:13px Arial,sans-serif}
-.standings th,.standings td{padding:6px 13px;text-align:left;border-bottom:1px solid #edf0ed}
-.standings th{font-weight:700;color:var(--muted);font-size:12px}
-.standings tr.leader td{background:#eef6f0;font-weight:700}
-.tiebreak-note{margin:6px 0 10px;font:11.7px Arial,sans-serif;color:var(--muted)}
+.standings{width:100%;border-collapse:collapse;font:14px var(--font);font-variant-numeric:tabular-nums}
+.standings th,.standings td{padding:6px 13px;text-align:left;border-bottom:1px solid var(--line)}
+.standings th{font-weight:600;color:var(--muted);font-size:12.5px}
+.standings tr.leader td{background:var(--ok-soft);font-weight:700}
+.tiebreak-note{margin:6px 0 10px;font:11.7px var(--font);color:var(--muted)}
 .tiebreak-note+.tiebreak-note{margin-top:-6px}
 .forfeit-mark,.forfeit-flag{font-size:.7em;font-weight:700;color:var(--muted)}
 .forfeit-mark{display:inline-block;width:0;overflow:visible;margin-left:2px}
 .match-foot{grid-column:1/6;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .match-foot .forfeit{grid-column:2}
-.publish-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:11px 14px;border-left:4px solid var(--gold);background:#fff3d9;font:14px Arial,sans-serif}
+@media(min-width:561px){.match-foot{margin-top:-12px}}
+.publish-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:11px 14px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);font:14px var(--font)}
 .publish-bar[hidden]{display:none}
-.publish-bar.done{border-left-color:var(--green);background:#e8f3ec}
-.publish-bar.failed{border-left-color:var(--red);background:#fbeceb}
+.publish-bar::before{width:18px;height:18px;color:var(--warn)}.publish-bar.done::before{color:var(--ok)}.publish-bar.failed::before{color:var(--bad)}
+.publish-bar.working::before{-webkit-mask:none;mask:none;background:none;width:16px;height:16px;border:2.5px solid var(--warn);border-right-color:transparent;border-radius:50%;animation:cttc-spin .9s linear infinite}
+.publish-bar.done{border-color:var(--ok-line);background:var(--ok-soft)}
+.publish-bar.failed{border-color:var(--bad-line);background:var(--bad-soft)}
 .publish-bar .hint{margin:0;flex:1 1 240px}
-.publish-clock{font:700 19px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.publish-clock{font:700 19px/1 var(--font);font-variant-numeric:tabular-nums}
 .match{grid-template-columns:minmax(90px,1fr) auto 14px auto minmax(90px,1fr);column-gap:10px}
 .match .dash{text-align:center;color:var(--muted)}
 .score-set{display:flex;flex-direction:column;align-items:center;gap:3px}
-.score-caption{font:11px Arial,sans-serif;color:var(--muted)}
+.score-caption{font:12px var(--font);color:var(--muted)}
+/* Said once per group: the balls speak for themselves after that. */
+.match-group .match:not(:first-of-type) .score-caption{display:none}
 .balls{display:flex;align-items:center;gap:5px}
-.ball{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #c9d0cb;background:#fff;color:#8a948d;font:700 12px Arial,sans-serif;line-height:1;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .1s ease}
-.ball:hover{border-color:#f58220}
+.ball{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line-2);background:#fff;color:var(--muted);font:700 12px var(--font);line-height:1;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .1s ease}
+.ball:hover{border-color:#f58220}.ball:not(.on):hover{background:#fff4e9;color:#a84f07}
 .ball:active{transform:scale(.9)}
-.ball:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ball:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .ball.on{background:radial-gradient(circle at 35% 30%,#ffc98a,#f58220 55%,#d96a0f);border-color:#c95f0a;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .ball.zero{width:22px;height:22px;border-style:dashed;font-size:11px}
-.ball.zero.on{background:#e4ece6;border:2px solid var(--green);color:var(--green);box-shadow:none}
+.ball.zero.on{background:var(--brand-soft);border:2px solid var(--brand);color:var(--brand);box-shadow:none}
 @media(max-width:560px){.match{grid-template-columns:minmax(0,1fr) auto}.match>.player-one{grid-column:1;grid-row:1}.match>.score-one{grid-column:2;grid-row:1}.match>.score-two{grid-column:2;grid-row:2}.match>.player-two{grid-column:1;grid-row:2;text-align:left;align-items:flex-start}.match>.dash{display:none}.match-foot{grid-column:1/-1;grid-row:3}}
 .player-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .player-two{align-items:flex-end;text-align:right}
-.winner-badge{font:700 11px Arial,sans-serif;line-height:1.4;padding:1px 9px;border-radius:999px;border:1px solid #d3d9d5;background:#eef0ee;color:#8a948d}
+.winner-badge{font:650 12px var(--font);line-height:1.4;padding:1px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--chip);color:var(--muted)}
 button.winner-badge{cursor:pointer}
-button.winner-badge:hover{border-color:var(--green);color:var(--green)}
-button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.winner-badge.on{background:#fff;border-color:#b9d8c5;color:var(--ink)}
-.winner-badge .check{color:#1a9b4e;font-size:13px}
+button.winner-badge:hover{border-color:var(--brand);color:var(--brand)}
+button.winner-badge:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.winner-badge.on{background:#fff;border-color:var(--ok-line);color:var(--ink)}
+.winner-badge .check{color:var(--ok);font-size:13px}
 @media(max-width:560px){.match-foot{grid-template-columns:1fr;justify-items:center;gap:4px}.match-foot .forfeit{grid-column:1}}
-.match-status{font:12px Arial,sans-serif;color:var(--muted)}
-.match-complete .match-status{color:var(--green);font-weight:700}
-.match-invalid .match-status,.match-incomplete .match-status{color:var(--red);font-weight:700}
+.match-status{font:12px var(--font);color:var(--muted)}
+.match-complete .match-status{color:var(--ok);font-weight:700}
+.match-invalid .match-status,.match-incomplete .match-status{color:var(--bad);font-weight:700}
 </style>
 <style>
 #groups .group-list li{grid-template-columns:minmax(0,1fr) auto auto auto}
@@ -3046,33 +3113,36 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
 </script>
 <style>
 .group-list li{grid-template-columns:minmax(0,1fr) auto auto}
-.group-list .identity{min-width:0}
-.group-list .identity strong{display:inline}
-.group-list .identity > span:not(.member-badge){display:block}
-.group-list .member-badge{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:7px;padding:0;border:0;border-radius:3px;background:#e9edeb;color:#46514b;font:700 12px Arial,sans-serif;vertical-align:middle;cursor:pointer}
-.group-list .member-badge.member{background:#e5f0f8;color:#164663}
-.group-list .member-badge.visitor{background:#fff0dc;color:#754712}
-.group-list .member-badge.intro{width:auto;min-width:22px;padding:0 4px;background:#e3f1d6;color:#2f5a12;font-size:11px}
+/* Name and badge on the first line, both ratings on the second, anything special on a third. */
+.group-list .identity{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;min-width:0}
+.group-list .identity::after{content:"";order:1;flex:0 0 100%}
+.group-list .identity > span:not(.member-badge):not(.free-star){order:2}
+.group-list .identity > .other-rating::before{content:"\00b7";margin-right:6px}
+.group-list .identity > .promotion-badge{flex:0 0 100%}
+.group-list .member-badge{display:inline-grid;place-items:center;width:23px;height:23px;padding:0;border:0;border-radius:7px;background:var(--chip);color:var(--muted);font:700 12px var(--font);vertical-align:middle;cursor:pointer}
+.group-list .member-badge.member{background:var(--brand-soft);color:var(--brand-2)}
+.group-list .member-badge.visitor{background:var(--warn-soft);color:var(--warn)}
+.group-list .member-badge.intro{width:auto;min-width:22px;padding:0 4px;background:var(--ok-soft);color:var(--ok);font-size:11px}
 
-.group{overflow:visible}
 .group:has(.payment-control:hover),.group:has(.payment-control:focus-within){position:relative;z-index:2}
-.payment-control{position:relative;font:13px Arial,sans-serif}
-.payment-trigger{min-width:86px;padding:7px;border:1px solid #aebbb2;border-radius:3px;background:#fff;color:#24392d}
-.payment-control.paid .payment-trigger{background:#e4f3e9;border-color:#82be99;color:#125436;font-weight:700}
+.payment-control{position:relative;font:13.5px var(--font)}
+.payment-trigger{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:98px;min-height:34px;padding:6px 10px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:#fff;color:var(--ink);font-weight:600}
+.payment-trigger:not(:disabled):hover{border-color:var(--brand)}
+.payment-control.paid .payment-trigger{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok);font-weight:700}
 .payment-control.unsynced .payment-trigger{border-style:dashed}
 /* A volunteer playing free on a special night (Volunteers.js): gold, so nobody asks them to pay. */
-.payment-control.free:not(.paid) .payment-trigger{background:#fff3c4;border:2px solid #b88a00;color:#5c4300;font-weight:700}
-.identity .free-star,.group-list .identity > span.free-star:not(.member-badge){display:inline-block;vertical-align:middle;margin-left:5px;padding:0 5px;border-radius:8px;background:#fff3c4;border:1px solid #b88a00;color:#8a6400;font:700 12px Arial,sans-serif;line-height:16px;cursor:help}
+.payment-control.free:not(.paid) .payment-trigger{background:var(--warn-soft);border:2px solid var(--gold);color:var(--warn);font-weight:700}
+.identity .free-star,.group-list .identity > span.free-star:not(.member-badge){display:inline-block;vertical-align:middle;margin-left:5px;padding:0 5px;border-radius:var(--radius);background:var(--warn-soft);border:1px solid var(--gold);color:var(--warn);font:700 12px var(--font);line-height:16px;cursor:help}
 .identity .free-star[hidden]{display:none}
-#sync-note{position:fixed;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));padding:8px 12px;border-left:4px solid var(--gold);background:#fff3d9;box-shadow:0 4px 12px #17211b2b;font:13px Arial,sans-serif;z-index:1500}#sync-note[hidden]{display:none}
+#sync-note{position:fixed;left:12px;bottom:12px;max-width:min(420px,calc(100vw - 24px));padding:8px 12px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);box-shadow:0 4px 12px #0c23472b;font:13px var(--font);z-index:1500}#sync-note[hidden]{display:none}
 @media print{#sync-note{display:none}}
-.payment-options .unpaid{border-top:1px solid #dce3df;color:#8a3b2b}
-.payment-options .first-visit{border-top:1px solid #dce3df;color:#46514b;font-size:12px;white-space:nowrap}
-.payment-options .first-visit[aria-pressed="true"]{color:#2f5a12;font-weight:700}
-.payment-options{display:none;position:absolute;right:0;top:100%;min-width:108px;padding:4px;background:#fff;border:1px solid #b8c7bc;box-shadow:0 6px 14px #17211b2b;z-index:3}
+.payment-options .unpaid{border-top:1px solid var(--line);color:var(--bad)}
+.payment-options .first-visit{border-top:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap}
+.payment-options .first-visit[aria-pressed="true"]{color:var(--ok);font-weight:700}
+.payment-options{display:none;position:absolute;right:0;top:100%;min-width:128px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow-up);z-index:3}
 :root:not(.payment-hold) .payment-control:not(.pass):not(.picked):hover .payment-options,.payment-control:not(.pass):not(.picked):focus-within .payment-options,.payment-control.open .payment-options{display:grid;gap:3px}
-.payment-options button{padding:7px;text-align:left;border:0;background:#fff;color:#17211b}
-.payment-options button:hover,.payment-options button:focus{background:#e4f3e9}
+.payment-options button{padding:8px 10px;text-align:left;border:0;border-radius:6px;background:#fff;color:var(--ink);font-weight:550}
+.payment-options button:hover,.payment-options button:focus{background:var(--brand-soft)}
 </style>
 <script>
 (function () {
@@ -3217,6 +3287,11 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
       });
       control.addEventListener('mouseleave', function () { if (!control.contains(document.activeElement)) control.classList.remove('picked'); });
       control.addEventListener('focusout', function (event) { if (!control.contains(event.relatedTarget)) control.classList.remove('picked'); });
+      control.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        close();
+        trigger.focus();
+      });
       var options = document.createElement('div');
       options.className = 'payment-options';
       METHODS.forEach(function (option) {
@@ -3365,9 +3440,10 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
 </script>
 <style>
 .group-list .member-badge{position:relative}
-.group-list .member-badge.junior{background:#dceee7;color:#14563d;cursor:help}
-.member-badge[data-tip]:hover::after,.member-badge[data-tip]:focus-visible::after,.member-badge.open::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:7px 9px;background:#17211b;color:#fff;border-radius:4px;font:12px/1.35 Arial,sans-serif;text-align:left;white-space:normal;z-index:20;pointer-events:none}
-.group:has(.member-badge:hover),.group:has(.member-badge:focus-visible),.group:has(.member-badge.open){position:relative;z-index:3}
+.group-list .member-badge.junior{background:var(--ok-soft);color:var(--ok);cursor:help}
+/* The mouse's card is in DeskTips.html; a tap on a junior's badge opens this one. */
+.member-badge.open::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:240px;padding:7px 9px;background:var(--ink);color:#fff;border-radius:var(--radius-s);font:12px/1.35 var(--font);text-align:left;white-space:normal;z-index:20;pointer-events:none}
+.group:has(.member-badge.open){position:relative;z-index:3}
 </style>
 <script>
 (function () {
@@ -3480,7 +3556,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   var section = document.createElement('section');
   section.className = 'section zeffy-passes';
   var heading = document.createElement('h2');
-  heading.textContent = 'Zeffy Players - Monthly Play Pass';
+  heading.textContent = 'Zeffy play passes';
   var table = document.createElement('table');
   table.className = 'zeffy-table';
   var head = table.createTHead().insertRow();
@@ -3502,7 +3578,7 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   }
   function showPasses(result) {
     var active = result.passes.filter(function (pass) { return pass.active !== false; }).length;
-    heading.textContent = 'Zeffy Players - Monthly Play Pass (' + active + ' active)';
+    heading.textContent = 'Zeffy play passes (' + active + ' active)';
     list.replaceChildren();
     result.passes.forEach(function (pass) {
       var row = list.insertRow();
@@ -3524,48 +3600,52 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
   document.addEventListener('cttc:payment-unavailable', function () {
     list.replaceChildren();
     unreadable.hidden = true;
-    heading.textContent = 'Zeffy Players - Monthly Play Pass unavailable';
+    heading.textContent = 'Zeffy play passes unavailable';
   });
   window.cttcInitialPaymentOverview.then(function (result) {
     if (document.getElementById('date').value === initialDate) showPasses(result);
   }).catch(function () {
     if (document.getElementById('date').value !== initialDate) return;
     list.replaceChildren();
-    heading.textContent = 'Zeffy Players - Monthly Play Pass unavailable';
+    heading.textContent = 'Zeffy play passes unavailable';
   });
 })();
 </script>
 <style>
-.zeffy-table{width:100%;border-collapse:collapse;font:14px Calibri,Arial,Helvetica,sans-serif}
+.zeffy-table{width:100%;border-collapse:collapse;font:14px var(--font)}
 .zeffy-table th,.zeffy-table td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
-.zeffy-table th{font-weight:700;background:#f4f4f4}
+.zeffy-table th{font-weight:600;color:var(--muted);font-size:12.5px}
 .zeffy-table th:last-child,.zeffy-table td:last-child{text-align:right;white-space:nowrap}
-.zeffy-table .zeffy-expired{color:#c62828;font-weight:700}
-.zeffy-unreadable{color:#a43831}
-.directory-actions{display:flex;gap:6px;flex-shrink:0}
+.zeffy-table .zeffy-expired{color:var(--bad);font-weight:700}
+.zeffy-unreadable{color:var(--bad)}
+.directory-actions{display:flex;gap:5px;flex-shrink:0}
+.directory-actions .small{gap:5px;padding:5px 9px}
+.results .identity{min-width:0}
 .directory-actions [hidden]{display:none}
-.roster-status{font:13px Arial,sans-serif;color:var(--green);font-weight:700;white-space:nowrap}
+.roster-status{font:13px var(--font);color:var(--ok);font-weight:700;white-space:nowrap}
 .open-play-section{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
-.open-play-section .group-list{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:6px;overflow:visible}
+.open-play-section .group-list{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:visible}
+.open-play-section .roster-row:last-child{border-bottom:0}
 .open-play-section .roster-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:10px 13px}
 .open-play-section .identity{min-width:0}
-.results li.archived{background:#eceeed;border-radius:4px;padding-left:8px;padding-right:8px}
-.results li.archived strong{color:#6b726d;font-weight:600}
-.identity span.archived-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#d3d8d4;color:#4c534e;font:700 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}
-.results li.archived .make-active{border-color:#2f6b45;color:#2f6b45;white-space:nowrap}
-.locked .open-play-section,.locked #results [data-open-add],.locked #results [data-show-archived],.locked #results [data-activate],.locked #results [data-edit-player]{pointer-events:auto;opacity:1}
+.results li.archived{background:var(--chip);border-radius:var(--radius-s);padding-left:8px;padding-right:8px}
+.results li.archived strong{color:var(--muted);font-weight:600}
+.identity span.archived-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--chip);color:var(--muted);font:700 11px var(--font);text-transform:uppercase;letter-spacing:.03em}
+.results li.archived .make-active{border-color:var(--brand);color:var(--brand);white-space:nowrap}
+.locked #search,.locked .help,.locked .sidebar h2,.locked .open-play-section,.locked #results [data-open-add],.locked #results [data-show-archived],.locked #results [data-activate],.locked #results [data-edit-player]{pointer-events:auto;opacity:1}
 .locked #finalize,.locked #correct-result,.locked #toggle-organizer,.locked #toggle-side,.locked #player-board,.locked .match-group h3{pointer-events:auto;opacity:1}
-.side-toggle{position:absolute;top:14px;right:8px;z-index:2;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--green);font:700 16px Arial,sans-serif;line-height:1;cursor:pointer}
-.side-toggle:hover{border-color:var(--green);background:#eef6f0}
-.side-toggle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.side-label{position:absolute;top:58px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font:700 14px Georgia,serif;color:var(--muted);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.side-toggle{position:absolute;top:14px;right:8px;z-index:2;width:30px;height:30px;padding:0;display:grid;place-items:center;border:1px solid transparent;border-radius:var(--radius-s);background:transparent;color:var(--muted);cursor:pointer}
+.side-toggle:hover{color:var(--brand);background:var(--brand-soft)}
+.side-collapsed .side-toggle{color:var(--brand)}
+.side-toggle:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.side-label{position:absolute;top:58px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font:700 14px var(--font);color:var(--muted);opacity:0;pointer-events:none;transition:opacity .2s ease}
 .side-collapsed .side-label{opacity:1;transition-delay:.15s}
 .side-collapsed .sidebar{cursor:pointer}
 @media(min-width:851px){
-.workspace{grid-template-columns:340px minmax(0,1fr);transition:grid-template-columns .3s ease}
+.workspace{grid-template-columns:350px minmax(0,1fr);transition:grid-template-columns .3s ease}
 .workspace.side-collapsed{grid-template-columns:48px minmax(0,1fr)}
 .sidebar{transition:height .3s ease}
-.sidebar>.section{min-width:338px;transition:opacity .2s ease}
+.sidebar>.section{min-width:348px;transition:opacity .2s ease}
 .side-collapsed .sidebar>.section{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s .3s}
 .workspace.instant,.workspace.instant .sidebar,.workspace.instant .sidebar>.section,.workspace.instant .side-label{transition:none}
 }
@@ -3573,63 +3653,63 @@ button.winner-badge:focus-visible{outline:2px solid var(--green);outline-offset:
 </style>
 <style>
 .clover-payments h2 .count[hidden]{display:none}
-.clover-arrivals{margin:6px 0 10px;padding:7px 9px;border-left:3px solid var(--green);background:#eef6f1}
+.clover-arrivals{margin:6px 0 10px;padding:7px 9px;border:1px solid var(--ok-line);border-radius:var(--radius-s);background:var(--ok-soft)}
 .clover-arrivals[hidden]{display:none}
 .clover-offers{margin:6px 0 10px}
 .clover-offers[hidden]{display:none}
-.clover-offer{margin:0 0 6px;padding:7px 9px;border-left:3px solid var(--gold);background:#fff7e3;font:13px Arial,sans-serif}
+.clover-offer{margin:0 0 6px;padding:7px 9px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);font:13px var(--font)}
 .clover-offer p{margin:0 0 5px}
 .clover-offer .clover-actions{margin-top:0}
-.clover-likely{margin:3px 0 0;font:12px Arial,sans-serif;color:var(--green2)}
+.clover-likely{margin:3px 0 0;font:12px var(--font);color:var(--ok)}
 .clover-option .clover-usual{color:var(--muted);font-size:11px}
-.clover-pairs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0 2px;font:12px Arial,sans-serif;color:var(--muted)}
-.clover-pairs .small{padding:2px 7px;font:12px Arial,sans-serif}
-.clover-payer{display:flex;align-items:center;gap:6px;margin:4px 0 0;font:12px Arial,sans-serif;color:var(--muted)}
+.clover-pairs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0 2px;font:12px var(--font);color:var(--muted)}
+.clover-pairs .small{padding:2px 7px;font:12px var(--font)}
+.clover-payer{display:flex;align-items:center;gap:6px;margin:4px 0 0;font:12px var(--font);color:var(--muted)}
 .clover-payer select{width:auto;flex:1;margin:0}
-.clover-arrivals .clover-arrivals-title{margin:0;font:700 13px Arial,sans-serif;color:var(--green2)}
+.clover-arrivals .clover-arrivals-title{margin:0;font:700 13px var(--font);color:var(--ok)}
 .clover-payments .clover-arrivals ul{margin:4px 0 0}
-.clover-payments .clover-arrivals li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:5px 0;border-bottom:1px solid #d3e3d9;font:13px Arial,sans-serif}
+.clover-payments .clover-arrivals li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:5px 0;border-bottom:1px solid var(--line);font:13px var(--font)}
 .clover-arrivals .clover-arrival-name{display:flex;flex-direction:column;min-width:0;margin-right:auto}
 .clover-arrivals .clover-arrival-name span{color:var(--muted);font-size:12px}
 .clover-arrivals .clover-arrival-actions{display:flex;gap:4px}
-.clover-arrivals .clover-arrival-actions .small{padding:3px 9px;font:12px Arial,sans-serif}
+.clover-arrivals .clover-arrival-actions .small{padding:3px 9px;font:12px var(--font)}
 .clover-payments ul{list-style:none;padding:0;margin:8px 0}
-.clover-payments li{padding:9px 0;border-bottom:1px solid #dce3df}
+.clover-payments li{padding:9px 0;border-bottom:1px solid var(--line)}
 .clover-payments li:last-child{border-bottom:0}
 .clover-payments .hint{margin:4px 0}
-.clover-payments .clover-off{padding:7px 9px;border-left:3px solid var(--gold);background:#fff7e3;color:#5f4300}
-.clover-payments .clover-problem{color:#a43831}
-.clover-line{display:flex;align-items:baseline;gap:8px;font:13px Arial,sans-serif}
-.clover-line strong{font:700 14px Arial,sans-serif;font-variant-numeric:tabular-nums}
+.clover-payments .clover-off{padding:7px 9px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);color:var(--warn)}
+.clover-payments .clover-problem{color:var(--bad)}
+.clover-line{display:flex;align-items:baseline;gap:8px;font:13px var(--font)}
+.clover-line strong{font:700 14px var(--font);font-variant-numeric:tabular-nums}
 .clover-line .clover-card{color:var(--muted)}
 .clover-line time{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
-.clover-who,.clover-note{margin:3px 0 0;font:12px Arial,sans-serif;color:var(--muted)}
-.clover-note{color:#8a5a00}
-.clover-result{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font:13px Arial,sans-serif}
+.clover-who,.clover-note{margin:3px 0 0;font:12px var(--font);color:var(--muted)}
+.clover-note{color:var(--warn)}
+.clover-result{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font:13px var(--font)}
 .clover-result .roster-status{font-size:12px}
 .clover-result .roster-status.muted{color:var(--muted);font-weight:400}
-.clover-payments .clover-undo{margin-left:auto;padding:2px 7px;font:12px Arial,sans-serif}
+.clover-payments .clover-undo{margin-left:auto;padding:2px 7px;font:12px var(--font)}
 .clover-pick{display:grid;gap:2px;margin-top:6px}
-.clover-option{display:flex;align-items:center;gap:7px;padding:3px 0;font:13px Arial,sans-serif;cursor:pointer}
+.clover-option{display:flex;align-items:center;gap:7px;padding:3px 0;font:13px var(--font);cursor:pointer}
 .clover-option input{margin:0}
 .clover-option .clover-fee{margin-left:auto;color:var(--muted);font-size:12px}
-.clover-pick select{width:100%;margin:2px 0;padding:6px;border:1px solid #aeb7b1;border-radius:4px;background:#fff;color:var(--ink);font:13px Arial,sans-serif}
+.clover-pick select{width:100%;margin:2px 0;padding:6px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:#fff;color:var(--ink);font:13px var(--font)}
 .clover-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
-.clover-actions .small{padding:4px 9px;font:12px Arial,sans-serif}
-.clover-actions label{display:inline-flex;align-items:center;gap:4px;font:12px Arial,sans-serif;color:var(--muted)}
+.clover-actions .small{padding:4px 9px;font:12px var(--font)}
+.clover-actions label{display:inline-flex;align-items:center;gap:4px;font:12px var(--font);color:var(--muted)}
 .clover-actions .clover-aside{margin-left:auto}
-.clover-sum{font:12px Arial,sans-serif;color:var(--muted)}.clover-sum.off{color:#8a5a00;font-weight:700}
+.clover-sum{font:12px var(--font);color:var(--muted)}.clover-sum.off{color:var(--warn);font-weight:700}
 .clover-payments li.saving{opacity:.7}
 .clover-group{margin:4px 0 8px}
-.clover-group summary{cursor:pointer;padding:6px 0;font:700 13px Arial,sans-serif;color:var(--muted)}
+.clover-group summary{cursor:pointer;padding:6px 0;font:700 13px var(--font);color:var(--muted)}
 .clover-group ul{margin:0 0 0 4px}
 .clover-group li{padding:6px 0}
-.clover-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font:12px Arial,sans-serif}
-.clover-footer a{color:var(--green)}
+.clover-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font:12px var(--font)}
+.clover-footer a{color:var(--brand)}
 /* A finalized night locks the workspace, but a card payment can still come in late: like Open Play, it stays usable. */
 .locked .clover-payments{pointer-events:auto;opacity:1}
-.clover-memo{margin:3px 0 0;padding:3px 7px;border-left:2px solid #aeb7b1;font:italic 13px Arial,sans-serif;color:var(--ink);overflow-wrap:anywhere}
-.clover-switch{margin:4px 0 8px;font:12px Arial,sans-serif}
+.clover-memo{margin:3px 0 0;padding:3px 7px;border-left:2px solid var(--line-2);font:italic 13px var(--font);color:var(--ink);overflow-wrap:anywhere}
+.clover-switch{margin:4px 0 8px;font:12px var(--font)}
 .clover-switch[hidden]{display:none}
 .clover-switch p{margin:0 0 5px}
 </style>
@@ -3932,7 +4012,7 @@ function paymentSection(S) {
     });
     var askWhose = !!item.card && pick.ids.length > 0 && (pick.ids.length > 1 || owners.length > 0);
     var payer = !askWhose ? (pick.ids.length === 1 ? pick.ids[0] : '') : pick.ids.indexOf(pick.payer) >= 0 || owners.indexOf(pick.payer) >= 0 ? pick.payer : '';
-    var match = button('Match', 'small', '', function () { send(S.match, item, pick.ids.slice(), pick.remember && !!payer, askWhose ? payer : ''); });
+    var match = button('Match', 'small clover-match', '', function () { send(S.match, item, pick.ids.slice(), pick.remember && !!payer, askWhose ? payer : ''); });
     match.disabled = !pick.ids.length;
     match.title = pick.ids.length ? 'Record ' + S.methodName + ' for ' + pick.ids.map(nameOf).join(' and ') : 'Tick who this payment is for';
     actions.appendChild(match);
@@ -4183,12 +4263,12 @@ function paymentSection(S) {
         text.textContent = 'Saved: ' + who + ' pays for ' + whom + '. Change it any time in ' + who + '\u2019s pencil window.';
       } else if (now === 'confirm' || now === 'saving') {
         text.textContent = 'Save \u201c' + who + ' pays for ' + whom + '\u201d? From the next check, one payment from ' + who + '\u2019s ' + S.its + ' that adds up to their fees is matched to them by itself. It shows under Pays for in ' + who + '\u2019s pencil window.';
-        var yes = button(now === 'saving' ? 'Saving\u2026' : 'Confirm and save', 'small', '', function () { saveOffer(key, offer); });
+        var yes = button(now === 'saving' ? 'Saving\u2026' : 'Confirm and save', 'small clover-yes', '', function () { saveOffer(key, offer); });
         yes.disabled = now === 'saving';
-        actions.append(yes, button('Back', 'small', '', function () { delete offerState[key]; render(); }));
+        actions.append(yes, button('Back', 'small clover-back', '', function () { delete offerState[key]; render(); }));
       } else {
         text.textContent = who + '\u2019s ' + S.its + ' has paid for ' + whom + (offer.times > 1 ? ' ' + offer.times + ' times' : '') + '. Save that ' + who + ' pays for them?' + (typeof now === 'string' && now ? ' ' + now : '');
-        actions.append(button('Review', 'small', 'See what saving it does', function () { offerState[key] = 'confirm'; render(); }), button('Not now', 'small', 'Hide this on this device tonight', function () { dismiss(key); render(); }));
+        actions.append(button('Review', 'small clover-review', 'See what saving it does', function () { offerState[key] = 'confirm'; render(); }), button('Not now', 'small clover-later', 'Hide this on this device tonight', function () { dismiss(key); render(); }));
       }
       box.append(text, actions);
       return box;
@@ -4222,13 +4302,13 @@ function paymentSection(S) {
       text.textContent = turningOn
         ? 'Turn on Venmo matching? From the next check, a Venmo payment from a name the desk knows (a player, or a Venmo account matched before), at that player\u2019s fee, is recorded as Venmo on their button by itself, and you can match the rest here. Undo puts any match back. You can turn it off again at the foot of this section.'
         : 'Turn off Venmo matching? Matches already recorded stay. New Venmo payments are shown here but not recorded until it is turned on again.';
-      var yes = button(switchState === 'saving' ? 'Saving\u2026' : turningOn ? 'Confirm: turn on' : 'Confirm: turn off', 'small', '', function () { setSwitch(turningOn); });
+      var yes = button(switchState === 'saving' ? 'Saving\u2026' : turningOn ? 'Confirm: turn on' : 'Confirm: turn off', 'small clover-yes', '', function () { setSwitch(turningOn); });
       yes.disabled = switchState === 'saving';
       yes.setAttribute('data-venmo-switch', turningOn ? 'on' : 'off');
-      actions.append(yes, button('Back', 'small', '', function () { switchState = ''; render(); }));
+      actions.append(yes, button('Back', 'small clover-back', '', function () { switchState = ''; render(); }));
     } else {
       text.textContent = switchState ? switchState : 'Once its matches look right, turn on Venmo matching to record them.';
-      var review = button('Turn on Venmo matching\u2026', 'small', 'See what turning it on does', function () { switchState = 'on'; render(); });
+      var review = button('Turn on Venmo matching\u2026', 'small clover-review', 'See what turning it on does', function () { switchState = 'on'; render(); });
       review.setAttribute('data-venmo-switch', 'review');
       actions.append(review);
     }
@@ -4558,6 +4638,8 @@ function paymentSection(S) {
       list.appendChild(row);
     });
     document.getElementById('search').dispatchEvent(new Event('input'));
+    // The list redraws only rows whose words changed, so the RR and Open buttons are brought up to date here.
+    decorateDirectory();
   }
   async function loadOpen() {
     var sessionDate = date.value;
@@ -4646,26 +4728,26 @@ function paymentSection(S) {
 </script>
 <style>
 .voice-suggestions ul{list-style:none;padding:0;margin:8px 0}
-.voice-suggestions li{padding:8px 0;border-bottom:1px solid #dce3df}
+.voice-suggestions li{padding:8px 0;border-bottom:1px solid var(--line)}
 .voice-sender{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.voice-candidate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 3px 10px;font:13px Arial,sans-serif}
+.voice-candidate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 3px 10px;font:13px var(--font)}
 .voice-candidate .roster-status{font-size:12px}
 .voice-candidate.muted{color:var(--muted)}
 .voice-suggestions .hint{margin:4px 0}
-.voice-check{font:700 12px Arial,sans-serif}.voice-check.ok{color:#176b45}.voice-check.ask{color:#9a5b00}
+.voice-check{font:700 12px var(--font)}.voice-check.ok{color:var(--ok)}.voice-check.ask{color:var(--warn)}
 .voice-add-all{margin:4px 0 2px}
-.voice-preview-button{display:inline-flex;align-items:center;gap:3px;border:1px solid #aebbb2;border-radius:3px;background:#eef4f0;color:#125436;padding:2px 5px;font:15px Arial,sans-serif}
-.voice-preview-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#176b45;color:#fff;font:11px Arial,sans-serif}
-.voice-preview-text{display:none;position:fixed;left:var(--voice-preview-left,0px);top:var(--voice-preview-top,0px);width:min(360px,calc(100vw - 24px));max-height:min(300px,55vh);overflow:auto;padding:10px;background:#fff;border:1px solid #aebbb2;box-shadow:0 6px 14px #17211b2b;z-index:1000;font:13px Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.voice-preview-button{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:var(--ok-soft);color:var(--ok);padding:2px 5px;font:15px var(--font)}
+.voice-preview-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:var(--ok);color:#fff;font:600 11px var(--font)}
+.voice-preview-text{display:none;position:fixed;left:var(--voice-preview-left,0px);top:var(--voice-preview-top,0px);width:min(360px,calc(100vw - 24px));max-height:min(300px,55vh);overflow:auto;padding:10px;background:#fff;border:1px solid var(--line-2);box-shadow:0 6px 14px #0c23472b;z-index:1000;font:13px var(--font);white-space:pre-wrap;overflow-wrap:anywhere}
 .voice-preview:hover .voice-preview-text,.voice-preview:focus-within .voice-preview-text,.voice-preview.open .voice-preview-text{display:block}
-.voice-preview-text time{display:block;margin-bottom:3px;color:var(--muted);font:11px Arial,sans-serif}
+.voice-preview-text time{display:block;margin-bottom:3px;color:var(--muted);font:11px var(--font)}
 .voice-preview-text p{margin:0 0 12px}.voice-preview-text p:last-child{margin:0}
-.voice-hide{margin-left:auto;padding:2px 7px;font:12px Arial,sans-serif}
+.voice-hide{margin-left:auto;padding:2px 7px;font:12px var(--font)}
 .voice-group{margin:4px 0 8px}
-.voice-group summary{cursor:pointer;padding:6px 0;font:700 13px Arial,sans-serif;color:var(--muted)}
+.voice-group summary{cursor:pointer;padding:6px 0;font:700 13px var(--font);color:var(--muted)}
 .voice-group ul{margin:0 0 0 4px}
 .voice-group.voice-hidden-group li{padding:5px 0}
-@keyframes cttc-added{from{background:#fff3c4}to{background:transparent}}
+@keyframes cttc-added{from{background:var(--warn-soft)}to{background:transparent}}
 .just-added{animation:cttc-added 2.5s ease-out}
 </style>
 <script>
@@ -5054,16 +5136,16 @@ function paymentSection(S) {
 </script>
 <style>
 .volunteer-signups ul{list-style:none;padding:0;margin:8px 0}
-.volunteer-signups li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #dce3df}
+.volunteer-signups li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 .volunteer-signups .identity{display:flex;flex-direction:column;min-width:0}
-.volunteer-signups .identity span{color:var(--muted);font:12px Arial,sans-serif}
+.volunteer-signups .identity span{color:var(--muted);font:12px var(--font)}
 .volunteer-signups .volunteer-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .volunteer-signups .roster-status{font-size:12px}
 .volunteer-signups .roster-status.muted{color:var(--muted)}
 /* A volunteer playing free tonight (Volunteers.js): the gold tag the payment button also wears. */
-.volunteer-signups .free-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#fff3c4;border:1px solid #b88a00;color:#5c4300;font:700 11px Arial,sans-serif;letter-spacing:0.03em;vertical-align:1px}
+.volunteer-signups .free-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--warn-soft);border:1px solid var(--gold);color:var(--warn);font:700 11px var(--font);letter-spacing:0.03em;vertical-align:1px}
 .volunteer-signups .free-tag.waiting{background:#fff;border-style:dashed;font-weight:400}
-.volunteer-signups .special-note{margin:6px 0;padding:6px 9px;border-left:4px solid #b88a00;background:#fffbea;font-size:13px}
+.volunteer-signups .special-note{margin:6px 0;padding:6px 9px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);font-size:13px}
 </style>
 <script>
 // Tonight's volunteers (Volunteers.js): who signed up in the volunteer app to open or close on this date, with RR and Open
@@ -5200,7 +5282,7 @@ function paymentSection(S) {
 <?!= include('Print') ?>
 <?!= include('EqualizerPrint') ?>
 <style>
-.tour-shield,.tour-shade,.tour-outline,.tour-dialog{position:fixed}.tour-shield{inset:0;z-index:1998}.tour-shade{background:rgba(10,19,17,.74);z-index:1999;pointer-events:none}.tour-outline{z-index:2000;pointer-events:none;border:3px solid #d4a544;border-radius:6px;box-shadow:0 0 0 3px #fff9}.tour-dialog{z-index:2001;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid #b8c5bc;border-radius:6px;box-shadow:0 16px 45px #0006;font:15px/1.5 Arial,sans-serif}.tour-dialog h2{font:700 21px/1.25 Georgia,serif;margin:0 25px 10px 0}.tour-dialog p{margin:0 0 16px}.tour-dialog footer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:13px}.tour-dialog .tour-progress{margin-right:auto;color:var(--muted);font-size:12px}.tour-dialog button{font:13px Arial,sans-serif}.tour-dialog .tour-close{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1}.tour-dialog .tour-next{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:4px;padding:8px 12px}.tour-dialog .tour-next:disabled{opacity:.55;cursor:wait}.tour-dialog .tour-back,.tour-dialog .tour-skip{background:transparent;border:0;padding:8px 4px;color:var(--green)}.tour-dialog button:focus-visible,.tour-launch:focus-visible{outline:3px solid var(--gold);outline-offset:2px}body.tour-active{overflow:hidden}
+.tour-shield,.tour-shade,.tour-outline,.tour-dialog{position:fixed}.tour-shield{inset:0;z-index:1998}.tour-shade{background:rgba(8,20,44,.74);z-index:1999;pointer-events:none}.tour-outline{z-index:2000;pointer-events:none;border:3px solid var(--gold);border-radius:var(--radius);box-shadow:0 0 0 3px #fff9}.tour-dialog{z-index:2001;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 16px 45px #0006;font:15px/1.5 var(--font)}.tour-dialog h2{font:700 21px/1.25 var(--font);margin:0 25px 10px 0}.tour-dialog p{margin:0 0 16px}.tour-dialog footer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:13px}.tour-dialog .tour-progress{margin-right:auto;color:var(--muted);font-size:12px}.tour-dialog button{font:13px var(--font)}.tour-dialog .tour-close{position:absolute;right:12px;top:10px;background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1}.tour-dialog .tour-next{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:var(--radius-s);padding:8px 12px}.tour-dialog .tour-next:disabled{opacity:.55;cursor:wait}.tour-dialog .tour-back,.tour-dialog .tour-skip{background:transparent;border:0;padding:8px 4px;color:var(--brand)}.tour-dialog button:focus-visible,.tour-launch:focus-visible{outline:3px solid var(--gold);outline-offset:2px}body.tour-active{overflow:hidden}
 .tour-shade,.tour-outline{animation:tour-enter .35s ease-out both}body.tour-positioned .tour-shade,body.tour-positioned .tour-outline{transition:left .35s ease-in-out,top .35s ease-in-out,width .35s ease-in-out,height .35s ease-in-out}
 @keyframes tour-enter{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.tour-shade,.tour-outline{animation:none}body.tour-positioned .tour-shade,body.tour-positioned .tour-outline{transition:none}}
@@ -5215,20 +5297,21 @@ function paymentSection(S) {
   var date = document.getElementById('date');
   var steps = [
     { title: 'Welcome to the desk', text: 'Use this question button whenever you want to revisit the tour. Starting the tour loaded the saved 9/23/2026 session. We will not save any changes during the tour.', target: '#show-tour' },
-    { title: 'Load a session', text: 'You can use this to load any saved sessions using the date picker and Load Session button.', target: '.date-tools label', also: '#load' },
+    { title: 'Pick the night', text: 'Pick a date to open that night. Reload reads the same night again from Google Sheets.', target: '.date-tools label', also: '#load' },
     { title: 'Find a player', text: 'Search the directory by name. Active players appear by default. When a search also matches archived players, press Show archived players to include them until the page reloads.', target: '.sidebar section.section:first-of-type' },
-    { title: 'RR or Open', text: 'Choose RR to add a player to the round robin draft, or Open to put them in Open Play / Coaching. A player cannot be in both on the same date.', target: '#results .directory-actions' },
+    { title: 'RR or Open', text: 'Choose RR to add a player to the round robin draft, or Open to put them in Open Play / Coaching. A player cannot be in both on the same date.', target: '#results .directory-actions:has([data-add]:not([hidden]))' },
     { title: 'Add a new player', text: 'Enter a name and rating to create a directory record. New players save immediately, then a window asks where they play tonight: RR for the round robin, Open for Open Play / Coaching, or Not tonight.', target: '#new-player' },
     { title: 'Voice signups', text: 'Forwarded signup messages appear here. A check mark on the envelope means the text says they are coming and the contact name matches one player; a question mark means look first (hover to see why). Choose RR to add one player, or Add all to add everyone with a check mark. Anyone added folds into Added tonight below; press Hide to tuck a text away under Hidden tonight, where Unhide brings it back. Hiding lasts for the night on this device, and a new text from that person brings them back to the top. On Monday and Wednesday nights from 6:45 to 7:30, and Saturdays from 2:45 to 3:30, the list checks for new texts every minute by itself.', target: '.voice-suggestions' },
+    { title: 'What each part does', text: 'Rest the mouse on almost anything for a short description. The small (i) beside a heading explains the whole section; on a phone or tablet, tap it.', target: '.directory-section > h2', also: '.directory-section > .help' },
     { title: 'Track payment', text: 'Each round robin roster row has a Payment control. Choose Venmo, Zelle, Cash, Credit, or Zeffy (or Unpaid to clear it); monthly Zeffy passes show as covered automatically. Payments, Open Play and membership changes are recorded on this device at once and sync to Google in the background, so they also work offline; a dashed outline or the note at the bottom left shows what is still waiting.', target: '#groups .payment-control' },
     { title: 'Group size', text: 'Groups are built by rating in groups of 6 (or 5 when the numbers do not divide evenly). Choose 5 or 7 to rebuild in groups of 5 (or 4) or 7 (or 6). Like Rebuild by rating, it replaces manual moves and reapplies promotions. The choice is for this night on this device; a new night starts at 6.', target: '#group-size' },
     { title: 'Arrange the groups', text: 'Use the arrows to move players between groups, or X to remove them from the round robin draft. Changes are saved to Google Sheets automatically a moment after you make them, and kept on this device if the connection drops.', target: '#groups .group-list li' },
     { title: 'Open Play / Coaching', text: 'Players added with Open appear in this separate list below the round robin. Remove them here if their plans change. Coaches and students with a lesson confirmed in the coaching app are listed here automatically, and their texts are left out of Voice signups.', target: '.open-play-section' },
-    { title: 'Save on this device', text: 'If the internet drops, keep this tab open and use Save on device. It keeps the roster, groups, and scores in this browser for this date without contacting Google; later edits also update this copy. Use the same device and browser to recover it.', target: '#device-save' },
+    { title: 'Save on this device', text: 'If the internet drops, keep this tab open and use Save on device, in the More menu (the three dots). It keeps the roster, groups, and scores in this browser for this date without contacting Google; later edits also update this copy. Use the same device and browser to recover it.', target: '#device-save' },
     { title: 'If the connection drops', text: 'Nothing to do: changes sync to Google Sheets by themselves. If Google cannot be reached, a yellow notice says your draft is kept on this device and syncs automatically when the connection returns. Changes this device had not yet sent are put back when the tab is opened again, and scores entered on another tab or device are combined with yours. Only if the same match was recorded two different ways does the desk stop and ask which to keep.', target: '#save' },
     { title: 'Print the sheets', text: 'When the groups are ready, print the round robin sheets to record matches on paper. Printing also works from the device draft while offline. On an Equalizer night the same button prints its group sheets and brackets.', target: '#print-sheets' },
     { title: 'Record the scores', text: 'After play, tap the balls for the games each player won (tap the 3rd ball to fill all three; tap the dashed 0 if they won none; tap a filled ball again to clear it). The winner gets a green check under their name. If time runs short and you switch to best of 3, tap the 2 ball, then tap the gray Winner badge under that player\u2019s name. Standings and projected rating changes update as scores come in, and the scores sync to Google Sheets automatically. If a player forfeits, choose who under the match: the other player is recorded as the winner and no rating points move. If neither played, choose Both forfeited.', target: '#matches .match-group .match' },
-    { title: 'Finalize RR Results', text: 'After checking every result, finalize to make ratings authoritative and lock the session. The button then shows a lock: click it to reopen the session, which reverses its rating changes (only until the club site publishes it). Finalize again after correcting. Do not use it for practice.', target: '#finalize' },
+    { title: 'Finalize RR Results', text: 'One button at a time is filled in blue: the next step of the night. Finalize fills in once every match is complete. After checking every result, finalize to make ratings authoritative and lock the session. The button then shows a lock: click it to reopen the session, which reverses its rating changes (only until the club site publishes it). Finalize again after correcting. Do not use it for practice.', target: '#finalize' },
     { title: 'Publish results', text: 'After you finalize, a countdown starts and the results publish to the club site in 2 minutes; once the site is updated, a second 2-minute countdown sends the results email. Reopen the session before publishing to correct it, or press Publish now or Send now to skip a wait. Saving a draft or finishing this tour publishes nothing.', target: '#session-meta' },
     { title: 'Questions or feedback?', text: 'Closing the tour takes the desk back to the date you were on. Use Request a change to send questions, feedback, or ideas to the CTTC Tech Team.', target: '.change-link' }
   ];
@@ -5236,7 +5319,7 @@ function paymentSection(S) {
   shield.className = 'tour-shield';
   var dimmer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   dimmer.classList.add('tour-dimmer');
-  dimmer.innerHTML = '<defs><mask id="cttc-tour-mask" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="white"/><rect class="tour-hole" fill="black"/><rect class="tour-hole" fill="black"/></mask></defs><rect width="100%" height="100%" fill="rgba(10,19,17,.74)" mask="url(#cttc-tour-mask)"/>';
+  dimmer.innerHTML = '<defs><mask id="cttc-tour-mask" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="white"/><rect class="tour-hole" fill="black"/><rect class="tour-hole" fill="black"/></mask></defs><rect width="100%" height="100%" fill="rgba(8,20,44,.74)" mask="url(#cttc-tour-mask)"/>';
   var holes = dimmer.querySelectorAll('.tour-hole');
   var outline = document.createElement('div');
   outline.className = 'tour-outline';
@@ -5454,25 +5537,25 @@ function paymentSection(S) {
 })();
 </script>
 <style>
-.results .edit-player{margin-left:5px;padding:0 4px;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--muted);font:14px/1.2 Arial,sans-serif;vertical-align:baseline}
-.results .edit-player:hover,.results .edit-player:focus-visible{border-color:var(--green);color:var(--green);background:#eef6f0}
-.player-editor{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:12px;background:rgba(10,19,17,.6)}
+.results .edit-player{margin-left:5px;padding:0 4px;display:inline-grid;place-items:center;width:24px;height:22px;border:0;border-radius:6px;background:transparent;color:var(--muted);vertical-align:middle}
+.results .edit-player:hover,.results .edit-player:focus-visible{color:var(--brand);background:var(--brand-soft)}
+.player-editor{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:12px;background:rgba(8,20,44,.6)}
 .player-editor[hidden]{display:none}
-.player-editor-card{width:min(420px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid #b8c5bc;border-radius:6px;box-shadow:0 16px 45px #0006;font:14px/1.45 Arial,sans-serif}
-.player-editor-card h2{font:700 21px/1.25 Georgia,serif;margin:0 0 14px}
+.player-editor-card{width:min(420px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 16px 45px #0006;font:14px/1.45 var(--font)}
+.player-editor-card h2{font:700 21px/1.25 var(--font);margin:0 0 14px}
 .player-editor-card label{display:block;margin-bottom:11px;font-size:12px;color:var(--muted)}
-.player-editor-card input{display:block;width:100%;margin-top:4px;border:1px solid #aeb7b1;padding:9px 10px;border-radius:4px;color:var(--ink);font:14px Arial,sans-serif}
-.player-editor-card input:disabled{background:#f2f4f2}
-.player-editor-changes{margin:0 0 12px;padding:0;list-style:none;border:1px solid var(--line);border-radius:4px}
-.player-editor-changes li{padding:8px 10px;border-top:1px solid #edf0ed}
+.player-editor-card input{display:block;width:100%;margin-top:4px;border:1px solid var(--line-2);padding:9px 10px;border-radius:var(--radius-s);color:var(--ink);font:14px var(--font)}
+.player-editor-card input:disabled{background:var(--soft)}
+.player-editor-changes{margin:0 0 12px;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--radius-s)}
+.player-editor-changes li{padding:8px 10px;border-top:1px solid var(--line)}
 .player-editor-changes li:first-child{border-top:0}
 .player-editor-changes strong{display:block;font-size:12px;color:var(--muted);font-weight:700}
-.player-editor-changes del{color:#8a3b2b}
-.player-editor-changes ins{color:var(--green);text-decoration:none;font-weight:700}
+.player-editor-changes del{color:var(--bad)}
+.player-editor-changes ins{color:var(--ok);text-decoration:none;font-weight:700}
 .player-editor-notes{margin:0 0 12px;padding-left:18px;color:var(--muted);font-size:12px}
-.player-editor-error{margin:0 0 12px;padding:8px 10px;background:#f6e8e6;border-left:4px solid var(--red);color:#6f241f}
+.player-editor-error{margin:0 0 12px;padding:8px 10px;background:var(--bad-soft);border:1px solid var(--bad-line);border-radius:var(--radius-s);color:var(--bad)}
 .player-editor-error:empty{display:none}
-.player-editor-aliases{border:1px solid var(--line);border-radius:4px;margin:0 0 12px;padding:8px 10px 10px}
+.player-editor-aliases{border:1px solid var(--line);border-radius:var(--radius-s);margin:0 0 12px;padding:8px 10px 10px}
 .player-editor-aliases legend{font-size:12px;color:var(--muted);padding:0 4px}
 .player-editor-aliases .hint{margin:0 0 8px;font-size:12px}
 .player-editor-aliases ul{list-style:none;margin:0 0 8px;padding:0}
@@ -5482,14 +5565,14 @@ function paymentSection(S) {
 .player-editor-card label.player-editor-keep{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13px}
 .player-editor-card label.player-editor-keep[hidden]{display:none}
 .player-editor-card .player-editor-keep input{display:inline-block;width:auto;margin:0}
-.player-editor-notes .player-editor-warning{color:#6f241f}
+.player-editor-notes .player-editor-warning{color:var(--bad)}
 .player-editor-card .player-editor-links .player-editor-keep input{flex:none}
 .player-editor-links .player-editor-sub{margin:8px 0 4px;font-size:12px;color:var(--ink);font-weight:700}
 .player-editor-aliases.player-editor-clover li{display:block;border-top:1px solid var(--line);padding-top:6px}
 .player-editor-aliases.player-editor-clover li:first-child{border-top:0;padding-top:0}
 .player-editor-clover-card{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .player-editor-clover-card span{min-width:0}.player-editor-clover-card small{display:block;color:var(--muted);font-size:12px}
-.player-editor-clover-review{margin:8px 0 4px;padding:8px 10px;border-left:4px solid var(--gold,#c99934);background:#fff7e3}
+.player-editor-clover-review{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft)}
 .player-editor-clover-review .player-editor-sub{margin:0 0 6px;font-size:13px;font-weight:700}
 .player-editor-clover-review ul{margin:0 0 8px}.player-editor-clover-review li{border:0!important;padding:0!important;margin:0 0 4px}
 .player-editor-card .player-editor-clover-review .player-editor-keep{display:flex;gap:8px;align-items:flex-start;font-size:13px}
@@ -5501,10 +5584,10 @@ function paymentSection(S) {
 .player-editor-links [data-paid-by]:empty{display:none}
 .player-editor-card footer{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:13px}
 .player-editor-card footer .secondary{padding:9px 13px}
-.new-player-choice{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:12px;background:rgba(10,19,17,.6)}
+.new-player-choice{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:12px;background:rgba(8,20,44,.6)}
 .new-player-choice[hidden]{display:none}
-.new-player-choice-card{width:min(420px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid #b8c5bc;border-radius:6px;box-shadow:0 16px 45px #0006;font:14px/1.45 Arial,sans-serif}
-.new-player-choice-card h2{font:700 21px/1.25 Georgia,serif;margin:0 0 14px}
+.new-player-choice-card{width:min(420px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#fff;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 16px 45px #0006;font:14px/1.45 var(--font)}
+.new-player-choice-card h2{font:700 21px/1.25 var(--font);margin:0 0 14px}
 .new-player-choice-card .new-player-choice-note{margin:0 0 12px}
 .new-player-choice-card footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:13px}
 .new-player-choice-card footer .primary{min-width:64px}
@@ -5528,17 +5611,17 @@ function paymentSection(S) {
       '<fieldset class="player-editor-aliases"><legend>Other names</legend>' +
         '<p class="hint">Names this player goes by elsewhere: a Google Voice contact, a Zeffy or Clover payment, an old spelling. Type over a name to correct it.</p>' +
         '<ul data-aliases></ul>' +
-        '<button type="button" class="secondary small" data-alias-add>+ Add another name</button>' +
+        '<button type="button" class="secondary small" data-alias-add>Add another name</button>' +
       '</fieldset>' +
       '<fieldset class="player-editor-aliases player-editor-links" hidden><legend>Links</legend>' +
         '<label class="player-editor-keep"><input type="checkbox" name="junior"> Junior (pays the junior fee)</label>' +
         '<label class="player-editor-member" hidden>Member account<input name="member" list="player-editor-directory" maxlength="80" autocomplete="off" spellcheck="false" placeholder="None: a junior member on their own"></label>' +
         '<div data-juniors-box><p class="player-editor-sub">Juniors on this account</p><ul data-link-list="juniors"></ul>' +
-        '<button type="button" class="secondary small" data-link-add="juniors">+ Add a junior</button></div>' +
+        '<button type="button" class="secondary small" data-link-add="juniors">Add a junior</button></div>' +
         '<p class="player-editor-sub">Pays for</p>' +
         '<p class="hint">Players whose fee this player often pays on the same card payment, so one Clover payment can match them together.</p>' +
         '<ul data-link-list="paysFor"></ul>' +
-        '<button type="button" class="secondary small" data-link-add="paysFor">+ Add a player</button>' +
+        '<button type="button" class="secondary small" data-link-add="paysFor">Add a player</button>' +
         '<p class="hint" data-paid-by></p>' +
       '</fieldset>' +
       '<fieldset class="player-editor-aliases player-editor-clover" hidden><legend>Clover cards</legend>' +
@@ -5596,7 +5679,7 @@ function paymentSection(S) {
     editor.querySelector('[data-editor-review]').disabled = disabled;
   }
   // Other names: each is an input, so correcting one is typing over it (the same row, changed in place); x removes it;
-  // "+ Add another name" adds a row. Names compare as the desk does: no case, spacing or punctuation; "Yi, Dae" is "Dae Yi".
+  // "Add another name" adds a row. Names compare as the desk does: no case, spacing or punctuation; "Yi, Dae" is "Dae Yi".
   function nameKey(name) {
     var plain = String(name || '').trim().replace(/\s+/g, ' ');
     var comma = plain.match(/^([^,]+),\s*(.+)$/);
@@ -6053,7 +6136,9 @@ function paymentSection(S) {
   });
 })();
 </script>
+<?!= include('DeskTips') ?>
 <?!= include('EqualizerGuide') ?>
+<?!= include('PlayerBoardIntro') ?>
 <?!= include('PlayerBoard') ?>
 <?!= include('CorrectResultWindow') ?>
 </body>

@@ -267,24 +267,33 @@ body.techview .step-top { grid-template-columns: 1fr; }
 .d-cover { position: absolute; inset: 0; background: rgba(245, 246, 241, .93); display: grid; place-content: center; text-align: center; gap: .6em; z-index: 3; }
 .d-cover strong { font: 700 1.2em Georgia, serif; }
 .d-help { width: 1.5em; height: 1.5em; border-radius: 50%; border: 1px solid #fff; display: grid; place-items: center; font-size: .8em; }
+/* The desk's own colours and font (apps-script/DeskTheme.html); the board keeps the ones above. */
+.desk-shot { --m-head: #0c2347; --m-gold: #e0a21b; --m-bg: #f2f5fa; --m-ink: #14213a; --m-dim: #56637b; --m-line: #e0e6ef; --m-green: #0b57c2; --m-red: #b92e0c; --m-lead: #e6f5ec; }
+.desk-shot :is(strong, b, h5, h6, .tb, .nm, .a, .b, .d-open) { font-family: Figtree, "Segoe UI", system-ui, Arial, sans-serif; }
+.desk-shot .d-head { border-bottom: 0; }
+.desk-shot .d-status { background: #e6f5ec; border: 1px solid #a6d7ba; border-radius: .4em; }
+.desk-shot :is(.d-group, .d-open) { border-top: 1px solid var(--m-line); border-bottom: 0; }
+.desk-shot .tb:not(.solid) { border-color: #c2ccdb; color: var(--m-ink); }
+.desk-shot :is(.d-row .pay.paid, .d-publish) { border-color: #a6d7ba; color: #17713f; }
 /* board */
-.b-shot { background: #f4f5f0; }
-.b-shot .bt { background: var(--m-head); color: #fff; border-top: .25em solid #e8c06a; border-bottom: .3em solid var(--m-gold); padding: .6em 1.2em; display: flex; align-items: center; gap: .8em; }
-.b-shot .bt strong { font: 700 1.5em Georgia, serif; }
+.b-shot { --m-head: #0c2347; --m-gold: #e0a21b; --m-ink: #14213a; --m-dim: #56637b; --m-line: #e0e6ef; --m-green: #0b57c2; --m-lead: #e6f5ec; background: #f2f5fa; }
+
+.b-shot .bt { background: var(--m-head); color: #fff; border-bottom: .3em solid var(--m-gold); padding: .6em 1.2em; display: flex; align-items: center; gap: .8em; }
+.b-shot .bt strong { font: 700 1.5em Figtree, "Segoe UI", system-ui, Arial, sans-serif; }
 .b-shot .bt small { display: block; font-size: .6em; letter-spacing: .08em; opacity: .85; }
 .b-shot .stage { margin: 0 auto; background: rgba(0, 0, 0, .25); border-radius: 99em; padding: .3em .9em; font-size: .8em; font-weight: 700; white-space: nowrap; }
 .b-shot .stage::before { content: "● "; color: #4cc488; }
 .b-shot .cnt { font: 700 1.6em Georgia, serif; }
 .b-panels { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: .7em; padding: .9em 1.2em .6em; min-height: 0; }
-.b-panel { background: #fff; border-radius: .35em; border-top: .2em solid var(--m-green); box-shadow: 0 .1em .3em rgba(0, 0, 0, .12); padding: .3em .6em; display: flex; flex-direction: column; gap: .16em; overflow: hidden; }
-.b-panel h6 { margin: 0; font: 700 .9em Georgia, serif; display: flex; justify-content: space-between; }
+.b-panel { background: #fff; border-radius: .35em; box-shadow: 0 .1em .3em rgba(0, 0, 0, .12); padding: .3em .6em; display: flex; flex-direction: column; gap: .16em; overflow: hidden; }
+.b-panel h6 { margin: -.33em -.67em .2em; padding: .3em .67em; background: var(--m-head); color: #fff; font: 700 .9em Georgia, serif; display: flex; justify-content: space-between; }
 .b-panel h6 span { font: 700 .75em Arial, sans-serif; }
 .b-row { display: flex; gap: .5em; font-size: .62em; align-items: center; padding: .05em .2em; }
 .b-row .nm { flex: 1; font: 700 1.05em Georgia, serif; white-space: nowrap; }
-.b-row.lead { background: var(--m-lead); color: var(--m-green); }
+.b-row.lead { background: var(--m-lead); color: #17713f; }
 .b-foot { background: #fff; border-top: 1px solid var(--m-line); padding: .5em 1.2em; display: flex; justify-content: space-between; font-size: .72em; color: var(--m-dim); }
-.b-strip { position: absolute; right: .8em; bottom: .7em; left: 28%; background: rgba(18, 63, 43, .97); color: #fff; border-bottom: .22em solid var(--m-gold); border-radius: .4em; padding: .4em .7em; font-size: .6em; display: flex; gap: .8em; align-items: center; z-index: 2; }
-.b-strip b { background: #e8c06a; color: #17211b; border-radius: .25em; padding: .15em .5em; margin-left: auto; }
+.b-strip { position: absolute; right: .8em; bottom: .7em; left: 28%; background: rgba(12, 35, 71, .97); color: #fff; border-bottom: .22em solid var(--m-gold); border-radius: .4em; padding: .4em .7em; font-size: .6em; display: flex; gap: .8em; align-items: center; z-index: 2; }
+.b-strip b { background: var(--m-green); color: #fff; border-radius: .25em; padding: .15em .5em; margin-left: auto; }
 .b-strip u { text-decoration: none; border: 1px solid rgba(255, 255, 255, .5); border-radius: .25em; padding: .1em .4em; }
 .b-notice { position: absolute; top: .7em; left: 50%; transform: translateX(-50%); background: #fff3d9; border: 1px solid var(--m-gold); color: #5a3d00; font-weight: 700; font-size: .68em; padding: .4em .8em; border-radius: .3em; z-index: 3; max-width: 80%; text-align: center; }
 .b-chooser { position: absolute; inset: 0; background: rgba(5, 6, 5, .85); display: grid; place-content: center; z-index: 4; }
@@ -292,6 +301,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
 .b-chooser strong { font: 700 1.15em Georgia, serif; color: var(--m-head); }
 .b-chooser span { border: .12em solid var(--m-green); border-radius: .3em; padding: .4em .6em; font-size: .8em; font-weight: 700; color: var(--m-green); }
 .b-chooser span.main { background: var(--m-green); color: #fff; }
+.b-shot :is(strong, b, h6, .nm, .cnt) { font-family: Figtree, "Segoe UI", system-ui, Arial, sans-serif; }
 /* sheet */
 .s-shot { background: #cfd6cf; padding: 1em 1.4em; }
 .s-paper { background: var(--m-paper); flex: 1; box-shadow: 0 .2em .6em rgba(0, 0, 0, .25); padding: 1em 1.2em; display: grid; grid-template-columns: 42% 1fr; gap: 1.2em; min-height: 0; }
@@ -397,9 +407,9 @@ body.techview .step-top { grid-template-columns: 1fr; }
   function desk(s, phone) {
     var hl = arr(s.highlight);
     var labels = has(hl, ['print-labels']);
-    var head = '<div class="d-head dimmable' + on(hl, 'header-date') + '"><span class="logo"></span><strong>CTTC Desk</strong>' + (phone ? '' : '<span class="d-help dimmable' + on(hl, 'help') + '">?</span>') + '<span class="sp"></span><span class="mode">/exec</span>' + (phone ? '' : '<span class="d-date"><span>Mon, Nov 9</span><b>Load session</b></span>') + '</div>';
+    var head = '<div class="d-head dimmable' + on(hl, 'header-date') + '"><span class="logo"></span><strong>CTTC Desk</strong>' + (phone ? '' : '<span class="d-help dimmable' + on(hl, 'help') + '">?</span>') + '<span class="sp"></span><span class="mode">/exec</span>' + (phone ? '' : '<span class="d-date"><span>Mon, Nov 9</span><b>Reload</b></span>') + '</div>';
     var status = '<div class="d-status dimmable' + on(hl, 'status-bar') + '">' + esc(s.status || 'Session loaded. Changes are stored in Google Sheets.') + '</div>';
-    if (phone) return '<div class="shot p-shot"><div class="p-dev">' + head + status + '<div class="pb">' + deskGroup(1, hl) + deskGroup(2, hl) + '</div></div></div>';
+    if (phone) return '<div class="shot p-shot desk-shot"><div class="p-dev">' + head + status + '<div class="pb">' + deskGroup(1, hl) + deskGroup(2, hl) + '</div></div></div>';
     var notice = has(hl, ['draft-notice']) ? '<div class="d-notice hl"><i>This device has an unsaved copy of this night.</i><b>Use this device’s copy</b><b>Keep Google’s</b></div>' : '';
     var side = '<div class="d-side">' +
       '<div class="d-sec dimmable' + on(hl, 'directory') + '"><h6>Player directory</h6>' + bars(3) + '</div>' +
@@ -407,13 +417,13 @@ body.techview .step-top { grid-template-columns: 1fr; }
       '<div class="d-sec dimmable' + on(hl, 'voice') + '"><h6>Voice signups</h6>' + bars(2, 'g') + '</div>' +
       '<div class="d-sec dimmable' + on(hl, 'volunteers') + '"><h6>Tonight’s volunteers</h6>' + bars(2) + '</div>' +
       '<div class="d-sec dimmable' + on(hl, 'clover') + '"><h6>Clover card payments</h6>' + bars(1, 'd') + '</div>' +
-      '<div class="d-sec dimmable' + on(hl, 'zeffy') + '"><h6>Zeffy passes</h6>' + bars(2, 'd') + '</div></div>';
-    var tools = '<div class="d-tools dimmable' + on(hl, 'toolbar') + '"><h5>Session workspace</h5>' +
+      '<div class="d-sec dimmable' + on(hl, 'zeffy') + '"><h6>Zeffy play passes</h6>' + bars(2, 'd') + '</div></div>';
+    var tools = '<div class="d-tools dimmable' + on(hl, 'toolbar') + '"><h5>Monday, November 9</h5>' +
       '<span class="tb seg2 dimmable' + on(hl, 'event-switch') + '"><i class="on">Round robin</i><i>Equalizer</i></span>' +
       '<span class="tb seg2 dimmable' + on(hl, 'group-size') + '"><i>5</i><i class="on">6</i><i>7</i></span><span class="tb">Rebuild by rating</span>' +
       '<span class="tb dimmable' + on(hl, 'print-button') + '">Print RR Sheets</span><span class="tb dimmable' + on(hl, 'board-button') + '">Player board</span>' +
-      '<span class="tb dimmable' + on(hl, 'projector-button') + '">Projector screen</span><span class="tb">Clear</span>' +
-      '<span class="tb solid dimmable' + on(hl, 'save-button') + '">Save to Sheets</span><span class="tb red dimmable' + on(hl, 'finalize-button') + '">Finalize RR Results</span></div>';
+      '<span class="tb dimmable' + on(hl, 'projector-button') + '">Projector Controls</span>' +
+      '<span class="tb dimmable' + on(hl, 'save-button') + '">Save to Sheets</span><span class="tb solid dimmable' + on(hl, 'finalize-button') + '">Finalize RR Results</span><span class="tb">⋯</span></div>';
     var work = tools +
       (labels ? '<div class="d-labels hl">Sheets printed at 7:12 PM. <b>Late add</b>: 1 player. <b>Updated</b>: Group 2. &nbsp; Clear labels · Undo the print</div>' : '') +
       '<div class="d-groups dimmable' + on(hl, 'groups') + '">' + deskGroup(1, hl, labels) + deskGroup(2, hl, labels || has(hl, ['group-row']) && /late/i.test(s.note || '')) + deskGroup(3, hl, labels) + '</div>' +
@@ -421,7 +431,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
       (has(hl, ['publish-panel']) ? '<div class="d-publish hl"><i>Finalized. Publishing to the club site in 1:42.</i><span class="tb">Publish now</span><span class="tb">Hold</span></div>' : '') +
       '<div class="d-score dimmable' + on(hl, 'scoring') + '"><h6>Group 1<span>2 / 15 complete</span></h6>' + match(NAMES[0], NAMES[5], 3, 1) + match(NAMES[1], NAMES[4], 2, 3) + match(NAMES[2], NAMES[3]) + match(NAMES[0], NAMES[4]) + '</div>';
     var cover = has(hl, ['tab-cover']) ? '<div class="d-cover"><strong>The desk is open in another tab on this device.</strong><span class="tb solid" style="justify-self:center">Use the desk here</span></div>' : '';
-    return '<div class="shot' + (hl.length ? ' has-hl' : '') + '">' + head + status + notice + '<div class="d-body">' + side + '<div class="d-work">' + work + '</div></div>' + cover + '</div>';
+    return '<div class="shot desk-shot' + (hl.length ? ' has-hl' : '') + '">' + head + status + notice + '<div class="d-body">' + side + '<div class="d-work">' + work + '</div></div>' + cover + '</div>';
   }
   function board(s) {
     var hl = arr(s.highlight);

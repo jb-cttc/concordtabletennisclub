@@ -1,59 +1,59 @@
 <style id="eq-guide-style">
 /* The Equalizer's teaser (under the Round robin | Equalizer switch) and its guide: a large window of made-up desk
    screens, walked through with the desk tour's spotlight (a gold outline over the dimmed screen) and callout card. */
-.eqg-teaser{position:fixed;z-index:1500;width:min(370px,calc(100vw - 24px));padding:15px 16px 13px;background:#fff;color:var(--ink);border:1px solid #b8c5bc;border-top:4px solid var(--gold);border-radius:6px;box-shadow:0 14px 36px #17211b44;font:14px/1.45 Arial,sans-serif}
+.eqg-teaser{position:fixed;z-index:1500;width:min(370px,calc(100vw - 24px));padding:15px 16px 13px;background:#fff;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 14px 36px #0c234744;font:14px/1.45 var(--font)}
 .eqg-teaser[hidden]{display:none}
-.eqg-teaser h2{font:700 19px/1.25 Georgia,serif;margin:0 24px 6px 0}
+.eqg-teaser h2{font:700 19px/1.25 var(--font);margin:0 24px 6px 0}
 .eqg-teaser p{margin:0 0 8px}
-.eqg-teaser .eqg-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--red);color:#fff;font:700 11px Arial,sans-serif;vertical-align:2px}
-.eqg-teaser footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.eqg-teaser label{display:flex;align-items:center;gap:5px;margin-right:auto;font-size:12px;color:var(--muted)}
+.eqg-teaser .eqg-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--navy);color:#fff;font:700 11px var(--font);vertical-align:2px}
+.eqg-teaser footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+.eqg-teaser label{display:flex;flex:1 0 100%;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
 .eqg-x{position:absolute;right:10px;top:8px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
-.eqg{position:fixed;inset:0;z-index:2050;display:grid;place-items:center;padding:12px;background:rgba(10,19,17,.62)}
+.eqg{position:fixed;inset:0;z-index:2050;display:grid;place-items:center;padding:12px;background:rgba(8,20,44,.62)}
 .eqg[hidden]{display:none}
-.eqg-window{position:relative;display:flex;flex-direction:column;width:min(1180px,100%);height:min(880px,calc(100dvh - 24px));overflow:hidden;background:var(--paper);border:1px solid #b8c5bc;border-radius:8px;box-shadow:0 18px 50px #0007}
-.eqg-head{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#123f2b;color:#fff;border-bottom:4px solid var(--gold)}
-.eqg-head h2{margin:0;font:700 23px/1.15 Georgia,serif}
-.eqg-head p{margin:2px 0 0;color:#dce9e1;font:12px Arial,sans-serif}
+.eqg-window{position:relative;display:flex;flex-direction:column;width:min(1180px,100%);height:min(880px,calc(100dvh - 24px));overflow:hidden;background:var(--paper);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 18px 50px #0007}
+.eqg-head{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}
+.eqg-head h2{margin:0;font:700 23px/1.15 var(--font)}
+.eqg-head p{margin:2px 0 0;color:var(--on-navy);font:12px var(--font)}
 .eqg-head .eqg-x{position:static;margin-left:auto;color:#fff;font-size:28px}
 .eqg-chapters{display:flex;gap:6px;overflow-x:auto;padding:9px 18px;background:#fff;border-bottom:1px solid var(--line)}
-.eqg-chapters button{flex:none;padding:6px 11px;border:1px solid #c9d2cc;border-radius:999px;background:#fff;color:var(--ink);font:13px Arial,sans-serif;cursor:pointer}
-.eqg-chapters button[aria-current="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-.eqg-stage{position:relative;flex:1;overflow:auto;padding:22px 26px 300px;font:14px/1.45 Arial,sans-serif}
+.eqg-chapters button{flex:none;padding:6px 11px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink);font:13px var(--font);cursor:pointer}
+.eqg-chapters button[aria-current="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.eqg-stage{position:relative;flex:1;overflow:auto;padding:22px 26px 300px;font:14px/1.45 var(--font)}
 .eqg-stage .match,.eqg-stage .ball,.eqg-stage .winner-badge{pointer-events:none}
-.eqg-stage h3{margin:0 0 10px;font:700 21px/1.2 Georgia,serif}
-.eqg-note{margin:0 0 14px;color:var(--muted);font:13px Arial,sans-serif}
-.eqg-spot{position:absolute;z-index:5;border:3px solid #d4a544;border-radius:6px;box-shadow:0 0 0 3px #fff9,0 0 0 5000px rgba(10,19,17,.55);pointer-events:none;transition:left .35s ease-in-out,top .35s ease-in-out,width .35s ease-in-out,height .35s ease-in-out}
+.eqg-stage h3{margin:0 0 10px;font:700 21px/1.2 var(--font)}
+.eqg-note{margin:0 0 14px;color:var(--muted);font:13px var(--font)}
+.eqg-spot{position:absolute;z-index:5;border:3px solid var(--gold);border-radius:var(--radius);box-shadow:0 0 0 3px #fff9,0 0 0 5000px rgba(8,20,44,.55);pointer-events:none;transition:left .35s ease-in-out,top .35s ease-in-out,width .35s ease-in-out,height .35s ease-in-out}
 .eqg-spot[hidden]{display:none}
-.eqg-callout{position:absolute;z-index:6;width:min(390px,calc(100% - 24px));padding:18px 20px 14px;background:#fff;color:var(--ink);border:1px solid #b8c5bc;border-radius:6px;box-shadow:0 16px 45px #0006;font:15px/1.5 Arial,sans-serif;transition:left .3s ease-in-out,top .3s ease-in-out}
-.eqg-callout h2{margin:0 0 8px;font:700 20px/1.25 Georgia,serif}
+.eqg-callout{position:absolute;z-index:6;width:min(390px,calc(100% - 24px));padding:18px 20px 14px;background:#fff;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:0 16px 45px #0006;font:15px/1.5 var(--font);transition:left .3s ease-in-out,top .3s ease-in-out}
+.eqg-callout h2{margin:0 0 8px;font:700 20px/1.25 var(--font)}
 .eqg-callout p{margin:0 0 14px}
 .eqg-callout footer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .eqg-callout .eqg-progress{margin-right:auto;color:var(--muted);font-size:12px}
-.eqg-callout footer button{font:13px Arial,sans-serif;cursor:pointer}
-.eqg-callout .eqg-next{padding:8px 13px;border:1px solid var(--green);border-radius:4px;background:var(--green);color:#fff}
-.eqg-callout .eqg-back{padding:8px 4px;border:0;background:transparent;color:var(--green)}
+.eqg-callout footer button{font:13px var(--font);cursor:pointer}
+.eqg-callout .eqg-next{padding:8px 13px;border:1px solid var(--brand);border-radius:var(--radius-s);background:var(--brand);color:#fff}
+.eqg-callout .eqg-back{padding:8px 4px;border:0;background:transparent;color:var(--brand)}
 .eqg button:focus-visible,.eqg-teaser button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .eqg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 18px;padding:0;list-style:none}
-.eqg-card{padding:14px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:6px}
-.eqg-card strong{display:block;margin:8px 0 4px;font:700 16px Georgia,serif}
+.eqg-card{padding:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.eqg-card strong{display:block;margin:8px 0 4px;font:700 16px var(--font)}
 .eqg-board{display:inline-flex;gap:4px}
-.eqg-board span{display:inline-grid;place-items:center;width:30px;height:38px;background:#17211b;color:#ffd27a;border-radius:4px;font:700 22px Arial,sans-serif}
-.eqg-lede{margin:0 0 6px;font:18px/1.4 Georgia,serif}
-.eqg-panel{margin:0 0 16px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:6px}
-.eqg-table{border-collapse:collapse;font:13px Arial,sans-serif}
-.eqg-table th,.eqg-table td{padding:5px 12px;border-bottom:1px solid #edf0ed;text-align:left}
+.eqg-board span{display:inline-grid;place-items:center;width:30px;height:38px;background:var(--ink);color:#ffd27a;border-radius:var(--radius-s);font:700 22px var(--font)}
+.eqg-lede{margin:0 0 6px;font:18px/1.4 var(--font)}
+.eqg-panel{margin:0 0 16px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.eqg-table{border-collapse:collapse;font:13px var(--font)}
+.eqg-table th,.eqg-table td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:left}
 .eqg-table th{color:var(--muted);font-size:12px}
 .eqg-memory{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}
-.eqg-memory li{padding:10px 12px;background:#f7f9f7;border:1px solid var(--line);border-radius:6px}
+.eqg-memory li{padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius)}
 .eqg-memory b{display:block;font-size:12px;color:var(--muted)}
 .eqg-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 14px}
-.eqg-toolbar .group-size button[aria-pressed="true"]{background:var(--green);color:#fff}
-.eqg-sheet{overflow:hidden;margin:0 0 16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #17211b22}
+.eqg-stage .ball{display:inline-grid;place-items:center}
+.eqg-sheet{overflow:hidden;margin:0 0 16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #0c234722}
 .eqg-sheet .print-sheet{box-shadow:none;margin:0;transform-origin:0 0}
 .eqg-sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
 .eqg-sheets figure{margin:0}
-.eqg-sheets figcaption{margin:0 0 6px;font:700 13px Arial,sans-serif}
+.eqg-sheets figcaption{margin:0 0 6px;font:700 13px var(--font)}
 .eqg-teams li{margin:0 0 6px}
 .eqg-list{margin:0;padding-left:20px}
 .eqg-list li{margin:0 0 7px}
@@ -148,7 +148,7 @@
     var rows = table.order.map(function (sideId) {
       var row = table.rows.filter(function (r) { return r.id === sideId; })[0];
       var won = table.complete && table.winnerId === sideId;
-      return '<tr' + (won ? ' class="leader"' : '') + '><td>' + (won ? '🏆 ' : '') + esc(names(ev, sideId).join(' & ')) + '</td><td>' + row.wins + '-' + row.losses + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td>' + ev.sideRatings[sideId] + '</td></tr>';
+      return '<tr' + (won ? ' class="leader"' : '') + '><td>' + esc(names(ev, sideId).join(' & ')) + '</td><td>' + row.wins + '-' + row.losses + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td>' + ev.sideRatings[sideId] + '</td></tr>';
     }).join('');
     var matches = view.matches.filter(function (m) { return m.bracket === 'G' && m.group === table.number; });
     return '<section class="match-group"><h3><span class="group-title">Group ' + table.number + '</span><span class="count">' + table.played + ' / ' + table.total + ' complete</span></h3>' +
@@ -238,9 +238,9 @@
       };
       var roster = pick([0, 2, 4, 5, 7, 9, 11, 12]).map(function (p) { return '<li><div class="identity"><strong>' + esc(p.name) + '</strong><span>Rating ' + p.rating + '</span></div></li>'; }).join('');
       return '<h3>On the desk</h3><p class="eqg-note">Sign players in from the directory or Voice signups as on any night, then choose the event.</p>' +
-        '<div class="eqg-toolbar"><div class="group-size event-switch" role="group" data-g="switch"><button type="button" tabindex="-1" aria-pressed="false">Round robin</button><button type="button" tabindex="-1" aria-pressed="true">Equalizer</button></div>' +
-        '<div class="eqg-toolbar" data-g="options" style="margin:0">' + seg('Format', ['RR → Finals', 'Double Elimination'], 'RR → Finals') + seg('Play', ['Singles', 'Doubles'], 'Singles') + seg('Best of', ['3', '5'], '3') + '<button type="button" class="secondary" tabindex="-1">Draw again</button></div></div>' +
-        '<div class="eqg-toolbar" data-g="actions"><button type="button" class="secondary" tabindex="-1">Print EQ Sheets</button><button type="button" class="secondary" tabindex="-1">Clear</button><button type="button" class="primary danger" tabindex="-1">Finalize Equalizer</button></div>' +
+        '<div class="eqg-toolbar"><div class="group-size event-switch" role="group" data-g="switch"><button type="button" tabindex="-1" aria-pressed="false" class="with-icon" style="--icon:var(--i-rr)">Round robin</button><button type="button" tabindex="-1" aria-pressed="true" class="with-icon" style="--icon:var(--i-bracket)">Equalizer</button></div>' +
+        '<div class="eqg-toolbar" data-g="options" style="margin:0">' + seg('Format', ['RR → Finals', 'Double Elimination'], 'RR → Finals') + seg('Play', ['Singles', 'Doubles'], 'Singles') + seg('Best of', ['3', '5'], '3') + '<button type="button" class="secondary with-icon" style="--icon:var(--i-shuffle)" tabindex="-1">Draw again</button></div></div>' +
+        '<div class="eqg-toolbar" data-g="actions"><button type="button" class="secondary with-icon" style="--icon:var(--i-printer)" tabindex="-1">Print EQ Sheets</button><button type="button" class="primary with-icon" style="--icon:var(--i-flag)" tabindex="-1">Finalize Equalizer</button></div>' +
         '<article class="group eq-roster" data-g="roster" style="max-width:420px"><div class="group-head"><strong>Equalizer players</strong><span class="count">8 players</span></div><ul class="group-list">' + roster + '</ul></article>';
     },
     groups: function () {
@@ -325,7 +325,7 @@
     { scene: 'intro', target: 'head', title: 'The head start', text: 'The lower-rated player starts every game ahead: 1 point for every full 40 rating points between the two, at most 8, so they still need at least 3 points to win a game.' },
     { scene: 'intro', target: 'ways', title: 'Two formats', text: 'The organizer picks RR → Finals (groups of 4, then a knockout for the group winners) or Double Elimination (nobody is out until they lose twice).' },
     { scene: 'intro', target: 'points', title: '8 points a match', text: 'Ratings move as if both players were equal: the winner gains 8 and the loser gives 8, every match. In doubles both partners do. A forfeit moves nothing.' },
-    { scene: 'headstart', target: 'match', title: 'Head start on the desk', text: 'Every match shows the head start: the red +6 beside Hana, and "Hana starts every game at 6–0" underneath. Players see the same on the printed sheets.' },
+    { scene: 'headstart', target: 'match', title: 'Head start on the desk', text: 'Every match shows the head start: the navy +6 beside Hana, and "Hana starts every game at 6–0" underneath. Players see the same on the printed sheets.' },
     { scene: 'headstart', target: 'table', title: 'How big', text: 'Every full 40 points of rating gap is one point. 245 apart gives +6; 320 or more gives the most, +8.' },
     { scene: 'headstart', target: 'memory', title: 'The pair remembers', text: 'If the lower-rated player wins, their next head start against that same player is 1 smaller; if the higher-rated player wins, 1 comes back. It is worked out again from finalized Equalizers, so reopening one corrects it.' },
     { scene: 'desk', target: 'switch', title: 'Choose the Equalizer', text: 'The Round robin | Equalizer switch moves everyone signed in across at once (while the round robin has no results), and back again the same way.' },
@@ -343,7 +343,7 @@
     { scene: 'doubles', target: 'teams', title: 'Doubles teams', text: 'Partners are drawn at random. A team plays at the average of its ratings, and the head start compares the two teams’ averages. Both partners gain or give the 8.' },
     { scene: 'doubles', target: 'odd', title: 'An odd number', text: 'The desk asks: someone sits out (picked, or drawn at random; they play Open Play), or one team of three. Or add someone to fill in before the first result.' },
     { scene: 'doubles', target: 'three', title: 'A team of three', text: 'They play at the average of all three. The team picks who sits out the first game; then whoever sat out comes in for whoever has played longest, so nobody sits out twice in a row.' },
-    { scene: 'scoring', target: 'balls', title: 'Scoring', text: 'Tap the winner’s balls; the other side fills with 0 until you change it. A finished match turns green and shows the Winner.' },
+    { scene: 'scoring', target: 'balls', title: 'Scoring', text: 'Tap the winner’s balls; the other side fills with 0 until you change it. A finished match shows its Winner with a green check.' },
     { scene: 'scoring', target: 'cut', title: 'Cut short, or a forfeit', text: 'A best-of-5 match cut to best of 3: tap the winner’s 2 ball, then Winner. If a player has to leave, choose who forfeited: no score needed, and no rating points move.' },
     { scene: 'scoring', target: 'champion', title: 'Finishing', text: 'When the last match is in, the desk shows the winner and everyone’s place. Check it, then Finalize Equalizer: each player gains or gives 8 a match.' },
     { scene: 'print', target: 'group-sheet', title: 'Group sheets', text: 'One per group, like the round robin sheet, with each match’s head start where that sheet shows rating adjustments.' },

@@ -8,23 +8,24 @@
   <title>CTTC Volunteer Admin</title>
   <link rel="icon" href="assets/logo.png" type="image/png">
   <style>
+    :root { --font: Figtree, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
     html, body { height: 100%; margin: 0; }
-    body { display: flex; flex-direction: column; height: 100dvh; background: #123f2b; }
+    body { display: flex; flex-direction: column; height: 100dvh; background: #0c2347; }
     .stage { position: relative; flex: 1; display: flex; }
-    iframe { flex: 1; display: block; width: 100%; border: 0; background: #123f2b; }
-    .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; color: #dce9e1; font: 18px/1.4 Arial, Helvetica, sans-serif; text-align: center; pointer-events: none; }
+    iframe { flex: 1; display: block; width: 100%; border: 0; background: #0c2347; }
+    .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; color: #c9d8f0; font: 18px/1.4 var(--font); text-align: center; pointer-events: none; }
     .loading[hidden], .signin[hidden] { display: none; }
-    .signin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: #123f2b; color: #17211b; font: 16px/1.45 Arial, Helvetica, sans-serif; overflow: auto; }
-    .card { box-sizing: border-box; width: 100%; max-width: 560px; padding: 28px 28px 22px; background: #fff; border-radius: 8px; border-bottom: 5px solid #c99934; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-    .card h1 { margin: 0 0 8px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; color: #123f2b; }
+    .signin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: #0c2347; color: #14213a; font: 16px/1.45 var(--font); overflow: auto; }
+    .card { box-sizing: border-box; width: 100%; max-width: 560px; padding: 28px 28px 22px; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+    .card h1 { margin: 0 0 8px; font: 700 26px/1.2 var(--font); color: #0c2347; }
     .card p { margin: 0 0 14px; }
-    .go { display: block; margin: 18px 0 8px; padding: 14px 18px; border-radius: 6px; background: #176b45; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
-    .go:hover, .go:focus-visible { background: #0f5235; }
-    .go:focus-visible, .card button:focus-visible { outline: 3px solid #c99934; outline-offset: 2px; }
-    .card .more { padding-top: 14px; border-top: 1px solid #d8ddd9; color: #4d5852; font-size: 14px; }
+    .go { display: block; margin: 18px 0 8px; padding: 14px 18px; border-radius: 10px; background: #0b57c2; color: #fff; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; }
+    .go:hover, .go:focus-visible { background: #08439a; }
+    .go:focus-visible, .card button:focus-visible { outline: 3px solid #e0a21b; outline-offset: 2px; }
+    .card .more { padding-top: 14px; border-top: 1px solid #d3dbe8; color: #56637b; font-size: 14px; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
-    .card button { border: 1px solid #176b45; border-radius: 4px; background: #fff; color: #176b45; padding: 8px 13px; font: 700 14px Arial, Helvetica, sans-serif; cursor: pointer; }
-    .card button.quiet { border-color: transparent; color: #657069; font-weight: 400; text-decoration: underline; }
+    .card button { border: 1px solid #b7cdf0; border-radius: 9px; background: #fff; color: #0b57c2; padding: 8px 13px; font: 700 14px var(--font); cursor: pointer; }
+    .card button.quiet { border-color: transparent; color: #56637b; font-weight: 400; text-decoration: underline; }
   </style>
 </head>
 <body>

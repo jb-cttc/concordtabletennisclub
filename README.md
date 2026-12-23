@@ -168,7 +168,7 @@ draft is kept on the device; the desk then checks what Google holds before
 sending again (a write that did arrive is not repeated, and a version made
 elsewhere is never overwritten), retries on its own for a few minutes, and
 sends as soon as the connection returns. After repeated failures it stops and asks you to
-click **Save to Sheets**. **Save on device** still confirms a local copy even
+click **Save to Sheets**. **Save on device** (under **⋯**, beside Finalize) still confirms a local copy even
 if Wi-Fi appears connected but Google is unreachable. Payments, Clover matches,
 Open Play, membership badges and Voice confirmations use a separate queue that also syncs
 by itself. The yellow notice distinguishes a device copy from a

@@ -5,42 +5,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CTTC Email list</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
 <style>
-  /* The desk's look (VolunteerAdminPage.html): green bar with a gold rule, white panels, Georgia headings, Arial small print. */
-  :root { --ink: #17211b; --muted: #657069; --line: #d8ddd9; --green: #176b45; --gold: #c99934; --red: #a43831; }
+  /* The desk's look (Desk 2.0, DeskTheme.html): navy bar, white panels, Figtree, one meaning per colour. */
+  :root {
+  --navy: #0c2347; --navy-2: #17386d; --on-navy: #c9d8f0;
+  --brand: #0b57c2; --brand-2: #08439a; --brand-soft: #eaf1fc; --brand-line: #b7cdf0; --sky: #7cc0f7;
+  --ok: #17713f; --ok-soft: #e6f5ec; --ok-line: #a6d7ba;
+  --warn: #855000; --warn-soft: #fff5de; --warn-line: #eccb84; --gold: #e0a21b;
+  --bad: #b92e0c; --bad-soft: #fdede8; --bad-line: #f0b9a9;
+  --ink: #14213a; --muted: #56637b; --line: #e0e6ef; --line-2: #c2ccdb;
+  --paper: #f2f5fa; --panel: #fff; --soft: #f6f8fc; --chip: #e8edf5;
+  --radius: 12px; --radius-s: 8px;
+  --shadow: 0 1px 2px #0c23470d, 0 3px 12px #0c23470a;
+  --shadow-up: 0 2px 6px #0c23471a, 0 14px 36px #0c234730;
+  --font: Figtree, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
   * { box-sizing: border-box; }
-  body { margin: 0; background: linear-gradient(135deg, #eef2ed, #f8f7f1 48%, #edf2f3); color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  body { margin: 0; background:var(--paper); color: var(--ink); font-family: var(--font); }
   button, textarea { font: inherit; }
   button { cursor: pointer; }
   [hidden] { display: none !important; }
-  .top { background: #123f2b; color: #fff; border-bottom: 5px solid var(--gold); }
+  .top { background: var(--navy); color: #fff; }
   .top-inner { max-width: 900px; margin: auto; padding: 14px 20px; }
   .brand { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-  .brand small { display: block; margin-top: 2px; color: #dce9e1; font: 12px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  .lock { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 4px; background: #8b1a1a; font-size: 17px; }
+  .brand small { display: block; margin-top: 2px; color: var(--on-navy); font: 12px var(--font); letter-spacing: .08em; text-transform: uppercase; }
+  .lock { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius:var(--radius-s); background: var(--navy-2); font-size: 17px; }
   .shell { max-width: 900px; margin: auto; padding: 18px 20px 60px; }
-  .statusbar { padding: 10px 14px; background: #e7eee9; border-left: 4px solid var(--green); font: 14px Arial, sans-serif; margin-bottom: 14px; }
-  .statusbar.error { background: #f6e8e6; border-color: var(--red); color: #6f241f; }
-  .panel { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+  .statusbar { padding: 10px 14px; background: var(--brand-soft); border:1px solid var(--brand-line);border-radius:var(--radius-s); font: 14px var(--font); margin-bottom: 14px; }
+  .statusbar.error { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .panel { background: #fff; border: 1px solid var(--line); ; border-radius:var(--radius); padding: 14px 16px; margin-bottom: 14px; }
   .panel h2 { margin: 0 0 8px; font-size: 18px; }
-  .panel p, .panel li { font: 14px/1.55 Arial, sans-serif; }
+  .panel p, .panel li { font: 14px/1.55 var(--font); }
   .panel p { margin: 0 0 10px; }
-  .count { font-size: 30px; font-weight: 700; color: var(--green); margin-right: 6px; }
+  .count { font-size: 30px; font-weight: 700; color: var(--brand); margin-right: 6px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
-  .primary { border: 0; border-radius: 4px; background: var(--green); color: #fff; padding: 9px 14px; font: 700 14px Arial, sans-serif; }
-  .secondary { border: 1px solid #aeb7b1; border-radius: 4px; background: #fff; color: var(--ink); padding: 8px 12px; font: 700 13px Arial, sans-serif; }
-  .copied { font: 700 13px Arial, sans-serif; color: var(--green); }
-  textarea { width: 100%; min-height: 76px; border: 1px solid #aeb7b1; border-radius: 4px; padding: 8px 10px; font: 13px/1.5 Menlo, Consolas, monospace; color: var(--ink); background: #fbfcfb; resize: vertical; }
+  .primary { border: 0; border-radius:var(--radius-s); background: var(--brand); color: #fff; padding: 9px 14px; font: 700 14px var(--font); }
+  .secondary { border: 1px solid var(--line-2); border-radius:var(--radius-s); background: #fff; color: var(--ink); padding: 8px 12px; font: 700 13px var(--font); }
+  .copied { font: 700 13px var(--font); color: var(--ok); }
+  textarea { width: 100%; min-height: 76px; field-sizing: content; border: 1px solid var(--line-2); border-radius:var(--radius-s); padding: 8px 10px; font: 13px/1.5 Menlo, Consolas, monospace; color: var(--ink); background: var(--soft); resize: vertical; }
   .steps { margin: 0; padding-left: 20px; }
   .steps li { margin-bottom: 8px; }
-  .warn { padding: 8px 12px; border-left: 4px solid #c25e00; background: #fff0dc; color: #5c2b00; }
-  table { width: 100%; border-collapse: collapse; font: 14px Arial, sans-serif; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #edf0ed; }
+  .warn { padding: 8px 12px; border:1px solid var(--warn-line);border-radius:var(--radius-s); background: var(--warn-soft); color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font: 14px var(--font); }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
   th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   td.when { color: var(--muted); white-space: nowrap; width: 1%; }
   td.addr { word-break: break-all; }
   #footer { min-height: 56px; margin-top: 6px; }
   @media (max-width: 560px) { #footer { min-height: 120px; } #bcc { min-height: 120px; } }
+/* Desk 2.0, as in DeskTheme.html: blue is something to press, green is done, amber needs a look, red removes or failed. */
+.top{background:linear-gradient(#0f2a55,var(--navy))}
+.brand{font-weight:750;letter-spacing:-.01em}.brand small{letter-spacing:0;text-transform:none;font-size:13px;color:var(--on-navy)}
+h1,h2,h3{letter-spacing:-.01em}
+.statusbar{border:1px solid var(--brand-line);border-radius:var(--radius-s)}
+.statusbar.error{border-color:var(--bad-line)}.statusbar.busy{border-color:var(--warn-line);background:var(--warn-soft)}
+.primary,.secondary,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;border-radius:var(--radius-s);font-weight:650}
+.secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{background:var(--brand-soft);border-color:var(--brand)}
+/* The same finish as the desk's buttons: a little depth, a press, and light that crosses a blue one once on hover. */
+.primary,.secondary,.btn{box-shadow:0 1px 2px #0c234712;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .1s ease}
+.primary,.btn:not(.plain,.danger){background:linear-gradient(105deg,#fff0 42%,#ffffff38 50%,#fff0 58%) 100% 0/250% 100% no-repeat,linear-gradient(#ffffff1c,#fff0),var(--brand)}
+.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-color:var(--brand-2);box-shadow:0 1px 2px #0c234733,0 4px 12px #0b57c23d}
+.secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{box-shadow:0 1px 2px #0c234714,0 3px 8px #0c23471f}
+:is(.primary,.secondary,.btn):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-position:0 0,0 0,0 0;transition:background-color .15s ease,box-shadow .15s ease,transform .1s ease,background-position .7s ease-out}}
+::selection{background:#bcd6fb;color:var(--ink)}
+body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #7cc0f7;outline-offset:2px}
+:where(#copyBcc,#copyFooter)::before{content:"";flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#copyBcc{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 8h11A1.5 1.5 0 0 1 22 9.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 8 20.5v-11A1.5 1.5 0 0 1 9.5 8z'/%3E%3Cpath d='M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'/%3E%3C/svg%3E")}
+#copyFooter{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 8h11A1.5 1.5 0 0 1 22 9.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 8 20.5v-11A1.5 1.5 0 0 1 9.5 8z'/%3E%3Cpath d='M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -56,7 +91,7 @@
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();
@@ -70,7 +105,7 @@
   <section id="list" class="panel" hidden>
     <h2><span id="count" class="count">0</span><span id="countLabel">addresses</span></h2>
     <p>Everyone who pressed Subscribe on the club site and has not unsubscribed. They get the automated round robin results emails and the executive committee&rsquo;s updates. Unsubscribing removes an address from this list right away.</p>
-    <label for="bcc"><strong style="font:700 13px Arial,sans-serif">Addresses for Bcc</strong></label>
+    <label for="bcc"><strong style="font:650 13px var(--font)">Addresses for Bcc</strong></label>
     <textarea id="bcc" readonly spellcheck="false"></textarea>
     <div class="row">
       <button id="copyBcc" class="primary" type="button">Copy all for Bcc</button>
