@@ -51,7 +51,7 @@ const phases = [
         X('Nobody signs up for lock-up or the desk', 'The night stays at Needs people; the owner\'s daily summary lists it.', 'Share to WhatsApp, or ask someone trained directly.', 'partial', SF + ':374')],
       screen: { kind: 'calendar', highlight: ['legend', 'night'], note: 'Night markers: ! needs people, + minimum crew, ✓ fully staffed, × closed.' },
       tech: {
-        entry: [E('index.html', 382, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
+        entry: [E('index.html', 383, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
           E('staffing-app/Index.html', 906, 'firstBoard', 'Draws the early answer, or asks itself; a second request after 6 seconds.'),
           E(SA, 1192, 'cachedBoard_', 'One shared calendar in the script cache; save_ starts a new one on every Signups write.'),
           E(SA, 1230, 'boardLapse_', 'When the clock alone changes the calendar: tonight\'s cutoff, a pending deadline, midnight.'),
@@ -71,7 +71,7 @@ const phases = [
       exceptions: [X('Someone ahead drops or never confirms', 'The next person moves up; the hourly sweep emails them *Good news: you play free*.', 'Nothing to do.', 'handled', SA + ':1147')],
       screen: { kind: 'calendar', highlight: ['free'], note: 'A ★ on special nights with a free spot left.' },
       tech: {
-        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 21, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 81, 'data-until', 'The same end date on the home page.'), E(SA, 1054, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
+        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 21, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 82, 'data-until', 'The same end date on the home page.'), E(SA, 1054, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
         state: ['Signups.free_night'], writes: ['FreeNightPasses tab (desk, hourly)'], reads: ['FreeNightPasses (volunteer app, cached 10 minutes)'],
         invariants: ['The desk and the volunteer app agree on who plays free each night.', 'The special\'s dates are the same in the volunteer app, the desk and the home page.'],
         limits: [], tests: [T('staffing-app/check-staffing.cjs', '', 'freeSpots_ is the same in both apps.'), T('apps-script/check-free-night-passes.cjs', '', 'Pass holders passed over.')],
@@ -101,7 +101,7 @@ const phases = [
           T('staffing-app/check-staffing.cjs', '', 'Point of contact changes: checked, previewed, saved, recorded, and shown on the calendar at once.')], untested: [], simulate: 'check-volunteer-admin.cjs.' } }
   ],
   findings: [
-    { severity: 'medium', kind: 'fragile', title: 'The Friday/Saturday special\'s dates are typed in three places, and no test compares them', detail: 'The dates live in the volunteer app (PERK_NIGHTS), the desk (SPECIAL_NIGHTS) and the home page (data-until). Today they agree. Extend the special into January in the desk only, and volunteers would be told they pay $5 and play free while the desk charges a different fee, or the reverse.', evidence: [SA + ':85', 'apps-script/NightFees.js:21', 'index.html:81', 'firstvisit.html:53'], confirmed: 'read code only; checked the three values agree today and that no check compares them.', suggest: 'Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match.' }
+    { severity: 'medium', kind: 'fragile', title: 'The Friday/Saturday special\'s dates are typed in three places, and no test compares them', detail: 'The dates live in the volunteer app (PERK_NIGHTS), the desk (SPECIAL_NIGHTS) and the home page (data-until). Today they agree. Extend the special into January in the desk only, and volunteers would be told they pay $5 and play free while the desk charges a different fee, or the reverse.', evidence: [SA + ':85', 'apps-script/NightFees.js:21', 'index.html:82', 'firstvisit.html:58'], confirmed: 'read code only; checked the three values agree today and that no check compares them.', suggest: 'Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match.' }
   ]
 },
 {
@@ -170,7 +170,7 @@ const phases = [
         X('A texter shows at the front desk instead of their zone', 'Their Voice contact name does not match one player.', 'Link the name with the directory pencil\'s **Other names**. (The guide still says to add an Aliases row in the Sheet: see findings.)', 'partial', TF + ':206')],
       screen: { kind: 'tonight', note: 'The gym floor: one court per rating zone, solid, ghost and chalk figures.' },
       tech: {
-        entry: [E('tonight.html', 114, 'TURNOUT_URL', 'Asks the turnout app every 60 s.'), E('turnout-app/Code.js', 52, 'turnout', 'Counts by zone, cached 60 s; no names.'), E('turnout.js', 97, 'likelihood', 'Weighted attendance over the last 8 same-weekday nights.'), E('turnout.js', 126, 'expectedTotal', 'The usual turnout for the weekday.'), E('turnout.js', 30, 'NIGHTS', 'Which days and times count.')],
+        entry: [E('tonight.html', 115, 'TURNOUT_URL', 'Asks the turnout app every 60 s.'), E('turnout-app/Code.js', 52, 'turnout', 'Counts by zone, cached 60 s; no names.'), E('turnout.js', 97, 'likelihood', 'Weighted attendance over the last 8 same-weekday nights.'), E('turnout.js', 126, 'expectedTotal', 'The usual turnout for the weekday.'), E('turnout.js', 30, 'NIGHTS', 'Which days and times count.')],
         state: [], writes: ['Turnout log'], reads: ['Desk Sheet: Sessions, SessionPlayers, VoiceTexts, Players, Aliases', 'site data/session-roster.json'],
         invariants: ['The page never shows a name, number, player id or text.', 'Each person counts once, at their firmest status: signed in, then texted, then likely.'],
         limits: ['60 s cache on Google; the page asks every minute.'],

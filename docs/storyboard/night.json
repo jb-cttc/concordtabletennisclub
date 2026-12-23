@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "deebd07a7cac0775f87476a152968e11c320402b",
+  "commit": "e97e63ceae715e6b1d78078b2bf270a0bf6df1d1",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -400,7 +400,7 @@
       "entry": [
        {
         "file": "index.html",
-        "line": 382,
+        "line": 383,
         "symbol": "prefetchBoard",
         "note": "Asks for the calendar once the home page has loaded; the app's page picks it up."
        },
@@ -520,7 +520,7 @@
        },
        {
         "file": "index.html",
-        "line": 81,
+        "line": 82,
         "symbol": "data-until",
         "note": "The same end date on the home page."
        },
@@ -717,8 +717,8 @@
      "evidence": [
       "staffing-app/Code.js:85",
       "apps-script/NightFees.js:21",
-      "index.html:81",
-      "firstvisit.html:53"
+      "index.html:82",
+      "firstvisit.html:58"
      ],
      "confirmed": "read code only; checked the three values agree today and that no check compares them.",
      "suggest": "Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match."
@@ -1145,7 +1145,7 @@
       "entry": [
        {
         "file": "tonight.html",
-        "line": 114,
+        "line": 115,
         "symbol": "TURNOUT_URL",
         "note": "Asks the turnout app every 60 s."
        },
@@ -2001,7 +2001,7 @@
        "happens": "After about 10 seconds the /desk page covers the frame with a sign-in card whose button opens the desk directly.",
        "handling": "Click the button, sign in with the club account, then reopen /desk.",
        "status": "handled",
-       "evidence": "README.md:377"
+       "evidence": "README.md:381"
       },
       {
        "when": "Someone opened the /dev link by mistake",
