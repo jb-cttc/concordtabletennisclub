@@ -65,6 +65,13 @@ others, and look at it wide and at phone width. The pictures take the desk's
 colors and icons from `apps-script/DeskTheme.html` at each build; when a
 screen's layout or buttons change, change its renderer to match.
 
+The **Moments** view (`docs/storyboard/moments.js`) tells the same night over
+three fixed pictures of the gym. When a step changes what people do in the
+room (who does it, when, or what the wall shows), read the moments that link
+to it (`grep -n '<step id>' docs/storyboard/moments.js`) and fix their words.
+A new app or feature people meet at the club gets a moment on the picture it
+belongs to; the three pictures themselves stay the same.
+
 ## Findings
 
 A finding is a problem found by walking the night, with evidence and how it was

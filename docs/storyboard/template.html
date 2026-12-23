@@ -194,6 +194,8 @@ body.techview .step-top { grid-template-columns: 1fr; }
 @media print { .rail { display: none; } .step { break-inside: avoid; } }
 
 /*PICTURES_CSS*/
+
+/*MOMENTS_CSS*/
 </style>
 
 <header class="mast"><div class="wrap">
@@ -201,10 +203,14 @@ body.techview .step-top { grid-template-columns: 1fr; }
     <a class="mast-logo" href="https://concordtabletennisclub.com/" aria-label="Concord Table Tennis Club homepage"><img src="assets/logo-transparent.png" alt="" width="70" height="96"></a>
     <div><div class="eyebrow"><a href="https://concordtabletennisclub.com/about.html">Concord Table Tennis Club</a></div>
     <h1>Club Night Guide</h1></div>
+    <nav class="look" aria-label="Ways to read the guide"><a href="#steps" aria-current="page"><i class="ic" style="--i:var(--i-sort)"></i>Steps</a><a href="#gym"><i class="ic" style="--i:var(--i-eye)"></i>Moments</a></nav>
   </div>
   <p id="mast-intro"></p>
+  <a class="mo-invite" href="#gym">New here? See the whole night in three pictures of the gym</a>
   <dl class="tally" id="tally"></dl>
 </div></header>
+
+<section id="moments" aria-label="Moments: the night in three pictures of the gym" hidden></section>
 
 <div class="rail"><div class="wrap">
   <nav id="rail-nav" aria-label="Parts of the night"></nav>
@@ -284,6 +290,9 @@ body.techview .step-top { grid-template-columns: 1fr; }
 
   function list(items, cls) { items = arr(items); return items.length ? '<ul' + (cls ? ' class="' + cls + '"' : '') + '>' + items.map(function (x) { return '<li>' + (cls === 'unt' ? '<span>' + rich(x) + '</span>' : rich(x)) + '</li>'; }).join('') + '</ul>' : '<p class="none">None recorded.</p>'; }
   function section(title, body, wide) { return '<section' + (wide ? ' class="wide"' : '') + '><div class="label">' + title + '</div>' + body + '</section>'; }
+  // The first moment that shows each step, for the link back into the gym.
+  var seen = {};
+  arr(DATA.moments).forEach(function (a) { a.shots.forEach(function (shot) { if (shot.id !== 'all') shot.steps.forEach(function (id) { if (!seen[id]) seen[id] = a.id + '-' + shot.id; }); }); });
   function stepHtml(s, pi) {
     var t = s.tech || {};
     var entry = arr(t.entry);
@@ -292,7 +301,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
     var sc = s.screen || {};
     return '<article class="step" id="' + esc(s.id) + '" data-text="' + esc((s.title + ' ' + s.summary + ' ' + JSON.stringify(s.exceptions || '') + ' ' + JSON.stringify(t)).toLowerCase()) + '">' +
       '<div class="step-top"><div class="frame-col"><div class="frame">' + picture(sc) + '</div>' + (sc.more ? '<div class="more">' + arr(sc.more).map(function (one) { return '<div class="frame">' + picture(one) + '</div>'; }).join('') + '</div>' : '') + '<div class="frame-cap"><b>In the picture:</b> ' + esc(sc.note || 'the part of the screen in use is outlined.') + '</div></div>' +
-      '<div class="story"><div class="num">' + 'Step ' + (pi + 1) + '.' + s._n + '</div><h3>' + esc(s.title) + '</h3><div class="chips"><span class="chip who">' + esc(s.who || '') + '</span>' + (s.when ? '<span class="chip">' + esc(s.when) + '</span>' : '') + '</div>' +
+      '<div class="story"><div class="num">' + 'Step ' + (pi + 1) + '.' + s._n + '</div><h3>' + esc(s.title) + '</h3><div class="chips"><span class="chip who">' + esc(s.who || '') + '</span>' + (s.when ? '<span class="chip">' + esc(s.when) + '</span>' : '') + (seen[s.id] ? '<a class="chip see" href="#gym-' + seen[s.id] + '">See it in the gym</a>' : '') + '</div>' +
       '<p class="summary">' + rich(s.summary) + '</p>' + (s.subtext ? '<p class="subtext"><span class="label">Underneath</span> ' + rich(s.subtext) + '</p>' : '') +
       (arr(s.caveats).length ? '<div class="block caveat"><div class="label">Worth knowing</div><ul class="caveats">' + arr(s.caveats).map(function (c) { return '<li>' + rich(c) + '</li>'; }).join('') + '</ul></div>' : '') + '</div></div>' +
       (ex.length ? '<div class="exc"><div class="label">Exceptions · ' + ex.length + '</div><div class="exc-list">' + ex.map(function (e) {
@@ -376,4 +385,8 @@ body.techview .step-top { grid-template-columns: 1fr; }
   window.addEventListener('scroll', mark, { passive: true });
   mark();
 })();
+</script>
+<script>
+/*GYM*/
+/*MOMENTS_VIEW*/
 </script>

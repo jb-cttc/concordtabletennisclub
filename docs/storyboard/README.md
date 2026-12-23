@@ -52,6 +52,20 @@ npm run build:storyboard   # writes storyboard.html and docs/storyboard/night.js
 npm test                   # check:storyboard: both are up to date, every cited file exists
 ```
 
+**Moments** (`storyboard.html#gym`) shows the same night over three pictures of
+the gym that never change: a round robin at 7:30, set up and pack up, and a
+coaching day. Each time button lights and frames one part of the picture and
+says how it is prepared, run or reported, with links to the steps.
+
+- [`moments.js`](moments.js): the words, and what each time lights, frames and
+  points at. The build fails if a time names a step, a thing or a place that
+  does not exist, so removing or renaming a step means fixing its moment.
+- [`gym.js`](gym.js): draws the gym from the Player board's table map (`FLOOR`
+  in `apps-script/PlayerBoard.html`). If the club's floor changes there, change
+  it here too.
+- [`moments-view.js`](moments-view.js) and [`moments.css`](moments.css): the
+  camera, the light and the callouts.
+
 File references are `path:line` and link to that line at `meta.commit` in
 `night-desk.js`, so they stay right as the code moves on. After committing a
 code change, `npm run build:storyboard -- --advance` moves every reference to

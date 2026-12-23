@@ -5,7 +5,7 @@
 // The storyboard (on the site, the Club Night Guide): a night at the club step by step, from volunteers and texts through the desk and
 // the projector to results, with a technical layer under each step. Its content is docs/storyboard/night-club.js and
 // night-desk.js, its page docs/storyboard/template.html, and
-// its pictures docs/storyboard/pictures.js and .css, in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
+// its pictures docs/storyboard/pictures.js and .css (the Moments view: moments.js, gym.js, moments-view.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
 // same content as plain JSON, for agents, is docs/storyboard/night.json. See docs/storyboard/README.md.
 
 'use strict';
@@ -34,7 +34,30 @@ function content() {
   const meta = Object.assign({}, desk.meta, {
     intro: 'A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.'
   });
-  return { meta, map: club.map, phases };
+  const moments = load('moments.js');
+  checkMoments(moments, load('gym.js'), phases);
+  return { meta, map: club.map, moments, phases };
+}
+
+// The Moments view names steps, and things and places in the drawings of the gym: each must exist.
+function checkMoments(moments, gym, phases) {
+  const steps = new Set(phases.flatMap(p => p.steps.map(s => s.id)));
+  const problems = [];
+  moments.forEach(anchor => {
+    const scene = gym.draw(anchor.id);
+    const tags = new Set(scene.items.flatMap(item => item.tags));
+    const shots = anchor.shots.map(shot => shot.id);
+    if (new Set(shots).size !== shots.length || shots[0] !== 'all') problems.push(anchor.id + ': times need their own ids, the whole gym (all) first');
+    anchor.shots.forEach(shot => {
+      const need = (kind, names, known) => names.forEach(name => { if (name && !known.has(name)) problems.push(anchor.id + '-' + shot.id + ': no ' + kind + ' named ' + name); });
+      need('step', shot.steps, steps);
+      need('thing in the picture', [...(shot.light || []), ...(shot.cam || []), shot.gold], tags);
+      need('place in the picture', [...shot.pins.map(pin => pin.at), ...(shot.bubbles || []).map(b => b[0]), ...(shot.path || []).flat(), shot.ghost], new Set(Object.keys(scene.spots)));
+      need('time', shot.pins.map(pin => pin.go), new Set(shots));
+      if (shot.jump) need('time', [shot.jump.slice(0, 2).join('-')], new Set(moments.flatMap(a => a.shots.map(s => a.id + '-' + s.id))));
+    });
+  });
+  if (problems.length) throw new Error('Storyboard, Moments view:\n- ' + problems.join('\n- '));
 }
 
 // The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus two icons only the guide needs. The colours
@@ -64,7 +87,8 @@ function page(data) {
   const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
   const pictures = read('pictures.js');
   const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
-    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css')));
+    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('moments-view.js').trim())
+    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);
   const body = template.slice(split).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
