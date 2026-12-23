@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "9948ea026af60ac670545c27c9c86a050cb3ea34",
+  "commit": "a651581b631221ce0cb8d96dceccc4ed2c4d7d41",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -308,7 +308,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:504"
+       "evidence": "docs/round-robin-operations.md:506"
       }
      ],
      "screen": {
@@ -400,7 +400,7 @@
       "entry": [
        {
         "file": "index.html",
-        "line": 383,
+        "line": 391,
         "symbol": "prefetchBoard",
         "note": "Asks for the calendar once the home page has loaded; the app's page picks it up."
        },
@@ -585,7 +585,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:564"
+       "evidence": "docs/round-robin-operations.md:566"
       }
      ],
      "screen": {
@@ -1224,7 +1224,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:537"
+       "evidence": "docs/round-robin-operations.md:539"
       }
      ],
      "screen": {
@@ -1250,7 +1250,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4831,
+        "line": 4836,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -1286,7 +1286,7 @@
      "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
      "evidence": [
       "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:617",
+      "docs/round-robin-operations.md:619",
       "apps-script/PlayerEdits.js:71"
      ],
      "confirmed": "read docs and code",
@@ -1300,7 +1300,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4831"
+      "apps-script/Index.html:4836"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -1693,7 +1693,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4646"
+       "evidence": "apps-script/Index.html:4651"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -1707,7 +1707,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4681"
+       "evidence": "apps-script/Index.html:4686"
       }
      ],
      "screen": {
@@ -1733,7 +1733,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4626,
+        "line": 4631,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -1971,7 +1971,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4681"
+      "apps-script/Index.html:4686"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -2846,7 +2846,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4213,
+        "line": 4218,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
@@ -2906,7 +2906,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 3770,
+        "line": 3775,
         "symbol": "paymentSection",
         "note": "One section builder for Clover and for Venmo."
        }
@@ -3062,7 +3062,7 @@
      "title": "Club notices on the projector",
      "who": "Desk volunteer",
      "when": "Any time before the sheets print",
-     "summary": "In **Projector Controls** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.",
+     "summary": "In **Projector Controls** on the main desk, **Club notices** lists the closures from the home page for the next three weeks, worded from tonight (**This Friday and Saturday: 10 tables max**, **Closed all next week**); a special night can bring its own words and emoji from there (**🎄 This Friday: free play for everyone!**). Tick one, edit its words, or type your own; tick **Show the gym calendar**; **Send to projector**. Every minute until the sheets print, the Player board shows them for 15 seconds, beside the calendar as on the home page with tonight ringed, then goes back to the groups. **Clear from projector** stops them.",
      "subtext": "A new send shows at once. A following projector shows the same within about 10 seconds. Up to 4 notices; plain text only. This computer remembers what it sent for the night and the last notices typed here; the suggestions come from the website each time.",
      "caveats": [
       "The notices last for the night (6 hours on Google): send them again on another night.",
@@ -3074,14 +3074,14 @@
        "happens": "**Pick up to 4 notices: N are ticked.** Nothing is sent.",
        "handling": "Untick some.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2944"
+       "evidence": "apps-script/Index.html:2949"
       },
       {
        "when": "The website cannot be reached",
        "happens": "No suggestions and no calendar; typed notices still send.",
        "handling": "Type the notice.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2845"
+       "evidence": "apps-script/Index.html:2847"
       },
       {
        "when": "The sheets print",
@@ -3103,25 +3103,25 @@
       "entry": [
        {
         "file": "apps-script/Index.html",
-        "line": 2845,
+        "line": 2847,
         "symbol": "suggestNotices",
         "note": "One suggestion per week and kind of night, in the next 21 days, worded from tonight."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2944,
+        "line": 2949,
         "symbol": "sendNotices",
         "note": "Checks the count, then setFollowNotices."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2968,
+        "line": 2973,
         "symbol": "noticesFor",
         "note": "What this desk's board shows: what it sent, or what the main desk sent when following."
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2979,
+        "line": 2984,
         "symbol": "followNotices",
         "note": "A following desk takes the main desk's notices from the stamps."
        },
