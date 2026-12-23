@@ -902,12 +902,61 @@ const cases = {
     inStep(world, tab, 'new players');
   },
 
+  // A score redraws its own match and its group's table, nothing else: every other match stays the same element, and
+  // the page is what drawing it all again would show.
+  async scoresRedrawOnlyWhatChanged() {
+    const world = sim.createWorld({ seed: 33 });
+    const tab = await deskWith(world, world.device(), 12);
+    const all = () => [...tab.window.document.querySelectorAll('#matches .match')];
+    const box = tab.$('#matches');
+    const before = all();
+    const other = box.querySelectorAll('.match-group')[1];
+    const otherTable = other.querySelector('.standings');
+    tab.click(before[1].querySelector('.score-one [data-games="3"]'));
+    tab.click(all()[1].querySelector('.score-two [data-games="1"]'));
+    const after = all();
+    assert.equal(after.length, before.length);
+    assert.deepEqual(after.map((el, i) => el === before[i] ? -1 : i).filter(i => i >= 0), [1], 'only the scored match was drawn again');
+    assert.equal(box.querySelectorAll('.match-group')[1], other);
+    assert.equal(other.querySelector('.standings'), otherTable, 'the other group\u2019s table was left alone');
+    assert.match(box.querySelector('.match-progress').textContent, /^1 of /);
+    assert.match(box.querySelector('.match-group h3 .count').textContent, /^1 \//);
+    assert.ok(box.querySelector('.standings tbody tr td:nth-child(2)').textContent, 'and its own table has the result');
+    // A fold, players signed in and taken out, a move: the same page as one drawn from nothing.
+    const tidy = () => box.innerHTML.replace(/ tapped/g, '');
+    tab.click(box.querySelectorAll('.match-group h3')[1]);
+    tab.addPlayer(world.players[13].player_id);
+    tab.addPlayer(world.players[14].player_id);
+    tab.removePlayer(world.players[3].player_id);
+    tab.movePlayer(world.players[5].player_id, 1);
+    await run(world, 1000);
+    const kept = tidy();
+    box.cttcPieces = null;
+    tab.click(box.querySelector('.ball'));
+    tab.click(box.querySelector('.ball'));
+    await run(world, 1000);
+    assert.equal(tidy(), kept, 'pieces kept and pieces redrawn agree');
+    // The directory keeps its rows too, and their buttons still follow Open Play.
+    tab.$('#search').value = '';
+    tab.$('#search').dispatchEvent(new tab.window.Event('input', { bubbles: true }));
+    await run(world, 100);
+    const someone = [...tab.window.document.querySelectorAll('#results [data-open-add]')].find(b => !b.hidden);
+    const who = someone.getAttribute('data-open-add');
+    tab.click(someone);
+    await run(world, 100);
+    assert.ok(tab.$('#results [data-add="' + who + '"]').hidden, 'in Open Play: no RR button');
+    tab.click(tab.$('#open-roster [data-open-remove="' + who + '"]'));
+    await run(world, 100);
+    assert.equal(tab.$('#results [data-add="' + who + '"]').hidden, false, 'taken out: the RR button is back');
+    assert.deepEqual(tab.errors, []);
+  },
+
   // A coached student who is not in the directory yet, and a player moved from the round robin to Open: both as on the
   // night of 2026-10-31, when the student was added and Open bounced him back out.
   async coachedNewcomerAndRoundRobinToOpen() {
     const world = sim.createWorld({ seed: 32 });
     world.server.context.coachingLessons_ = () => [
-      { role: 'coach', name: world.players[0].display_name, phone: '', lesson: { start: '16:00', minutes: 60, coachLabel: 'D' } },
+      { role: 'coach', name: world.players[2].display_name, phone: '', lesson: { start: '16:00', minutes: 60, coachLabel: 'D' } },
       { role: 'student', name: 'Coached Newcomer', phone: '', lesson: { start: '16:00', minutes: 60, coachLabel: 'D' } }
     ];
     const tab = await deskWith(world, world.device(), 1);

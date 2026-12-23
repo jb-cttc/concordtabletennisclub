@@ -316,8 +316,68 @@
 
   // How much of a group (or the night) has been played, for the green line that shows it.
   function doneBar(done, total) { return ' style="--done:' + (total ? Math.round(100 * done / total) : 0) + '%"'; }
+
+  // ---- Drawing: only what changed (the desk's lists and scores, and the Equalizer's) ----
+  // Fills a box from pieces of HTML, one element each, and redraws only the pieces that changed since last time: a score
+  // tap redraws one match and its group's table, not every match of the night.
+  function redraw(box, pieces) {
+    var old = box.cttcPieces;
+    var kids = Array.prototype.slice.call(box.children);
+    box.cttcPieces = pieces;
+    if (!old || old.length !== kids.length) { box.innerHTML = pieces.join(''); return; }
+    var from = 0;
+    var oldEnd = old.length;
+    var end = pieces.length;
+    if (end !== oldEnd) {
+      while (from < end && from < oldEnd && old[from] === pieces[from]) from += 1;
+      while (end > from && oldEnd > from && old[oldEnd - 1] === pieces[end - 1]) { end -= 1; oldEnd -= 1; }
+    }
+    var changed = [];
+    for (var i = from; i < end; i += 1) if (i >= oldEnd || old[i] !== pieces[i] || kids[i].cttcTouched) changed.push(i);
+    var fresh = document.createElement('template');
+    fresh.innerHTML = changed.map(function (i) { return pieces[i]; }).join('');
+    var nodes = Array.prototype.slice.call(fresh.content.children);
+    var after = kids[oldEnd] || null;
+    changed.forEach(function (i, n) {
+      if (i < oldEnd) box.replaceChild(nodes[n], kids[i]);
+      else box.insertBefore(nodes[n], after);
+    });
+    for (var gone = end; gone < oldEnd; gone += 1) box.removeChild(kids[gone]);
+  }
+  // A box of folding score cards after a few lead pieces. Each card: { key, collapsed, head, body (pieces), size }.
+  function drawCards(box, lead, cards) {
+    redraw(box, lead.concat(cards.map(function (card) { return '<section class="match-group" data-card="' + card.key + '"><div class="fold"><div class="fold-inner"></div></div></section>'; })));
+    cards.forEach(function (card, index) {
+      var section = box.children[lead.length + index];
+      if (section.cttcHead !== card.head) {
+        if (section.cttcHead) section.removeChild(section.firstElementChild);
+        section.insertAdjacentHTML('afterbegin', card.head);
+        section.cttcHead = card.head;
+      }
+      section.classList.toggle('collapsed', card.collapsed);
+      if (section.getAttribute('style') !== card.size) section.setAttribute('style', card.size);
+      redraw(section.querySelector('.fold-inner'), card.body);
+    });
+  }
+  // Redraws with the control just used staying where it is on the screen: a tie-break note coming or going in the table
+  // above would slide the matches under the finger, and the next tap would land on the wrong one. Its match is drawn
+  // again even if nothing came of the tap, so a refused choice does not stay showing. Returns that control as it is now.
+  function redrawAround(box, control, draw, selector) {
+    // Measured on the match, not the control: a ball just tapped is still mid-pop.
+    var match = control.closest('.match');
+    var top = match.getBoundingClientRect().top;
+    match.cttcTouched = true;
+    draw();
+    var again = box.querySelector(selector);
+    var moved = again ? again.closest('.match').getBoundingClientRect().top - top : 0;
+    if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+    return again;
+  }
   root.CTTCOrganizer = {
     doneBar: doneBar,
+    redraw: redraw,
+    drawCards: drawCards,
+    redrawAround: redrawAround,
     ratingAdjustment: ratingAdjustment,
     GROUP_SIZES: GROUP_SIZES,
     DEFAULT_GROUP_SIZE: DEFAULT_GROUP_SIZE,

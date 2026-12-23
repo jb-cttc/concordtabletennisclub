@@ -227,7 +227,7 @@ payments.
   sheets plays a short logo show on the board (about 16 seconds; a click on the board or
   a key skips it), then a table map before the scores: each group in turn, its players by rating (as on the sheet)
   beside the gym floor, with its two tables lit and a path from the RR sheets table.
-  It goes twice round the groups, 10 seconds a group (two minutes for 6 groups), then
+  It goes four times round the groups, 7.5 seconds a group (three minutes for 6 groups), then
   back to the chosen layout with live scores. A following
   projector plays it too. **Table map** in the settings strip plays it again, and
   **Logo show** the show; picking a layout skips both. A computer without 3D graphics,

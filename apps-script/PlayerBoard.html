@@ -958,26 +958,28 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     sheets: { x: 430, y: 566, w: 150, h: 40 }
   };
   // Each print plays the logo show (PlayerBoardIntro.html, about 16 seconds) and then the tour once: each group in turn, its players by rating beside the floor with its two tables lit,
-  // twice round, then the chosen layout. It plays on every board showing that print within 3 minutes of it,
+  // four times round (3 minutes for 6 groups), then the chosen layout. It plays on every board showing that print within 3 minutes of it,
   // following ones too. Table map in the settings strip plays it again.
   var TOUR_FRESH = 3 * 60 * 1000;
-  var TOUR_GROUP_SECS = 10;
-  // wait: the logo show is on. The board it covers stays as it was, and the first group starts its 10 seconds after it.
-  var tour = { on: false, wait: false, steps: [], i: 0, timer: null, seenAt: null };
+  var TOUR_GROUP_SECS = 7.5;
+  var TOUR_ROUNDS = 4;
+  // wait: the logo show is on. The board it covers stays as it was, and the first group starts its time after it.
+  var tour = { on: false, wait: false, keys: [], i: 0, round: 0, timer: null, seenAt: null };
   function tourGroups() {
     var list = model && model.rosters ? model.rosters.map(function (p) { return { key: p.key, html: p.big }; }) : panels(false);
     return list.filter(function (p) { return /^g\d+$/.test(p.key); });
   }
   function tourStart() {
-    var groups = tourGroups();
-    if (!groups.length || special()) return false;
-    tour.steps = [];
-    [0, 1].forEach(function (round) {
-      groups.forEach(function (p) { tour.steps.push({ key: p.key, round: round }); });
-    });
+    if (special()) return false;
+    tour.round = 0;
+    tour.on = tourRound();
+    return tour.on;
+  }
+  // Each round takes the groups as they are then, so one added while the tour runs is in the next round.
+  function tourRound() {
+    tour.keys = tourGroups().map(function (p) { return p.key; });
     tour.i = 0;
-    tour.on = true;
-    return true;
+    return tour.keys.length > 0;
   }
   // The logo show over the board; what comes next is ready underneath before it lifts. A computer that cannot play it
   // (no 3D graphics, reduced motion, a covered window) goes straight to the tour.
@@ -998,10 +1000,11 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     clearTimeout(tour.timer);
     return true;
   }
-  // A new print mark starts the tour; an undone print ends it. True when the board must be rebuilt.
+  // A new print mark starts the tour; an undone print ends it (one started from the strip before printing plays on while
+  // players sign in). True when the board must be rebuilt.
   function tourCheck() {
     var at = Number(model.printedAt) || 0;
-    if (!at) { tour.seenAt = 0; return tourEnd(); }
+    if (!at) { var undone = !!tour.seenAt; tour.seenAt = 0; return undone && tourEnd(); }
     if (at === tour.seenAt) return false;
     tour.seenAt = at;
     var age = Date.now() - at;
@@ -1059,16 +1062,16 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     var side = parts.body.querySelector('.tour-side');
     var map = parts.body.querySelector('.tour-map');
     if (!side || !map) return;
-    var step = tour.steps[tour.i];
+    var key = tour.keys[tour.i];
     var groups = tourGroups();
     // A group emptied while the tour runs: show the one in its place.
-    var p = groups.filter(function (x) { return x.key === step.key; })[0] || groups[tour.i % groups.length];
+    var p = groups.filter(function (x) { return x.key === key; })[0] || groups[tour.i % groups.length];
     var n = p.key.slice(1);
     var enter = animate ? ' enter' : '';
     side.innerHTML = p.html.replace('class="panel"', 'class="panel' + enter + '"');
     var where = FLOOR.groups[n] ? 'the tables marked <b>' + n + '</b>' : 'ask at the desk';
     map.innerHTML = '<header class="p-head"><h2>Group ' + n + ' plays here</h2><span class="right">' + where + '</span></header><div class="p-body' + enter + '">' + floorSVG(n) + '</div>';
-    parts.body.querySelector('.tour-label').innerHTML = 'Table map · group ' + (groups.indexOf(p) + 1) + ' of ' + groups.length + ' · round ' + (step.round + 1) + ' of 2 · live scores next';
+    parts.body.querySelector('.tour-label').innerHTML = 'Table map · group ' + (groups.indexOf(p) + 1) + ' of ' + groups.length + ' · round ' + (tour.round + 1) + ' of ' + TOUR_ROUNDS + ' · live scores next';
   }
   function tourSchedule() {
     clearTimeout(tour.timer);
@@ -1077,12 +1080,17 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     tour.timer = setTimeout(function () {
       if (!tour.on) return;
       tour.i += 1;
-      if (tour.i >= tour.steps.length) { tourEnd(); rebuild(); return; }
+      if (tour.i >= tour.keys.length) {
+        tour.round += 1;
+        if (tour.round >= TOUR_ROUNDS || !tourRound()) { tourEnd(); rebuild(); return; }
+      }
       tourShow(true);
       tourSchedule();
     }, secs * 1000);
   }
   function tourFill() {
+    // Every group gone (the draw cleared while it runs): the chosen layout.
+    if (!tourGroups().length) { tourEnd(); parts.body.innerHTML = ''; layoutBuild(); return; }
     if (!parts.body.querySelector('.tour')) {
       parts.body.innerHTML = '<div class="tour"><div class="tour-side"></div><section class="panel tour-map"></section><div class="tour-foot"><span class="tour-label"></span><div class="timer"><i></i></div></div></div>';
       tourShow(true);
@@ -2186,7 +2194,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     '<label><input id="bc-pay" type="checkbox"> Payment checks</label><label><input id="bc-rating" type="checkbox"> Ratings</label>' +
     '<label title="For a second computer: this board shows the changes made on the main desk, checking every 10 seconds"><input id="bc-follow" type="checkbox"> Follow the main desk</label><span class="note" id="bc-follow-note"></span>' +
     '<span class="awake" id="bc-awake" role="status"></span>' +
-    '<button type="button" class="tour-btn" id="bc-tour" title="Show where each group plays: twice round the groups, then back to this layout">Table map</button>' +
+    '<button type="button" class="tour-btn" id="bc-tour" title="Show where each group plays: four times round the groups, then back to this layout">Table map</button>' +
     '<button type="button" class="tour-btn" id="bc-logo" title="Play the club logo show that comes before the table map when the sheets print. Click the board or press a key to skip it">Logo show</button>' +
     '<button type="button" class="full" id="bc-full">Full screen</button>';
   var CHOOSER = '<div class="chooser" id="board-chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title" hidden><div class="chooser-card">' +

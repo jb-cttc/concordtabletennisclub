@@ -90,12 +90,12 @@ strong { font-weight: 650; }
 .primary, .secondary { min-height: 40px; padding: 8px 14px; font-size: 14.5px; }
 .small { min-height: 32px; padding: 5px 11px; font-size: 13.5px; }
 .icon { min-width: 32px; min-height: 32px; padding: 0; box-shadow: none; font-size: 15px; color: var(--muted); }
-:is(.secondary, .small, .icon):not(.primary):not(:disabled):hover { background-color: var(--brand-soft); border-color: var(--brand); color: var(--brand-2); }
-:is(.secondary, .small):not(:disabled):hover { box-shadow: var(--lift-up); }
+.secondary:not(.primary):not(:disabled):hover, .small:not(.primary):not(:disabled):hover, .icon:not(.primary):not(:disabled):hover { background-color: var(--brand-soft); border-color: var(--brand); color: var(--brand-2); }
+.secondary:not(:disabled):hover, .small:not(:disabled):hover { box-shadow: var(--lift-up); }
 .primary, .next-step { background: var(--sheen), var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 1px 2px #0c234733; }
 .primary:not(:disabled):hover, .secondary.next-step:not(:disabled):hover { background-color: var(--brand-2); border-color: var(--brand-2); color: #fff; box-shadow: 0 1px 2px #0c234733, 0 4px 12px #0b57c23d; }
-:is(.primary, .secondary, .small, .icon):not(:disabled):active { transform: translateY(1px); box-shadow: none; }
-:is(.primary, .secondary, .small, .icon):disabled { opacity: .5; box-shadow: none; }
+.primary:not(:disabled):active, .secondary:not(:disabled):active, .small:not(:disabled):active, .icon:not(:disabled):active { transform: translateY(1px); box-shadow: none; }
+.primary:disabled, .secondary:disabled, .small:disabled, .icon:disabled { opacity: .5; box-shadow: none; }
 .remove:not(:disabled):hover, .icon.rr-remove:not(:disabled):hover, .icon[data-open-remove]:not(:disabled):hover { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 
 /* A choice of one: the event, the group size, the projector's settings. */
@@ -108,7 +108,7 @@ strong { font-weight: 650; }
 .group-size button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* ---- Icons ---- */
-:where(.with-icon, #load, #show-tour, .change-link, #recover-draft, #export-draft, #discard-draft, #stop-follow, #publish-now, .side-toggle, #new-player button, [data-add], [data-open-add], .edit-player, [data-show-archived], [data-activate], [data-event], #rebuild, #print-sheets, #player-board, #screen-control, #save, #device-save, #clear-roster, #finalize, #correct-result, #more-actions, #toggle-organizer, #labels-keep, #labels-forget, #labels-cancel, #screen-refresh, #screen-close, #notice-own button, #notice-send, #notice-clear, [data-forget], .icon, .payment-control:not(.paid):not(.free) .payment-trigger, .sidebar .small.secondary, [data-voice-add], .voice-add-all, .voice-hide, [data-volunteer-rr], [data-volunteer-open], [data-clover-rr], [data-clover-open], .clover-undo, .clover-aside, .clover-match, .clover-yes, .clover-back, .clover-review, .clover-later, .player-editor-card footer button, [data-alias-add], [data-link-add], .new-player-choice-card footer button, #eq-redraw, [data-eq-late], [data-eq-late-cancel], [data-eq-print-group], .print-preview-toolbar button, #phone-tabs button, .sidebar .section > h2, .open-play-section > h2, .screen-head h2, .help, .statusbar, .publish-bar, #empty, .tab-cover-card button, .voice-preview-button > span:first-child, .leader td:first-child)::before {
+:where(.with-icon)::before, :where(#load)::before, :where(#show-tour)::before, :where(.change-link)::before, :where(#recover-draft)::before, :where(#export-draft)::before, :where(#discard-draft)::before, :where(#stop-follow)::before, :where(#publish-now)::before, :where(.side-toggle)::before, :where(#new-player button)::before, :where([data-add])::before, :where([data-open-add])::before, :where(.edit-player)::before, :where([data-show-archived])::before, :where([data-activate])::before, :where([data-event])::before, :where(#rebuild)::before, :where(#print-sheets)::before, :where(#player-board)::before, :where(#screen-control)::before, :where(#save)::before, :where(#device-save)::before, :where(#clear-roster)::before, :where(#finalize)::before, :where(#correct-result)::before, :where(#more-actions)::before, :where(#toggle-organizer)::before, :where(#labels-keep)::before, :where(#labels-forget)::before, :where(#labels-cancel)::before, :where(#screen-refresh)::before, :where(#screen-close)::before, :where(#notice-own button)::before, :where(#notice-send)::before, :where(#notice-clear)::before, :where([data-forget])::before, :where(.icon)::before, :where(.payment-control:not(.paid):not(.free) .payment-trigger)::before, :where(.sidebar .small.secondary)::before, :where([data-voice-add])::before, :where(.voice-add-all)::before, :where(.voice-hide)::before, :where([data-volunteer-rr])::before, :where([data-volunteer-open])::before, :where([data-clover-rr])::before, :where([data-clover-open])::before, :where(.clover-undo)::before, :where(.clover-aside)::before, :where(.clover-match)::before, :where(.clover-yes)::before, :where(.clover-back)::before, :where(.clover-review)::before, :where(.clover-later)::before, :where(.player-editor-card footer button)::before, :where([data-alias-add])::before, :where([data-link-add])::before, :where(.new-player-choice-card footer button)::before, :where(#eq-redraw)::before, :where([data-eq-late])::before, :where([data-eq-late-cancel])::before, :where([data-eq-print-group])::before, :where(.print-preview-toolbar button)::before, :where(#phone-tabs button)::before, :where(.sidebar .section > h2)::before, :where(.open-play-section > h2)::before, :where(.screen-head h2)::before, :where(.help)::before, :where(.statusbar)::before, :where(.publish-bar)::before, :where(#empty)::before, :where(.tab-cover-card button)::before, :where(.voice-preview-button > span:first-child)::before, :where(.leader td:first-child)::before {
   content: ""; flex: none; display: inline-block; width: 1.15em; height: 1.15em; background: currentColor;
   -webkit-mask: var(--icon, none) center / contain no-repeat; mask: var(--icon, none) center / contain no-repeat;
 }
@@ -125,9 +125,9 @@ strong { font-weight: 650; }
 #new-player button { --icon: var(--i-userplus); }
 [data-event="rr"] { --icon: var(--i-rr); }
 /* RR and Open wear emoji in their own colours, not masks: the paddle and ball is the club site's tab icon (favicon.svg). */
-:is([data-add], [data-voice-add], [data-volunteer-rr], [data-clover-rr], [data-place="rr"])::before { content: "🏓"; content: "🏓" / ""; }
-:is([data-open-add], [data-volunteer-open], [data-clover-open], [data-place="open"], .open-play-section > h2)::before { content: "🤝"; content: "🤝" / ""; }
-:is([data-add], [data-voice-add], [data-volunteer-rr], [data-clover-rr], [data-place="rr"], [data-open-add], [data-volunteer-open], [data-clover-open], [data-place="open"], .open-play-section > h2)::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; font-weight: 400; line-height: 1; }
+[data-add]::before, [data-voice-add]::before, [data-volunteer-rr]::before, [data-clover-rr]::before, [data-place="rr"]::before { content: "🏓"; content: "🏓" / ""; }
+[data-open-add]::before, [data-volunteer-open]::before, [data-clover-open]::before, [data-place="open"]::before, .open-play-section > h2::before { content: "🤝"; content: "🤝" / ""; }
+[data-add]::before, [data-voice-add]::before, [data-volunteer-rr]::before, [data-clover-rr]::before, [data-place="rr"]::before, [data-open-add]::before, [data-volunteer-open]::before, [data-clover-open]::before, [data-place="open"]::before, .open-play-section > h2::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; font-weight: 400; line-height: 1; }
 .edit-player, #correct-result { --icon: var(--i-pencil); }
 [data-show-archived], .clover-review, [data-editor-review], [data-correct-review] { --icon: var(--i-eye); }
 [data-event="equalizer"], #phone-tabs [data-pane="scores"] { --icon: var(--i-bracket); }
@@ -195,8 +195,8 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 #network-activity { min-width: 70px; min-height: 14px; color: var(--on-navy); font: 13px var(--font); text-align: right; }
 
 /* ---- A call to Google in progress ---- */
-:is(button, select, label).request-pending { position: relative; pointer-events: none; opacity: .7; }
-:is(button, select, label).request-pending::after { content: ""; display: inline-block; flex: none; width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cttc-spin .7s linear infinite; }
+button.request-pending, select.request-pending, label.request-pending { position: relative; pointer-events: none; opacity: .7; }
+button.request-pending::after, select.request-pending::after, label.request-pending::after { content: ""; display: inline-block; flex: none; width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cttc-spin .7s linear infinite; }
 @keyframes cttc-spin { to { transform: rotate(360deg); } }
 .date-tools label.request-pending::after { position: absolute; left: -20px; }
 
@@ -289,6 +289,11 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 /* ---- Scores ---- */
 .matches { margin-top: 22px; }
 .match-group { margin: 0 0 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+/* The browser leaves a group's scores undrawn until they are near the screen, so a sign-in does not lay out every match
+   of the night. Until then the group keeps the height it will have, from its players and matches (set in drawCards, Organizer.html). */
+#matches > .match-group, #equalizer > .match-group { content-visibility: auto; contain-intrinsic-block-size: auto calc(76px + 30px * var(--players, 6) + 92px * var(--matches, 15)); }
+#matches > .match-group.collapsed, #equalizer > .match-group.collapsed { contain-intrinsic-block-size: auto 46px; }
+@media (max-width: 560px) { :is(#matches, #equalizer) > .match-group:not(.collapsed) { contain-intrinsic-block-size: auto calc(93px + 30px * var(--players, 6) + 146px * var(--matches, 15)); } }
 /* The green line under a group's name is how much of it has been played (--done, set with the count). */
 .match-group h3 { padding: 12px 14px; margin: 0; background: linear-gradient(#3aa06a, #3aa06a) 0 100% / var(--done, 0%) 3px no-repeat, var(--soft); border-bottom: 1px solid var(--line); font-weight: 700; }
 .count.done { background: var(--ok-soft); color: var(--ok); }
@@ -309,6 +314,9 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 .booting #empty::before, .booting #empty > * { visibility: hidden; }
 .booting .toolbar-actions :is(button:not(#player-board), .group-size) { opacity: .55; pointer-events: none; }
 .booting .toolbar-actions .group-size button { opacity: 1; }
+
+/* The page takes its shape while it opens; nothing slides into place. */
+.shell.booting :is(.workspace, .sidebar, .side-label, .section, .fold) { transition: none; }
 
 /* ---- Motion: once per action, where the hand or eye already is. Nothing here moves in a list that is redrawn, and
    nobody who asks their device for less motion gets any. ---- */

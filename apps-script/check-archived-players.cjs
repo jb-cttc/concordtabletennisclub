@@ -34,6 +34,7 @@ const context = {
   clearTimeout() {},
   esc: value => String(value),
   search: { value: '' },
+  O: { redraw: (box, pieces) => { box.innerHTML = pieces.join(''); } },
   results: { innerHTML: '', addEventListener: (type, handler) => listeners.push(handler) },
   state: { players: [], archived: [], roster: [], showArchived: false },
   byId: {},

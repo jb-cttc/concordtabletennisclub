@@ -5,7 +5,8 @@
 <base target="_top">
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
+<!-- The font never holds up the page: until it arrives (or if it never does) the desk shows in the computer's own. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <?!= include('DeskTheme') ?>
 </head>
 <body>
@@ -1316,7 +1317,7 @@
         return '<li class="archived" data-archived="' + esc(p.playerId) + '"><div class="identity"><strong>' + esc(p.name) + editButton(p) + '</strong><span>' + bothRatings(p) + '</span>' + aka(p, query) + '<span class="archived-badge">Archived</span></div><button class="small make-active" data-activate="' + esc(p.playerId) + '">Make Active</button></li>';
       }));
     }
-    results.innerHTML = html.join('');
+    O.redraw(results, html);
   }
 
   // Late add (players) and Updated (groups) after a round robin print: a control beside the group summary that shows
@@ -1419,7 +1420,7 @@
     if (window.cttcPlayerBoard) window.cttcPlayerBoard.changed();
     var done = 0;
     var total = state.matches.length;
-    var html = state.groups.map(function (group) {
+    var cards = state.groups.map(function (group) {
       var entries = [];
       state.matches.forEach(function (match, index) { if (match.groupNumber === group.groupNumber) entries.push({ match: match, index: index }); });
       var table = O.standings(group.playerIds, entries.map(function (entry) { return entry.match; }), player, O.ratingAdjustment);
@@ -1428,17 +1429,23 @@
         var change = row.projected - row.startRating;
         var won = table.winnerId === row.playerId;
         return '<tr' + (won ? ' class="leader"' : '') + '><td>' + esc(row.name) + (won && table.note ? '\u2020' : '') + '</td><td>' + row.wins + '-' + row.losses + (row.forfeits ? '<sup class="forfeit-mark">F</sup>' : '') + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td title="Session-start rating ' + row.startRating + '">' + row.projected + (change ? ' (' + (change > 0 ? '+' : '') + change + ')' : '') + '</td></tr>';
-      }).join('') + '</tbody></table>' + (table.note ? '<p class="tiebreak-note">\u2020 ' + esc(table.note) + '</p>' : '') + (table.forfeitNote ? '<p class="tiebreak-note"><sup class="forfeit-flag">F</sup> ' + esc(table.forfeitNote) + '</p>' : '');
+      }).join('') + '</tbody></table>';
+      var body = [standings];
+      if (table.note) body.push('<p class="tiebreak-note">\u2020 ' + esc(table.note) + '</p>');
+      if (table.forfeitNote) body.push('<p class="tiebreak-note"><sup class="forfeit-flag">F</sup> ' + esc(table.forfeitNote) + '</p>');
       var collapsed = !!collapsedGroups[group.groupNumber];
-      return '<section class="match-group' + (collapsed ? ' collapsed' : '') + '"><h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"' + O.doneBar(table.complete, table.total) + '><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count' + (table.total && table.complete === table.total ? ' done' : '') + '">' + table.complete + ' / ' + table.total + ' complete</span></h3><div class="fold"><div class="fold-inner">' + standings + entries.map(function (entry) {
+      var head = '<h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"' + O.doneBar(table.complete, table.total) + '><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count' + (table.total && table.complete === table.total ? ' done' : '') + '">' + table.complete + ' / ' + table.total + ' complete</span></h3>';
+      entries.forEach(function (entry) {
         var m = entry.match;
         var matchState = O.matchState(m);
         var winnerId = O.matchWinner(m);
-        return '<div class="match match-' + matchState + '">' + playerCell(entry.index, 'one', m, winnerId) + ballScore(entry.index, 'one', m.playerOneGames, player(m.playerOneId).name) + '<span class="dash">\u2013</span>' + ballScore(entry.index, 'two', m.playerTwoGames, player(m.playerTwoId).name) + playerCell(entry.index, 'two', m, winnerId) + '<div class="match-foot"><span class="match-status">' + STATUS_TEXT[matchState] + '</span><label class="forfeit">Forfeit ' + forfeitSelect(entry.index, m) + '</label></div></div>';
-      }).join('') + '</div></div></section>';
-    }).join('');
+        body.push('<div class="match match-' + matchState + '">' + playerCell(entry.index, 'one', m, winnerId) + ballScore(entry.index, 'one', m.playerOneGames, player(m.playerOneId).name) + '<span class="dash">\u2013</span>' + ballScore(entry.index, 'two', m.playerTwoGames, player(m.playerTwoId).name) + playerCell(entry.index, 'two', m, winnerId) + '<div class="match-foot"><span class="match-status">' + STATUS_TEXT[matchState] + '</span><label class="forfeit">Forfeit ' + forfeitSelect(entry.index, m) + '</label></div></div>');
+      });
+      return { key: group.groupNumber, collapsed: collapsed, head: head, body: body, size: '--matches: ' + entries.length + '; --players: ' + group.playerIds.length };
+    });
     renderNextStep();
-    matches.innerHTML = (total ? '<p class="match-progress"' + O.doneBar(done, total) + '>' + done + ' of ' + total + ' matches complete</p>' : '') + html;
+    var progress = total ? ['<p class="match-progress"' + O.doneBar(done, total) + '>' + done + ' of ' + total + ' matches complete</p>'] : [];
+    O.drawCards(matches, progress, cards);
   }
 
   function renderContext() {
@@ -1455,6 +1462,9 @@
     if (window.cttcPlayerBoard) window.cttcPlayerBoard.changed();
     var isLocked = locked();
     var equalizer = state.event === 'equalizer';
+    // The lists first: taking away the button just pressed makes the browser lay out everything drawn before it.
+    renderDirectory();
+    renderGroups();
     document.querySelector('.workspace').classList.toggle('locked', isLocked);
     renderEventSwitch();
     renderNight();
@@ -1470,9 +1480,7 @@
       summary.classList.remove('warn');
       document.getElementById('clear-roster').disabled = !state.roster.length || isLocked || eqDesk.hasResults();
       document.getElementById('print-sheets').disabled = !eqDesk.printData();
-      renderGroups();
       eqDesk.render();
-      renderDirectory();
       renderFinalizeButton();
       return;
     }
@@ -1481,10 +1489,8 @@
     document.getElementById('clear-roster').disabled = !state.roster.length || isLocked;
     document.getElementById('print-sheets').disabled = !state.roster.length;
     renderGroupSize();
-    renderGroups();
     renderMatches();
     renderContext();
-    renderDirectory();
     renderFinalizeButton();
   }
   // The date at the top, marked when it is not tonight, so a page left open from another night is noticed.
@@ -2195,10 +2201,11 @@
     var games = Number(ball.dataset.games);
     m[key] = m[key] === games ? null : games;
     if (m.wonBy && !O.shortWin(m)) m.wonBy = null;
-    renderMatches();
+    var again = O.redrawAround(matches, ball, renderMatches, '[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
     persistDeviceDraft();
-    var again = matches.querySelector('[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
     if (again) again.classList.add('tapped');
+    // Once: a match that stays as it is must not pop again when its list is next shown.
+    if (again) setTimeout(function () { again.classList.remove('tapped'); }, 400);
     if (again && keyboard) again.focus();
   }
   // A best-of-3 win needs exactly 2 games; the other player's games default to 0 and can still be changed to 1.
@@ -2213,12 +2220,9 @@
       if (m[theirKey] == null) m[theirKey] = 0;
       m.wonBy = id;
     } else return;
-    renderMatches();
+    var again = O.redrawAround(matches, badge, renderMatches, '[data-winner="' + badge.dataset.winner + '"][data-side="' + badge.dataset.side + '"]');
     persistDeviceDraft();
-    if (keyboard) {
-      var again = matches.querySelector('[data-winner="' + badge.dataset.winner + '"][data-side="' + badge.dataset.side + '"]');
-      if (again) again.focus();
-    }
+    if (again && keyboard) again.focus();
   }
   matches.addEventListener('click', function (e) {
     var ball = e.target.closest('[data-games]');
@@ -2335,7 +2339,7 @@
     if (pendingRecovery) return;
     if (e.target.dataset.forfeit == null) return;
     O.applyForfeit(state.matches[Number(e.target.dataset.forfeit)], e.target.value);
-    renderMatches();
+    O.redrawAround(matches, e.target, renderMatches, '[data-forfeit="' + e.target.dataset.forfeit + '"]');
     persistDeviceDraft();
   });
   search.addEventListener('input', renderDirectory);
@@ -4634,6 +4638,8 @@ function paymentSection(S) {
       list.appendChild(row);
     });
     document.getElementById('search').dispatchEvent(new Event('input'));
+    // The list redraws only rows whose words changed, so the RR and Open buttons are brought up to date here.
+    decorateDirectory();
   }
   async function loadOpen() {
     var sessionDate = date.value;

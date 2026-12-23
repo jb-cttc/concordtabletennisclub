@@ -1199,7 +1199,7 @@ const cases = {
   },
 
   // Printing the sheets plays the table map: each group in turn, its players by rating beside the floor with its two
-  // tables lit, twice round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
+  // tables lit, four times round, then back to the chosen layout. Table map in the strip plays it again; undoing the print
   // ends it.
   async tableMapTour() {
     const world = sim.createWorld({ seed: 59, players: 40 });
@@ -1222,8 +1222,8 @@ const cases = {
     groups.forEach(n => tables[n].split(' ').forEach(id => assert.equal(label(id), String(n), 'table ' + id + ' is Group ' + n + '’s')));
     assert.equal(label('a1'), 'Open', 'the top-left pair is Open Play');
     assert.equal(label('c5'), 'Open', 'no Group 7 tonight: Open Play');
-    // Each group beside its own two tables, its players by rating, with the path from the sheets table; twice round.
-    for (const round of [1, 2]) {
+    // Each group beside its own two tables, its players by rating, with the path from the sheets table; four times round.
+    for (const round of [1, 2, 3, 4]) {
       for (const [k, n] of groups.entries()) {
         assert.equal(title(), 'Group ' + n + ' plays here');
         assert.equal(lit(), tables[n], 'Group ' + n + '’s tables light up');
@@ -1233,11 +1233,11 @@ const cases = {
         const ratings = board.$$('.tour-side [data-panel="g' + n + '"] .row .rating').map(el => Number(el.textContent));
         assert.ok(ratings.length === names.length && ratings.every((r, i) => i === 0 || r <= ratings[i - 1]), 'highest rating first: ' + ratings.join(', '));
         assert.ok(board.$('.floor .trail'), 'with a path from the sheets table');
-        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 2', 'i'));
-        await run(world, 10000);
+        assert.match(board.$('.tour-label').textContent, new RegExp('group ' + (k + 1) + ' of ' + groups.length + ' · round ' + round + ' of 4', 'i'));
+        await run(world, 7500);
       }
     }
-    assert.equal(board.$('.tour'), null, 'the tour ends after two rounds');
+    assert.equal(board.$('.tour'), null, 'the tour ends after four rounds');
     assert.ok(board.$('.wall'), 'back to the chosen layout, with live scores');
     assert.match(board.$('.b-stage').textContent, /Sheets printed/);
     // Table map plays it again; undoing the print ends it.
@@ -1248,6 +1248,32 @@ const cases = {
     await run(world, 1000);
     assert.equal(board.$('.tour'), null, 'undoing the print ends the tour');
     assert.match(board.$('.b-stage').textContent, /Signing in/);
+    assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // The night changes while the table map runs (it takes about 3 minutes): a group added is in the next round, and with
+  // nobody left it gives way to the board.
+  async tableMapChanges() {
+    const world = sim.createWorld({ seed: 59, players: 40 });
+    const tab = await deskWith(world, 12);
+    const board = boardWindow(world, tab);
+    tab.click(tab.$('#player-board'));
+    await run(world, 1000);
+    boardClick(board, '#choose-desk');
+    boardClick(board, '#bc-tour');
+    await run(world, 400);
+    const label = () => board.$('.tour-label').textContent;
+    assert.match(label(), /group 1 of 2 · round 1 of 4/i);
+    world.players.slice(12, 18).forEach(p => tab.addPlayer(p.player_id));
+    await run(world, 1000);
+    assert.equal(tab.desk().groups.length, 3, 'six more make a third group');
+    const seen = [];
+    for (let i = 0; i < 6; i += 1) { await run(world, 7500); seen.push(board.$('.tour-map h2').textContent.match(/\d+/)[0] + ' in round ' + label().match(/round (\d)/i)[1]); }
+    assert.deepEqual(seen, ['2 in round 1', '1 in round 2', '2 in round 2', '3 in round 2', '1 in round 3', '2 in round 3'], 'Group 3 joins at the next round');
+    tab.window.confirm = () => true;
+    tab.click(tab.$('#clear-roster'));
+    await run(world, 9000);
+    assert.equal(board.$('.tour'), null, 'nobody left: no table map');
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
@@ -1282,8 +1308,8 @@ const cases = {
     assert.equal(board.$('.b-stage').textContent, top, 'nothing redraws under it');
     reveal();
     assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'then the table map');
-    await run(world, 9500);
-    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'and Group 1 has its whole 10 seconds after the show');
+    await run(world, 7200);
+    assert.equal(board.$('.tour-map h2').textContent, 'Group 1 plays here', 'and Group 1 has its whole 7.5 seconds after the show');
     await run(world, 700);
     assert.equal(board.$('.tour-map h2').textContent, 'Group 2 plays here');
     // Undone while it plays: straight back to sign-in.
