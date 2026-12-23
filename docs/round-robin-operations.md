@@ -36,7 +36,9 @@ For developers: colours, icons and button styles are in `apps-script/DeskTheme.h
 and the hover words, the ⋯ menu and the phone tabs in `apps-script/DeskTips.html`.
 The cash flow, Clover, Volunteer Admin, Coach Admin and Email list pages carry their
 own copy of the colours, because they are served without includes. The Player board
-keeps its own look, made for reading across the gym.
+wears the same colours and font, from its own copy at the top of `apps-script/PlayerBoard.html`
+(it is a separate window), with sizes made for reading across the gym. Its **Dark** look is the same
+colours on navy.
 
 ## Club and Year Records
 

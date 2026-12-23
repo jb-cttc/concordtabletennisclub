@@ -101,7 +101,7 @@ strong { font-weight: 650; }
 .group-size button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* ---- Icons ---- */
-:where(#load, #show-tour, .change-link, #recover-draft, #export-draft, #discard-draft, #stop-follow, #publish-now, .side-toggle, #new-player button, [data-add], [data-open-add], .edit-player, [data-show-archived], [data-activate], [data-event], #rebuild, #print-sheets, #player-board, #screen-control, #save, #device-save, #clear-roster, #finalize, #correct-result, #more-actions, #toggle-organizer, #labels-keep, #labels-forget, #labels-cancel, #screen-refresh, #screen-close, #notice-own button, #notice-send, #notice-clear, [data-forget], .icon, .payment-control:not(.paid):not(.free) .payment-trigger, .sidebar .small.secondary, [data-voice-add], .voice-add-all, .voice-hide, [data-volunteer-rr], [data-volunteer-open], [data-clover-rr], [data-clover-open], .clover-undo, .clover-aside, .clover-match, .clover-yes, .clover-back, .clover-review, .clover-later, .player-editor-card footer button, [data-alias-add], [data-link-add], .new-player-choice-card footer button, #eq-redraw, [data-eq-late], [data-eq-late-cancel], [data-eq-print-group], .print-preview-toolbar button, #phone-tabs button, .sidebar .section > h2, .open-play-section > h2, .screen-head h2, .help, .statusbar, .tab-cover-card button, .voice-preview-button > span:first-child, .leader td:first-child)::before {
+:where(.with-icon, #load, #show-tour, .change-link, #recover-draft, #export-draft, #discard-draft, #stop-follow, #publish-now, .side-toggle, #new-player button, [data-add], [data-open-add], .edit-player, [data-show-archived], [data-activate], [data-event], #rebuild, #print-sheets, #player-board, #screen-control, #save, #device-save, #clear-roster, #finalize, #correct-result, #more-actions, #toggle-organizer, #labels-keep, #labels-forget, #labels-cancel, #screen-refresh, #screen-close, #notice-own button, #notice-send, #notice-clear, [data-forget], .icon, .payment-control:not(.paid):not(.free) .payment-trigger, .sidebar .small.secondary, [data-voice-add], .voice-add-all, .voice-hide, [data-volunteer-rr], [data-volunteer-open], [data-clover-rr], [data-clover-open], .clover-undo, .clover-aside, .clover-match, .clover-yes, .clover-back, .clover-review, .clover-later, .player-editor-card footer button, [data-alias-add], [data-link-add], .new-player-choice-card footer button, #eq-redraw, [data-eq-late], [data-eq-late-cancel], [data-eq-print-group], .print-preview-toolbar button, #phone-tabs button, .sidebar .section > h2, .open-play-section > h2, .screen-head h2, .help, .statusbar, .tab-cover-card button, .voice-preview-button > span:first-child, .leader td:first-child)::before {
   content: ""; flex: none; display: inline-block; width: 1.15em; height: 1.15em; background: currentColor;
   -webkit-mask: var(--icon, none) center / contain no-repeat; mask: var(--icon, none) center / contain no-repeat;
 }
@@ -111,7 +111,7 @@ strong { font-weight: 650; }
 #recover-draft, #labels-forget, [data-activate], .clover-undo { --icon: var(--i-undo); }
 #export-draft { --icon: var(--i-download); }
 #discard-draft, #clear-roster, #notice-clear { --icon: var(--i-trash); }
-#stop-follow, #labels-cancel, #screen-close, [data-forget], .icon, [data-eq-late-cancel], [data-editor-cancel], [data-place=""] { --icon: var(--i-close); }
+#stop-follow, #labels-cancel, #screen-close, [data-forget], .icon, [data-eq-late-cancel], [data-editor-cancel], [data-correct-cancel], [data-place=""] { --icon: var(--i-close); }
 #publish-now, #notice-send { --icon: var(--i-send); }
 .side-toggle { --icon: var(--i-panelhide); }
 .side-collapsed .side-toggle { --icon: var(--i-panelshow); }
@@ -122,7 +122,7 @@ strong { font-weight: 650; }
 :is([data-open-add], [data-volunteer-open], [data-clover-open], [data-place="open"], .open-play-section > h2)::before { content: "🤝"; content: "🤝" / ""; }
 :is([data-add], [data-voice-add], [data-volunteer-rr], [data-clover-rr], [data-place="rr"], [data-open-add], [data-volunteer-open], [data-clover-open], [data-place="open"], .open-play-section > h2)::before { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; font-weight: 400; line-height: 1; }
 .edit-player, #correct-result { --icon: var(--i-pencil); }
-[data-show-archived], .clover-review, [data-editor-review] { --icon: var(--i-eye); }
+[data-show-archived], .clover-review, [data-editor-review], [data-correct-review] { --icon: var(--i-eye); }
 [data-event="equalizer"], #phone-tabs [data-pane="scores"] { --icon: var(--i-bracket); }
 #rebuild { --icon: var(--i-sort); }
 #print-sheets, [data-eq-print-group], .print-preview-toolbar button:last-child { --icon: var(--i-printer); }
@@ -134,11 +134,11 @@ strong { font-weight: 650; }
 #finalize.is-locked { --icon: var(--i-lock); }
 #more-actions { --icon: var(--i-more); }
 #toggle-organizer { --icon: var(--i-chevron); }
-#labels-keep, .clover-match, .clover-yes, [data-editor-confirm], .tab-cover-card button { --icon: var(--i-check); }
+#labels-keep, .clover-match, .clover-yes, [data-editor-confirm], [data-correct-confirm], .tab-cover-card button { --icon: var(--i-check); }
 #notice-own button, [data-alias-add], [data-link-add], [data-eq-late] { --icon: var(--i-plus); }
 .icon[data-dir="-1"] { --icon: var(--i-up); }
 .icon[data-dir="1"] { --icon: var(--i-down); }
-.clover-back, [data-editor-back] { --icon: var(--i-back); }
+.clover-back, [data-editor-back], [data-correct-back] { --icon: var(--i-back); }
 .clover-later { --icon: var(--i-close); }
 .payment-trigger { --icon: var(--i-dollar); }
 .voice-add-all, .directory-section > h2, #phone-tabs [data-pane="people"] { --icon: var(--i-users); }
@@ -213,7 +213,7 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 .sidebar .section > .small.secondary, .clover-footer > .small.secondary:first-child { position: absolute; top: 15px; right: 14px; width: 32px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); font-size: 0; }
 :is(.sidebar .section > .small.secondary, .clover-footer > .small.secondary:first-child)::before { width: 16px; height: 16px; }
 .clover-footer > .small.secondary:not(:first-child)::before { content: none; }
-.help { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #8592a8; font-size: 0; vertical-align: top; cursor: help; }
+.help { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #64728a; font-size: 0; vertical-align: top; cursor: help; }
 .help::before { width: 16px; height: 16px; }
 .help:hover, .help[aria-expanded="true"] { background: var(--brand-soft); color: var(--brand); }
 
@@ -291,6 +291,7 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 .locked { pointer-events: none; }
 .locked .toolbar-actions button:not(#finalize):not(#correct-result):not(#player-board) { opacity: .45; }
 .locked #groups :is(.move, .rr-remove), .locked .menu-wrap { display: none; }
+.locked #groups .group-list li { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* ---- Hover descriptions (DeskTips.html) ---- */
 #desk-tip { position: fixed; z-index: 4000; left: 0; top: 0; max-width: min(300px, calc(100vw - 24px)); padding: 9px 12px; border-radius: 9px; background: var(--navy); color: #fff; box-shadow: var(--shadow-up); font: 13px/1.45 var(--font); pointer-events: none; animation: desk-tip-in .12s ease-out; }
@@ -327,16 +328,22 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
   .matches { margin-top: 0; }
   .night-title { flex-basis: 100%; }
   .night-title h1 { font-size: 21px; }
-  .night-head .toolbar-actions { width: 100%; }
-  .night-head .secondary { flex: 1; }
+  .night-head .toolbar-actions { width: 100%; gap: 6px; }
+  .night-head .toolbar-actions > button { flex: 1 1 auto; gap: 6px; padding-inline: 6px; font-size: 14px; white-space: nowrap; }
   .night-head .menu-wrap { flex: none; }
   .night-head #more-actions { width: 40px; }
   .menu .secondary { width: 100%; }
   .toolbar { gap: 14px; padding: 13px 14px; }
   .tools { width: 100%; }
-  .tools-row > .secondary { flex: 1; }
+  .tools-row > .secondary { flex: 1 1 auto; padding-inline: 10px; white-space: nowrap; }
+  .screen-head { flex-wrap: wrap; }
+  .screen-head h2 { flex-basis: 100%; }
   .tools-row > #print-sheets { flex-basis: 100%; }
   .edit-player { min-width: 28px; min-height: 28px; }
+  /* Small controls keep their size but answer to a finger a little outside their edge. */
+  :is(.help, .edit-player, .voice-preview-button, .ball.zero, .tour-close) { position: relative; }
+  :is(.help, .edit-player, .voice-preview-button, .ball.zero, .tour-close)::after { content: ""; position: absolute; inset: -8px; }
+  .ball.zero::after { inset: -10px -2px; }
 }
 @media (max-width: 520px) {
   #groups .group-list li { grid-template-columns: minmax(0, 1fr) auto auto; }

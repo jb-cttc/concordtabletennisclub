@@ -43,8 +43,8 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
   .primary { border: 0; border-radius:var(--radius-s); background: var(--brand); color: #fff; padding: 9px 14px; font: 700 14px var(--font); }
   .secondary { border: 1px solid var(--line-2); border-radius:var(--radius-s); background: #fff; color: var(--ink); padding: 8px 12px; font: 700 13px var(--font); }
-  .copied { font: 700 13px var(--font); color: var(--brand); }
-  textarea { width: 100%; min-height: 76px; border: 1px solid var(--line-2); border-radius:var(--radius-s); padding: 8px 10px; font: 13px/1.5 Menlo, Consolas, monospace; color: var(--ink); background: var(--soft); resize: vertical; }
+  .copied { font: 700 13px var(--font); color: var(--ok); }
+  textarea { width: 100%; min-height: 76px; field-sizing: content; border: 1px solid var(--line-2); border-radius:var(--radius-s); padding: 8px 10px; font: 13px/1.5 Menlo, Consolas, monospace; color: var(--ink); background: var(--soft); resize: vertical; }
   .steps { margin: 0; padding-left: 20px; }
   .steps li { margin-bottom: 8px; }
   .warn { padding: 8px 12px; border:1px solid var(--warn-line);border-radius:var(--radius-s); background: var(--warn-soft); color: var(--warn); }
@@ -54,7 +54,7 @@
   td.when { color: var(--muted); white-space: nowrap; width: 1%; }
   td.addr { word-break: break-all; }
   #footer { min-height: 56px; margin-top: 6px; }
-  @media (max-width: 560px) { #footer { min-height: 120px; } var(--line-2) { min-height: 120px; } }
+  @media (max-width: 560px) { #footer { min-height: 120px; } #bcc { min-height: 120px; } }
 /* Desk 2.0, as in DeskTheme.html: blue is something to press, green is done, amber needs a look, red removes or failed. */
 .top{background:var(--navy)}
 .brand{font-weight:750;letter-spacing:-.01em}.brand small{letter-spacing:0;text-transform:none;font-size:13px;color:var(--on-navy)}
@@ -83,7 +83,7 @@ h1,h2,h3{letter-spacing:-.01em}
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();

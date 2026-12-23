@@ -42,7 +42,7 @@
   .coach { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius:var(--radius); padding: 12px 14px; font: 14px var(--font); }
   .coach.ready { border-top-color: var(--ok); }
   .coach.off { border-top-color: var(--line-2); }
-  .coach.off .coach-head, .coach.off .step { opacity: .7; }
+  .coach.off .coach-head, .coach.off .step { opacity: .85; }
   .coach-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .coach-head h3 { margin: 0; font: 700 17px var(--font); }
   .coach-head .label { color: var(--muted); font-size: 13px; }
@@ -52,7 +52,7 @@
   .badge.off { background: var(--soft); color: var(--muted); }
   .step { display: grid; grid-template-columns: 1.4em 1fr; gap: 2px 6px; padding: 7px 0; border-top: 1px solid var(--line); }
   .step .mark { font-weight: 700; text-align: center; }
-  .step.done .mark { color: var(--brand); }
+  .step.done .mark { color: var(--ok); }
   .step.todo .mark { color: var(--bad); }
   .step .what { font-weight: 700; }
   .step .value { overflow-wrap: anywhere; }
@@ -137,7 +137,7 @@
   ol.steps { list-style: none; margin: 0 0 8px; padding: 0; }
   ol.steps li { display: grid; grid-template-columns: 1.5em 1fr; gap: 6px; padding: 3px 0; }
   ol.steps .mark { font-weight: 700; text-align: center; }
-  ol.steps .done .mark { color: var(--brand); }
+  ol.steps .done .mark { color: var(--ok); }
   ol.steps .now .mark { color: var(--gold); }
   ol.steps .next .mark { color: var(--muted); }
   ol.steps .stuck { color: var(--bad); font-weight: 700; }
@@ -187,6 +187,10 @@
     .lesson-main { grid-template-columns: 1fr 1fr; }
     .two { grid-template-columns: 1fr; }
   }
+  @media (max-width: 860px) {
+    .chip { min-height: 34px; border-radius: 17px; }
+    .link { padding-block: 8px; }
+  }
   @media (max-width: 560px) {
     .top-inner, .shell { padding-left: 12px; padding-right: 12px; }
     .coaches { grid-template-columns: 1fr; }
@@ -224,7 +228,7 @@ h1,h2,h3{letter-spacing:-.01em}
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();

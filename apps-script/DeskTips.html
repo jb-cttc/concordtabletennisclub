@@ -119,8 +119,13 @@
     if (current.classList.contains('help')) current.setAttribute('aria-expanded', 'false');
     current = null;
   }
+  // After a press the tip stays away until the mouse moves: a button that comes back from a busy moment under a still
+  // pointer would otherwise bring its tip up over the message about what just happened.
+  var pressedAt = '';
+  function spot(event) { return event.clientX + ',' + event.clientY; }
   document.addEventListener('pointerover', function (event) {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || spot(event) === pressedAt) return;
+    pressedAt = '';
     var el = sourceOf(event.target);
     if (el === current && el) return;
     var quick = !!current;
@@ -141,6 +146,7 @@
     var help = event.target.closest && event.target.closest('.help');
     var open = help && current === help && help.cttcPinned;
     hide();
+    pressedAt = help ? '' : spot(event);
     if (help) { help.cttcPinned = !open; if (!open) show(help); }
   }, true);
 

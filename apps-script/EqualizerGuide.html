@@ -5,7 +5,7 @@
 .eqg-teaser[hidden]{display:none}
 .eqg-teaser h2{font:700 19px/1.25 var(--font);margin:0 24px 6px 0}
 .eqg-teaser p{margin:0 0 8px}
-.eqg-teaser .eqg-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px var(--font);vertical-align:2px}
+.eqg-teaser .eqg-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--navy);color:#fff;font:700 11px var(--font);vertical-align:2px}
 .eqg-teaser footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
 .eqg-teaser label{display:flex;flex:1 0 100%;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
 .eqg-x{position:absolute;right:10px;top:8px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
@@ -48,7 +48,7 @@
 .eqg-memory li{padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--radius)}
 .eqg-memory b{display:block;font-size:12px;color:var(--muted)}
 .eqg-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 14px}
-.eqg-toolbar .group-size button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.eqg-stage .ball{display:inline-grid;place-items:center}
 .eqg-sheet{overflow:hidden;margin:0 0 16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #0c234722}
 .eqg-sheet .print-sheet{box-shadow:none;margin:0;transform-origin:0 0}
 .eqg-sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
@@ -238,9 +238,9 @@
       };
       var roster = pick([0, 2, 4, 5, 7, 9, 11, 12]).map(function (p) { return '<li><div class="identity"><strong>' + esc(p.name) + '</strong><span>Rating ' + p.rating + '</span></div></li>'; }).join('');
       return '<h3>On the desk</h3><p class="eqg-note">Sign players in from the directory or Voice signups as on any night, then choose the event.</p>' +
-        '<div class="eqg-toolbar"><div class="group-size event-switch" role="group" data-g="switch"><button type="button" tabindex="-1" aria-pressed="false">Round robin</button><button type="button" tabindex="-1" aria-pressed="true">Equalizer</button></div>' +
-        '<div class="eqg-toolbar" data-g="options" style="margin:0">' + seg('Format', ['RR → Finals', 'Double Elimination'], 'RR → Finals') + seg('Play', ['Singles', 'Doubles'], 'Singles') + seg('Best of', ['3', '5'], '3') + '<button type="button" class="secondary" tabindex="-1">Draw again</button></div></div>' +
-        '<div class="eqg-toolbar" data-g="actions"><button type="button" class="secondary" tabindex="-1">Print EQ Sheets</button><button type="button" class="secondary" tabindex="-1">Clear</button><button type="button" class="primary danger" tabindex="-1">Finalize Equalizer</button></div>' +
+        '<div class="eqg-toolbar"><div class="group-size event-switch" role="group" data-g="switch"><button type="button" tabindex="-1" aria-pressed="false" class="with-icon" style="--icon:var(--i-rr)">Round robin</button><button type="button" tabindex="-1" aria-pressed="true" class="with-icon" style="--icon:var(--i-bracket)">Equalizer</button></div>' +
+        '<div class="eqg-toolbar" data-g="options" style="margin:0">' + seg('Format', ['RR → Finals', 'Double Elimination'], 'RR → Finals') + seg('Play', ['Singles', 'Doubles'], 'Singles') + seg('Best of', ['3', '5'], '3') + '<button type="button" class="secondary with-icon" style="--icon:var(--i-shuffle)" tabindex="-1">Draw again</button></div></div>' +
+        '<div class="eqg-toolbar" data-g="actions"><button type="button" class="secondary with-icon" style="--icon:var(--i-printer)" tabindex="-1">Print EQ Sheets</button><button type="button" class="primary with-icon" style="--icon:var(--i-flag)" tabindex="-1">Finalize Equalizer</button></div>' +
         '<article class="group eq-roster" data-g="roster" style="max-width:420px"><div class="group-head"><strong>Equalizer players</strong><span class="count">8 players</span></div><ul class="group-list">' + roster + '</ul></article>';
     },
     groups: function () {
@@ -325,7 +325,7 @@
     { scene: 'intro', target: 'head', title: 'The head start', text: 'The lower-rated player starts every game ahead: 1 point for every full 40 rating points between the two, at most 8, so they still need at least 3 points to win a game.' },
     { scene: 'intro', target: 'ways', title: 'Two formats', text: 'The organizer picks RR → Finals (groups of 4, then a knockout for the group winners) or Double Elimination (nobody is out until they lose twice).' },
     { scene: 'intro', target: 'points', title: '8 points a match', text: 'Ratings move as if both players were equal: the winner gains 8 and the loser gives 8, every match. In doubles both partners do. A forfeit moves nothing.' },
-    { scene: 'headstart', target: 'match', title: 'Head start on the desk', text: 'Every match shows the head start: the red +6 beside Hana, and "Hana starts every game at 6–0" underneath. Players see the same on the printed sheets.' },
+    { scene: 'headstart', target: 'match', title: 'Head start on the desk', text: 'Every match shows the head start: the navy +6 beside Hana, and "Hana starts every game at 6–0" underneath. Players see the same on the printed sheets.' },
     { scene: 'headstart', target: 'table', title: 'How big', text: 'Every full 40 points of rating gap is one point. 245 apart gives +6; 320 or more gives the most, +8.' },
     { scene: 'headstart', target: 'memory', title: 'The pair remembers', text: 'If the lower-rated player wins, their next head start against that same player is 1 smaller; if the higher-rated player wins, 1 comes back. It is worked out again from finalized Equalizers, so reopening one corrects it.' },
     { scene: 'desk', target: 'switch', title: 'Choose the Equalizer', text: 'The Round robin | Equalizer switch moves everyone signed in across at once (while the round robin has no results), and back again the same way.' },
@@ -343,7 +343,7 @@
     { scene: 'doubles', target: 'teams', title: 'Doubles teams', text: 'Partners are drawn at random. A team plays at the average of its ratings, and the head start compares the two teams’ averages. Both partners gain or give the 8.' },
     { scene: 'doubles', target: 'odd', title: 'An odd number', text: 'The desk asks: someone sits out (picked, or drawn at random; they play Open Play), or one team of three. Or add someone to fill in before the first result.' },
     { scene: 'doubles', target: 'three', title: 'A team of three', text: 'They play at the average of all three. The team picks who sits out the first game; then whoever sat out comes in for whoever has played longest, so nobody sits out twice in a row.' },
-    { scene: 'scoring', target: 'balls', title: 'Scoring', text: 'Tap the winner’s balls; the other side fills with 0 until you change it. A finished match turns green and shows the Winner.' },
+    { scene: 'scoring', target: 'balls', title: 'Scoring', text: 'Tap the winner’s balls; the other side fills with 0 until you change it. A finished match shows its Winner with a green check.' },
     { scene: 'scoring', target: 'cut', title: 'Cut short, or a forfeit', text: 'A best-of-5 match cut to best of 3: tap the winner’s 2 ball, then Winner. If a player has to leave, choose who forfeited: no score needed, and no rating points move.' },
     { scene: 'scoring', target: 'champion', title: 'Finishing', text: 'When the last match is in, the desk shows the winner and everyone’s place. Check it, then Finalize Equalizer: each player gains or gives 8 a match.' },
     { scene: 'print', target: 'group-sheet', title: 'Group sheets', text: 'One per group, like the round robin sheet, with each match’s head start where that sheet shows rating adjustments.' },

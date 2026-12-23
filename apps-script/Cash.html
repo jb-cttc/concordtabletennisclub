@@ -109,7 +109,7 @@ details.players .scroll{padding:0 16px 14px}
 .tooltip{position:absolute;z-index:2;pointer-events:none;min-width:160px;max-width:240px;padding:8px 10px;background:#fff;border:1px solid var(--line-2);border-radius:var(--radius-s);box-shadow:0 6px 14px #0c23472b;font:12px/1.45 var(--font);color:var(--muted)}
 .tooltip strong{display:block;font-size:16px;color:var(--ink)}
 .tile.good{border-color:var(--ok);background:var(--ok-soft)}
-.delta-up{color:var(--brand-2);font-weight:700}.delta-down{color:var(--bad);font-weight:700}
+.delta-up{color:var(--ok);font-weight:700}.delta-down{color:var(--bad);font-weight:700}
 .period-rule{font:12px/1.5 var(--font);color:var(--muted);margin:10px 0 0}
 details.table-view{margin-top:10px;font:14px var(--font)}
 details.table-view summary{cursor:pointer;color:var(--brand-2);font-weight:700}
@@ -122,7 +122,7 @@ details.table-view summary{cursor:pointer;color:var(--brand-2);font-weight:700}
 .share{display:block;height:8px;min-width:2px;border-radius:0 4px 4px 0;background:var(--brand)}
 .share-cell{width:30%;min-width:60px}
 .muted{color:var(--muted)}
-@media(max-width:760px){.groupby{width:100%}.target-form input{width:96px}.top-inner{flex-wrap:wrap;gap:10px;padding:12px 16px}.top-logo{width:42px;height:42px}.brand{font-size:20px;flex:1}.top-links{width:100%;margin-left:0;justify-content:space-between}.shell{padding:16px}.range label{flex:1 1 130px}.range input{width:100%}.tile strong{font-size:19px}.count-fields{grid-template-columns:1fr 1fr}.count-fields .note{grid-column:1/-1;order:3}.count-fields button{order:2}}
+@media(max-width:760px){.preset{min-height:34px}.groupby{width:100%}.target-form input{width:96px}.top-inner{flex-wrap:wrap;gap:10px;padding:12px 16px}.top-logo{width:42px;height:42px}.brand{font-size:20px;flex:1}.top-links{width:100%;margin-left:0;justify-content:space-between}.shell{padding:16px}.range label{flex:1 1 130px}.range input{width:100%}.tile strong{font-size:19px}.count-fields{grid-template-columns:1fr 1fr}.count-fields .note{grid-column:1/-1;order:3}.count-fields button{order:2}}
 /* Desk 2.0, as in DeskTheme.html: blue is something to press, green is done, amber needs a look, red removes or failed. */
 .top{background:var(--navy)}
 .brand{font-weight:750;letter-spacing:-.01em}.brand small{letter-spacing:0;text-transform:none;font-size:13px;color:var(--on-navy)}
@@ -151,7 +151,7 @@ h1,h2,h3{letter-spacing:-.01em}
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();

@@ -87,7 +87,7 @@ tr.conflict td{background:var(--bad-soft)}
 .empty{padding:40px 20px;text-align:center;border:1px dashed var(--line-2);background:rgba(255,255,255,.6);color:var(--muted);font:15px var(--font)}
 .footnote{font:12px/1.5 var(--font);color:var(--muted);margin-top:22px}
 .footnote p{margin:0 0 6px}
-.find{display:block;font:12px var(--font);color:var(--muted);margin:0 0 10px}.find input{display:block;margin-top:4px;width:min(320px,100%);border:1px solid var(--line-2);background:#fff;color:var(--ink);padding:8px 10px;border-radius:var(--radius-s)}
+.find{display:block;font:12px var(--font);color:var(--muted);margin:12px 0 10px}.find input{display:block;margin-top:4px;width:min(320px,100%);border:1px solid var(--line-2);background:#fff;color:var(--ink);padding:8px 10px;border-radius:var(--radius-s)}
 .links-scroll{max-height:440px;overflow-y:auto}
 @media(max-width:640px){.links-scroll{max-height:none;overflow:visible}}
 .secondary{border:1px solid var(--line-2);background:#fff;color:var(--ink);border-radius:var(--radius-s);padding:6px 12px;font:13px var(--font)}.secondary:hover{border-color:var(--brand)}
@@ -123,7 +123,7 @@ h1,h2,h3{letter-spacing:-.01em}
   if (embedded) { try { window.top.postMessage({ cttcDesk: 'ready' }, ancestors[2]); } catch (error) { /* the site keeps its help */ } }
   if (!ancestors || direct || embedded) return;
   var cover = document.createElement('div');
-  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#fff;color:#17211b;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:#f2f5fa;color:#14213a;font:16px Figtree,system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px';
   cover.textContent = 'The CTTC desk can only be opened directly or from the club website.';
   document.body.appendChild(cover);
 })();
