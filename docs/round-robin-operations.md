@@ -224,7 +224,7 @@ payments.
   last for the night: send them again another night (the suggestions come back by
   themselves).
 - **After printing: the logo show, then the table map.** Printing the round robin
-  sheets plays a short logo show on the board (about 6 seconds; a click on the board or
+  sheets plays a short logo show on the board (about 16 seconds; a click on the board or
   a key skips it), then a table map before the scores: each group in turn, its players by rating (as on the sheet)
   beside the gym floor, with its two tables lit and a path from the RR sheets table.
   It goes twice round the groups, 10 seconds a group (two minutes for 6 groups), then
