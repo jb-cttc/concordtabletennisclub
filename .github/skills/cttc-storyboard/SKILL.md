@@ -70,7 +70,8 @@ three fixed pictures of the gym. When a step changes what people do in the
 room (who does it, when, or what the wall shows), read the moments that link
 to it (`grep -n '<step id>' docs/storyboard/moments.js`) and fix their words.
 A new app or feature people meet at the club gets a moment on the picture it
-belongs to; the three pictures themselves stay the same.
+belongs to, and a place in `docs/storyboard/apps.js` (the build fails without
+it); the three pictures themselves stay the same.
 
 ## Findings
 

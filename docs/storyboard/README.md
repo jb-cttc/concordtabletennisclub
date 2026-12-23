@@ -60,6 +60,11 @@ says how it is prepared, run or reported, with links to the steps.
 - [`moments.js`](moments.js): the words, and what each time lights, frames and
   points at. The build fails if a time names a step, a thing or a place that
   does not exist, so removing or renaming a step means fixing its moment.
+- [`apps.js`](apps.js): every app, page and service, and what the pictures leave
+  out and why. A time's `flow` says how they hand over to one another, its `gap`
+  what does not connect yet, and **Follow an app** walks through every time one
+  of them has a part in. The build fails when a step has no time, an app no
+  part, or a new page or Apps Script project is not listed.
 - [`gym.js`](gym.js): draws the gym from the Player board's table map (`FLOOR`
   in `apps-script/PlayerBoard.html`). If the club's floor changes there, change
   it here too.

@@ -5,7 +5,7 @@
 // The storyboard (on the site, the Club Night Guide): a night at the club step by step, from volunteers and texts through the desk and
 // the projector to results, with a technical layer under each step. Its content is docs/storyboard/night-club.js and
 // night-desk.js, its page docs/storyboard/template.html, and
-// its pictures docs/storyboard/pictures.js and .css (the Moments view: moments.js, gym.js, moments-view.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
+// its pictures docs/storyboard/pictures.js and .css (the Moments view: moments.js, apps.js, gym.js, moments-view.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
 // same content as plain JSON, for agents, is docs/storyboard/night.json. See docs/storyboard/README.md.
 
 'use strict';
@@ -35,15 +35,32 @@ function content() {
     intro: 'A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.'
   });
   const moments = load('moments.js');
-  checkMoments(moments, load('gym.js'), phases);
-  return { meta, map: club.map, moments, phases };
+  const apps = load('apps.js');
+  checkMoments(moments, load('gym.js'), phases, apps);
+  return { meta, map: club.map, moments, apps, phases };
 }
 
 // The Moments view names steps, and things and places in the drawings of the gym: each must exist.
-function checkMoments(moments, gym, phases) {
+// Nothing may be left out either: every step has a time, every app a part in one, and every page of the site and every
+// Apps Script project is one of the apps or in the list of what the pictures leave out.
+function checkMoments(moments, gym, phases, apps) {
   const steps = new Set(phases.flatMap(p => p.steps.map(s => s.id)));
   const problems = [];
+  const appList = apps.groups.flatMap(group => group.apps);
+  const appIds = new Set(appList.map(app => app.id));
+  const usedApps = new Set(moments.flatMap(a => a.shots.flatMap(s => (s.flow || []).map(link => link[0]))));
+  const usedSteps = new Set(moments.flatMap(a => a.shots.flatMap(s => s.steps)));
+  const covered = new Set(appList.concat(apps.outside).flatMap(app => app.covers));
+  appIds.forEach(id => { if (!usedApps.has(id)) problems.push('app ' + id + ' has no part in any time'); });
+  steps.forEach(id => { if (!usedSteps.has(id)) problems.push('step ' + id + ' has no time in the pictures'); });
+  fs.readdirSync(ROOT).forEach(name => {
+    const project = fs.existsSync(path.join(ROOT, name, 'appsscript.json'));
+    if ((project || (/\.html$/.test(name) && !['404.html', 'storyboard.html'].includes(name))) && !covered.has(name)) problems.push(name + ' is not in docs/storyboard/apps.js: add it to an app, or to what the pictures leave out');
+  });
+  covered.forEach(name => { if (!fs.existsSync(path.join(ROOT, name))) problems.push('apps.js covers ' + name + ', which does not exist'); });
+  const order = ['before', 'arrive', 'now', 'after'];
   moments.forEach(anchor => {
+    anchor.shots.slice(1).forEach((shot, i, list) => { if (i && order.indexOf(shot.part) < order.indexOf(list[i - 1].part)) problems.push(anchor.id + '-' + shot.id + ': its part comes before the one above it'); });
     const scene = gym.draw(anchor.id);
     const tags = new Set(scene.items.flatMap(item => item.tags));
     const shots = anchor.shots.map(shot => shot.id);
@@ -53,6 +70,7 @@ function checkMoments(moments, gym, phases) {
       need('step', shot.steps, steps);
       need('thing in the picture', [...(shot.light || []), ...(shot.cam || []), shot.gold], tags);
       need('place in the picture', [...shot.pins.map(pin => pin.at), ...(shot.bubbles || []).map(b => b[0]), ...(shot.path || []).flat(), shot.ghost], new Set(Object.keys(scene.spots)));
+      need('app', (shot.flow || []).map(link => link[0]), appIds);
       need('time', shot.pins.map(pin => pin.go), new Set(shots));
       if (shot.jump) need('time', [shot.jump.slice(0, 2).join('-')], new Set(moments.flatMap(a => a.shots.map(s => a.id + '-' + s.id))));
     });
@@ -60,7 +78,7 @@ function checkMoments(moments, gym, phases) {
   if (problems.length) throw new Error('Storyboard, Moments view:\n- ' + problems.join('\n- '));
 }
 
-// The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus two icons only the guide needs. The colours
+// The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus three icons only the guide needs. The colours
 // are set again on each picture (.shot), so the pictures keep them when the page is dark. Only icons in use are sent.
 function theme(used) {
   const source = fs.readFileSync(path.join(ROOT, 'apps-script', 'DeskTheme.html'), 'utf8');
@@ -71,6 +89,7 @@ function theme(used) {
   const names = lines.map(line => (icon.exec(line) || [])[1]).filter(Boolean);
   const own = {
     home: "%3Cpath d='M3 11l9-8 9 8v10h-6v-6H9v6H3z'/%3E",
+    link: "%3Ccircle cx='5' cy='6' r='2.5'/%3E%3Ccircle cx='19' cy='12' r='2.5'/%3E%3Ccircle cx='7' cy='19' r='2.5'/%3E%3Cpath d='M7.4 7l9.2 4M16.8 13.2L9 17.8'/%3E",
     code: "%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14'/%3E"
   };
   const draw = shapes => "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E" + shapes + '%3C/svg%3E")';

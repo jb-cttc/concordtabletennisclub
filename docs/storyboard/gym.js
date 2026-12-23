@@ -57,12 +57,23 @@ var nightGym = (function () {
     // Nothing is shown on a coaching night: the plain screen.
     if (phase === 'plain') return g.replace('#14213a', '#c9d4e6') + '<rect width="' + w + '" height="' + h + '" fill="#fbfcfe"/></g>';
     if (phase === 'off') return g + '<rect width="' + w + '" height="' + h + '" fill="#22304d"/></g>';
-    var pill = { names: 'Signing in', map: 'Sheets printed', live: 'Live scores', rules: '' }[phase];
+    var pill = { names: 'Signing in', map: 'Sheets printed', live: 'Live scores', rules: '', notices: 'Club notices', spotlight: 'Live scores' }[phase];
     g += '<rect width="' + w + '" height="' + h + '" fill="#f2f5fa"/><rect width="' + w + '" height="17" fill="#0c2347"/><circle cx="11" cy="8.5" r="5" fill="#f58220"/><text x="21" y="12.5" font-size="10.5" font-weight="800" fill="#fff">Round Robin</text>' +
       (pill ? '<rect x="' + (w - 72) + '" y="3.5" width="66" height="10" rx="5" fill="#ffffff26"/><circle class="live" cx="' + (w - 65) + '" cy="8.5" r="2" fill="#5fd39a"/><text x="' + (w - 60) + '" y="11.3" font-size="7.5" font-weight="700" fill="#fff">' + pill + '</text>' : '');
     var i, r;
     if (phase === 'rules') {
       return g + '<rect x="14" y="26" width="' + (w - 28) + '" height="62" rx="5" fill="#0c2347"/><circle class="live" cx="34" cy="50" r="5" fill="#e5533a"/><text x="48" y="55" font-size="17" font-weight="800" fill="#fff">All tables open</text><text x="48" y="73" font-size="11" fill="#c9d8f0">Play on any table</text></g>';
+    }
+    if (phase === 'notices') {
+      g += '<rect x="8" y="25" width="128" height="62" rx="4" fill="#0c2347"/><text x="17" y="44" font-size="12.5" font-weight="800" fill="#ffd36b">This Saturday</text><text x="17" y="60" font-size="11.5" font-weight="700" fill="#fff">10 tables max</text><text x="17" y="76" font-size="9" fill="#c9d8f0">Round robin at 3:30</text><rect x="144" y="25" width="123" height="62" rx="4" fill="#fff"/>';
+      for (r = 0; r < 4; r++) for (i = 0; i < 7; i++) g += '<rect x="' + (149 + i * 16.4) + '" y="' + (31 + r * 13.4) + '" width="14" height="11" rx="2" fill="' + (r === 2 && i === 6 ? '#f3c14b' : i === 1 || i === 3 || i > 4 ? '#bfe3cd' : '#e6ebf3') + '"' + (r === 1 && i === 3 ? ' class="live" stroke="#c8452a" stroke-width="2"' : '') + '/>';
+      return g + '</g>';
+    }
+    if (phase === 'spotlight') {
+      g += '<rect x="6" y="22" width="178" height="70" rx="2" fill="#fff"/><rect x="6" y="22" width="178" height="14" fill="#17386d"/><text x="12" y="32.4" font-size="9.5" font-weight="800" fill="#fff">Group 3</text><rect x="190" y="22" width="79" height="70" rx="2" fill="#fff"/>';
+      for (r = 0; r < 5; r++) g += '<rect x="13" y="' + (42 + r * 9.6) + '" width="' + (66 + (r * 19) % 36) + '" height="5.4" rx="1" fill="' + (r ? '#33415c' : '#17713f') + '"/><rect x="160" y="' + (42 + r * 9.6) + '" width="17" height="5.4" rx="1" fill="#f3c14b"/>';
+      for (r = 0; r < 9; r++) g += '<rect x="195" y="' + (27 + r * 7.1) + '" width="' + (32 + (r * 13) % 20) + '" height="3" fill="#8d9ab0"/><rect x="257" y="' + (27 + r * 7.1) + '" width="7" height="3" fill="#0b57c2"/>';
+      return g + '</g>';
     }
     if (phase === 'map') {
       g += '<rect x="6" y="22" width="112" height="70" rx="2" fill="#fff"/><rect x="6" y="22" width="112" height="13" fill="#17386d"/><text x="11" y="31.6" font-size="8.5" font-weight="800" fill="#fff">Group 3</text>';
