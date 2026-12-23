@@ -40,11 +40,13 @@ const cases = {
     inStep(world, tab, 'ordinary night');
     assert.equal(googleScored(world), 25);
     const meta = () => tab.window.document.getElementById('session-meta').textContent;
-    assert.match(meta(), /ratings current through 2026-10-12/, 'ratings are current through the desk\'s last finalized night');
+    assert.ok(!tab.$('.booting'), 'the loading outline gives way to the night');
+    assert.match(tab.$('.match-progress').getAttribute('style'), /--done:100%/, 'and the line shows every match played');
+    assert.match(meta(), /ratings current through Oct 12\b/, 'ratings are current through the desk\'s last finalized night');
     tab.finalize();
     await run(world, 60000);
     assert.equal(sim.googleSession(world, DATE).status, 'finalized');
-    assert.match(meta(), /ratings current through 2026-10-14/, 'and through tonight once it is finalized, with no reload');
+    assert.match(meta(), /ratings current through Oct 14\b/, 'and through tonight once it is finalized, with no reload');
     assert.equal(world.server.problems().length, 0, 'nothing was reported as a problem');
     assert.equal(world.server.rows('RatingLedger').filter(r => r.session_id === 'session-' + DATE).length, 11);
   },
@@ -508,11 +510,11 @@ const cases = {
     await run(world, 15000);
     const meta = () => tab.$('#session-meta').textContent;
     assert.match(tab.status(), /No session exists/);
-    assert.match(meta(), /ratings current through 2026-10-12/);
+    assert.match(meta(), /ratings current through Oct 12\b/);
     tab.loadDate('2026-10-12');
     await run(world, 15000);
     assert.match(meta(), /Status: finalized/);
-    assert.match(meta(), /ratings current through 2026-10-12/, 'not ' + DATE + ', the night the page was on');
+    assert.match(meta(), /ratings current through Oct 12\b/, 'not ' + DATE + ', the night the page was on');
     assert.deepEqual(tab.errors, []);
   },
 

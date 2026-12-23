@@ -314,7 +314,10 @@
     return step ? step[1] : 0;
   }
 
+  // How much of a group (or the night) has been played, for the green line that shows it.
+  function doneBar(done, total) { return ' style="--done:' + (total ? Math.round(100 * done / total) : 0) + '%"'; }
   root.CTTCOrganizer = {
+    doneBar: doneBar,
     ratingAdjustment: ratingAdjustment,
     GROUP_SIZES: GROUP_SIZES,
     DEFAULT_GROUP_SIZE: DEFAULT_GROUP_SIZE,

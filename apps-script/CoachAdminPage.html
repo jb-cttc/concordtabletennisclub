@@ -201,7 +201,7 @@
     ol.log li { grid-template-columns: 1fr; }
   }
 /* Desk 2.0, as in DeskTheme.html: blue is something to press, green is done, amber needs a look, red removes or failed. */
-.top{background:var(--navy)}
+.top{background:linear-gradient(#0f2a55,var(--navy))}
 .brand{font-weight:750;letter-spacing:-.01em}.brand small{letter-spacing:0;text-transform:none;font-size:13px;color:var(--on-navy)}
 h1,h2,h3{letter-spacing:-.01em}
 .statusbar{border:1px solid var(--brand-line);border-radius:var(--radius-s)}
@@ -209,7 +209,15 @@ h1,h2,h3{letter-spacing:-.01em}
 .statusbar.error{border-color:var(--bad-line)}.statusbar.busy{border-color:var(--warn-line);background:var(--warn-soft)}
 .primary,.secondary,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;border-radius:var(--radius-s);font-weight:650}
 .secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{background:var(--brand-soft);border-color:var(--brand)}
-.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background:var(--brand-2)}
+/* The same finish as the desk's buttons: a little depth, a press, and light that crosses a blue one once on hover. */
+.primary,.secondary,.btn{box-shadow:0 1px 2px #0c234712;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .1s ease}
+.primary,.btn:not(.plain,.danger){background:linear-gradient(105deg,#fff0 42%,#ffffff38 50%,#fff0 58%) 100% 0/250% 100% no-repeat,linear-gradient(#ffffff1c,#fff0),var(--brand)}
+.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-color:var(--brand-2);box-shadow:0 1px 2px #0c234733,0 4px 12px #0b57c23d}
+.secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{box-shadow:0 1px 2px #0c234714,0 3px 8px #0c23471f}
+:is(.primary,.secondary,.btn):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-position:0 0,0 0,0 0;transition:background-color .15s ease,box-shadow .15s ease,transform .1s ease,background-position .7s ease-out}}
+::selection{background:#bcd6fb;color:var(--ink)}
+body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
 :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #7cc0f7;outline-offset:2px}
 :where(#refresh)::before{content:"";flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 #refresh{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 15.7-6.3L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3Cpath d='M21 12a9 9 0 0 1-15.7 6.3L3 16'/%3E%3Cpath d='M3 21v-5h5'/%3E%3C/svg%3E")}

@@ -202,7 +202,7 @@
     .half + .half { border-left: 0; border-top: 1px solid var(--line); }
   }
 /* Desk 2.0, as in DeskTheme.html: blue is something to press, green is done, amber needs a look, red removes or failed. */
-.top{background:var(--navy)}
+.top{background:linear-gradient(#0f2a55,var(--navy))}
 .brand{font-weight:750;letter-spacing:-.01em}.brand small{letter-spacing:0;text-transform:none;font-size:13px;color:var(--on-navy)}
 h1,h2,h3{letter-spacing:-.01em}
 .statusbar{border:1px solid var(--brand-line);border-radius:var(--radius-s)}
@@ -210,7 +210,18 @@ h1,h2,h3{letter-spacing:-.01em}
 .statusbar.error{border-color:var(--bad-line)}.statusbar.busy{border-color:var(--warn-line);background:var(--warn-soft)}
 .primary,.secondary,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;border-radius:var(--radius-s);font-weight:650}
 .secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{background:var(--brand-soft);border-color:var(--brand)}
-.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background:var(--brand-2)}
+/* The same finish as the desk's buttons: a little depth, a press, and light that crosses a blue one once on hover. */
+.primary,.secondary,.btn{box-shadow:0 1px 2px #0c234712;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .1s ease}
+.primary,.btn:not(.plain,.danger){background:linear-gradient(105deg,#fff0 42%,#ffffff38 50%,#fff0 58%) 100% 0/250% 100% no-repeat,linear-gradient(#ffffff1c,#fff0),var(--brand)}
+.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-color:var(--brand-2);box-shadow:0 1px 2px #0c234733,0 4px 12px #0b57c23d}
+.secondary:not(:disabled):hover,.btn.plain:not(:disabled):hover{box-shadow:0 1px 2px #0c234714,0 3px 8px #0c23471f}
+:is(.primary,.secondary,.btn):not(:disabled):active{transform:translateY(1px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.primary:not(:disabled):hover,.btn:not(.plain,.danger,:disabled):hover{background-position:0 0,0 0,0 0;transition:background-color .15s ease,box-shadow .15s ease,transform .1s ease,background-position .7s ease-out}}
+::selection{background:#bcd6fb;color:var(--ink)}
+body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
+@keyframes panel-in{from{opacity:0;transform:translateX(24px)}}
+@keyframes window-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@media(prefers-reduced-motion:no-preference){.drawer{animation:panel-in .2s cubic-bezier(.2,.8,.3,1)}.picker{animation:window-in .2s cubic-bezier(.2,.8,.3,1)}}
 :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #7cc0f7;outline-offset:2px}
 .tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;border-radius:var(--radius-s);font-weight:650}
 :where(#tabSchedule,#tabTraining,#review,#submit)::before{content:"";flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}

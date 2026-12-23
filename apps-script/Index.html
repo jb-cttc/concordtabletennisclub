@@ -34,7 +34,7 @@
   <a class="change-link top-button" href="https://github.com/jb-cttc/concordtabletennisclub/issues/new" target="_blank" rel="noopener">Request a change</a>
   <button id="show-tour" class="tour-launch top-button" type="button" aria-label="Show me how this all works">?</button>
 </div></header>
-<main class="shell">
+<main class="shell booting">
 <div id="status" class="statusbar busy">Loading player directory...</div>
 <div id="draft-recovery" class="draft-recovery" role="status" aria-live="polite" hidden><span id="draft-message"></span><div class="draft-actions"><button id="recover-draft" class="small" type="button" hidden>Recover draft</button><button id="export-draft" class="small" type="button" hidden>Download copy</button><button id="discard-draft" class="small remove" type="button" hidden>Discard device copy</button></div></div>
 <div id="publish-bar" class="publish-bar" hidden></div>
@@ -517,6 +517,7 @@
   function setStatus(message, type) {
     status.textContent = message;
     status.className = 'statusbar' + (type ? ' ' + type : '');
+    if (type !== 'busy') status.parentNode.classList.remove('booting');
   }
   // A busy message that counts the seconds, so a slow Google reply does not look like a frozen page.
   function busyStatus(message) {
@@ -1429,7 +1430,7 @@
         return '<tr' + (won ? ' class="leader"' : '') + '><td>' + esc(row.name) + (won && table.note ? '\u2020' : '') + '</td><td>' + row.wins + '-' + row.losses + (row.forfeits ? '<sup class="forfeit-mark">F</sup>' : '') + '</td><td>' + row.gamesWon + '-' + row.gamesLost + '</td><td title="Session-start rating ' + row.startRating + '">' + row.projected + (change ? ' (' + (change > 0 ? '+' : '') + change + ')' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' + (table.note ? '<p class="tiebreak-note">\u2020 ' + esc(table.note) + '</p>' : '') + (table.forfeitNote ? '<p class="tiebreak-note"><sup class="forfeit-flag">F</sup> ' + esc(table.forfeitNote) + '</p>' : '');
       var collapsed = !!collapsedGroups[group.groupNumber];
-      return '<section class="match-group' + (collapsed ? ' collapsed' : '') + '"><h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count">' + table.complete + ' / ' + table.total + ' complete</span></h3><div class="fold"><div class="fold-inner">' + standings + entries.map(function (entry) {
+      return '<section class="match-group' + (collapsed ? ' collapsed' : '') + '"><h3 role="button" tabindex="0" data-toggle-group="' + group.groupNumber + '" aria-expanded="' + !collapsed + '"' + O.doneBar(table.complete, table.total) + '><span class="group-title"><span class="chev" aria-hidden="true">\u25BE</span>Group ' + group.groupNumber + '</span><span class="count' + (table.total && table.complete === table.total ? ' done' : '') + '">' + table.complete + ' / ' + table.total + ' complete</span></h3><div class="fold"><div class="fold-inner">' + standings + entries.map(function (entry) {
         var m = entry.match;
         var matchState = O.matchState(m);
         var winnerId = O.matchWinner(m);
@@ -1437,7 +1438,7 @@
       }).join('') + '</div></div></section>';
     }).join('');
     renderNextStep();
-    matches.innerHTML = (total ? '<p class="match-progress">' + done + ' of ' + total + ' matches complete</p>' : '') + html;
+    matches.innerHTML = (total ? '<p class="match-progress"' + O.doneBar(done, total) + '>' + done + ' of ' + total + ' matches complete</p>' : '') + html;
   }
 
   function renderContext() {
@@ -1475,7 +1476,7 @@
       renderFinalizeButton();
       return;
     }
-    document.getElementById('session-meta').textContent = (state.session ? 'Status: ' + state.session.status + ' · revision ' + state.session.revision : 'New unsaved session') + (ratingsThrough() ? ' · ratings current through ' + ratingsThrough() : '') + (state.ratingsCheckedAt ? ' (checked ' + new Date(state.ratingsCheckedAt).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ')' : '');
+    document.getElementById('session-meta').textContent = (state.session ? 'Status: ' + state.session.status + ' · revision ' + state.session.revision : 'New unsaved session') + (ratingsThrough() ? ' · ratings current through ' + shortDate(ratingsThrough()) + (ratingsThrough().slice(0, 4) === date.value.slice(0, 4) ? '' : ', ' + ratingsThrough().slice(0, 4)) : '') + (state.ratingsCheckedAt ? ' (checked ' + new Date(state.ratingsCheckedAt).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ')' : '');
     document.getElementById('empty').hidden = state.roster.length > 0;
     document.getElementById('clear-roster').disabled = !state.roster.length || isLocked;
     document.getElementById('print-sheets').disabled = !state.roster.length;
@@ -1591,7 +1592,7 @@
     var pendingHistory = fetchHistory(sessionDate);
     var previousBase = savedPrintState;
     savedPrintState = null;
-    setStatus('Loading ' + sessionDate + '...', 'busy');
+    setStatus('Loading ' + longDate(sessionDate) + '...', 'busy');
     try {
       var askedAt = Date.now();
       var appStateRequest = call('getAppState', sessionDate);
@@ -2115,7 +2116,7 @@
     if (!show) return;
     var done = info.state === 'emailed';
     var failed = info.state === 'failed' || info.state === 'email_failed';
-    publishBar.className = 'publish-bar' + (done ? ' done' : failed ? ' failed' : '');
+    publishBar.className = 'publish-bar' + (done ? ' done' : failed ? ' failed' : /dispatched$/.test(info.state) ? ' working' : '');
     var clock = function (at) { return '<span class="publish-clock" id="publish-clock">' + clockText(at - (Date.now() + publish.offset)) + '</span>'; };
     var hint = function (text) { return '<span class="hint">' + text + '</span>'; };
     var button = function (call, label) { return '<button id="publish-now" class="small" type="button" data-call="' + call + '">' + label + '</button>'; };
@@ -2195,10 +2196,9 @@
     if (m.wonBy && !O.shortWin(m)) m.wonBy = null;
     renderMatches();
     persistDeviceDraft();
-    if (keyboard) {
-      var again = matches.querySelector('[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
-      if (again) again.focus();
-    }
+    var again = matches.querySelector('[data-score="' + ball.dataset.score + '"][data-side="' + ball.dataset.side + '"][data-games="' + ball.dataset.games + '"]');
+    if (again) again.classList.add('tapped');
+    if (again && keyboard) again.focus();
   }
   // A best-of-3 win needs exactly 2 games; the other player's games default to 0 and can still be changed to 1.
   function setWinner(badge, keyboard) {
@@ -3011,7 +3011,8 @@
 .workspace.following{pointer-events:none;opacity:.55}
 .workspace.following #player-board,.workspace.following #toggle-organizer,.workspace.following #toggle-side,.workspace.following .match-group h3{pointer-events:auto}
 .late-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font:650 11px/1.4 var(--font);vertical-align:2px;white-space:nowrap}
-.match-progress{font:14px var(--font);color:var(--muted);margin:0 0 10px}
+.match-progress{display:flex;align-items:center;gap:12px;white-space:nowrap;font:14px var(--font);font-variant-numeric:tabular-nums;color:var(--muted);margin:0 0 10px}
+.match-progress::after{content:"";flex:0 1 180px;min-width:40px;height:6px;border-radius:3px;background:linear-gradient(#3aa06a,#3aa06a) 0 0/var(--done,0%) 100% no-repeat,#dfe6f0}
 .match-group h3{display:flex;justify-content:space-between;align-items:center}
 .summary-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .summary-row[hidden]{display:none}
@@ -3029,8 +3030,8 @@
 .fold.collapsed>.fold-inner,.fold.folding>.fold-inner,.match-group>.fold>.fold-inner{overflow:hidden}
 .fold.collapsed>.fold-inner,.match-group.collapsed>.fold>.fold-inner{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .3s}
 .fold.instant,.fold.instant>.fold-inner{transition:none}
-.match-group h3[data-toggle-group]{cursor:pointer;user-select:none;transition:background .15s ease,border-color .3s ease}
-.match-group h3[data-toggle-group]:hover{background:var(--brand-soft)}
+.match-group h3[data-toggle-group]{cursor:pointer;user-select:none;transition:background-color .15s ease,border-color .3s ease}
+.match-group h3[data-toggle-group]:hover{background-color:var(--brand-soft)}
 .match-group h3[data-toggle-group]:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .match-group.collapsed h3{border-bottom-color:transparent}
 .group-title{display:inline-flex;align-items:center}
@@ -3051,6 +3052,8 @@
 @media(min-width:561px){.match-foot{margin-top:-12px}}
 .publish-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:11px 14px;border:1px solid var(--warn-line);border-radius:var(--radius-s);background:var(--warn-soft);font:14px var(--font)}
 .publish-bar[hidden]{display:none}
+.publish-bar::before{width:18px;height:18px;color:var(--warn)}.publish-bar.done::before{color:var(--ok)}.publish-bar.failed::before{color:var(--bad)}
+.publish-bar.working::before{-webkit-mask:none;mask:none;background:none;width:16px;height:16px;border:2.5px solid var(--warn);border-right-color:transparent;border-radius:50%;animation:cttc-spin .9s linear infinite}
 .publish-bar.done{border-color:var(--ok-line);background:var(--ok-soft)}
 .publish-bar.failed{border-color:var(--bad-line);background:var(--bad-soft)}
 .publish-bar .hint{margin:0;flex:1 1 240px}
@@ -3063,7 +3066,7 @@
 .match-group .match:not(:first-of-type) .score-caption{display:none}
 .balls{display:flex;align-items:center;gap:5px}
 .ball{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line-2);background:#fff;color:var(--muted);font:700 12px var(--font);line-height:1;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .1s ease}
-.ball:hover{border-color:#f58220}
+.ball:hover{border-color:#f58220}.ball:not(.on):hover{background:#fff4e9;color:#a84f07}
 .ball:active{transform:scale(.9)}
 .ball:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .ball.on{background:radial-gradient(circle at 35% 30%,#ffc98a,#f58220 55%,#d96a0f);border-color:#c95f0a;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
