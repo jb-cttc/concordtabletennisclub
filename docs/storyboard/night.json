@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "65183e8d2cd41f1602e9b9501a35c1e906ed873e",
+  "commit": "6dc80d899205ad3f7c5e2bc14b0194048028bf4f",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -3625,7 +3625,7 @@
      "title": "The projector shows where each group plays",
      "who": "Players",
      "when": "Right after the sheets print",
-     "summary": "Printing the sheets plays the club logo show on the projector (about 6 seconds: the board fades out, the logo turns into a porcelain badge, its paddle smashes the ball away as a fireball), then a table map before the scores: each group in turn, **Group 3 plays here**, its players in large type in sheet order (by rating) beside the gym floor, with its two tables lit gold and a dotted path up the aisle from the RR sheets table. 10 seconds a group, twice round, then the board's chosen layout with live scores.",
+     "summary": "Printing the sheets plays the club logo show on the projector (about 16 seconds: the board fades out, the logo turns into a porcelain badge, light cuts its ball and paddle loose, and in slow motion the paddle sets the ball alight and smashes it away), then a table map before the scores: each group in turn, **Group 3 plays here**, its players in large type in sheet order (by rating) beside the gym floor, with its two tables lit gold and a dotted path up the aisle from the RR sheets table. 10 seconds a group, twice round, then the board's chosen layout with live scores.",
      "subtext": "The floor is the laminated map at the desk: three columns of tables, Open Play at the top left, and the bottom-right pair Group 7's on a 7-group night, Open Play otherwise. Group 8 takes the top-left pair; a Group 9 is told to ask at the desk.",
      "caveats": [
       "A board that sees the print more than 3 minutes later (opened late, or a projector that lost Google for a while) skips the show and the tour.",
@@ -3686,7 +3686,7 @@
        },
        {
         "file": "apps-script/PlayerBoardIntro.html",
-        "line": 354,
+        "line": 472,
         "symbol": "play",
         "note": "Draws the show with WebGL 2 on a canvas over the board; false when this computer cannot."
        },
@@ -3730,7 +3730,7 @@
        "The show and the tour never changes what the desk saves: they only draw."
       ],
       "limits": [
-       "Logo show: the table map appears about 6 s in; 30 s at most, however slow the computer.",
+       "Logo show: the table map appears about 16 s in; 45 s at most, however slow the computer.",
        "10 s × groups × 2: 120 s for 6 groups."
       ],
       "tests": [
