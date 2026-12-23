@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "e50abf8b2679d4d513774c7ace8c40dbcc182bde",
+  "commit": "0317a0ba4289fb674cdccde27235920d75e7d8c7",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -65,126 +65,240 @@
     "Google Voice → Club Gmail",
     "Texts: \"I'll join\", STAFF, COACH, CONFIRM, YES/NO",
     "As sent",
-    "Nobody learns who is coming"
+    "Nobody learns who is coming",
+    [
+     "texts",
+     "mail"
+    ],
+    "play-text"
    ],
    [
     "Club Gmail",
     "Desk mail reader → VoiceTexts tab",
     "Every forwarded text, once",
     "Every 1, 5 or 30 minutes",
-    "Voice signups, automatic answers, the Tonight page and both apps' text replies all stop"
+    "Voice signups, automatic answers, the Tonight page and both apps' text replies all stop",
+    [
+     "mail",
+     "desk"
+    ],
+    "play-text"
    ],
    [
     "Desk mail reader",
     "Volunteer app, Coaching app",
     "A wake call with the new texts and replies",
     "When something arrives",
-    "Replies wait for each app's hourly sweep"
+    "Replies wait for each app's hourly sweep",
+    [
+     "mail",
+     "coaching"
+    ],
+    "setup-ready"
    ],
    [
     "VoiceTexts",
     "Tonight page (turnout app)",
     "Who texted today, matched to ratings",
     "Every minute (60 s cache)",
-    "The page shows the forecast only"
+    "The page shows the forecast only",
+    [
+     "texts",
+     "tonight"
+    ],
+    "play-calendar"
    ],
    [
     "Volunteer app Sheet",
     "Desk: Tonight's volunteers, free spots",
     "Signups for the date",
     "On desk load",
-    "The section says not connected"
+    "The section says not connected",
+    [
+     "volunteer",
+     "desk"
+    ],
+    "play-crew"
    ],
    [
     "Desk",
     "Volunteer app",
     "FreeNightPasses (Zeffy holders) and the admin key",
     "Hourly, and on a pass change",
-    "A pass holder could take a free spot for up to an hour"
+    "A pass holder could take a free spot for up to an hour",
+    [
+     "zeffy",
+     "volunteer"
+    ],
+    "play-pass"
    ],
    [
     "Desk (Coach Admin)",
     "GitHub workflow → Club site",
     "A club exception (offer or end) or a USATT re-check, by the publishing token",
     "When the club asks",
-    "The coaching page keeps its last list; after 30 minutes Coach Admin shows the request as skipped"
+    "The coaching page keeps its last list; after 30 minutes Coach Admin shows the request as skipped",
+    [
+     "coachadmin",
+     "publish"
+    ],
+    "coaching-who"
    ],
    [
     "Desk (Coach Admin)",
     "Coaching app",
     "The coaches' checklist and every lesson's steps; a mobile number or a control the club confirmed (admin key)",
     "When the club opens or uses Coach Admin",
-    "Coach Admin says the coaching app did not answer; nothing changes"
+    "Coach Admin says the coaching app did not answer; nothing changes",
+    [
+     "coachadmin",
+     "coaching"
+    ],
+    "coaching-who"
    ],
    [
     "Coaching app Sheet",
     "Desk: Open Play / Coaching",
     "Lessons confirmed for the date",
     "On desk load",
-    "Lessons missing from the desk"
+    "Lessons missing from the desk",
+    [
+     "coaching",
+     "desk"
+    ],
+    "play-calendar"
    ],
    [
     "Club site",
     "Desk → CoachList → Coaching app",
     "Which coaches may offer times",
     "Hourly",
-    "Coaches keep their last state"
+    "Coaches keep their last state",
+    [
+     "publish",
+     "coaching"
+    ],
+    "setup-ready"
+   ],
+   [
+    "Club site",
+    "Desk → GymClosures → Coaching app",
+    "The nights the gym is closed: no lesson times, and lessons already booked are cancelled",
+    "Hourly",
+    "The last good copy stays in use; a new closure does not reach lessons",
+    [
+     "home",
+     "coaching"
+    ],
+    "play-calendar"
+   ],
+   [
+    "Turnout app (paid by card), VenmoPayments",
+    "Tonight page",
+    "Who paid ahead for tonight's round robin",
+    "Every minute (60 s cache)",
+    "They count once they text or sign in",
+    [
+     "pay",
+     "tonight"
+    ],
+    "play-tonight"
    ],
    [
     "Club site",
     "Desk",
     "Ratings (players.json), last week's winners (session details), closures (Voice answers; Club notices suggestions and the gym calendar)",
     "On load and hourly; closures when Projector Controls open",
-    "Stale ratings; no promotions; no closures suggested (typed notices still work)"
+    "Stale ratings; no promotions; no closures suggested (typed notices still work)",
+    [
+     "results",
+     "desk"
+    ],
+    "play-tonight"
    ],
    [
     "Desk",
     "Projector",
     "Every saved change, via stamps; Projector Controls choices and Club notices with the same stamps",
     "Every 10 s",
-    "The projector shows the last picture and the last notices"
+    "The projector shows the last picture and the last notices",
+    [
+     "desk",
+     "projector"
+    ],
+    "play-signin"
    ],
    [
     "Desk (finalize)",
     "GitHub workflow → Club site",
     "The finalized night, ratings, the results email",
     "2 minutes after finalize",
-    "Results not on the site; next week's promotions missing"
+    "Results not on the site; next week's promotions missing",
+    [
+     "desk",
+     "publish"
+    ],
+    "play-final"
    ],
    [
     "Desk (Correct a result)",
     "GitHub workflow → Club site",
     "The corrected night and ratings, accepted only through its ResultCorrections record (no second email)",
     "At once after Confirm",
-    "The site keeps the old score until the next scheduled run; a changed night with no record stops publication"
+    "The site keeps the old score until the next scheduled run; a changed night with no record stops publication",
+    [
+     "desk",
+     "publish"
+    ],
+    "play-final"
    ],
    [
     "Clover, Zeffy",
     "Desk",
     "Card payments and monthly passes",
     "Every minute on the night; Zeffy by email",
-    "Payments to check by hand"
+    "Payments to check by hand",
+    [
+     "clover",
+     "desk"
+    ],
+    "play-ahead"
    ],
    [
     "Players (pay page)",
     "Turnout app → Clover Hosted Checkout",
     "Pay ahead: name, fee, date and amount; back, a checkout page",
     "When a player pays ahead",
-    "Players pay at the desk instead"
+    "Players pay at the desk instead",
+    [
+     "pay",
+     "clover"
+    ],
+    "play-ahead"
    ],
    [
     "Venmo (email to the club account)",
     "Desk mail reader → Venmo section",
     "Each payment to the club: the payer's Venmo name, the amount and their note",
     "With the mail reader (every 5 minutes, or each minute while the desk is open on the night)",
-    "Venmo is marked by hand on the button, as before"
+    "Venmo is marked by hand on the button, as before",
+    [
+     "venmo",
+     "desk"
+    ],
+    "play-pay"
    ],
    [
     "Clover order (paid ahead)",
     "Desk Clover section",
     "The order's line: the night, the fee and the name picked",
     "Every minute on the night, with the payments",
-    "The payment matches by card or name as before, or waits for the organizer"
+    "The payment matches by card or name as before, or waits for the organizer",
+    [
+     "clover",
+     "desk"
+    ],
+    "play-ahead"
    ]
   ]
  },
@@ -319,7 +433,7 @@
      "part": "before",
      "title": "Is there play tonight?",
      "text": "The home page calendar shows every open night, closure and holiday. It comes from one list, and the other apps read that same list.",
-     "why": "Change the list once, and the calendar, the volunteer signups, the Tonight page and the answers to texts all agree.",
+     "why": "Change the list once, and the calendar, the volunteer signups, the coaching page, the Tonight page and the answers to texts all agree.",
      "light": [
       "wall"
      ],
@@ -366,6 +480,10 @@
       [
        "volunteer",
        "Takes no signups on a closed night"
+      ],
+      [
+       "coaching",
+       "Offers no lesson times that day"
       ],
       [
        "tonight",
@@ -518,7 +636,7 @@
      "label": "Who’s coming",
      "part": "before",
      "title": "The gym floor, before the gym opens",
-     "text": "The Tonight page draws its own gym, with a court for each rating level. Texts and sign-ins fill it, along with the regulars who usually come.",
+     "text": "The Tonight page draws its own gym, with a court for each rating level. Texts, sign-ins and people who paid ahead fill it, along with the regulars who usually come.",
      "why": "Players can see that people at their level are coming. The club can see how many groups to expect.",
      "light": [
       "player"
@@ -564,6 +682,10 @@
        "Each “I’ll join” counts"
       ],
       [
+       "pay",
+       "So does paying ahead"
+      ],
+      [
        "results",
        "Past nights supply the forecast"
       ],
@@ -586,7 +708,7 @@
      "label": "Pay ahead",
      "part": "before",
      "title": "Paid before they park",
-     "text": "A small pilot: a player picks their name and fee on the club site and pays by card. At the desk they only have to check in.",
+     "text": "A small pilot: a player picks their name and fee on the club site and pays by card. They count on the Tonight page at once, and at the desk they only have to check in.",
      "why": "One less stop at the busiest table of the night.",
      "light": [
       "desk",
@@ -633,13 +755,17 @@
        "Takes the card payment"
       ],
       [
+       "tonight",
+       "Counts them as playing, no text needed"
+      ],
+      [
        "desk",
        "Matches it to exactly that player"
       ]
      ],
-     "gap": "Paying ahead does not count someone as coming on the Tonight page. Only a text does.",
      "steps": [
-      "text-1-prepay"
+      "text-1-prepay",
+      "text-4-tonight"
      ]
     },
     {
@@ -955,12 +1081,72 @@
      ]
     },
     {
+     "id": "join",
+     "time": "Any night",
+     "label": "Join the club",
+     "part": "arrive",
+     "title": "Visitor in, member out",
+     "text": "The membership form is on the site, and on paper at the front desk. Bring it back to the same desk with the fee, on any club night. One click changes **V** to **M** beside the name.",
+     "why": "A member’s night costs $10 instead of $15, and one membership covers the household.",
+     "light": [
+      "desk",
+      "crew",
+      "runner"
+     ],
+     "pins": [
+      {
+       "at": "runner",
+       "name": "The paper form",
+       "text": "Printed at home, or picked up here",
+       "to": [
+        120,
+        -50
+       ]
+      },
+      {
+       "at": "money",
+       "name": "The yearly fee",
+       "text": "Cash, check, Zelle or Venmo",
+       "to": [
+        0,
+        105
+       ]
+      },
+      {
+       "at": "organizer",
+       "name": "One click: V to M",
+       "text": "Tonight’s fee and every night after",
+       "to": [
+        -20,
+        -120
+       ]
+      }
+     ],
+     "flow": [
+      [
+       "join",
+       "Has the form, the price and the benefits"
+      ],
+      [
+       "desk",
+       "Marks the player a member"
+      ],
+      [
+       "cash",
+       "Expects the member fee from then on"
+      ]
+     ],
+     "steps": [
+      "signin-4-join"
+     ]
+    },
+    {
      "id": "groups",
      "time": "7:00 PM",
      "label": "Groups",
      "part": "arrive",
      "title": "Six groups, sorted by rating",
-     "text": "The desk builds the groups while people sign in: players of a similar rating together, with last week’s group winners moved up one.",
+     "text": "The desk builds the groups while people sign in: players of a similar rating together, with last week’s group winners moved up one. Some Saturdays could be an **Equalizer** instead: the same night, with head starts for lower-rated players.",
      "why": "Good groups mean close matches. Until the sheets print, a new sign-in can still reshuffle them.",
      "light": [
       "match",
@@ -1009,6 +1195,13 @@
      "steps": [
       "signin-1-rr",
       "signin-5-move"
+     ],
+     "issues": [
+      {
+       "id": "promotion-names",
+       "kind": "design-gap",
+       "text": "A group winner renamed during the week is not moved up by itself."
+      }
      ]
     },
     {
@@ -1370,7 +1563,15 @@
      "steps": [
       "board-1-layouts",
       "board-2-strip",
+      "board-3-follow",
       "board-4-release"
+     ],
+     "issues": [
+      {
+       "id": "wall-cuts-names",
+       "kind": "bug",
+       "text": "With 8 or 9 groups, **Wall** cuts off long names. **Carousel** shows them all."
+      }
      ]
     },
     {
@@ -1472,64 +1673,6 @@
      ]
     },
     {
-     "id": "equalizer",
-     "time": "Special events",
-     "label": "The Equalizer",
-     "part": "now",
-     "title": "Same gym, different game",
-     "text": "One switch on the desk turns the night into an Equalizer. Lower-rated players start each game with points in hand, and it keeps its own ratings.",
-     "why": "A newer player and a strong one can have a close match.",
-     "light": [
-      "match",
-      "desk",
-      "organizer"
-     ],
-     "cam": [
-      "match",
-      "desk"
-     ],
-     "pins": [
-      {
-       "at": "desk",
-       "name": "One switch",
-       "text": "**Round robin** or **Equalizer**, with the same sign-ins",
-       "to": [
-        30,
-        110
-       ]
-      },
-      {
-       "at": "table-b3",
-       "name": "Head starts",
-       "text": "Worked out for every match and printed on the sheet",
-       "to": [
-        60,
-        -120
-       ]
-      }
-     ],
-     "flow": [
-      [
-       "equalizer",
-       "Draws the groups, head starts and finals"
-      ],
-      [
-       "desk",
-       "Same sign-in, payments and printer"
-      ],
-      [
-       "projector",
-       "Shows Equalizer ratings"
-      ],
-      [
-       "results",
-       "Posts the groups, the finals and the champion"
-      ]
-     ],
-     "gap": "The step-by-step guide has no Equalizer part yet.",
-     "steps": []
-    },
-    {
      "id": "final",
      "time": "Last match",
      "label": "Finalize",
@@ -1578,6 +1721,18 @@
      ],
      "steps": [
       "finish-2-finalize"
+     ],
+     "issues": [
+      {
+       "id": "late-finalize",
+       "kind": "bug",
+       "text": "An earlier night left open can still be finalized after a later one, and its rating changes then land out of order."
+      },
+      {
+       "id": "finalized-changes",
+       "kind": "bug",
+       "text": "Reload a finalized night at the desk and the rating changes it shows are wrong. The saved ratings are right."
+      }
      ]
     },
     {
@@ -1650,7 +1805,7 @@
      "label": "Results email",
      "part": "after",
      "title": "The whole night in one email",
-     "text": "Subscribers get the winner of every group, the biggest rating changes and a link to the rest, usually around 10 PM.",
+     "text": "Subscribers get the winner of every group, the biggest rating changes and a link to the rest, once the results are on the site.",
      "why": "It reaches the people who could not come, too.",
      "light": [
       "group-5"
@@ -1775,8 +1930,14 @@
        "Members talk among themselves"
       ]
      ],
-     "gap": "“I’ll be there” in the group does not count anyone as coming. Only a text to the club, or signing in at the desk, does.",
-     "steps": []
+     "steps": [],
+     "issues": [
+      {
+       "id": "whatsapp-one-way",
+       "kind": "design-gap",
+       "text": "“I’ll be there” in the group does not count anyone as coming. A text to the club, paying ahead, or signing in at the desk does."
+      }
+     ]
     },
     {
      "id": "cash",
@@ -1825,8 +1986,8 @@
       ]
      ],
      "steps": [
-      "signin-4-pay",
-      "finish-2-finalize"
+      "finish-2-cash",
+      "signin-4-pay"
      ]
     },
     {
@@ -2188,9 +2349,15 @@
        "The new pick is held"
       ]
      ],
-     "gap": "Nothing comes back from WhatsApp. “I can do it” in the group counts only once that person picks the night on the calendar.",
      "steps": [
       "staff-3-status"
+     ],
+     "issues": [
+      {
+       "id": "whatsapp-one-way",
+       "kind": "design-gap",
+       "text": "Nothing comes back from WhatsApp. “I can do it” in the group counts only once that person picks the night on the calendar."
+      }
      ]
     },
     {
@@ -2321,7 +2488,7 @@
      "label": "Gym closed",
      "part": "before",
      "title": "One change calls it off",
-     "text": "When the gym closes a date, the volunteer app cancels that night’s jobs and emails each person once. The calendar, the Tonight page and the text answers follow.",
+     "text": "When the gym closes a date, the volunteer app cancels that night’s jobs and the coaching app its lessons, and each person is emailed once. The calendar, the Tonight page and the text answers follow.",
      "why": "Nobody drives to a dark gym.",
      "light": [
       "enter",
@@ -2372,6 +2539,10 @@
        "Cancels the jobs and emails everyone"
       ],
       [
+       "coaching",
+       "Cancels the lessons and tells both sides"
+      ],
+      [
        "tonight",
        "Skips to the next open night"
       ],
@@ -2380,9 +2551,9 @@
        "Says the gym is closed"
       ]
      ],
-     "gap": "The coaching page does not read the gym closures. A coach can offer a time, and a student can book it, on a night the gym is closed.",
      "steps": [
       "staff-3-status",
+      "coach-2-before",
       "text-3-answer"
      ]
     },
@@ -2446,6 +2617,13 @@
       "ops-1-timers",
       "ops-2-release",
       "ops-3-precheck"
+     ],
+     "issues": [
+      {
+       "id": "no-rehearsal",
+       "kind": "design-gap",
+       "text": "Nothing yet walks through a whole night by itself beforehand, or checks what is on the screens."
+      }
      ]
     },
     {
@@ -2629,6 +2807,13 @@
       "open-2-date",
       "open-3-load",
       "open-5-board-laptop"
+     ],
+     "issues": [
+      {
+       "id": "stale-page",
+       "kind": "fragile",
+       "text": "A desk page left open from the last club night stays on that night. Check the date before the first sign-in."
+      }
      ]
     },
     {
@@ -3061,7 +3246,6 @@
        "Opens the times for booking"
       ]
      ],
-     "gap": "The coaching page does not read the gym closures. A coach can offer a time, and a student can book it, on a night the gym is closed.",
      "steps": [
       "coach-1-offer"
      ]
@@ -3189,7 +3373,6 @@
        "Has the lesson for that night"
       ]
      ],
-     "gap": "Nobody gets a reminder the day before a lesson, the way volunteers do.",
      "steps": [
       "coach-2-book"
      ]
@@ -3265,6 +3448,70 @@
      ],
      "steps": [
       "coach-2-book"
+     ]
+    },
+    {
+     "id": "remind",
+     "time": "The day before",
+     "label": "The reminder",
+     "part": "before",
+     "title": "See you tomorrow",
+     "text": "From 9 AM the day before, the student and the coach each get one reminder of tomorrow’s lessons. If the gym closes that day, both hear that there is no lesson instead.",
+     "why": "A lesson booked weeks ago is easy to forget. Told in time, someone else can take the court.",
+     "light": [
+      "court-s2"
+     ],
+     "away": {
+      "as": "student-s2",
+      "title": "The student, the day before",
+      "say": [
+       [
+        "page",
+        "Email: Reminder",
+        "Your lesson tomorrow, 7:00"
+       ],
+       [
+        "me",
+        "I’ll be there"
+       ]
+      ]
+     },
+     "pins": [
+      {
+       "at": "away",
+       "name": "The student",
+       "text": "Coach, table, time, and how to cancel",
+       "to": [
+        -10,
+        110
+       ]
+      },
+      {
+       "at": "coach-s2",
+       "name": "The coach",
+       "text": "One list of everyone coming tomorrow",
+       "to": [
+        40,
+        -110
+       ]
+      }
+     ],
+     "flow": [
+      [
+       "home",
+       "Keeps the list of closed nights"
+      ],
+      [
+       "coaching",
+       "Reminds both, or cancels and tells both"
+      ],
+      [
+       "texts",
+       "For a coach with no email on file"
+      ]
+     ],
+     "steps": [
+      "coach-2-before"
      ]
     },
     {
@@ -3370,6 +3617,13 @@
      "steps": [
       "coach-3-desk",
       "signin-4-pay"
+     ],
+     "issues": [
+      {
+       "id": "coaching-status",
+       "kind": "fragile",
+       "text": "When the lessons cannot be read, the error takes over the status bar at the desk."
+      }
      ]
     },
     {
@@ -3534,9 +3788,15 @@
        "Sends each group to its tables"
       ]
      ],
-     "gap": "The desk does not show which table a lesson is booked on, so nothing warns the organizer about a clash.",
      "steps": [
       "coach-4-tables"
+     ],
+     "issues": [
+      {
+       "id": "lesson-table",
+       "kind": "design-gap",
+       "text": "The desk does not show which table a lesson is booked on, so nothing warns the organizer about a clash."
+      }
      ]
     },
     {
@@ -3613,6 +3873,14 @@
       ]
      },
      {
+      "id": "join",
+      "name": "Membership page",
+      "what": "What it costs, what it brings, and the form to hand in at the desk",
+      "covers": [
+       "membership.html"
+      ]
+     },
+     {
       "id": "tonight",
       "name": "Tonight page",
       "what": "How many are coming, by rating",
@@ -3684,12 +3952,6 @@
       "id": "projector",
       "name": "Projector",
       "what": "The wall: names, the table map, live scores and notices",
-      "covers": []
-     },
-     {
-      "id": "equalizer",
-      "name": "The Equalizer",
-      "what": "A second kind of event on the same desk, with head starts",
       "covers": []
      },
      {
@@ -3804,13 +4066,6 @@
     ]
    },
    {
-    "name": "Joining as a member",
-    "why": "A paper form handed in at the front desk. The desk marks who is a member, but no app takes the form.",
-    "covers": [
-     "membership.html"
-    ]
-   },
-   {
     "name": "Committee updates by email",
     "why": "Written by hand and sent to the subscribers whenever there is news, on any day.",
     "covers": [
@@ -3922,7 +4177,15 @@
       ],
       "untested": [],
       "simulate": "staffing-app/check-staffing.cjs loads Code.js with stubbed Google services; add a case there."
-     }
+     },
+     "moments": [
+      "play-crew",
+      "setup-pick",
+      "setup-doors",
+      "setup-out",
+      "setup-back",
+      "setup-lock"
+     ]
     },
     {
      "id": "staff-2-confirm",
@@ -3966,7 +4229,7 @@
        },
        {
         "file": "apps-script/MailReader.js",
-        "line": 443,
+        "line": 446,
         "symbol": "wakeApps_",
         "note": "Calls the staffing and coaching apps' /exec when a text or a reply arrives."
        }
@@ -3999,7 +4262,11 @@
       ],
       "untested": [],
       "simulate": "check-staffing.cjs fixtures."
-     }
+     },
+     "moments": [
+      "setup-confirm",
+      "setup-morning"
+     ]
     },
     {
      "id": "staff-3-status",
@@ -4114,7 +4381,15 @@
       ],
       "untested": [],
       "simulate": "check-staffing.cjs."
-     }
+     },
+     "moments": [
+      "play-crew",
+      "play-calendar",
+      "setup-gap",
+      "setup-share",
+      "setup-closed",
+      "setup-lock"
+     ]
     },
     {
      "id": "staff-4-free",
@@ -4125,6 +4400,7 @@
      "subtext": "The volunteer app and the desk each work out who plays free with the same rule, copied word for word (`freeSpots_`), from the same Signups rows and the desk's Zeffy pass list.",
      "caveats": [
       "Zeffy pass holders already play free, so they never take a free spot.",
+      "The desk's payment button reads **★ FREE** for them, and the Cash flow page counts them at $0.",
       "A pick waiting for its YES holds its place but is free only once confirmed.",
       "The special's dates are typed in the volunteer app, the desk, the Pay page, the payment app and the site; checks fail while they disagree."
      ],
@@ -4205,7 +4481,10 @@
       ],
       "untested": [],
       "simulate": "check-staffing.cjs and check-night-fees.cjs (Christmas Day, and the Saturday after)."
-     }
+     },
+     "moments": [
+      "setup-free"
+     ]
     },
     {
      "id": "staff-5-desk",
@@ -4273,7 +4552,12 @@
       ],
       "untested": [],
       "simulate": "check-volunteers.cjs."
-     }
+     },
+     "moments": [
+      "play-signin",
+      "setup-doors",
+      "setup-crewin"
+     ]
     },
     {
      "id": "staff-6-admin",
@@ -4341,7 +4625,10 @@
       ],
       "untested": [],
       "simulate": "check-volunteer-admin.cjs."
-     }
+     },
+     "moments": [
+      "setup-admin"
+     ]
     }
    ],
    "findings": []
@@ -4415,7 +4702,10 @@
       ],
       "untested": [],
       "simulate": "check-voice-service.cjs fixtures."
-     }
+     },
+     "moments": [
+      "play-text"
+     ]
     },
     {
      "id": "text-1-prepay",
@@ -4428,7 +4718,8 @@
       "Only on a round robin day or a Friday (open play, December 2026) the gym is open, until 8:30 PM (6 PM on Saturday, when the round robin ends).",
       "While paying ahead is off, the card button and the links stay in view, grayed out, and say why on hover or a tap (*The gym is closed today.*, *Paying ahead closed at 8:30 PM. You can pay at the desk.*); pressing them does nothing else.",
       "On a night free for everyone (Christmas Day 2026) the links read **🎄 Play free today. Merry Christmas!**, the pay page shows no way to pay but the monthly pass, and the turnout app refuses to start a checkout.",
-      "Paying does not count them on the Tonight page; the Paid message offers the text for that (not on a Friday, which has no round robin to count for).",
+      "On a round robin day, someone who pays by card counts on the Tonight page as soon as Clover sends them back, until sign-up closes: *You count on the Tonight page now, no text needed.* (Before late December 2026 only a text did.) A Friday has no round robin to count for.",
+      "Counting there is all it does: only the desk matches the money and signs anyone in.",
       "A Zeffy pass holder or a volunteer playing free has nothing to pay."
      ],
      "exceptions": [
@@ -4444,14 +4735,14 @@
        "happens": "*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why.",
        "handling": "Pay at the desk.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:41"
+       "evidence": "turnout-app/Prepay.js:45"
       },
       {
        "when": "The page was left open from another day, or shows an old price",
        "happens": "*This page is out of date* / *Tonight's price is $10. Reload the page and try again.*",
        "handling": "Reload.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:41"
+       "evidence": "turnout-app/Prepay.js:45"
       }
      ],
      "screen": {
@@ -4469,7 +4760,7 @@
        },
        {
         "file": "pay.js",
-        "line": 284,
+        "line": 297,
         "symbol": "Card, ahead of time",
         "note": "The pilot option: name picker, review, the request."
        },
@@ -4481,35 +4772,47 @@
        },
        {
         "file": "turnout-app/Code.js",
-        "line": 44,
+        "line": 45,
         "symbol": "doGet",
         "note": "?prepay=1 goes to Prepay.js."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 41,
+        "line": 45,
         "symbol": "prepay_",
         "note": "Checks, price, the Clover checkout, the log."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 113,
+        "line": 166,
         "symbol": "prepayOpen_",
         "note": "Round robin day or Friday, open, before 8:30 PM."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 125,
+        "line": 178,
         "symbol": "prepayFee_",
         "note": "The desk's fees and specials."
+       },
+       {
+        "file": "turnout-app/Prepay.js",
+        "line": 107,
+        "symbol": "prepaid_",
+        "note": "Back from Clover with the checkout's own reference: that player now counts."
+       },
+       {
+        "file": "pay.js",
+        "line": 239,
+        "symbol": "countPaid",
+        "note": "The pay page hands the reference back and says they count."
        }
       ],
       "state": [
-       "PREPAY_COUNT_<date> (turnout app Script Properties)",
+       "PREPAY_COUNT_<date>, PREPAY_PAID_<date> (turnout app Script Properties)",
        "cttc-pay-name (the phone remembers the name)"
       ],
       "writes": [
-       "Turnout log: prepay_started, prepay_failed, prepay_cap_near, prepay_cap_reached"
+       "Turnout log: prepay_started, paid_counted, prepay_failed, prepay_cap_near, prepay_cap_reached"
       ],
       "reads": [
        "site data/player-index.json, data/closures.json",
@@ -4522,7 +4825,8 @@
        "Paying ahead starts only on an open round robin day or Friday before 8:30 PM.",
        "No card number reaches the site or Google, and the app answers only a Clover address.",
        "The turnout log never holds a name or the token.",
-       "At most 150 checkouts are started a day."
+       "At most 150 checkouts are started a day.",
+       "Opening or sharing the Paid page counts nobody: only the reference made for that checkout does, once, for the player it was started for."
       ],
       "limits": [
        "1 Google web call per checkout, 150 a day at most (docs/google-limits.md).",
@@ -4550,7 +4854,10 @@
        "Clover's production address for Hosted Checkout (its docs give only the sandbox address)."
       ],
       "simulate": "check-pay-page.js (fake turnout app) and check-turnout-app.cjs (fake Clover); for real, one paid and refunded checkout from the pay page against the /dev turnout app."
-     }
+     },
+     "moments": [
+      "play-ahead"
+     ]
     },
     {
      "id": "text-2-read",
@@ -4575,7 +4882,7 @@
        "happens": "The desk puts it back (checked every 6 hours) and reads itself when the job has not read in the last minute.",
        "handling": "Keep the desk open on sign-up nights.",
        "status": "handled",
-       "evidence": "apps-script/MailReader.js:161"
+       "evidence": "apps-script/MailReader.js:164"
       }
      ],
      "screen": {
@@ -4591,23 +4898,23 @@
         "file": "apps-script/MailReader.js",
         "line": 67,
         "symbol": "mailJob_",
-        "note": "One read, then wakes the apps."
+        "note": "One read, then wakes the apps; once an hour, copies the coach list and the closed nights for the coaching app."
        },
        {
         "file": "apps-script/MailReader.js",
-        "line": 116,
+        "line": 119,
         "symbol": "mailCadence_",
         "note": "Every minute, 5 minutes or 30 minutes."
        },
        {
         "file": "apps-script/MailReader.js",
-        "line": 305,
+        "line": 308,
         "symbol": "recordMail_",
         "note": "Writes VoiceTexts rows."
        },
        {
         "file": "apps-script/MailReader.js",
-        "line": 272,
+        "line": 275,
         "symbol": "venmo",
         "note": "Venmo's emails go to the Venmo reader (VenmoPayments.js)."
        }
@@ -4640,7 +4947,10 @@
       ],
       "untested": [],
       "simulate": "check-mail-reader.cjs."
-     }
+     },
+     "moments": [
+      "play-text"
+     ]
     },
     {
      "id": "text-3-answer",
@@ -4731,18 +5041,23 @@
       ],
       "untested": [],
       "simulate": "check-voice-auto-reply.cjs."
-     }
+     },
+     "moments": [
+      "play-answer",
+      "setup-closed"
+     ]
     },
     {
      "id": "text-4-tonight",
      "title": "The Tonight page shows who is coming, by rating",
      "who": "Club site",
      "when": "All day, updated each minute",
-     "summary": "The public **Tonight** page draws the gym floor with one court per rating zone (under 600 up to 1600+). Solid figures are players signed in at the desk or who texted today; ghost figures are regulars likely to come; chalk spots fill out the expected total from the usual turnout for that weekday.",
+     "summary": "The public **Tonight** page draws the gym floor with one court per rating zone (under 600 up to 1600+). Solid figures are players signed in at the desk, or who texted or paid ahead today; ghost figures are regulars likely to come; chalk spots fill out the expected total from the usual turnout for that weekday.",
      "subtext": "It shows counts only, never a name. Players use it to decide whether to come; the desk can use it to expect how many groups.",
      "caveats": [
       "Someone whose text could not be matched shows at the front desk (\"New faces\") and, after signing in, is counted twice until the next day.",
-      "After sign-up closes (7:15 PM, 3:15 PM Saturday) the forecast drops and only players are shown."
+      "After sign-up closes (7:15 PM, 3:15 PM Saturday) the forecast drops and only players are shown.",
+      "Paid ahead means a card payment from the pay page, or a Venmo payment of an adult's fee from an account that is exactly one player. A $5 Venmo payment is left to the desk: it is usually a parent paying for a junior. A payment the desk refunds, ignores or holds stops counting."
      ],
      "exceptions": [
       {
@@ -4750,14 +5065,14 @@
        "happens": "**Live sign-ins are not showing right now**, with the forecast from the site's own files.",
        "handling": "Nothing at the desk is affected.",
        "status": "handled",
-       "evidence": "docs/turnout-flow.md:201"
+       "evidence": "docs/turnout-flow.md:203"
       },
       {
        "when": "A texter shows at the front desk instead of their zone",
        "happens": "Their Voice contact name does not match one player.",
-       "handling": "Link the name with the directory pencil's **Other names**. (The guide still says to add an Aliases row in the Sheet: see findings.)",
-       "status": "partial",
-       "evidence": "docs/turnout-flow.md:206"
+       "handling": "Link the name with the directory pencil's **Other names**.",
+       "status": "handled",
+       "evidence": "docs/turnout-flow.md:208"
       }
      ],
      "screen": {
@@ -4774,9 +5089,15 @@
        },
        {
         "file": "turnout-app/Code.js",
-        "line": 52,
+        "line": 54,
         "symbol": "turnout",
         "note": "Counts by zone, cached 60 s; no names."
+       },
+       {
+        "file": "turnout-app/Code.js",
+        "line": 210,
+        "symbol": "paidAhead_",
+        "note": "Who paid ahead today, by card or Venmo."
        },
        {
         "file": "turnout.js",
@@ -4802,12 +5123,14 @@
        "Turnout log"
       ],
       "reads": [
-       "Desk Sheet: Sessions, SessionPlayers, VoiceTexts, Players, Aliases",
+       "Desk Sheet: Sessions, SessionPlayers, VoiceTexts, Players, Aliases, OpenPlay, VenmoPayments, VenmoLinks, VenmoMatches, CloverMatches",
        "site data/session-roster.json"
       ],
       "invariants": [
        "The page never shows a name, number, player id or text.",
-       "Each person counts once, at their firmest status: signed in, then texted, then likely."
+       "Each person counts once, at their firmest status: signed in, then texted or paid ahead, then likely.",
+       "Someone who paid ahead and then texts that they cannot make it is not counted.",
+       "A Venmo payment counts only when it is a round robin fee and its account is exactly one player."
       ],
       "limits": [
        "60 s cache on Google; the page asks every minute."
@@ -4821,14 +5144,18 @@
        {
         "file": "turnout-app/check-turnout-app.cjs",
         "case": "",
-        "covers": "Privacy and the answer's shape."
+        "covers": "Privacy, the answer's shape, and who counts as paid ahead by card and by Venmo."
        }
       ],
       "untested": [
        "NIGHTS in turnout.js, VOICE_REPLY_DAYS and the desk's POLL_DAYS agreeing."
       ],
       "simulate": "`npm run turnout:backtest` checks the forecast."
-     }
+     },
+     "moments": [
+      "play-tonight",
+      "play-ahead"
+     ]
     },
     {
      "id": "text-5-desk",
@@ -4898,26 +5225,18 @@
       ],
       "untested": [],
       "simulate": "check-voice-service.cjs."
-     }
+     },
+     "moments": [
+      "play-voice"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "low",
-     "kind": "doc-mismatch",
-     "title": "Two guides tell people to add an Aliases row in the Sheet",
-     "detail": "The Tonight page guide (\"Add an Aliases row in the desk Sheet\") and the automatic answers section (\"or add an Aliases row\") send people to edit the Sheet by hand, against the club's rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.",
-     "evidence": [
-      "docs/turnout-flow.md:206",
-      "docs/round-robin-operations.md:633",
-      "apps-script/PlayerEdits.js:71"
-     ],
-     "confirmed": "read docs and code",
-     "suggest": "Change both lines to point to the directory pencil's Other names."
-    },
-    {
-     "severity": "low",
+     "id": "three-schedules",
      "kind": "fragile",
+     "moments": {},
      "title": "The round robin schedule is copied in three places",
      "detail": "NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk's automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.",
      "evidence": [
@@ -4927,6 +5246,22 @@
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
+    },
+    {
+     "severity": "low",
+     "id": "whatsapp-one-way",
+     "kind": "design-gap",
+     "moments": {
+      "play-chat": "“I’ll be there” in the group does not count anyone as coming. A text to the club, paying ahead, or signing in at the desk does.",
+      "setup-share": "Nothing comes back from WhatsApp. “I can do it” in the group counts only once that person picks the night on the calendar."
+     },
+     "title": "Nothing comes back from the WhatsApp group",
+     "detail": "The club can share a message to the group (**Share to WhatsApp** in the volunteer app), but no app reads the group: someone who says there that they will play or help counts only once they text the club, pay ahead, sign in or pick the night.",
+     "evidence": [
+      "staffing-app/Index.html"
+     ],
+     "confirmed": "read code only",
+     "suggest": "Leave as it is: WhatsApp gives groups no way for a club app to read them. Messages shared to the group should keep carrying the link to sign up."
     }
    ]
   },
@@ -4939,12 +5274,13 @@
     {
      "id": "coach-1-offer",
      "title": "A coach offers times",
-     "who": "Owner",
-     "when": "Up to the end of the month after next",
+     "who": "Coach",
+     "when": "Up to 2 months ahead (the end of the month after next)",
      "summary": "A club coach picks times on the coaching page (Fridays 7–10 PM, Saturdays 3–6 PM, 30 or 60 minutes, on table 1 to 4: the coach's page shows all four) and confirms them by replying YES to *Confirm your coaching times*. Only then are the times published on the booking board. In **Your lesson rates (optional)** at the top of the page the coach can also list what they charge for a 50- and a 25-minute lesson; rates go in the same list (*Confirm your coaching times and rates*, or *Confirm your lesson rates*) and the same YES publishes them. A coach's button shows a green **✓** only when they are fully set up (an email answered from, a mobile texted from, both rates published); otherwise *Coach D · 2 steps left*, and picking the name shows **Your setup** with a button for each step left: **Send me a test email** (reply YES), **Text COACH now** (opens Messages with the club number filled in) and **Set my rates**.",
      "subtext": "Which coaches can offer is set by the club site's coaching page (USATT certified, or the club's exception); the desk copies that list to its Sheet every hour for the coaching app to read. Coach Admin shows each coach's USATT status and, for a coach not offered, why.",
      "caveats": [
-      "A coach list not confirmed in 48 hours lapses; a late YES is answered and the list offered again if the times are still free."
+      "A coach list not confirmed in 48 hours lapses; a late YES is answered and the list offered again if the times are still free.",
+      "A night the gym is closed shows *The gym is closed. No coaching this day.* and takes no times. If the closure is taken off the list, the coach's times that day show again by themselves."
      ],
      "exceptions": [
       {
@@ -4952,7 +5288,7 @@
        "happens": "The hourly sweep disables them and hides their times. Their card on **Coach Admin** moves under *Not offered on the coaching page* and says why: *USATT certification pending*, not on the club's coach list, or not in the coaching page's table.",
        "handling": "For a Pending coach the club wants offered: **Offer while pending** (Review, then Confirm). GitHub's data update lists them on the coaching page as Pending in about 10 minutes; **Sync now** then offers them at once. **Stop offering until certified** ends it, and the exception ends by itself once USATT certifies them; **Re-check USATT now** picks up a new certification without waiting. A coach off the club's coach list (CLUB_COACHES and coaching.html) comes back only by a reviewed pull request, never through the Sheet.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:577"
+       "evidence": "docs/coaching-flow.md:608"
       },
       {
        "when": "A coach has a new mobile number",
@@ -4973,25 +5309,25 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 96,
+        "line": 100,
         "symbol": "CLUB_COACHES",
         "note": "The club's coaches."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1678,
+        "line": 1753,
         "symbol": "coachPropose",
         "note": "Times and rates, sent to the coach to confirm."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1397,
+        "line": 1469,
         "symbol": "cleanRate_",
         "note": "A rate is whole dollars, $1 to $500, or none."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2652,
+        "line": 2738,
         "symbol": "syncClubCoaches_",
         "note": "Matches the CoachList tab the desk writes."
        },
@@ -5002,20 +5338,32 @@
         "note": "Hourly copy of the shown coaches."
        },
        {
+        "file": "apps-script/GymClosures.js",
+        "line": 15,
+        "symbol": "publishGymClosures_",
+        "note": "Hourly copy of the nights the gym is closed."
+       },
+       {
         "file": "coaching-app/Code.js",
-        "line": 130,
+        "line": 542,
+        "symbol": "closedNights_",
+        "note": "The closed nights, read from that copy."
+       },
+       {
+        "file": "coaching-app/Code.js",
+        "line": 134,
         "symbol": "Availability",
         "note": "avail_id, coach_id, date, start, minutes, confirmed, table."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1472,
+        "line": 1544,
         "symbol": "setupSteps_",
         "note": "The setup checklist behind the green ✓."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 984,
+        "line": 1054,
         "symbol": "adminPhone_",
         "note": "Coach Admin sets a mobile number, after a preview."
        },
@@ -5060,6 +5408,7 @@
       "invariants": [
        "A time is published only after the coach's YES.",
        "Two lessons never share a table at the same time.",
+       "No time on a night the gym is closed can be offered, requested or confirmed.",
        "A lesson rate is published only by the coach's YES, in the same list as their times; nobody types rates into the Sheet.",
        "The green ✓ shows only when the email, the mobile and both rates are done; a changed address or number is untested until the coach answers from it.",
        "A mobile number is set only on Coach Admin, after Review and Confirm, and each change is in the desk log.",
@@ -5111,7 +5460,12 @@
        "The data update started from the real desk with coach_exception (GitHub accepts the input only once this is on main)."
       ],
       "simulate": "coaching-app/check-coaching.cjs."
-     }
+     },
+     "moments": [
+      "coaching-who",
+      "coaching-offer",
+      "coaching-next"
+     ]
     },
     {
      "id": "coach-2-book",
@@ -5129,7 +5483,7 @@
        "happens": "Leaving the email box points out a likely typo: *Did you mean sam@gmail.com?* with **Use gmail.com** and **Keep mine** (amber for a clear slip such as gmial.com, a quieter hint such as *Most Comcast addresses end in .net* for one worth a look). Pressing Send straight away shows no hint on the form; a clear slip is pointed out again in the confirm box, where one tap fixes it on the same screen.",
        "handling": "Nothing to do: the student can always keep what they typed, and the app's own check of the address is unchanged.",
        "status": "handled",
-       "evidence": "coaching-app/Index.html:656"
+       "evidence": "coaching-app/Index.html:665"
       },
       {
        "when": "The coach never answers",
@@ -5143,28 +5497,28 @@
        "happens": "Their *Lesson confirmed* email tells them to reply and the club will cancel it.",
        "handling": "**Cancel for the coach** on Coach Admin: the student gets *Lesson cancelled by your coach* (and a text if they get texts), the coach a note that it is done, and the time opens again. (Until late November 2026 the club had no control for this.)",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:1323"
+       "evidence": "coaching-app/Code.js:1395"
       },
       {
        "when": "The coach changes a rate while the student is booking",
        "happens": "Nothing is sent. The page says *Coach …'s rate for a 50 minute lesson is now $… Nothing was sent. Please check it and press Send request again.* and shows the new rate; a request already made keeps the rate its student agreed to.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:764"
+       "evidence": "coaching-app/Code.js:834"
       },
       {
        "when": "The student cancels or moves",
        "happens": "A request the coach has not answered yet is cancelled at once from **Mine** (**Cancel my request**), and the coach is told there is no need to answer. A confirmed lesson is cancelled at once too (**Cancel this lesson**): the student's *Coaching lesson cancelled* email has an **UNDO** button that puts it back while the time is free, until the lesson starts (at most 3 days), and the coach is told either way. A move is confirmed by email YES and takes effect only if the new time is still open.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:205"
+       "evidence": "docs/coaching-flow.md:236"
       },
       {
        "when": "The student cancelled by mistake",
        "happens": "They reply **UNDO** to the cancellation email (the button fills it in). The lesson is back on as it was, and both get *Lesson back on*. If another student booked the time first, the lesson has started or the coach no longer offers it, the student is emailed why and it stays cancelled. (Before late November 2026 a cancel waited for an emailed YES, and students who took asking for the cancel as the cancel left lessons booked.)",
        "handling": "Nothing to do; `?log=CODE` shows `reply:student-u:undo` and whether it was applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:216"
+       "evidence": "docs/coaching-flow.md:247"
       }
      ],
      "screen": {
@@ -5178,43 +5532,43 @@
       "entry": [
        {
         "file": "coaching-app/Index.html",
-        "line": 656,
+        "line": 665,
         "symbol": "emailTypo",
         "note": "A likely typo in the address: clear or worth a look."
        },
        {
         "file": "coaching-app/Index.html",
-        "line": 846,
+        "line": 855,
         "symbol": "showEmail",
         "note": "The confirm box: the address large, a clear typo pointed out."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 723,
+        "line": 793,
         "symbol": "requestSlot",
         "note": "Saves the request as pending, with the rate the student confirmed, and asks the coach."
        },
        {
         "file": "coaching-app/Index.html",
-        "line": 391,
+        "line": 393,
         "symbol": "ratesCard",
         "note": "Every listed rate, under the length buttons."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1453,
+        "line": 1525,
         "symbol": "rateRow_",
         "note": "The Rate row in the student's emails."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 580,
+        "line": 645,
         "symbol": "openTime_",
         "note": "An open time by its key: one slot, or two back-to-back 30-minute slots joined by + as one hour (new requests and moves)."
        },
        {
         "file": "coaching-app/Index.html",
-        "line": 436,
+        "line": 445,
         "symbol": "boardFor",
         "note": "The 50-minute board: pairs back-to-back open 25-minute times into one hour."
        },
@@ -5226,7 +5580,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2437,
+        "line": 2521,
         "symbol": "sweep",
         "note": "Hourly: expiries, reminders, retries, the public Sheet."
        }
@@ -5297,7 +5651,136 @@
        "How the rates box, the rate on each time and the confirm box look on a real phone (checked by hand in DEMO=1 npm run preview:coaching, whose demo coaches list rates)."
       ],
       "simulate": "check-coaching.cjs; DEMO=1 npm run preview:coaching for the page itself."
-     }
+     },
+     "moments": [
+      "coaching-book",
+      "coaching-answer",
+      "coaching-change",
+      "coaching-next"
+     ]
+    },
+    {
+     "id": "coach-2-before",
+     "title": "The day before: both are reminded, or told the gym is closed",
+     "who": "Timer",
+     "when": "From 9 AM the day before",
+     "summary": "The day before a lesson, from 9 AM, the student and the coach each get one email: *Reminder: your coaching lesson tomorrow* with the coach, the table, the rate and how to cancel or move it, and *Reminder: 2 lessons tomorrow* listing every student and time. If the gym closes a date that already has lessons on it, both are told once instead: *No lesson, the gym is closed*. The time leaves the booking board and nobody has to call anyone.",
+     "subtext": "The site keeps one list of closures. The desk copies it to the coaching app every hour, so a new closure reaches lessons within about an hour.",
+     "caveats": [
+      "One email each, however many lessons someone has. A coach with no email on file gets a text instead.",
+      "A lesson booked or changed that same day gets no reminder: both people have just had an email about it.",
+      "A cancelled lesson does not come back if the gym opens after all. The coach's times do, and the student books again."
+     ],
+     "exceptions": [
+      {
+       "when": "The coach answers YES to a request for a night that has since closed",
+       "happens": "The request is cancelled instead of confirmed, and both are told the gym is closed.",
+       "handling": "Nothing to do.",
+       "status": "handled",
+       "evidence": "docs/coaching-flow.md:88"
+      },
+      {
+       "when": "The site's list of closures cannot be read",
+       "happens": "The last good copy stays in use.",
+       "handling": "Nothing to do: the next hourly read catches up.",
+       "status": "handled",
+       "evidence": "apps-script/GymClosures.js:15"
+      },
+      {
+       "when": "Ten emails or fewer are left today",
+       "happens": "The reminder waits and is tried again every hour that day.",
+       "handling": "Nothing to do.",
+       "status": "handled",
+       "evidence": "docs/google-limits.md"
+      }
+     ],
+     "screen": {
+      "kind": "email",
+      "status": "Reminder: your coaching lesson tomorrow, Fri, Nov 13 7:00 PM",
+      "hello": "Hello Iris Holt,",
+      "lines": [
+       "**Tomorrow, Friday, November 13:** Student Iris's coaching lesson with Coach Lee.",
+       "**Time** 7:00 to 7:50 PM",
+       "**Table** 2",
+       "**Payment** paid directly to your coach"
+      ],
+      "foot": "Can’t make it? Please cancel now, so your coach knows and someone else can have the time.",
+      "note": "The reminder a student gets the day before."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "coaching-app/Code.js",
+        "line": 2905,
+        "symbol": "remindLessons_",
+        "note": "One email per student and per coach about tomorrow's confirmed lessons."
+       },
+       {
+        "file": "coaching-app/Code.js",
+        "line": 34,
+        "symbol": "LESSON_REMIND_FROM",
+        "note": "09:00 Pacific."
+       },
+       {
+        "file": "coaching-app/Code.js",
+        "line": 584,
+        "symbol": "cancelClosed_",
+        "note": "Cancels what is booked on a closed night, first thing in each sweep."
+       },
+       {
+        "file": "coaching-app/Code.js",
+        "line": 572,
+        "symbol": "cancelForClosure_",
+        "note": "One request or lesson: cancelled_by closure."
+       }
+      ],
+      "state": [
+       "Requests.student_day_before, coach_day_before",
+       "Requests.cancelled_by = closure"
+      ],
+      "writes": [
+       "Coaching Sheet: Requests",
+       "emails and texts"
+      ],
+      "reads": [
+       "Desk Sheet: GymClosures",
+       "Coaching Sheet: Requests, Coaches, Students"
+      ],
+      "invariants": [
+       "Nobody is reminded twice about the same day, and never about a lesson on a closed night.",
+       "Every lesson on a night the gym closed is cancelled once, and both sides are told once.",
+       "A closures list that cannot be read never cancels a lesson and never reopens a closed night."
+      ],
+      "limits": [
+       "One reminder per student and per coach before each coaching day (docs/google-limits.md).",
+       "Email quota shared; sending pauses at 10 left."
+      ],
+      "tests": [
+       {
+        "file": "coaching-app/check-coaching.cjs",
+        "case": "Nights the gym is closed",
+        "covers": "Times hidden and refused, lessons cancelled once with both sides told, a late YES, a closure taken back."
+       },
+       {
+        "file": "coaching-app/check-coaching.cjs",
+        "case": "The day before a lesson",
+        "covers": "Who is reminded, when, once, by email or text, and who is not."
+       },
+       {
+        "file": "apps-script/check-mail-reader.cjs",
+        "case": "",
+        "covers": "The hourly copy of the closed nights; a bad read keeps the last good one."
+       }
+      ],
+      "untested": [
+       "How the reminder looks in a real inbox (it uses the same layout as every coaching email)."
+      ],
+      "simulate": "check-coaching.cjs; CLOSED=2027-01-08 DEMO=1 npm run preview:coaching shows a closed night on the page."
+     },
+     "moments": [
+      "setup-closed",
+      "coaching-remind"
+     ]
     },
     {
      "id": "coach-3-desk",
@@ -5323,7 +5806,7 @@
        "happens": "Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.",
        "handling": "Coach Admin's control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.",
        "status": "partial",
-       "evidence": "coaching-app/Code.js:1165"
+       "evidence": "coaching-app/Code.js:1237"
       },
       {
        "when": "The coaching Sheet cannot be read",
@@ -5386,7 +5869,11 @@
        "A lesson's table reaching the desk (it does not today)."
       ],
       "simulate": "check-open-play.cjs."
-     }
+     },
+     "moments": [
+      "coaching-desk",
+      "coaching-lesson"
+     ]
     },
     {
      "id": "coach-4-tables",
@@ -5424,7 +5911,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 130,
+        "line": 134,
         "symbol": "Availability.table",
         "note": "The table is stored here."
        }
@@ -5441,7 +5928,12 @@
        "Lesson tables vs round robin tables on Saturdays."
       ],
       "simulate": "Add table to coachingLessons_ and assert it reaches renderOpen."
-     }
+     },
+     "moments": [
+      "coaching-lesson",
+      "coaching-open",
+      "coaching-saturday"
+     ]
     },
     {
      "id": "coach-5-watch",
@@ -5452,7 +5944,8 @@
      "subtext": "The same counts as the owner's daily summary email sit beside the app's health and its latest log lines, so the page is the summary in real time.",
      "caveats": [
       "A control answers for a coach or student only when they told the club: it is their YES or NO, applied by the club, and the usual emails and texts follow.",
-      "Coach Admin opens only for the club's Google account."
+      "Coach Admin opens only for the club's Google account.",
+      "The daily summary is one email for both coaching and volunteers. It goes out after 7 AM."
      ],
      "exceptions": [
       {
@@ -5460,14 +5953,14 @@
        "happens": "The booking shows **Stuck** with the message not sent.",
        "handling": "**Run the sweep and the check** (it sends what is due), or **Resend** the email; after 3 days the sweep stops retrying and only Resend sends it.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:634"
+       "evidence": "docs/coaching-flow.md:665"
       },
       {
        "when": "A booked lesson's coach is no longer offered",
        "happens": "The lesson stays booked but leaves the desk's list for the night; a request waiting for that coach cannot be accepted and will expire.",
        "handling": "It shows **Stuck**, with what to do: offer the coach again on their card, or **Cancel for the coach**. Accept, Decline and Remind are not offered, since the coach's YES cannot be applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:602"
+       "evidence": "docs/coaching-flow.md:633"
       },
       {
        "when": "The coaching app has not got this release yet",
@@ -5486,31 +5979,31 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 1030,
+        "line": 1100,
         "symbol": "adminOverview_",
         "note": "Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1096,
+        "line": 1166,
         "symbol": "lessonOverview_",
         "note": "One booking's steps, what is stuck, and the controls that fit."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1193,
+        "line": 1265,
         "symbol": "adminAct_",
         "note": "A control: preview, then done, logged as club-action:<kind>."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2492,
+        "line": 2576,
         "symbol": "dayCounts_",
         "note": "The day counts shared with the daily summary."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 3384,
+        "line": 3559,
         "symbol": "answer_",
         "note": "A coach's YES or NO; channel club for one the club applies."
        },
@@ -5573,25 +6066,38 @@
        "How the control center looks on the real Coach Admin page with real lessons (checked locally with made-up data at wide and phone widths; /dev shows it only once the coaching app's /exec has this release)."
       ],
       "simulate": "coaching-app/check-coaching.cjs; scripts/check-coach-admin-page.js for the page."
-     }
+     },
+     "moments": [
+      "setup-morning",
+      "coaching-who",
+      "coaching-watch"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "medium",
+     "id": "lesson-table",
      "kind": "design-gap",
+     "moments": {
+      "coaching-saturday": "The desk does not show which table a lesson is booked on, so nothing warns the organizer about a clash."
+     },
      "title": "The desk does not show which table a lesson is booked on",
      "detail": "A lesson is booked on table 1 to 4 (Availability.table), but the desk's lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.",
      "evidence": [
       "apps-script/Coaching.js:29",
-      "coaching-app/Code.js:130"
+      "coaching-app/Code.js:134"
      ],
      "confirmed": "read code only",
      "suggest": "Carry the table into coachingLessons_ and show \"Table 2, 3:30–4:30 PM\" on the desk; on Saturdays, note lesson tables beside Print RR Sheets."
     },
     {
      "severity": "low",
+     "id": "coaching-status",
      "kind": "fragile",
+     "moments": {
+      "coaching-desk": "When the lessons cannot be read, the error takes over the status bar at the desk."
+     },
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
@@ -5599,31 +6105,6 @@
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
-    },
-    {
-     "severity": "medium",
-     "kind": "design-gap",
-     "title": "The coaching app does not know when the gym is closed",
-     "detail": "The home page, the volunteer app, the Tonight page, paying ahead and the answers to texts all read data/closures.json; the coaching app never does. A coach can offer a time, and a student can book it, on a closed night, and a closure added later leaves the lesson booked with nobody told.",
-     "evidence": [
-      "coaching-app/Code.js:37",
-      "turnout-app/Prepay.js:114",
-      "docs/staffing-flow.md:504"
-     ],
-     "confirmed": "read code only",
-     "suggest": "Read the closures in the coaching app's hourly sweep, as the volunteer app does: hide those times, refuse new ones, and list booked lessons on a closed date in Coach Admin as Stuck."
-    },
-    {
-     "severity": "low",
-     "kind": "design-gap",
-     "title": "Nobody is reminded the day before a lesson",
-     "detail": "Volunteers get a reminder the day before; a coach is only reminded to answer a request. A lesson booked six weeks ahead has nothing after its Lesson confirmed email.",
-     "evidence": [
-      "coaching-app/Code.js:31",
-      "docs/coaching-flow.md:116"
-     ],
-     "confirmed": "read code only",
-     "suggest": "One email to each side the day before, counted against the shared daily email allowance (docs/google-limits.md)."
     }
    ]
   },
@@ -5637,7 +6118,7 @@
      "id": "open-1-reach",
      "title": "Open the desk from the club site",
      "who": "Desk volunteer",
-     "when": "About 6:30 PM",
+     "when": "About 6:40 PM, once the doors are open",
      "summary": "The volunteer opens **/desk** on the club site (or the bookmarked Google link). The site frames the Google Apps Script web app; Google checks the club account is signed in and serves the desk page. The header pill says **/exec** on the live desk and **/dev** on the test copy.",
      "subtext": "Both /dev and /exec use the same real Sheet. Only /exec is the released code; /dev is whatever was last pushed from a branch.",
      "caveats": [
@@ -5723,7 +6204,10 @@
        "Nothing checks that the main desk is on /exec rather than /dev on a night."
       ],
       "simulate": "`npm run desk:google -- --exec` opens the real live desk read-only and prints the deployment label; the local preview is `PORT=3100 node scripts/desk-preview.js`."
-     }
+     },
+     "moments": [
+      "setup-wake"
+     ]
     },
     {
      "id": "open-2-date",
@@ -5818,7 +6302,10 @@
        "A page left open across midnight."
       ],
       "simulate": "In a sim world, set the clock to 00:10 the next day without reloading the tab and add a player: assert which session id the save goes to. Playwright: `context = browser.newContext({ timezoneId: \"America/New_York\" })` on the preview and read #date at 21:30 Pacific."
-     }
+     },
+     "moments": [
+      "setup-wake"
+     ]
     },
     {
      "id": "open-3-load",
@@ -5937,7 +6424,10 @@
        "The site unreachable during load: what the organizer sees."
       ],
       "simulate": "Preview: `PORT=3100 node scripts/desk-preview.js`, open http://localhost:3100/?date=2026-09-28. For the history path, stub siteJson to reject and assert the context line text."
-     }
+     },
+     "moments": [
+      "setup-wake"
+     ]
     },
     {
      "id": "open-4-draft",
@@ -6011,7 +6501,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim: a tab with the network dropped, add players, close, reopen with the network up: assert the notice and that addPlayer is refused until a choice."
-     }
+     },
+     "moments": [
+      "play-offline"
+     ]
     },
     {
      "id": "open-5-board-laptop",
@@ -6094,7 +6587,10 @@
        "The real browser pop-up and full screen permissions."
       ],
       "simulate": "Preview + Playwright: click Player board, wait for the popup page, click #choose-follow; assert document.fullscreenElement."
-     }
+     },
+     "moments": [
+      "setup-wake"
+     ]
     },
     {
      "id": "open-6-help",
@@ -6181,13 +6677,20 @@
        "The tour from its first step to its last, and that it writes nothing."
       ],
       "simulate": "Preview (`PORT=3100 node scripts/desk-preview.js`): rest the mouse on Print RR Sheets, press the (i) beside Voice signups, then walk the ? tour and close it."
-     }
+     },
+     "moments": [
+      "setup-help"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "low",
+     "id": "stale-page",
      "kind": "fragile",
+     "moments": {
+      "setup-wake": "A desk page left open from the last club night stays on that night. Check the date before the first sign-in."
+     },
      "title": "An open page never rolls over to the next night",
      "detail": "Nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday's players to Monday's night if Monday was not finalized.",
      "evidence": [
@@ -6199,7 +6702,11 @@
     },
     {
      "severity": "low",
+     "id": "promotion-names",
      "kind": "design-gap",
+     "moments": {
+      "play-groups": "A group winner renamed during the week is not moved up by itself."
+     },
      "title": "Promotions match last week's winners by display name",
      "detail": "If last week's Group 3 winner \"Dev M.\" is renamed \"Dev Malhotra\" in the directory, the promotion silently does not happen.",
      "evidence": [
@@ -6226,7 +6733,8 @@
      "caveats": [
       "Choosing 5, 6 or 7 under **Players per group** rebuilds like **Rebuild by rating**.",
       "On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.",
-      "**Open** puts the player on Open Play / Coaching instead of the round robin."
+      "**Open** puts the player on Open Play / Coaching instead of the round robin.",
+      "The **Equalizer** is an optional version of the round robin, on a Saturday if the club runs one. The **Event** switch at the desk chooses it: the same sign-in, payments and printer, with head starts for lower-rated players and its own ratings (docs/equalizer-operations.md)."
      ],
      "exceptions": [
       {
@@ -6321,7 +6829,11 @@
       ],
       "untested": [],
       "simulate": "desk-sim: `tab.addPlayer(id)` for 30 players; assert groupsNow() equals O.organize + applyPromotions on the same roster."
-     }
+     },
+     "moments": [
+      "play-signin",
+      "play-groups"
+     ]
     },
     {
      "id": "signin-2-voice",
@@ -6346,7 +6858,7 @@
        "happens": "No new texts appear.",
        "handling": "Click **Refresh**. If texts still do not show, sign players in by hand and report it.",
        "status": "partial",
-       "evidence": "apps-script/MailReader.js:161"
+       "evidence": "apps-script/MailReader.js:164"
       }
      ],
      "screen": {
@@ -6401,7 +6913,10 @@
       ],
       "untested": [],
       "simulate": "Offline only through check-voice-service.cjs fixtures."
-     }
+     },
+     "moments": [
+      "play-voice"
+     ]
     },
     {
      "id": "signin-3-new",
@@ -6467,7 +6982,10 @@
        "Near-duplicate names (no warning exists)."
       ],
       "simulate": "desk-sim world.server.run(\"addPlayer\", \"Ana Reyes\", 1200)."
-     }
+     },
+     "moments": [
+      "play-new"
+     ]
     },
     {
      "id": "signin-4-pay",
@@ -6477,6 +6995,7 @@
      "summary": "Each row has a **Payment** button (on a night free for everyone, Christmas Day 2026, every one reads **🎄 Free!** and opens nothing, under a banner saying there is nothing to collect). Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader appear under **Clover card payments** and are matched to players by the name on the card. A payment made ahead online (the pay page's pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** (\"Paid ahead online, $10 (Member) at 10:05 AM\" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time (\"Likely Drew: marked Credit at 7:03 PM\"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and appear under **Venmo payments**, below Clover, the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*from Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Payers not signed in are listed under **Paid, not checked in** with RR and Open. Until **Turn on Venmo matching…** and **Confirm: turn on**, the Venmo section only shows what it would do. Zelle and Cash are chosen on the button.",
      "subtext": "Payments are kept per player per night. The Clover and Venmo lists check every minute while tonight is open.",
      "caveats": [
+      "Each Zeffy payment covers 31 days of nights, however long the month is. The desk reads it from Zeffy's email, and a pass holder owes $0.",
       "A card name that does not match a player waits under \"Cards to check\" on the Clover page; once linked, that card is remembered.",
       "Free spots and volunteer play follow the night's fee rules.",
       "Juniors (and their member account) and who pays for whom are set in the player's pencil window, under **Links**. A member's card covering their junior then matches by itself."
@@ -6730,7 +7249,106 @@
        "Credit marked on two desks at once: each desk's check sees the other's Credit only once Google has it."
       ],
       "simulate": "Clover paths are covered offline by the check-clover-* fixtures; the real list only through `npm run desk:google -- --view clover` (read-only)."
-     }
+     },
+     "moments": [
+      "play-pass",
+      "play-pay",
+      "play-cash",
+      "coaching-desk",
+      "coaching-open"
+     ]
+    },
+    {
+     "id": "signin-4-join",
+     "title": "Someone joins the club",
+     "who": "Desk volunteer",
+     "when": "Any club night",
+     "summary": "The membership form is a PDF on the site's Membership page, with printed copies at the front desk. The new member hands in the paper form with the yearly fee (cash, check, Zelle or Venmo) where everyone signs in. Then click the **V** beside their name in a group or under Open Play: it turns to **M**, their fee tonight goes from $15 to $10, and it stays that way on every night after.",
+     "subtext": "No app reads the form. The desk only keeps who is a member; the change is saved like any other and recorded.",
+     "caveats": [
+      "Hover over the letter to see what it means: **M** member, **V** visitor, **J** junior, **1st** a first visit.",
+      "One membership covers everyone living at the same address: click the letter for each of them.",
+      "Prices through the year are on the Membership page."
+     ],
+     "exceptions": [
+      {
+       "when": "The person is under 18",
+       "happens": "Juniors show **J** and pay $5 on any night; the letter cannot be clicked.",
+       "handling": "Link the junior to the member in their pencil window, under **Links**.",
+       "status": "handled",
+       "evidence": "apps-script/MemberStatus.js:57"
+      },
+      {
+       "when": "The yearly fee was paid by Venmo",
+       "happens": "It waits in the Venmo list: no night's fee fits it.",
+       "handling": "**Not a desk fee** sets it aside.",
+       "status": "handled",
+       "evidence": "apps-script/VenmoPayments.js:239"
+      },
+      {
+       "when": "The wrong name was clicked",
+       "happens": "It shows **M** at once.",
+       "handling": "Click it again to put **V** back. Both changes are recorded.",
+       "status": "handled",
+       "evidence": "apps-script/MemberStatus.js:46"
+      }
+     ],
+     "screen": {
+      "kind": "desk",
+      "highlight": [
+       "group-row"
+      ],
+      "note": "The letter beside each name: click V to make it M."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/Index.html",
+        "line": 3547,
+        "symbol": "decorateBadge",
+        "note": "The M, V, J or 1st beside a name, and the click that changes it."
+       },
+       {
+        "file": "apps-script/MemberStatus.js",
+        "line": 46,
+        "symbol": "setMemberStatus",
+        "note": "Saves the change."
+       }
+      ],
+      "state": [
+       "statuses (per page)"
+      ],
+      "writes": [
+       "MemberStatus rows",
+       "AuditLog"
+      ],
+      "reads": [
+       "MemberStatus, NameLinks"
+      ],
+      "invariants": [
+       "Linked names share one membership.",
+       "A junior's status comes from their age link, never from a click.",
+       "A change made offline is kept on the device and sent later."
+      ],
+      "limits": [],
+      "tests": [
+       {
+        "file": "apps-script/check-member-status.cjs",
+        "case": "",
+        "covers": "Who is a member, linked names and juniors, and what a click saves."
+       },
+       {
+        "file": "scripts/check-membership-page.js",
+        "case": "",
+        "covers": "The Membership page."
+       }
+      ],
+      "untested": [],
+      "simulate": "check-member-status.cjs."
+     },
+     "moments": [
+      "play-join"
+     ]
     },
     {
      "id": "signin-5-move",
@@ -6794,7 +7412,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim: tab.movePlayer(id, \"-1\"); then addPlayer; assert nobody else moved."
-     }
+     },
+     "moments": [
+      "play-groups"
+     ]
     },
     {
      "id": "signin-6-notices",
@@ -6923,7 +7544,11 @@
        "The real website's closures file from Google's desk page (the preview and the tests serve a copy)."
       ],
       "simulate": "desk-sim: createWorld({ site }) serving closures; open Projector Controls, tick, Send; read .notes on the board. Real browser: the offline preview with the site's data routed to the repository copy."
-     }
+     },
+     "moments": [
+      "play-calendar",
+      "play-notices"
+     ]
     }
    ],
    "findings": []
@@ -7036,7 +7661,11 @@
        "Cancelling the print dialog."
       ],
       "simulate": "desk-sim: tab.window.cttcPlayerBoard.printed(); read world.server.run(\"getAppState\", date).printed."
-     }
+     },
+     "moments": [
+      "play-print",
+      "play-match"
+     ]
     },
     {
      "id": "print-2-share",
@@ -7112,7 +7741,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim: two devices; print on one, run 70 s, assert the other's printedRoster()."
-     }
+     },
+     "moments": [
+      "play-late"
+     ]
     },
     {
      "id": "print-3-late",
@@ -7191,7 +7823,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim: print, addPlayer(late); compare orderOf(group) with the printed order."
-     }
+     },
+     "moments": [
+      "play-late"
+     ]
     },
     {
      "id": "print-4-remove",
@@ -7280,7 +7915,10 @@
       ],
       "untested": [],
       "simulate": "`node docs/storyboard/repro/empty-group.cjs` prints FIXED: groups stay 1 and 3 after Group 2 empties."
-     }
+     },
+     "moments": [
+      "play-late"
+     ]
     },
     {
      "id": "print-5-labels",
@@ -7355,7 +7993,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim: print, add late, call keepAsPrinted(); assert labels() is null."
-     }
+     },
+     "moments": [
+      "play-late"
+     ]
     },
     {
      "id": "print-6-table-map",
@@ -7511,7 +8152,11 @@
        "The floor matching the room on the night: compare with the laminated map."
       ],
       "simulate": "desk-sim: cttcPlayerBoard.printed(); read .tour-map h2 and .floor .tbl.on every 7.5 s. Real browser: the offline preview, Print, then clock.runFor."
-     }
+     },
+     "moments": [
+      "play-print",
+      "setup-out"
+     ]
     }
    ],
    "findings": []
@@ -7617,7 +8262,10 @@
        "Any measurement of clipping or truncation: jsdom has no layout. Only a real browser can check it."
       ],
       "simulate": "Preview + Playwright at 1024×768, 1280×720, 1366×768, 1920×1080, 1400×1050, 800×600; for each .name compare scrollWidth with clientWidth (docs/storyboard/repro/measure-board.js)."
-     }
+     },
+     "moments": [
+      "play-screens"
+     ]
     },
     {
      "id": "board-2-strip",
@@ -7676,7 +8324,10 @@
        "Real full screen in a projector's browser."
       ],
       "simulate": "Playwright: click #bc-full; assert .bc.hidden; press Escape; assert not hidden."
-     }
+     },
+     "moments": [
+      "play-screens"
+     ]
     },
     {
      "id": "board-3-follow",
@@ -7766,7 +8417,11 @@
       ],
       "untested": [],
       "simulate": "desk-sim: device A edits, device B follows; count world.traffic getAppState reads."
-     }
+     },
+     "moments": [
+      "play-scores",
+      "play-screens"
+     ]
     },
     {
      "id": "board-4-release",
@@ -7843,7 +8498,10 @@
        "Old and new code saving the same night at once."
       ],
       "simulate": "desk-sim: world.device().open({ build: \"other\" }) as the follower."
-     }
+     },
+     "moments": [
+      "play-screens"
+     ]
     },
     {
      "id": "board-5-night-rules",
@@ -7939,13 +8597,20 @@
        "How the flash looks (red and white, the ring pulsing): checked by eye in a real browser, not asserted."
       ],
       "simulate": "desk-sim: run the world clock to 20:55, 21:00, 21:20 and 21:25 Pacific on world.date (a Saturday: createWorld({ date, start: \"14:45\" }), then 16:55 to 17:25); read .b-top .b-rule [data-rule]. Real browser: Playwright clock.install on the offline preview."
-     }
+     },
+     "moments": [
+      "play-rules"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "medium",
+     "id": "wall-cuts-names",
      "kind": "bug",
+     "moments": {
+      "play-screens": "With 8 or 9 groups, **Wall** cuts off long names. **Carousel** shows them all."
+     },
      "title": "Wall layout cuts off names on nights with 8 or 9 groups",
      "detail": "With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show \"Dev Malh…\".",
      "evidence": [
@@ -8059,7 +8724,10 @@
        "The match staying put under the finger: only a real browser lays the page out."
       ],
       "simulate": "desk-sim: tab.scoreMatch(index, \"one\", 1) while a second device adds a late player; assert the score lands on the right pair."
-     }
+     },
+     "moments": [
+      "play-scores"
+     ]
     },
     {
      "id": "finish-2-finalize",
@@ -8067,7 +8735,7 @@
      "who": "Owner",
      "when": "After the last match",
      "summary": "Click **Finalize RR Results**. The desk checks every match is complete and that the latest save reached Google, then Google computes every rating change, writes them, and locks the night: **Session finalized. Ratings are now authoritative.** The confirmation also says how many Clover and Venmo payments are still to match and how many players are marked Credit (or Venmo) with no such payment; those can be matched after finalizing too.",
-     "subtext": "Finalize is the one step that changes ratings. Later nights start from them.",
+     "subtext": "Finalize is the one step that changes ratings. Later nights start from them. Publishing starts about 2 minutes later.",
      "caveats": [
       "Finalize in date order. The desk does not stop you finalizing an earlier night after a later one (see findings)."
      ],
@@ -8157,7 +8825,98 @@
        "Finalizing a night dated before the latest finalized one."
       ],
       "simulate": "docs/storyboard/repro/out-of-order-finalize.cjs: with 2026-10-12 finalized, 2026-10-05 still finalizes (ledger 2100→2067...)."
-     }
+     },
+     "moments": [
+      "play-final",
+      "setup-back"
+     ]
+    },
+    {
+     "id": "finish-2-cash",
+     "title": "Count the cash against the page",
+     "who": "Money collector",
+     "when": "At closing",
+     "summary": "The **Cash flow** page (club account only) works out what the night should have brought in from who played and how each one paid. The money collector counts the box, opens the night and types the total under **Cash count at close**. The page shows the cash expected, the count and the difference, with room for a note.",
+     "subtext": "Amounts come from each player's status that night, never typed in: $5, $10 or $15, and $0 for a Zeffy pass holder or a volunteer playing free.",
+     "caveats": [
+      "The count covers cash only. Card, Venmo and Zelle are listed beside it.",
+      "Someone still marked unpaid is listed as **Unpaid (still owed)**, not as missing cash."
+     ],
+     "exceptions": [
+      {
+       "when": "The count and the page differ",
+       "happens": "The page shows how much over or short. Nothing is changed.",
+       "handling": "Look first for a payment marked with the wrong method at the desk. Leave a note if it cannot be explained.",
+       "status": "handled",
+       "evidence": "apps-script/CashFlow.js:141"
+      },
+      {
+       "when": "The count was typed wrong",
+       "happens": "Type it again and save: the last one counts, and every change is recorded.",
+       "handling": "Nothing else to do.",
+       "status": "handled",
+       "evidence": "apps-script/CashFlow.js:560"
+      }
+     ],
+     "screen": {
+      "kind": "site",
+      "view": "cash",
+      "note": "Cash flow: what the night should have brought in, and the count at close."
+     },
+     "tech": {
+      "entry": [
+       {
+        "file": "apps-script/CashFlow.js",
+        "line": 157,
+        "symbol": "getCashFlow",
+        "note": "Every night in a range: players, payments by method, and the count."
+       },
+       {
+        "file": "apps-script/CashFlow.js",
+        "line": 141,
+        "symbol": "cashCountView_",
+        "note": "Expected, counted and the difference."
+       },
+       {
+        "file": "apps-script/CashFlow.js",
+        "line": 560,
+        "symbol": "saveCashCount",
+        "note": "One count and note per night."
+       }
+      ],
+      "state": [],
+      "writes": [
+       "CashCounts (one row per night)",
+       "AuditLog: cash_count_updated"
+      ],
+      "reads": [
+       "Session rosters, Open Play, SessionPayments, Zeffy passes, member status"
+      ],
+      "invariants": [
+       "A night's amounts use each player's status on that night: someone who joined later still counts as a visitor on the nights before.",
+       "A Zeffy pass holder or a volunteer playing free counts as $0, never as unpaid.",
+       "Someone in both the round robin and Open Play counts once.",
+       "The count changes nothing else: no payment, no player."
+      ],
+      "limits": [],
+      "tests": [
+       {
+        "file": "apps-script/check-cash-flow.cjs",
+        "case": "",
+        "covers": "Every amount, passes, both lists, the count and its record."
+       },
+       {
+        "file": "scripts/check-cash-page.js",
+        "case": "",
+        "covers": "The link on the site."
+       }
+      ],
+      "untested": [],
+      "simulate": "check-cash-flow.cjs."
+     },
+     "moments": [
+      "play-cash"
+     ]
     },
     {
      "id": "finish-3-publish",
@@ -8261,7 +9020,11 @@
       ],
       "untested": [],
       "simulate": "`node docs/storyboard/repro/reopen-while-publishing.cjs` prints FIXED: the reopen is refused while dispatched."
-     }
+     },
+     "moments": [
+      "play-results",
+      "play-email"
+     ]
     },
     {
      "id": "finish-4-review",
@@ -8312,7 +9075,10 @@
        "Standings of a finalized night on a fresh page."
       ],
       "simulate": "docs/storyboard/repro/finalized-standings.cjs."
-     }
+     },
+     "moments": [
+      "play-fix"
+     ]
     },
     {
      "id": "finish-5-correct",
@@ -8451,13 +9217,20 @@
        "The real GitHub run republishing a corrected night end to end (the publisher is tested on its own)."
       ],
       "simulate": "desk-sim: finalize a 3-player night, click #correct-result, swap a score, Review, Confirm (apps-script/check-correct-result.cjs)."
-     }
+     },
+     "moments": [
+      "play-fix"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "medium",
+     "id": "late-finalize",
      "kind": "bug",
+     "moments": {
+      "play-final": "An earlier night left open can still be finalized after a later one, and its rating changes then land out of order."
+     },
      "title": "An earlier night can be finalized after a later one",
      "detail": "Monday Oct 12 is finalized; Monday Oct 5 was left open. Finalizing Oct 5 now is allowed, and its rating changes are applied on top of the ratings after Oct 12, while the site takes ratings from the latest-dated night.",
      "evidence": [
@@ -8468,7 +9241,11 @@
     },
     {
      "severity": "medium",
+     "id": "finalized-changes",
      "kind": "bug",
+     "moments": {
+      "play-final": "Reload a finalized night at the desk and the rating changes it shows are wrong. The saved ratings are right."
+     },
      "title": "A finalized night shows wrong rating changes on a fresh page",
      "detail": "After finalizing, the same tab shows Ana 2100 → 1997 (−103). A reload or another device shows Ana 1997 → 1966 (−31): it uses the new rating as the start and computes again.",
      "evidence": [
@@ -8571,7 +9348,10 @@
       ],
       "untested": [],
       "simulate": "scripts/lib/desk-night.js runs simulated nights; `node scripts/check-desk-nights.js`."
-     }
+     },
+     "moments": [
+      "play-scores"
+     ]
     },
     {
      "id": "save-2-offline",
@@ -8660,7 +9440,10 @@
       ],
       "untested": [],
       "simulate": "desk-sim network controls (see scripts/lib/desk-sim.js)."
-     }
+     },
+     "moments": [
+      "play-offline"
+     ]
     },
     {
      "id": "save-3-two",
@@ -8730,13 +9513,18 @@
        "The print mark changed on one device while the other has unsaved group changes."
       ],
       "simulate": "desk-sim: two devices, both add players within the same minute."
-     }
+     },
+     "moments": [
+      "play-offline"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "low",
+     "id": "printed-order",
      "kind": "design-gap",
+     "moments": {},
      "title": "The printed play order is saved only with the print mark",
      "detail": "Matches are saved without an order; the printed order lives in the print mark (a document property kept 21 days). Undo the print, or a lost mark, puts every group back to the plain order. Reasonable, but nothing records which order the paper had if the mark is lost.",
      "evidence": [
@@ -8787,7 +9575,7 @@
       "entry": [
        {
         "file": "apps-script/MailReader.js",
-        "line": 116,
+        "line": 119,
         "symbol": "mailCadence_",
         "note": "Day, busy and night cadence."
        },
@@ -8831,7 +9619,10 @@
        "That the triggers are actually installed on Google."
       ],
       "simulate": "`python3 -I .claude/google-api.py` can read deployments and logs read-only."
-     }
+     },
+     "moments": [
+      "setup-ready"
+     ]
     },
     {
      "id": "ops-2-release",
@@ -8900,7 +9691,10 @@
        "Old and new code on different devices during one night."
       ],
       "simulate": "`npm run desk:release -- --check` runs every check (merged main, /dev equals it, the live deployment) without changing Google."
-     }
+     },
+     "moments": [
+      "setup-ready"
+     ]
     },
     {
      "id": "ops-3-precheck",
@@ -8957,13 +9751,20 @@
        "A rehearsal that walks a whole night (sign-ins, print, remove, late add, scores, follow, full screen) and fails on any of these invariants."
       ],
       "simulate": "Proposed: a new rehearsal script under scripts/ combining desk-sim (logic) and the preview + Playwright (screens)."
-     }
+     },
+     "moments": [
+      "setup-ready"
+     ]
     }
    ],
    "findings": [
     {
      "severity": "medium",
+     "id": "no-rehearsal",
      "kind": "design-gap",
+     "moments": {
+      "setup-ready": "Nothing yet walks through a whole night by itself beforehand, or checks what is on the screens."
+     },
      "title": "No rehearsal of a whole night, and nothing checks what is on screen",
      "detail": "Tests are many and detailed but each checks one rule; none walks a night end to end, and none can see layout (jsdom). Monday's three problems and two of today's findings (group renumbering, names cut off) are exactly what such a rehearsal would catch.",
      "evidence": [

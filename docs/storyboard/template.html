@@ -250,7 +250,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
       return '<a href="' + (/^docs\/storyboard\//.test(file) ? REPO.replace(DATA.meta.commit, 'main') : REPO) + file + (a ? '#L' + a + (b ? '-L' + b : '') : '') + '" target="_blank" rel="noopener">' + all + '</a>';
     });
   }
-  function rich(text) { return evidence(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+  function rich(text) { return evidence(text).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(“"])\*([^\s*](?:[^*]*[^\s*])?)\*(?=$|[\s.,;:!?)”"’])/g, '$1<em>$2</em>'); }
 
   // ---------- Page ----------
   var picture = window.nightPictures;
@@ -275,24 +275,26 @@ body.techview .step-top { grid-template-columns: 1fr; }
   document.getElementById('lede').innerHTML =
     '<section><h2>' + ic('info') + 'How to read this guide</h2><ul><li><b>Each step is one frame:</b> a picture of the screen with the part in use outlined in orange, and what the person does and sees beside it.</li><li><b>Underneath</b> (gold line) is what is quietly happening underneath.</li><li><b>Exceptions</b> say what can go differently, what the desk does today and what to do. Green is handled, amber partly, red is a gap.</li><li><b>Technical layer</b> opens under each step: the functions, what is read and written, what must stay true, which tests cover it and which do not.</li></ul></section>' +
     '<section><h2>' + ic('flag') + 'Why this guide exists</h2><p>A check before a club night can pass every test and still miss a problem that only shows when the night is walked through as volunteers run it. In November 2026 three small problems surfaced that way during play: the projector’s settings bar covered names, removing a player after printing changed the match order, and a projector window kept old code after an update. <b>All three are fixed.</b> This guide writes that walk down, so later checks can follow it.</p></section>' +
-    '<section><h2>' + ic('done') + 'Sources</h2><p>' + rich(String(DATA.meta.source).replace('{commit}', DATA.meta.commit.slice(0, 7))) + '</p><p>The pictures are drawings with made-up names, not screenshots. No member data is on this page.</p></section>';
+    '<section><h2>' + ic('done') + 'Sources</h2><p>' + rich(String(DATA.meta.source).replace('{commit}', DATA.meta.commit.slice(0, 7))) + '</p><p>The steps, the moments in the gym and the club’s apps are checked against each other every time something changes. A renamed button, a time or price that only one view has, or a change to the code behind a step stops the update until this guide is right again.</p><p>The pictures are drawings with made-up names, not screenshots. No member data is on this page.</p></section>';
 
+
+  // Links into the Moments view: every time in the gym that shows this.
+  var labels = {};
+  arr(DATA.moments).forEach(function (a) { a.shots.forEach(function (shot) { labels[a.id + '-' + shot.id] = shot.label; }); });
+  function inGym(ids) { return arr(ids).length ? '<p class="in-gym"><span>See it in the gym:</span> ' + ids.map(function (id) { return '<a href="#gym-' + id + '">' + esc(labels[id]) + '</a>'; }).join(' ') + '</p>' : ''; }
 
   var NODE = { players: 'users', voice: 'message', gmail: 'mail', desk: 'laptop', staff: 'heart', coach: 'calendar', turnout: 'eye', board: 'monitor', site: 'home', pay: 'card' };
   if (DATA.map) {
     document.getElementById('map').innerHTML = '<div class="phase-head" id="map-h"><div class="k">Overview</div><h2>How the Pieces Connect</h2><p>The round robin desk is the hub, but a night starts days earlier: volunteers sign up to open and close, coaches publish lesson times, and on the day players text ahead. Each row below is one connection: what passes along it, how often, and what stops if it breaks.</p></div>' +
       '<div class="map-nodes">' + DATA.map.nodes.map(function (n) { return '<div class="map-node' + (n.core ? ' core' : '') + '">' + ic(NODE[n.id] || 'info') + '<strong>' + esc(n.label) + '</strong><span>' + esc(n.sub) + '</span></div>'; }).join('') + '</div>' +
       '<div class="tbl"><table class="flow"><thead><tr><th>From</th><th>To</th><th>What passes</th><th>How often</th><th>If it stops</th></tr></thead><tbody>' +
-      DATA.map.links.map(function (l) { return '<tr><td><b>' + esc(l[0]) + '</b></td><td><span class="arrow">→</span> <b>' + esc(l[1]) + '</b></td><td>' + esc(l[2]) + '</td><td data-k="How often: ">' + esc(l[3]) + '</td><td data-k="If it stops: ">' + esc(l[4]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      DATA.map.links.map(function (l) { return '<tr><td><b>' + esc(l[0]) + '</b></td><td><span class="arrow">→</span> <b>' + esc(l[1]) + '</b></td><td>' + esc(l[2]) + inGym(l[6] && [l[6]]) + '</td><td data-k="How often: ">' + esc(l[3]) + '</td><td data-k="If it stops: ">' + esc(l[4]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   } else document.getElementById('map').hidden = true;
   var nav = document.getElementById('rail-nav');
   nav.innerHTML = '<a href="#map">' + ic('info') + 'Overview</a><a href="#findings">' + ic('alert') + 'Known issues</a>' + phases.map(function (p, i) { return '<a href="#' + esc(p.phase) + '">' + ic(ICONS[p.phase] || 'info') + esc(p.short || p.title) + '</a>'; }).join('');
 
   function list(items, cls) { items = arr(items); return items.length ? '<ul' + (cls ? ' class="' + cls + '"' : '') + '>' + items.map(function (x) { return '<li>' + (cls === 'unt' ? '<span>' + rich(x) + '</span>' : rich(x)) + '</li>'; }).join('') + '</ul>' : '<p class="none">None recorded.</p>'; }
   function section(title, body, wide) { return '<section' + (wide ? ' class="wide"' : '') + '><div class="label">' + title + '</div>' + body + '</section>'; }
-  // The first moment that shows each step, for the link back into the gym.
-  var seen = {};
-  arr(DATA.moments).forEach(function (a) { a.shots.forEach(function (shot) { if (shot.id !== 'all') shot.steps.forEach(function (id) { if (!seen[id]) seen[id] = a.id + '-' + shot.id; }); }); });
   function stepHtml(s, pi) {
     var t = s.tech || {};
     var entry = arr(t.entry);
@@ -301,7 +303,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
     var sc = s.screen || {};
     return '<article class="step" id="' + esc(s.id) + '" data-text="' + esc((s.title + ' ' + s.summary + ' ' + JSON.stringify(s.exceptions || '') + ' ' + JSON.stringify(t)).toLowerCase()) + '">' +
       '<div class="step-top"><div class="frame-col"><div class="frame">' + picture(sc) + '</div>' + (sc.more ? '<div class="more">' + arr(sc.more).map(function (one) { return '<div class="frame">' + picture(one) + '</div>'; }).join('') + '</div>' : '') + '<div class="frame-cap"><b>In the picture:</b> ' + esc(sc.note || 'the part of the screen in use is outlined.') + '</div></div>' +
-      '<div class="story"><div class="num">' + 'Step ' + (pi + 1) + '.' + s._n + '</div><h3>' + esc(s.title) + '</h3><div class="chips"><span class="chip who">' + esc(s.who || '') + '</span>' + (s.when ? '<span class="chip">' + esc(s.when) + '</span>' : '') + (seen[s.id] ? '<a class="chip see" href="#gym-' + seen[s.id] + '">See it in the gym</a>' : '') + '</div>' +
+      '<div class="story"><div class="num">' + 'Step ' + (pi + 1) + '.' + s._n + '</div><h3>' + esc(s.title) + '</h3><div class="chips"><span class="chip who">' + esc(s.who || '') + '</span>' + (s.when ? '<span class="chip">' + esc(s.when) + '</span>' : '') + '</div>' + inGym(s.moments) +
       '<p class="summary">' + rich(s.summary) + '</p>' + (s.subtext ? '<p class="subtext"><span class="label">Underneath</span> ' + rich(s.subtext) + '</p>' : '') +
       (arr(s.caveats).length ? '<div class="block caveat"><div class="label">Worth knowing</div><ul class="caveats">' + arr(s.caveats).map(function (c) { return '<li>' + rich(c) + '</li>'; }).join('') + '</ul></div>' : '') + '</div></div>' +
       (ex.length ? '<div class="exc"><div class="label">Exceptions · ' + ex.length + '</div><div class="exc-list">' + ex.map(function (e) {
@@ -329,7 +331,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
       '<p>' + esc(DATA.meta.findingsNote) + '</p></div>' +
       (shown.length ? shown.map(function (f) {
         var s = /^(high|medium|low)$/.test(f.severity) ? f.severity : 'low';
-        return '<div class="finding"><span class="pill ' + s + '">' + s + '</span><div class="body"><h3>' + esc(f.title) + '</h3><div class="chips"><span class="chip">' + esc(f.kind || '') + '</span><span class="chip"><a href="#' + esc(f._phase.phase) + '">' + esc(f._phase.short || f._phase.title) + '</a></span>' + (f.checked ? '<span class="chip">' + esc(f.checked) + '</span>' : '') + '</div><p>' + rich(f.detail) + '</p><p><b>How it was confirmed:</b> ' + rich(f.confirmed || 'not stated') + '</p><p><b>To close it:</b> ' + rich(f.suggest || '') + '</p><div class="ev">' + arr(f.evidence).map(evidence).join(' · ') + '</div></div></div>';
+        return '<div class="finding" id="issue-' + esc(f.id) + '"><span class="pill ' + s + '">' + s + '</span><div class="body"><h3>' + esc(f.title) + '</h3><div class="chips"><span class="chip">' + esc(f.kind || '') + '</span><span class="chip"><a href="#' + esc(f._phase.phase) + '">' + esc(f._phase.short || f._phase.title) + '</a></span>' + (f.checked ? '<span class="chip">' + esc(f.checked) + '</span>' : '') + '</div><p>' + rich(f.detail) + '</p>' + inGym(Object.keys(f.moments)) + '<p><b>How it was confirmed:</b> ' + rich(f.confirmed || 'not stated') + '</p><p><b>To close it:</b> ' + rich(f.suggest || '') + '</p><div class="ev">' + arr(f.evidence).map(evidence).join(' · ') + '</div></div></div>';
       }).join('') : '<p class="none">No findings at this level.</p>');
   }
   drawFindings();

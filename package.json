@@ -69,7 +69,8 @@
     "equalizer:desk-screenshots": "node scripts/equalizer-desk-screenshots.js",
     "sheet:read": "node scripts/sheet-read.js",
     "build:storyboard": "node scripts/build-storyboard.js",
-    "check:storyboard": "node scripts/build-storyboard.js --check"
+    "check:storyboard": "node scripts/check-guide-sync.js && node scripts/build-storyboard.js --check",
+    "guide": "node scripts/guide.js"
   },
   "dependencies": {
     "nodemailer": "^9.0.5"

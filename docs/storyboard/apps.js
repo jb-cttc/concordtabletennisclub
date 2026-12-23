@@ -9,6 +9,7 @@ module.exports = {
     { name: 'On the club site', apps: [
       { id: 'home', name: 'Home page', what: 'The gym calendar, closures, fees and special nights', covers: ['index.html'] },
       { id: 'visit', name: 'First Visit page', what: 'When to come, what it costs, and the rules of play', covers: ['firstvisit.html', 'rules.html'] },
+      { id: 'join', name: 'Membership page', what: 'What it costs, what it brings, and the form to hand in at the desk', covers: ['membership.html'] },
       { id: 'tonight', name: 'Tonight page', what: 'How many are coming, by rating', covers: ['tonight.html', 'turnout-app'] },
       { id: 'pay', name: 'Pay ahead page', what: 'Pay tonight’s fee by card before arriving (a pilot)', covers: ['pay.html'] },
       { id: 'volunteer', name: 'Volunteer signups', what: 'Who opens, runs the desk, sets up and closes', covers: ['staffing-app'] },
@@ -19,7 +20,6 @@ module.exports = {
     { name: 'Run by the club', apps: [
       { id: 'desk', name: 'The desk', what: 'Sign-in, payments, groups, sheets and scores', covers: ['desk.html', 'apps-script'] },
       { id: 'projector', name: 'Projector', what: 'The wall: names, the table map, live scores and notices', covers: [] },
-      { id: 'equalizer', name: 'The Equalizer', what: 'A second kind of event on the same desk, with head starts', covers: [] },
       { id: 'cash', name: 'Cash flow', what: 'What each night should have brought in, beside the count', covers: ['cash.html'] },
       { id: 'voladmin', name: 'Volunteer Admin', what: 'Training, open spots and points of contact', covers: ['volunteer-admin.html'] },
       { id: 'coachadmin', name: 'Coach Admin', what: 'Every coach and every booking, with what is stuck', covers: ['coach-admin.html'] }
@@ -42,7 +42,6 @@ module.exports = {
   // What the pictures leave out, and why.
   outside: [
     { name: 'Executive committee meetings', why: 'A meeting has its own agenda, screen and draft notes. It is not a club night.', covers: ['meeting.html', 'meeting-app', 'meeting-mailer'] },
-    { name: 'Joining as a member', why: 'A paper form handed in at the front desk. The desk marks who is a member, but no app takes the form.', covers: ['membership.html'] },
     { name: 'Committee updates by email', why: 'Written by hand and sent to the subscribers whenever there is news, on any day.', covers: ['email-list.html'] },
     { name: 'About, Contact and Pictures', why: 'Pages to read. Nothing on them feeds a club night.', covers: ['about.html', 'contact.html', 'pictures.html'] }
   ]

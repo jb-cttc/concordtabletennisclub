@@ -75,7 +75,7 @@ button.pin { pointer-events: auto; } button.pin:hover { background: #17386d; }
 .mo-chain li::before { content: ""; position: absolute; left: 0; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--panel); border: 2.5px solid var(--brand); box-sizing: border-box; } .mo-chain li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 18px; bottom: -4px; width: 2px; background: var(--brand-line); }
 .mo-chain button { display: block; border: 0; background: none; padding: 0; color: var(--brand-2); font-weight: 700; font-size: 15px; text-align: left; } .mo-chain button:hover { text-decoration: underline; } .mo-chain li b { color: var(--ink); }
 .mo-chain .on::before { background: var(--gold); border-color: var(--gold); } .mo-chain .on button { color: var(--ink); }
-.mo-gap { border: 1px dashed var(--warn-line); background: var(--warn-soft); border-radius: 9px; padding: 8px 12px; font-size: 15px; } .mo-gap .label { display: block; color: var(--warn); }
+.mo-gap { border: 1px dashed var(--warn-line); background: var(--warn-soft); border-radius: 9px; padding: 8px 12px; font-size: 15px; } .mo-gap .label { display: block; color: var(--warn); } .mo-gap a.label { text-underline-offset: 3px; }
 .mo-group { display: grid; gap: 2px; } .mo-group > .label { margin-bottom: 2px; } .mo-group p { font-size: 15px; color: var(--muted); padding: 5px 0; } .mo-group p b { display: block; color: var(--ink); }
 .mo-group button { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 8px 6px; margin: 0 -6px; border-radius: 0; line-height: 1.4; } .mo-group button:hover { background: var(--brand-soft); }
 .mo-group button b { font-size: 15px; color: var(--brand-2); } .mo-group button i { font: 600 13px/1.6 var(--font); color: var(--muted); } .mo-group button span { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
@@ -94,7 +94,8 @@ button.pin { pointer-events: auto; } button.pin:hover { background: #17386d; }
 .mo-times .mo-fold { flex: 0 0 auto; border: 1px dashed #ffffff3d; } .mo-times .mo-fold b::before { width: 10px; height: 10px; border-radius: 3px; }
 .mo-times .mo-stop { position: sticky; left: 0; z-index: 1; box-shadow: 0 0 0 6px #0a1c3a; flex: 0 0 auto; background: #ffffff; color: #14213a; } .mo-times .mo-stop b::before { content: "\00d7"; width: auto; height: auto; background: none; font-size: 19px; line-height: 1; } .mo-times .mo-stop span { color: #56637b; } .mo-times .mo-stop:hover { background: #e6eefb; }
 .k-before { --k: #e0a21b; } .k-arrive { --k: #d58be0; } .k-now { --k: #5b9df0; } .k-after { --k: #4fbf86; }
-.step .see { text-decoration: none; background: #fff5de; color: #855000; } .step .see:hover { text-decoration: underline; }
+.in-gym { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.in-gym a { padding: 3px 10px; border-radius: 99px; text-decoration: none; font-weight: 600; background: #fff5de; color: #855000; } .in-gym a:hover { text-decoration: underline; }
 @media (max-width: 1100px) { #moments { grid-template-columns: minmax(0, 1fr) 330px; } }
 @media (max-width: 860px) {
   #moments { --pad: max(12px, env(safe-area-inset-left, 0px)); display: block; height: auto; min-height: 0; padding: 0 0 28px; }

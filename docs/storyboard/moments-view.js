@@ -234,15 +234,18 @@
   }
   function drawFlow() {
     if (!shot.flow) return '';
-    return '<div class="mo-chain"><span class="label">How it connects</span><ol>' + shot.flow.map(function (f) { return '<li' + (f[0] === follow ? ' class="on"' : '') + '><button type="button" data-app="' + f[0] + '" title="Follow this app">' + esc(apps[f[0]].name) + '</button><span>' + rich(f[1]) + '</span></li>'; }).join('') + '</ol></div>' +
-      (shot.gap ? '<p class="mo-gap"><span class="label">Not connected yet</span> ' + rich(shot.gap) + '</p>' : '');
+    return '<div class="mo-chain"><span class="label">How it connects</span><ol>' + shot.flow.map(function (f) { return '<li' + (f[0] === follow ? ' class="on"' : '') + '><button type="button" data-app="' + f[0] + '" title="Follow this app">' + esc(apps[f[0]].name) + '</button><span>' + rich(f[1]) + '</span></li>'; }).join('') + '</ol></div>';
+  }
+  // Known issues of the guide that this time shows, in the words written with the issue.
+  function drawIssues() {
+    return (shot.issues || []).map(function (i) { return '<p class="mo-gap"><a class="label" href="#issue-' + i.id + '">' + (i.kind === 'design-gap' ? 'Not connected yet' : 'Known issue') + '</a> ' + rich(i.text) + '</p>'; }).join('');
   }
   function drawPanel() {
     if (listing) { drawApps(); return; }
     var i = place(), n = list().length;
     panel.innerHTML = '<div class="mo-when"><span class="part ' + shot.part + '">' + PART[shot.part] + '</span>' + esc(shot.time) + '</div><h2>' + esc(shot.title) + '</h2><p>' + rich(shot.text) + '</p>' +
       '<ol class="mo-list">' + shot.pins.map(function (p, k) { return '<li><i>' + (k + 1) + '</i><span><b>' + esc(p.name) + '</b> ' + rich(p.text) + '</span></li>'; }).join('') + '</ol>' +
-      drawFlow() +
+      drawFlow() + drawIssues() +
       (shot.why ? '<p class="mo-why"><span class="label">' + esc(anchor.whyLabel) + '</span> ' + rich(shot.why) + '</p>' : '') +
       (shot.jump ? '<a class="mo-jump" href="#gym-' + shot.jump[0] + '-' + shot.jump[1] + '">' + esc(shot.jump[2]) + '</a>' : '') +
       (shot.steps.length ? '<div class="mo-steps"><span class="label">In the step-by-step guide</span>' + shot.steps.map(function (id) { return '<a href="#' + id + '"><b>' + steps[id].n + '</b><span>' + esc(steps[id].title) + '</span></a>'; }).join('') + '</div>' : '') +

@@ -13,6 +13,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const sync = require('./lib/guide-sync');
+
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'storyboard');
 const PAGE = path.join(ROOT, 'storyboard.html');
@@ -36,8 +38,12 @@ function content() {
   });
   const moments = load('moments.js');
   const apps = load('apps.js');
-  checkMoments(moments, load('gym.js'), phases, apps);
-  return { meta, map: club.map, moments, apps, phases };
+  const gym = load('gym.js');
+  checkMoments(moments, gym, phases, apps);
+  const data = { meta, map: club.map, moments, apps, phases };
+  const problems = sync.join(data).concat(sync.problems(data, gym));
+  if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
+  return data;
 }
 
 // The Moments view names steps, and things and places in the drawings of the gym: each must exist.
@@ -190,47 +196,55 @@ function advance(target) {
   if (review.length) console.log('Re-read these (their lines changed), then fix the step by hand:\n  ' + review.join('\n  '));
 }
 
-if (process.argv.includes('--advance')) {
-  const at = process.argv.indexOf('--advance');
-  const target = process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : '';
-  advance(target);
+module.exports = { content };
+
+function main() {
+  if (process.argv.includes('--advance')) {
+    const at = process.argv.indexOf('--advance');
+    const target = process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : '';
+    advance(target);
+  }
+
+  const data = content();
+  const html = page(data);
+  const json = JSON.stringify(data, null, 1) + '\n';
+  const missing = citedFiles(data);
+  const steps = data.phases.reduce((n, p) => n + p.steps.length, 0);
+  const findings = data.phases.reduce((n, p) => n + p.findings.length, 0);
+
+  if (process.argv.includes('--check')) {
+    const problems = [];
+    if (missing.length) problems.push('cited files that do not exist: ' + missing.join(', '));
+    if (!fs.existsSync(PAGE) || fs.readFileSync(PAGE, 'utf8') !== html) problems.push('storyboard.html is out of date: run npm run build:storyboard');
+    if (!fs.existsSync(JSON_FILE) || fs.readFileSync(JSON_FILE, 'utf8') !== json) problems.push('docs/storyboard/night.json is out of date: run npm run build:storyboard');
+    data.phases.forEach(p => p.steps.forEach(s => {
+      if (!s.id || !s.title || !s.summary || !s.tech) problems.push('step ' + (s.id || '?') + ' is missing id, title, summary or tech');
+    }));
+    // Each entry point names a function or constant: it must be on the cited line at meta.commit (skipped where git
+    // cannot show that commit, as in a shallow clone).
+    const { execFileSync } = require('child_process');
+    const shown = {};
+    const at = (file) => {
+      if (!(file in shown)) {
+        try { shown[file] = execFileSync('git', ['show', data.meta.commit + ':' + file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n'); } catch (error) { shown[file] = null; }
+      }
+      return shown[file];
+    };
+    data.phases.forEach(p => p.steps.forEach(s => (s.tech.entry || []).forEach(e => {
+      if (!e.line || !/^[A-Za-z_$][\w$]*$/.test(e.symbol || '')) return;
+      const lines = at(e.file);
+      if (lines && !(lines[e.line - 1] || '').includes(e.symbol)) problems.push(s.id + ': ' + e.symbol + ' is not on ' + e.file + ':' + e.line + ' at ' + data.meta.commit.slice(0, 7) + ' (npm run build:storyboard -- --advance, then fix by hand)');
+    })));
+    sync.stale(sync.current(data), sync.recorded()).forEach(one => problems.push(sync.staleText(one) + ' Read them together (npm run guide -- ' + one.id + '), fix what is no longer true, then npm run guide -- --confirm ' + one.id));
+    if (problems.length) { console.error('Storyboard check failed:\n- ' + problems.join('\n- ')); process.exit(1); }
+    console.log('Storyboard checks passed: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings, every cited file exists');
+  } else {
+    if (missing.length) console.warn('Warning: cited files that do not exist: ' + missing.join(', '));
+    fs.writeFileSync(PAGE, html);
+    fs.writeFileSync(JSON_FILE, json);
+    console.log('Built storyboard.html (' + Math.round(html.length / 1024) + ' KB) and docs/storyboard/night.json: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings');
+  }
 }
-
-const data = content();
-const html = page(data);
-const json = JSON.stringify(data, null, 1) + '\n';
-const missing = citedFiles(data);
-const steps = data.phases.reduce((n, p) => n + p.steps.length, 0);
-const findings = data.phases.reduce((n, p) => n + p.findings.length, 0);
-
-if (process.argv.includes('--check')) {
-  const problems = [];
-  if (missing.length) problems.push('cited files that do not exist: ' + missing.join(', '));
-  if (!fs.existsSync(PAGE) || fs.readFileSync(PAGE, 'utf8') !== html) problems.push('storyboard.html is out of date: run npm run build:storyboard');
-  if (!fs.existsSync(JSON_FILE) || fs.readFileSync(JSON_FILE, 'utf8') !== json) problems.push('docs/storyboard/night.json is out of date: run npm run build:storyboard');
-  data.phases.forEach(p => p.steps.forEach(s => {
-    if (!s.id || !s.title || !s.summary || !s.tech) problems.push('step ' + (s.id || '?') + ' is missing id, title, summary or tech');
-  }));
-  // Each entry point names a function or constant: it must be on the cited line at meta.commit (skipped where git
-  // cannot show that commit, as in a shallow clone).
-  const { execFileSync } = require('child_process');
-  const shown = {};
-  const at = (file) => {
-    if (!(file in shown)) {
-      try { shown[file] = execFileSync('git', ['show', data.meta.commit + ':' + file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n'); } catch (error) { shown[file] = null; }
-    }
-    return shown[file];
-  };
-  data.phases.forEach(p => p.steps.forEach(s => (s.tech.entry || []).forEach(e => {
-    if (!e.line || !/^[A-Za-z_$][\w$]*$/.test(e.symbol || '')) return;
-    const lines = at(e.file);
-    if (lines && !(lines[e.line - 1] || '').includes(e.symbol)) problems.push(s.id + ': ' + e.symbol + ' is not on ' + e.file + ':' + e.line + ' at ' + data.meta.commit.slice(0, 7) + ' (npm run build:storyboard -- --advance, then fix by hand)');
-  })));
-  if (problems.length) { console.error('Storyboard check failed:\n- ' + problems.join('\n- ')); process.exit(1); }
-  console.log('Storyboard checks passed: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings, every cited file exists');
-} else {
-  if (missing.length) console.warn('Warning: cited files that do not exist: ' + missing.join(', '));
-  fs.writeFileSync(PAGE, html);
-  fs.writeFileSync(JSON_FILE, json);
-  console.log('Built storyboard.html (' + Math.round(html.length / 1024) + ' KB) and docs/storyboard/night.json: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings');
+if (require.main === module) {
+  try { main(); } catch (error) { if (!/^(Storyboard|The two views)/.test(error.message)) throw error; console.error(error.message); process.exit(1); }
 }

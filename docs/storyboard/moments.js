@@ -8,7 +8,8 @@
 //           ghost: spot, night, jump: [anchor, shot, words],
 //           away: { as: the spot of the person it is, title, say: [['me' | 'club' | 'a' | 'b' | 'c', words] or ['page', name, words]] }: what
 //             happens away from the club, on someone's phone above the wall; in the gym they are a ghost at their place,
-//           flow: [[app, what it does here]] in the order things pass between them (apps.js), gap: what does not connect yet }
+//           flow: [[app, what it does here]] in the order things pass between them (apps.js) }
+// What does not connect yet is a known issue: write it once, on the finding (its `moments`), and it shows here.
 // Tags and spots come from gym.js; the build fails when one, or a step id, does not exist. **bold** is a button or label on a screen.
 module.exports = [
   {
@@ -41,14 +42,14 @@ module.exports = [
       {
         id: 'calendar', time: 'All week', label: 'Is it on?', part: 'before', title: 'Is there play tonight?',
         text: 'The home page calendar shows every open night, closure and holiday. It comes from one list, and the other apps read that same list.',
-        why: 'Change the list once, and the calendar, the volunteer signups, the Tonight page and the answers to texts all agree.',
+        why: 'Change the list once, and the calendar, the volunteer signups, the coaching page, the Tonight page and the answers to texts all agree.',
         light: ['wall'], wall: 'notices',
         away: { title: 'At home', say: [['page', 'Gym calendar', 'Tonight: open 7 to 10'], ['me', 'Let’s go!']] },
         pins: [
           { at: 'away', name: 'The home page', text: 'Where most people look before they drive over', to: [-10, 110] },
           { at: 'board', name: 'The same news on the wall', text: 'The desk suggests closures as **Club notices**', to: [-60, 130] }
         ],
-        flow: [['home', 'Keeps the one list of closures and holidays'], ['volunteer', 'Takes no signups on a closed night'], ['tonight', 'Skips ahead to the next open night'], ['texts', 'Answers “the gym is closed today”'], ['desk', 'Suggests the notice for the wall']],
+        flow: [['home', 'Keeps the one list of closures and holidays'], ['volunteer', 'Takes no signups on a closed night'], ['coaching', 'Offers no lesson times that day'], ['tonight', 'Skips ahead to the next open night'], ['texts', 'Answers “the gym is closed today”'], ['desk', 'Suggests the notice for the wall']],
         steps: ['staff-3-status', 'signin-6-notices']
       },
       {
@@ -79,7 +80,7 @@ module.exports = [
       },
       {
         id: 'tonight', time: 'All day', label: 'Who’s coming', part: 'before', title: 'The gym floor, before the gym opens',
-        text: 'The Tonight page draws its own gym, with a court for each rating level. Texts and sign-ins fill it, along with the regulars who usually come.',
+        text: 'The Tonight page draws its own gym, with a court for each rating level. Texts, sign-ins and people who paid ahead fill it, along with the regulars who usually come.',
         why: 'Players can see that people at their level are coming. The club can see how many groups to expect.',
         light: ['player'],
         away: { as: 'left-b2', title: 'Still at home', say: [['page', 'Tonight page', '14 playing so far'], ['me', 'See you at 7!']] },
@@ -87,12 +88,12 @@ module.exports = [
           { at: 'away', name: 'Counts, never names', text: 'How many at each level', to: [-10, 110] },
           { at: 'left-c2', name: 'People at their level', text: 'Texts, sign-ins and likely regulars', to: [70, 120] }
         ],
-        flow: [['texts', 'Each “I’ll join” counts'], ['results', 'Past nights supply the forecast'], ['desk', 'Sign-ins count as they happen'], ['tonight', 'Shows it all, up to date each minute']],
+        flow: [['texts', 'Each “I’ll join” counts'], ['pay', 'So does paying ahead'], ['results', 'Past nights supply the forecast'], ['desk', 'Sign-ins count as they happen'], ['tonight', 'Shows it all, up to date each minute']],
         steps: ['text-4-tonight']
       },
       {
         id: 'ahead', time: 'Until 8:30 PM', label: 'Pay ahead', part: 'before', title: 'Paid before they park',
-        text: 'A small pilot: a player picks their name and fee on the club site and pays by card. At the desk they only have to check in.',
+        text: 'A small pilot: a player picks their name and fee on the club site and pays by card. They count on the Tonight page at once, and at the desk they only have to check in.',
         why: 'One less stop at the busiest table of the night.',
         light: ['desk', 'crew'],
         away: { as: 'runner', title: 'On the way', say: [['page', 'Pay for tonight', 'Paid ✓ $10']] },
@@ -100,9 +101,8 @@ module.exports = [
           { at: 'away', name: 'Paid by card', text: 'On the club site, before leaving home', to: [-10, 110] },
           { at: 'organizer', name: 'Paid, not checked in', text: 'Listed at the desk with **RR** and **Open**', to: [10, -110] }
         ],
-        flow: [['pay', 'Takes the name, the fee and the night'], ['clover', 'Takes the card payment'], ['desk', 'Matches it to exactly that player']],
-        gap: 'Paying ahead does not count someone as coming on the Tonight page. Only a text does.',
-        steps: ['text-1-prepay']
+        flow: [['pay', 'Takes the name, the fee and the night'], ['clover', 'Takes the card payment'], ['tonight', 'Counts them as playing, no text needed'], ['desk', 'Matches it to exactly that player']],
+        steps: ['text-1-prepay', 'text-4-tonight']
       },
       {
         id: 'pass', time: 'Once a month', label: 'Monthly pass', part: 'before', title: 'Some players never stop to pay',
@@ -167,8 +167,21 @@ module.exports = [
         steps: ['signin-4-pay']
       },
       {
+        id: 'join', time: 'Any night', label: 'Join the club', part: 'arrive', title: 'Visitor in, member out',
+        text: 'The membership form is on the site, and on paper at the front desk. Bring it back to the same desk with the fee, on any club night. One click changes **V** to **M** beside the name.',
+        why: 'A member’s night costs $10 instead of $15, and one membership covers the household.',
+        light: ['desk', 'crew', 'runner'],
+        pins: [
+          { at: 'runner', name: 'The paper form', text: 'Printed at home, or picked up here', to: [120, -50] },
+          { at: 'money', name: 'The yearly fee', text: 'Cash, check, Zelle or Venmo', to: [0, 105] },
+          { at: 'organizer', name: 'One click: V to M', text: 'Tonight’s fee and every night after', to: [-20, -120] }
+        ],
+        flow: [['join', 'Has the form, the price and the benefits'], ['desk', 'Marks the player a member'], ['cash', 'Expects the member fee from then on']],
+        steps: ['signin-4-join']
+      },
+      {
         id: 'groups', time: '7:00 PM', label: 'Groups', part: 'arrive', title: 'Six groups, sorted by rating',
-        text: 'The desk builds the groups while people sign in: players of a similar rating together, with last week’s group winners moved up one.',
+        text: 'The desk builds the groups while people sign in: players of a similar rating together, with last week’s group winners moved up one. Some Saturdays could be an **Equalizer** instead: the same night, with head starts for lower-rated players.',
         why: 'Good groups mean close matches. Until the sheets print, a new sign-in can still reshuffle them.',
         light: ['match', 'wall'], cam: ['match', 'wall'], numbers: true, wall: 'names',
         pins: [
@@ -250,7 +263,7 @@ module.exports = [
           { at: 'board', name: 'Spotlight + names', text: 'Find your name, then your group', to: [130, -60] }
         ],
         flow: [['desk', 'Someone picks a layout'], ['projector', 'Changes within about 10 seconds']],
-        steps: ['board-1-layouts', 'board-2-strip', 'board-4-release']
+        steps: ['board-1-layouts', 'board-2-strip', 'board-3-follow', 'board-4-release']
       },
       {
         id: 'offline', time: 'Any time', label: 'Wifi drops', part: 'now', title: 'No wifi, no panic',
@@ -275,19 +288,6 @@ module.exports = [
         ],
         flow: [['projector', 'Watches the clock and counts down by itself']],
         steps: ['board-5-night-rules']
-      },
-      {
-        id: 'equalizer', time: 'Special events', label: 'The Equalizer', part: 'now', title: 'Same gym, different game',
-        text: 'One switch on the desk turns the night into an Equalizer. Lower-rated players start each game with points in hand, and it keeps its own ratings.',
-        why: 'A newer player and a strong one can have a close match.',
-        light: ['match', 'desk', 'organizer'], cam: ['match', 'desk'],
-        pins: [
-          { at: 'desk', name: 'One switch', text: '**Round robin** or **Equalizer**, with the same sign-ins', to: [30, 110] },
-          { at: 'table-b3', name: 'Head starts', text: 'Worked out for every match and printed on the sheet', to: [60, -120] }
-        ],
-        flow: [['equalizer', 'Draws the groups, head starts and finals'], ['desk', 'Same sign-in, payments and printer'], ['projector', 'Shows Equalizer ratings'], ['results', 'Posts the groups, the finals and the champion']],
-        gap: 'The step-by-step guide has no Equalizer part yet.',
-        steps: []
       },
       {
         id: 'final', time: 'Last match', label: 'Finalize', part: 'after', title: 'One button closes the night',
@@ -316,7 +316,7 @@ module.exports = [
       },
       {
         id: 'email', time: 'That night', label: 'Results email', part: 'after', title: 'The whole night in one email',
-        text: 'Subscribers get the winner of every group, the biggest rating changes and a link to the rest, usually around 10 PM.',
+        text: 'Subscribers get the winner of every group, the biggest rating changes and a link to the rest, once the results are on the site.',
         why: 'It reaches the people who could not come, too.',
         light: ['group-5'],
         away: { as: 'left-c2', title: 'Before bed', say: [['page', 'Email: CTTC Results', 'Winners and big movers'], ['b', 'Did you see the email?']] },
@@ -338,7 +338,6 @@ module.exports = [
           { at: 'right-b1', name: 'Next time', text: 'The chat fills tables, too', to: [-60, 120] }
         ],
         flow: [['home', '**Join our WhatsApp group** opens the invitation'], ['visit', 'Invites first-timers, too'], ['whatsapp', 'Members talk among themselves']],
-        gap: '“I’ll be there” in the group does not count anyone as coming. Only a text to the club, or signing in at the desk, does.',
         steps: []
       },
       {
@@ -351,7 +350,7 @@ module.exports = [
           { at: 'money', name: 'Money collector', text: 'Checks it against what the page expects', to: [0, 105] }
         ],
         flow: [['desk', 'Who played, and how each one paid'], ['zeffy', 'Passes count as $0'], ['cash', 'Expected next to counted']],
-        steps: ['signin-4-pay', 'finish-2-finalize']
+        steps: ['finish-2-cash', 'signin-4-pay']
       },
       {
         id: 'fix', time: 'Next day', label: 'Fix a score', part: 'after', title: 'A wrong score can be put right',
@@ -429,7 +428,6 @@ module.exports = [
           { at: 'gap', name: 'Still needed', text: 'Held as soon as they pick it', to: [90, 60] }
         ],
         flow: [['volunteer', 'Writes the message'], ['whatsapp', 'Goes out from your own phone'], ['home', 'The link opens the calendar'], ['volunteer', 'The new pick is held']],
-        gap: 'Nothing comes back from WhatsApp. “I can do it” in the group counts only once that person picks the night on the calendar.',
         steps: ['staff-3-status']
       },
       {
@@ -459,7 +457,7 @@ module.exports = [
       },
       {
         id: 'closed', time: 'Any time', label: 'Gym closed', part: 'before', title: 'One change calls it off',
-        text: 'When the gym closes a date, the volunteer app cancels that night’s jobs and emails each person once. The calendar, the Tonight page and the text answers follow.',
+        text: 'When the gym closes a date, the volunteer app cancels that night’s jobs and the coaching app its lessons, and each person is emailed once. The calendar, the Tonight page and the text answers follow.',
         why: 'Nobody drives to a dark gym.',
         light: ['enter', 'door', 'storage'], night: true,
         away: { title: 'At home', say: [['me', 'I’ll join tonight!'], ['club', 'The gym is closed today']] },
@@ -467,9 +465,8 @@ module.exports = [
           { at: 'away', name: 'Told in time', text: 'The home page says so, and so does the answer', to: [-10, 110] },
           { at: 'enter', name: 'Closed tonight', text: 'No crew, no players', to: [-60, -90] }
         ],
-        flow: [['home', 'The date goes on the list of closures'], ['volunteer', 'Cancels the jobs and emails everyone'], ['tonight', 'Skips to the next open night'], ['texts', 'Says the gym is closed']],
-        gap: 'The coaching page does not read the gym closures. A coach can offer a time, and a student can book it, on a night the gym is closed.',
-        steps: ['staff-3-status', 'text-3-answer']
+        flow: [['home', 'The date goes on the list of closures'], ['volunteer', 'Cancels the jobs and emails everyone'], ['coaching', 'Cancels the lessons and tells both sides'], ['tonight', 'Skips to the next open night'], ['texts', 'Says the gym is closed']],
+        steps: ['staff-3-status', 'coach-2-before', 'text-3-answer']
       },
       {
         id: 'ready', time: 'All day', label: 'Behind the scenes', part: 'before', title: 'The apps get ready, too',
@@ -621,7 +618,6 @@ module.exports = [
           { at: 's1', name: 'A time on offer', text: 'The app never gives one table to two coaches', to: [-70, 120] }
         ],
         flow: [['coaching', 'Emails the coach their list of times'], ['mail', 'Reads the YES'], ['coaching', 'Opens the times for booking']],
-        gap: 'The coaching page does not read the gym closures. A coach can offer a time, and a student can book it, on a night the gym is closed.',
         steps: ['coach-1-offer']
       },
       {
@@ -648,7 +644,6 @@ module.exports = [
           { at: 's1', name: 'Lesson confirmed', text: 'The time leaves the booking board', to: [-20, 120] }
         ],
         flow: [['mail', 'Reads the coach’s email'], ['texts', 'Or their text'], ['coaching', 'Tells both sides'], ['desk', 'Has the lesson for that night']],
-        gap: 'Nobody gets a reminder the day before a lesson, the way volunteers do.',
         steps: ['coach-2-book']
       },
       {
@@ -664,6 +659,19 @@ module.exports = [
         ],
         flow: [['coaching', 'Frees the time and tells the coach'], ['mail', 'Reads **UNDO**, or the YES for a move'], ['coaching', 'Emails anyone waiting for that time']],
         steps: ['coach-2-book']
+      },
+      {
+        id: 'remind', time: 'The day before', label: 'The reminder', part: 'before', title: 'See you tomorrow',
+        text: 'From 9 AM the day before, the student and the coach each get one reminder of tomorrow’s lessons. If the gym closes that day, both hear that there is no lesson instead.',
+        why: 'A lesson booked weeks ago is easy to forget. Told in time, someone else can take the court.',
+        light: ['court-s2'],
+        away: { as: 'student-s2', title: 'The student, the day before', say: [['page', 'Email: Reminder', 'Your lesson tomorrow, 7:00'], ['me', 'I’ll be there']] },
+        pins: [
+          { at: 'away', name: 'The student', text: 'Coach, table, time, and how to cancel', to: [-10, 110] },
+          { at: 'coach-s2', name: 'The coach', text: 'One list of everyone coming tomorrow', to: [40, -110] }
+        ],
+        flow: [['home', 'Keeps the list of closed nights'], ['coaching', 'Reminds both, or cancels and tells both'], ['texts', 'For a coach with no email on file']],
+        steps: ['coach-2-before']
       },
       {
         id: 'watch', time: 'All week', label: 'Nothing stuck', part: 'before', title: 'The club sees every booking',
@@ -725,7 +733,6 @@ module.exports = [
           { at: 'table-c3', name: 'Everyone else', text: 'Open play fits around both', to: [90, 90] }
         ],
         flow: [['coaching', 'Knows the table for each lesson'], ['desk', 'Shows the coach, the student and the time'], ['projector', 'Sends each group to its tables']],
-        gap: 'The desk does not show which table a lesson is booked on, so nothing warns the organizer about a clash.',
         steps: ['coach-4-tables']
       },
       {

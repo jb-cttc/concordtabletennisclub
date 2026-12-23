@@ -10,10 +10,12 @@ var nightGym = (function () {
   function mx(x) { return (x - 90) / F; }
   function my(y) { return (y - 60) / F; }
   var W = 25, D = 18.75, TW = 3.4, TD = 1.6;
+  // Each table's place on the Player board's map: [id, x, y, height]. The build fails when the two differ.
+  var FLOOR = [['a', 140, [100, 185, 270, 355, 440], 66], ['b', 395, [100, 185, 270, 355, 440], 66], ['c', 660, [92, 172, 252, 332, 412, 492], 62]].reduce(function (all, col) {
+    return all.concat(col[2].map(function (y, i) { return [col[0] + (i + 1), col[1], y, col[3]]; }));
+  }, []);
   var TABLES = {};
-  [['a', 140, [100, 185, 270, 355, 440], 66], ['b', 395, [100, 185, 270, 355, 440], 66], ['c', 660, [92, 172, 252, 332, 412, 492], 62]].forEach(function (col) {
-    col[2].forEach(function (y, i) { TABLES[col[0] + (i + 1)] = { x: mx(col[1] + 100) - TW / 2, y: my(y + col[3] / 2) - TD / 2 }; });
-  });
+  FLOOR.forEach(function (t) { TABLES[t[0]] = { x: mx(t[1] + 100) - TW / 2, y: my(t[2] + t[3] / 2) - TD / 2 }; });
   var GROUPS = { a5: 1, b5: 1, a4: 2, b4: 2, a3: 3, b3: 3, b1: 4, b2: 4, c1: 5, c2: 5, c3: 6, c4: 6 };
   var IDS = Object.keys(TABLES);
   var SKIN = ['#e2b48c', '#a86f45', '#f0cdaa', '#7a4c2e'], HAIR = ['#3b2a20', '#111', '#b98a4a', '#777'];
@@ -342,6 +344,6 @@ var nightGym = (function () {
     return { room: room, items: items, spots: spots };
   }
 
-  return { draw: draw, wall: wall, away: away, AWAY: AWAY, GROUPS: GROUPS, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
+  return { draw: draw, wall: wall, away: away, AWAY: AWAY, GROUPS: GROUPS, FLOOR: FLOOR, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
 })();
 if (typeof module !== 'undefined') module.exports = nightGym;

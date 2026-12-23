@@ -1,0 +1,72 @@
+'use strict';
+
+// The Club Night Guide's two views cannot drift apart (scripts/lib/guide-sync.js): each way they could is tried here on
+// a copy of the real guide, and must be reported. Runs in npm test before check:storyboard.
+
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const sync = require('./lib/guide-sync');
+const { content } = require('./build-storyboard');
+
+const ROOT = path.join(__dirname, '..');
+const real = content();
+const gym = require('../docs/storyboard/gym.js');
+const copy = () => {
+  const data = JSON.parse(JSON.stringify(real));
+  data.moments.forEach(anchor => anchor.shots.forEach(shot => { delete shot.issues; }));
+  return data;
+};
+const step = (data, id) => sync.stepsOf(data).find(one => one.id === id);
+const shot = (data, id) => sync.shotsOf(data).find(one => one.id === id).shot;
+const finding = (data, id) => sync.findingsOf(data).find(one => one.id === id);
+const joined = change => { const data = copy(); change(data); return { data, problems: sync.join(data) }; };
+const checked = change => { const data = copy(); change(data); sync.join(data); return sync.problems(data, gym); };
+
+// The real guide agrees with itself and with the apps.
+assert.deepEqual(joined(() => {}).problems, []);
+assert.deepEqual(checked(() => {}), []);
+
+// A known issue is written once: fixing it takes it off the moment too, and its words show there.
+assert(shot(real, 'coaching-saturday').issues.some(issue => issue.id === 'lesson-table'));
+let after = joined(data => { data.phases.forEach(phase => { phase.findings = phase.findings.filter(one => one.id !== 'lesson-table'); }); });
+assert.deepEqual(after.problems, []);
+assert.equal(shot(after.data, 'coaching-saturday').issues, undefined);
+assert.match(joined(data => { shot(data, 'play-ahead').gap = 'Something is missing.'; }).problems.join(), /play-ahead: a gap is written once/);
+assert.match(joined(data => { finding(data, 'lesson-table').moments = { 'coaching-gone': 'x' }; }).problems.join(), /names no moment called coaching-gone/);
+assert.match(joined(data => { delete finding(data, 'lesson-table').moments; }).problems.join(), /does not say which moments show it/);
+
+// Every step lists its moments, every connection on the map is in one, and a moment with no step says why.
+assert(step(real, 'text-1-prepay').moments.includes('play-ahead'));
+assert(real.map.links.every(link => link[6]));
+assert.match(joined(data => { data.map.links[0] = ['A', 'B', 'x', 'y', 'z', ['visit', 'usatt']]; }).problems.join(), /is in no moment/);
+assert.match(joined(data => { data.map.links[0] = ['A', 'B', 'x', 'y', 'z']; }).problems.join(), /needs the two apps it joins/);
+assert.match(joined(data => { shot(data, 'play-ahead').steps = []; }).problems.join(), /play-ahead has no step in the detailed guide/);
+
+// A button renamed in an app, a time or a price that only one view has, and a table that moved are all reported.
+assert.match(checked(data => { shot(data, 'play-final').text += ' Press **Close the evening**.'; }).join(), /play-final: \*\*Close the evening\*\* is on no screen/);
+assert.match(checked(data => { step(data, 'finish-2-finalize').summary += ' Press **Close the evening**.'; }).join(), /finish-2-finalize: \*\*Close the evening\*\*/);
+assert.match(checked(data => { shot(data, 'play-ahead').text += ' It takes 45 minutes.'; }).join(), /play-ahead says "45 minute"; none of its steps do/);
+assert.match(checked(data => { shot(data, 'play-join').why = 'A member’s night costs $12.'; }).join(), /play-join says "\$12"/);
+assert.match(sync.problems(copy(), gym, { read: file => fs.readFileSync(path.join(ROOT, file), 'utf8').replace("{ id: 'a1', x: 140, y: 100 }", "{ id: 'a1', x: 180, y: 100 }") }).join(), /tables in docs\/storyboard\/gym.js are not where/);
+assert.deepEqual(sync.factsIn(['From 9 AM, two hours before, $10, at 7:00 PM']), ['9 am', '2 hour', '$10', '7 pm']);
+
+// Changing either side of a pair, or what a cited function does, asks for the two to be read again. Nothing else does.
+const now = sync.current(real);
+const changed = (change, options) => { const data = copy(); change(data); sync.join(data); return sync.stale(sync.current(data, options), now); };
+assert.deepEqual(changed(() => {}), []);
+let list = changed(data => { step(data, 'text-1-prepay').summary += ' New.'; });
+assert.deepEqual(list.map(one => one.id).sort(), step(real, 'text-1-prepay').moments.slice().sort(), 'a step\'s words: each of its moments');
+assert.match(sync.staleText(list[0]), /its step text-1-prepay changed/);
+list = changed(data => { shot(data, 'play-ahead').title = 'Paid!'; });
+assert.deepEqual(list.map(one => one.id), ['play-ahead']);
+assert.match(sync.staleText(list[0]), /its words changed/);
+assert.deepEqual(changed(data => { step(data, 'text-1-prepay').tech.untested.push('Something.'); }), [], 'the technical layer is not on the moment');
+const edited = (file, from, to) => ({ read: name => { const text = fs.readFileSync(path.join(ROOT, name), 'utf8'); if (name !== file) return text; assert(text.includes(from)); return text.replace(from, to); } });
+list = changed(() => {}, edited('turnout-app/Prepay.js', 'function prepaid_(params, now) {', 'function prepaid_(params, now) {\n  if (!params) return;'));
+assert.deepEqual(list.map(one => [one.id, one.changed]), [['text-1-prepay', ['turnout-app/Prepay.js prepaid_']]]);
+assert.deepEqual(changed(() => {}, edited('turnout-app/Prepay.js', 'function prepaid_(params, now) {', 'function prepaid_(params, now) {\n\n  // A note.')), [], 'comments and spacing are not what the code does');
+assert.equal(sync.codeOf('x', 'later', () => 'var LIMIT = 3;\nfunction later(a) {\n  if (a) {\n    go();\n  }\n}\nfunction other() {}'), 'function later(a) {\nif (a) {\ngo();\n}\n}');
+assert.equal(sync.codeOf('x', 'LIMIT', () => 'var LIMIT = 3; // three\nvar other = 4;'), 'var LIMIT = 3;');
+
+console.log('Guide sync checks passed: ' + sync.shotsOf(real).length + ' moments and ' + sync.stepsOf(real).length + ' steps say the same thing');
