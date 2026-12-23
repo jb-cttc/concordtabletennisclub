@@ -45,7 +45,7 @@ function page(data) {
   return '<!DOCTYPE html>\n<!-- Built by scripts/build-storyboard.js from docs/storyboard/: edit those, then npm run build:storyboard. -->\n' +
     '<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
     '<meta name="description" content="How a club night at the Concord Table Tennis Club runs, step by step, and the tools behind it.">\n' +
-    '<link rel="icon" href="assets/logo.png" type="image/png">\n' +
+    '<link rel="icon" href="assets/icons/icon-192.png" type="image/png">\n' +
     '<style>body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }</style>\n' +
     head + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n';
 }

@@ -41,6 +41,13 @@ and the owner-only Google desk used to run Monday and Wednesday round robins
 | `apps-script/CloverPayments.js`, `docs/clover-payments.md` | Clover card payments: the desk reads the club's Clover payments and marks the player Credit ✓, with a sidebar list of the few it cannot match and the `?view=clover` page for checking every night and saving cards learned from the records. |
 | `apps-script/VenmoPayments.js`, `docs/venmo-payments.md` | Venmo payments: the mail reader records Venmo's emails to the club account, and the desk matches them with the Clover rules and marks the player Venmo ✓, showing the payer's note for the few it cannot match. |
 
+Keeping the public site light and consistent:
+
+- The site deploy publishes the data files without spaces (`scripts/compact-site-data.js`), and the home page reads the
+  newest round robin from its own small file, `data/latest-round-robin.json` (`scripts/build-latest-results.js`).
+- After a `style.css` change visitors must see at once, raise `STYLE_VERSION` in `scripts/sync-nav.js` and run
+  `npm run sync:nav`. Size new photos to about 640 pixels wide; `npm run check:site` stops any over 150 KB.
+
 ## Request an app or website change
 
 The long-term home for the club's website and Google desk code is

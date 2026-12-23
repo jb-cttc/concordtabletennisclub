@@ -85,7 +85,9 @@ site's `closures.json` from the browser, not from Google. The desk's directory (
 small `EqualizerRatings` tab for EQ ratings: one extra Sheet read per directory
 load, no new timers or mail. **Refresh projector** is one cache write per click
 (`requestFollowRefresh`), returned with the same stamps; the follower then reads
-the night once, as when follow mode starts. The following desk asks for the
+the night once, as when follow mode starts. **The logo button** in the same panel
+(`requestFollowLogo`) is one cache write per click, returned with the same stamps for
+2 minutes; the follower reads nothing for it. The following desk asks for the
 stamps (`getDeskStamps`, a cache read: no Sheet, Gmail or settings reads) every
 10 seconds, once a minute after 20 quiet minutes, and reads only the part that
 moved: the night's session and marks (`getFollowState`, which skips the player

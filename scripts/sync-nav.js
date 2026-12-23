@@ -41,11 +41,18 @@ const HOME_SCREEN_BUTTON = '      <button class="home-screen" type="button" aria
   + '<path d="M12 14V3"/><path d="M8.5 6.5 12 3l3.5 3.5"/></svg></button>';
 
 // The Home Screen icon and its name (assets/site.webmanifest for Android, the apple-* tags for iPhone and iPad).
-const HEAD_ICONS = '\n  <link rel="icon" href="assets/logo.png" type="image/png">'
+const HEAD_ICONS = '\n  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">'
   + '\n  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">'
   + '\n  <link rel="manifest" href="assets/site.webmanifest">'
   + '\n  <meta name="apple-mobile-web-app-title" content="CTTC">'
   + '\n  <meta name="theme-color" content="#FAF8F3">';
+
+// The stylesheet's address, the same on every page so a visitor downloads it once. Raise the number when style.css changes
+// in a way an open visitor must not miss, then run this script.
+const STYLE_VERSION = '20261223';
+function withStyle(html) {
+  return html.replace(/(<link rel="stylesheet" href="style\.css)[^"]*(">)/, '$1?v=' + STYLE_VERSION + '$2');
+}
 
 const NAV_HREFS = new Set(NAV_LINKS.map(function (l) { return l.href; }));
 
@@ -72,22 +79,30 @@ function buildFooterBlock() {
 
 // Pages with no site header: the desk's own pages, Text CTTC (text.html), whose head carries its own Home Screen icon, and
 // the front desk payment page (pay.html), which the desk QR code opens.
-var OWN_PAGES = ['desk.html', 'cash.html', 'meeting.html', 'text.html', 'pay.html'];
-var htmlFiles = fs.readdirSync(ROOT).filter(function (f) { return f.endsWith('.html') && OWN_PAGES.indexOf(f) < 0; });
+var OWN_PAGES = ['desk.html', 'cash.html', 'meeting.html', 'volunteer-admin.html', 'coach-admin.html', 'email-list.html', 'storyboard.html', 'text.html', 'pay.html'];
+var htmlFiles = fs.readdirSync(ROOT).filter(function (f) { return f.endsWith('.html') && f !== 'storyboard.html'; });
 var updated = 0;
 var unchanged = 0;
 
 htmlFiles.forEach(function (filename) {
   var filePath = path.join(ROOT, filename);
   var original = fs.readFileSync(filePath, 'utf8');
+  if (OWN_PAGES.indexOf(filename) >= 0) {
+    var restyled = withStyle(original);
+    if (restyled === original) { unchanged++; return; }
+    fs.writeFileSync(filePath, restyled);
+    console.log('Updated:', filename, '(stylesheet only)');
+    updated++;
+    return;
+  }
 
   var activeHref = NAV_HREFS.has(filename) ? filename : NAV_SECTIONS[filename] || null;
   var newNav = buildNavBlock(activeHref);
   var newFooter = buildFooterBlock();
 
-  var result = original
+  var result = withStyle(original)
     .replace(/(<link rel="stylesheet" href="style\.css[^"]*">(?:\s*<link rel="preconnect"[^>]*>)*)(\s*<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>|\s*<meta name="(?:apple-mobile-web-app-title|theme-color)"[^>]*>)*/, function (all, sheet) { return sheet + HEAD_ICONS; })
-    .replace(/(\s*<meta property="og:image"[^>]*>)?(\s*<\/head>)/, '\n  <meta property="og:image" content="https://concordtabletennisclub.com/assets/logo.png">$2')
+    .replace(/(\s*<meta property="og:image"[^>]*>)?(\s*<\/head>)/, '\n  <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/icon-512.png">$2')
     .replace(/<div class="site-title"><a href="index\.html">(?:Concord Table Tennis Club|<img[^>]*>)<\/a><\/div>/, '<div class="site-title"><a href="index.html"><img src="assets/logo-transparent.png" alt="Concord Table Tennis Club" class="site-logo"></a></div>')
     .replace(/[ \t]*<nav>[\s\S]*?<\/nav>/, newNav)
     .replace(/<footer>[\s\S]*?<\/footer>(\s*<script src="navtoggle\.js"><\/script>)?/, newFooter);

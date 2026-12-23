@@ -168,8 +168,10 @@ strong { font-weight: 650; }
 .publish-bar { --icon: var(--i-clock); }
 .publish-bar.done { --icon: var(--i-done); }
 #empty { --icon: var(--i-userplus); }
-/* Buttons whose text is only a symbol: the icon stands in for it, and the symbol stays for screen readers. */
-.icon, .edit-player, .side-toggle, .voice-preview-button > span:first-child, .top-button.tour-launch, #more-actions { font-size: 0; }
+/* Buttons whose text is only a symbol: the icon stands in for it, and the symbol stays for screen readers. No gap is
+   kept for that hidden symbol, or the icon would sit off centre. */
+.icon, .edit-player, .side-toggle, .voice-preview-button > span:first-child, .top-button.tour-launch, #more-actions { font-size: 0; gap: 0; }
+.edit-player, .side-toggle { place-content: center; }
 .icon::before, .side-toggle::before, #more-actions::before { width: 17px; height: 17px; }
 .edit-player::before, .voice-preview-button > span:first-child::before { width: 14px; height: 14px; }
 
@@ -190,7 +192,7 @@ body[data-mode="dev"] .top { box-shadow: inset 0 4px 0 var(--gold); }
 .top-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 13px; border: 1px solid #ffffff3d; border-radius: var(--radius-s); background: transparent; color: #fff; font: 600 14px/1.2 var(--font); text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease; }
 .top-button:not(:disabled):hover { background: var(--navy-2); border-color: var(--sky); color: #fff; }
 .top-button:not(:disabled):active { background: #0a1d3c; }
-.top-button.tour-launch { width: 40px; padding: 0; font-size: 0; }
+.top-button.tour-launch { width: 40px; padding: 0; }
 .tour-launch::before { width: 20px; height: 20px; }
 #network-activity { min-width: 70px; min-height: 14px; color: var(--on-navy); font: 13px var(--font); text-align: right; }
 
@@ -221,7 +223,7 @@ button.request-pending::after, select.request-pending::after, label.request-pend
 :is(.sidebar .section, .open-play-section) > h2 + .help { margin-top: 1px; }
 .sidebar .section > .hint { margin: 0 0 8px; }
 /* Refresh sits in the section's corner, out of the way of the list. */
-.sidebar .section > .small.secondary, .clover-footer > .small.secondary:first-child { position: absolute; top: 15px; right: 14px; width: 32px; padding: 0; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); font-size: 0; }
+.sidebar .section > .small.secondary, .clover-footer > .small.secondary:first-child { position: absolute; top: 15px; right: 14px; width: 32px; padding: 0; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); font-size: 0; gap: 0; }
 :is(.sidebar .section > .small.secondary, .clover-footer > .small.secondary:first-child)::before { width: 16px; height: 16px; }
 .clover-footer > .small.secondary:not(:first-child)::before { content: none; }
 .help { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #64728a; font-size: 0; vertical-align: top; cursor: help; }
@@ -378,7 +380,7 @@ button.request-pending::after, select.request-pending::after, label.request-pend
   .date-tools label { flex: 1; }
   .date-tools input { width: 100%; }
   #network-activity { display: none; }
-  .top-button.change-link { font-size: 0; width: 40px; padding: 0; }
+  .top-button.change-link { font-size: 0; gap: 0; width: 40px; padding: 0; }
   .change-link::before { width: 18px; height: 18px; }
   .shell { padding: 12px 12px 40px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 14px; }

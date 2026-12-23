@@ -1423,12 +1423,17 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
   });
   document.getElementById('bc-tour').addEventListener('click', function () { if (!model) return; introStop(); if (tourStart()) rebuild(); });
   // The logo show by itself, over whatever the board shows: to see it, or to try a projector, without printing.
-  document.getElementById('bc-logo').addEventListener('click', function () {
-    if (tour.wait || (window.cttcBoardIntro && motionOK() && window.cttcBoardIntro.play(function () {}))) return;
+  // From Logo show in the strip, or the logo button in the desk's Projector Controls. One already playing carries on.
+  function playLogo() {
+    var intro = window.cttcBoardIntro;
+    if (tour.wait || (intro && intro.playing && intro.playing())) return true;
+    if (intro && motionOK() && intro.play(function () {})) return true;
     notice.textContent = 'This computer cannot play the logo show (it needs 3D graphics, and animations turned on). Printing goes straight to the table map here.';
     notice.hidden = false;
     setTimeout(function () { notice.hidden = true; }, 8000);
-  });
+    return false;
+  }
+  document.getElementById('bc-logo').addEventListener('click', playLogo);
   document.getElementById('bc-secs').addEventListener('input', function (event) {
     S.secs = Number(event.target.value);
     saveSettings();
@@ -1537,7 +1542,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     beats.forEach(function (id) { clearInterval(id); });
     beats = [];
   }
-  window.cttcBoardPage = { version: VERSION, show: show, attach: attach, stop: stopTimers, retire: retire, setFollow: setFollow, applySettings: applySettings, refreshNow: refreshNow };
+  window.cttcBoardPage = { version: VERSION, show: show, attach: attach, stop: stopTimers, retire: retire, setFollow: setFollow, applySettings: applySettings, refreshNow: refreshNow, playLogo: playLogo };
 })();
 </script>
 <script>
@@ -2410,6 +2415,8 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     followChanged: function (on, message) { if (alive() && win.cttcBoardPage.setFollow) win.cttcBoardPage.setFollow(on, message); },
     // The main desk's Projector Controls choice reaching a following board: false while no board window is up.
     followScreen: function (choice) { return alive() && win.cttcBoardPage.applySettings ? win.cttcBoardPage.applySettings(choice) : false; },
+    // The logo button in Projector Controls: true once it plays; false when no board is open or it cannot play here.
+    playLogo: function () { return alive() && win.cttcBoardPage.playLogo ? win.cttcBoardPage.playLogo() : false; },
     // Refresh projector reaching a following board: a full redraw from the desk's state, with a message if any.
     followRefresh: function (say) {
       if (!alive()) return false;

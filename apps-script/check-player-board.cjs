@@ -1341,6 +1341,74 @@ const cases = {
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
   },
 
+  // The logo button in the desk's Projector Controls: the show by itself on this desk's board and a following one, once
+  // per click, with nothing about the night changed; an old request is never played late.
+  async logoButton() {
+    const world = sim.createWorld({ seed: 61, players: 40 });
+    const main = await deskWith(world, 20);
+    const own = boardWindow(world, main);
+    main.click(main.$('#player-board'));
+    await run(world, 1000);
+    boardClick(own, '#choose-desk');
+    const laptop = world.device();
+    const projector = laptop.open();
+    await run(world, 15000);
+    const board = boardWindow(world, projector);
+    projector.click(projector.$('#player-board'));
+    await run(world, 1000);
+    main.click(main.$('#screen-control'));
+    // Sent before the laptop follows: not played when it starts.
+    main.click(main.$('#screen-logo'));
+    assert.match(own.$('#board-notice').textContent, /cannot play the logo show/, 'a desk board that cannot play it says so');
+    await run(world, 2000);
+    const plays = { own: 0, board: 0 };
+    let playing = false;
+    [['own', own], ['board', board]].forEach(([name, b]) => {
+      b.w.HTMLElement.prototype.animate = () => ({ cancel() {}, finished: Promise.resolve() });
+      b.w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
+      b.w.cttcBoardIntro = { play() { plays[name] += 1; return true; }, stop() {}, playing: () => name === 'board' && playing };
+    });
+    boardClick(board, '#choose-follow');
+    await run(world, 25000);
+    assert.equal(plays.board, 0, 'a request from before it followed is not played');
+
+    const night = () => JSON.stringify([main.desk().groups, main.desk().matches, main.desk().printed || null, main.window.cttcPlayerBoard.printedRoster(), projector.window.cttcPlayerBoard.printedRoster()]);
+    const before = night();
+    const shown = [own, board].map(b => b.$('.b-stage').textContent);
+    const since = world.clock.now();
+    main.click(main.$('#screen-logo'));
+    assert.equal(plays.own, 1, 'this desk\'s own board plays it at once');
+    await run(world, 15000);
+    assert.equal(plays.board, 1, 'a following board within about 10 seconds');
+    assert.match(main.status(), /Logo show playing on this desk/);
+    await run(world, 60000);
+    assert.deepEqual(plays, { own: 1, board: 1 }, 'once per click');
+    assert.equal(night(), before, 'groups, scores and the print mark are untouched');
+    assert.deepEqual([own, board].map(b => b.$('.b-stage').textContent), shown, 'the boards are at the same stage');
+    [own, board].forEach(b => assert.ok(!b.$('.tour'), 'no table map'));
+    const calls = world.traffic.filter(log => log.sentAt >= since).map(log => log.name);
+    assert.equal(calls.filter(name => name === 'requestFollowLogo').length, 1);
+    assert.deepEqual(calls.filter(name => /^save|Print|finalize|record/i.test(name)), [], 'nothing is saved or printed');
+    assert.ok(!world.traffic.some(log => log.tab === projector && log.sentAt >= since && /getAppState|getFollowState/.test(log.name)), 'the follower reads nothing more');
+
+    // A second click while the show is on does not start it over there.
+    playing = true;
+    main.click(main.$('#screen-logo'));
+    await run(world, 15000);
+    assert.equal(plays.board, 1);
+    playing = false;
+    // Off the internet for longer than 2 minutes: the request is not played when the projector is back.
+    laptop.goOffline();
+    main.click(main.$('#screen-logo'));
+    await run(world, 3 * 60000);
+    laptop.goOnline();
+    await run(world, 90000);
+    assert.equal(plays.board, 1, 'an old request is never played late');
+    [main, projector].forEach(tab => assert.ok(!tab.errors.length, tab.errors.join('\n')));
+    own.close();
+    board.close();
+  },
+
   // Club notices from the desk's Projector Controls: suggestions from the home page's closures, worded from tonight;
   // ticked and typed notices with the gym calendar show on the Player board every minute while players sign in, on a
   // following projector too, as plain text; Clear and printing stop them.

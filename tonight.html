@@ -4,17 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tonight - Concord Table Tennis Club</title>
+  <meta name="description" content="See how many players are coming to the next Monday, Wednesday or Saturday round robin, by rating, as they sign in.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Concord Table Tennis Club">
   <meta property="og:title" content="Who's playing tonight - Concord Table Tennis Club">
   <meta property="og:description" content="See how many players are coming to the next Monday, Wednesday or Saturday round robin, by rating, as they sign in.">
-  <link rel="stylesheet" href="style.css?v=20261104">
-  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="CTTC">
   <meta name="theme-color" content="#FAF8F3">
-  <meta property="og:image" content="https://concordtabletennisclub.com/assets/logo.png">
+  <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/icon-512.png">
 </head>
 <body>
 
@@ -39,7 +40,7 @@
   </div>
 </header>
 
-<main class="tonight">
+<main class="tonight filled-from-data is-loading">
 
   <p class="tonight-back"><a id="tonight-back" href="roundrobins.html"><span class="tonight-back-arrow" aria-hidden="true">&lsaquo;</span> <span id="tonight-back-label">Round Robins</span></a></p>
 
@@ -50,10 +51,10 @@
   </p>
   <h1 id="tonight-title">Who's playing tonight</h1>
 
-  <div id="tonight-stats" class="tonight-stats" hidden>
-    <div class="tonight-stat"><strong id="stat-expected">0</strong><span>expected</span></div>
-    <div class="tonight-stat is-playing"><strong id="stat-playing">0</strong><span id="stat-playing-label">playing tonight</span></div>
-    <div class="tonight-stat is-likely" id="stat-likely-box"><strong id="stat-likely">0</strong><span>likely regulars</span></div>
+  <div id="tonight-stats" class="tonight-stats">
+    <div class="tonight-stat"><strong id="stat-expected">&ndash;</strong><span>expected</span></div>
+    <div class="tonight-stat is-playing"><strong id="stat-playing">&ndash;</strong><span id="stat-playing-label">playing tonight</span></div>
+    <div class="tonight-stat is-likely" id="stat-likely-box"><strong id="stat-likely">&ndash;</strong><span>likely regulars</span></div>
   </div>
   <p id="tonight-lede" class="tonight-lede">Loading tonight&rsquo;s floor&hellip;</p>
   <p class="tonight-cta">
@@ -444,8 +445,15 @@
     byId("tonight-updated").textContent = shown.live ? "· updated " + (minutes < 1 ? "just now" : plural(minutes, "minute", "minutes") + " ago") : "";
   }
 
+  // Shows the floor and the notes under it, once there are numbers to draw or word that there are none.
+  function floorReady() {
+    document.querySelector("main.tonight").classList.remove("is-loading");
+  }
+
   function render(view) {
     if (!view.date) {
+      floorReady();
+      byId("tonight-stats").hidden = true;
       byId("tonight-lede").textContent = "No round robin is scheduled in the next four weeks. Check the home page for closures.";
       return;
     }
@@ -456,6 +464,7 @@
     renderTicker(view, before);
     shown = view;
     renderUpdated();
+    floorReady();
     var status = byId("tonight-status");
     status.hidden = view.live;
     status.textContent = view.live ? "" : "Live sign-ins are not showing right now, so this is the forecast from recent nights.";
@@ -493,6 +502,8 @@
     setupBack();
     (TURNOUT_URL ? live() : Promise.reject(new Error("no app"))).catch(forecast).then(render, function () {
       byId("tonight-lede").textContent = "Could not load tonight’s floor. Try refreshing the page.";
+      byId("tonight-stats").hidden = true;
+      floorReady();
     });
     if (!TURNOUT_URL) return;
     setInterval(function () { if (!document.hidden) refresh(); }, POLL_MS);

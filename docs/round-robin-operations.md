@@ -287,6 +287,12 @@ payments.
     The board window can stay open: the click writes the new board into the same
     window. Nothing on the main desk can reload that laptop's page; the reload has
     to be done on the laptop itself.
+  - **The club logo with a play mark** (bottom right of the same panel) plays the logo
+    show on this desk's own Player board, if it is open, and on the following laptop
+    within about 10 seconds (up to a minute if the night has been quiet), then
+    returns to what the board was showing. It only plays the graphic: unlike **Print
+    RR Sheets** it leaves no print mark, starts no table map and changes nothing about
+    the night. A laptop that was asleep or offline for more than 2 minutes skips it.
   - It checks only while follow mode is on: every 10 seconds, once a minute after 20
     quiet minutes. It ends when the night is finalized or after 6 hours; that end
     keeps the answer, so the board follows again the next time it opens. After a
@@ -541,7 +547,7 @@ saved contact name show only the last four digits of their number.
 
 Each sender's envelope carries a mark. **✓** means the latest text says they
 are coming and their Voice contact name is exactly one active player (or an
-`Aliases` name of one). **?** means look first; hovering the envelope says
+`Aliases` name of one). **?** means look first; the line under the messages says
 why ("Latest text doesn't say they're coming", "Contact name isn't exactly
 one player", ...). These are the same checks as the
 [automatic answers](#automatic-answers). **Add all ✓** adds every ✓ sender

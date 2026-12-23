@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Concord Table Tennis Club</title>
+  <meta name="description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Concord Table Tennis Club">
   <meta property="og:title" content="Concord Table Tennis Club">
   <meta property="og:description" content="Table tennis in Walnut Creek, CA, four days a week. Round robin play, open to the public. Ratings, results, and player stats.">
   <meta property="og:url" content="https://concordtabletennisclub.com/">
-  <link rel="stylesheet" href="style.css?v=2026121803">
-  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="CTTC">
   <meta name="theme-color" content="#FAF8F3">
-  <meta property="og:image" content="https://concordtabletennisclub.com/assets/logo.png">
+  <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/icon-512.png">
 </head>
 <body>
 
@@ -93,19 +94,21 @@
   </section>
 
   <section class="notice closures" aria-labelledby="closures-heading">
-    <h2 id="closures-heading">Gym closures and holiday hours</h2>
-    <ul id="closure-list"></ul>
-    <div class="volunteer-bar">
-      <button id="volunteer-launch" class="subscribe-launch" type="button" aria-controls="volunteer-app" aria-expanded="false" hidden>
-        <span aria-hidden="true">&#128197;</span>
-        <span id="volunteer-label">Volunteer signups</span>
-      </button>
-      <!-- The club's own page for the volunteer schedule and training (the desk's ?view=volunteers): opens only for the club account. -->
-      <a id="volunteer-admin-launch" class="organizer-launch" href="volunteer-admin.html" target="_blank" rel="noopener">
-        <span aria-hidden="true">&#128274;</span>
-        Volunteer Admin
-      </a>
+    <div class="closures-head">
+      <h2 id="closures-heading">Gym closures and holiday hours</h2>
+      <div class="volunteer-bar">
+        <button id="volunteer-launch" class="subscribe-launch" type="button" aria-controls="volunteer-app" aria-expanded="false" hidden>
+          <span aria-hidden="true">&#128197;</span>
+          <span id="volunteer-label">Volunteer signups</span>
+        </button>
+        <!-- The club's own page for the volunteer schedule and training (the desk's ?view=volunteers): opens only for the club account. -->
+        <a id="volunteer-admin-launch" class="organizer-launch" href="volunteer-admin.html" target="_blank" rel="noopener" title="Club Google account sign-in required">
+          <span aria-hidden="true">&#128274;</span>
+          Volunteer Admin
+        </a>
+      </div>
     </div>
+    <ul id="closure-list"></ul>
     <div id="volunteer-app" class="volunteer-app" hidden>
       <p id="volunteer-loading" class="coaching-loading" role="status">Loading volunteer signups&hellip;</p>
       <iframe id="volunteer-frame" title="Volunteer signups: open and close the club"></iframe>
@@ -263,7 +266,8 @@
   }
 
   // Closures come from data/closures.json, which the volunteer sign-up app reads too, so a closed night asks for no
-  // volunteers. The list is the text version; the calendar shows the same days.
+  // volunteers. The list is the text version; the calendar shows the same days. A note leaves the list the day after its last
+  // date ("until"), days gone by are faded, and the key names only the colours in the months shown.
   // The calendar shows the current month and the next two, Pacific time ("2026-12", ...), the same months as the volunteer
   // and coaching calendars, so it moves on by itself on the 1st.
   function calendarMonths(now) {
@@ -283,19 +287,34 @@
     return keys;
   }
 
+  function clubToday(now) {
+    try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now); } catch (error) { return ""; }
+  }
+
   function drawClosures(data) {
     var list = document.getElementById("closure-list");
     var root = document.getElementById("closure-calendar");
     if (!list || !root) return;
+    var closures = data.days || {};
+    var today = clubToday(new Date());
+    var stateOf = function (day) { return /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : ""; };
     (data.notices || []).forEach(function (notice) {
+      if (notice.until && notice.until < today) return;
       var item = document.createElement("li");
+      var key = document.createElement("i");
+      key.className = "cal-key cal-" + (stateOf(notice.until) || "open");
+      key.setAttribute("aria-hidden", "true");
+      item.appendChild(key);
       var when = document.createElement("strong");
       when.textContent = notice.when;
       item.appendChild(when);
-      item.appendChild(document.createTextNode(" " + notice.text));
+      item.appendChild(document.createTextNode(" "));
+      var text = document.createElement("span");
+      text.textContent = notice.text;
+      item.appendChild(text);
       list.appendChild(item);
     });
-    var closures = data.days || {};
+    var shown = {};
     var names = ["January", "February", "March", "April", "May", "June", "July",
                  "August", "September", "October", "November", "December"];
     var openDays = { 1: true, 3: true, 5: true, 6: true }; // Mon, Wed, Fri, Sat
@@ -325,12 +344,17 @@
         var dow = new Date(year, month, d).getDay();
         var cell = document.createElement("span");
         cell.textContent = d;
-        var state = /^(full|partial|holiday)$/.test(closures[day]) ? closures[day] : "";
-        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "");
+        var state = stateOf(day);
+        if (state) shown[state] = true;
+        cell.className = "cal-day" + (state ? " cal-" + state : openDays[dow] ? " cal-open" : "") + (day < today ? " cal-past" : "");
         grid.appendChild(cell);
       }
       box.appendChild(grid);
       root.appendChild(box);
+    });
+    ["full", "partial", "holiday"].forEach(function (state) {
+      var key = document.querySelector("#closure-legend .cal-" + state);
+      if (key) key.parentNode.hidden = !shown[state];
     });
   }
   fetch("data/closures.json")
@@ -450,28 +474,19 @@
     })
     .catch(function () {});
 
-  // Latest session results
-  fetch("data/site-status.json")
+  // The newest round robin's results, from their own small file (scripts/build-latest-results.js).
+  fetch("data/latest-round-robin.json")
     .then(function (r) { return r.json(); })
-    .then(function (status) {
-      // The newest round robin (an Equalizer has its own results).
-      var date = status.latestRoundRobinDate || status.latestSessionDate;
-      if (!date) return;
-      var year = date.split("-")[0];
-      return fetch("data/session-details-" + year + ".json")
-        .then(function (r) { return r.json(); })
-        .then(function (sessions) {
-          var session = sessions.find(function (s) { return s.date === date && s.variant !== "equalizer"; });
-          if (!session || !session.groups || !session.groups.length) return;
+    .then(function (session) {
+      if (!session || !session.groups || !session.groups.length) return;
 
-          document.getElementById("latest-results-date").textContent = formatDate(date);
-          renderGroups(session.groups, document.getElementById("latest-results-groups"));
+      document.getElementById("latest-results-date").textContent = formatDate(session.date);
+      renderGroups(session.groups, document.getElementById("latest-results-groups"));
 
-          var archiveLink = document.getElementById("latest-results-archive-link");
-          archiveLink.href = "roundrobins.html#s-" + date;
+      var archiveLink = document.getElementById("latest-results-archive-link");
+      archiveLink.href = "roundrobins.html#s-" + session.date;
 
-          document.getElementById("latest-results").hidden = false;
-        });
+      document.getElementById("latest-results").hidden = false;
     })
     .catch(function () {});
 }());

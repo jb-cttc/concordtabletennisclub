@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Round Robins - Concord Table Tennis Club</title>
+  <meta name="description" content="Browse results from 240+ round robin sessions at Concord Table Tennis Club, going back to January 2024.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Concord Table Tennis Club">
   <meta property="og:title" content="Round Robin Archive - Concord Table Tennis Club">
   <meta property="og:description" content="Browse results from 240+ round robin sessions at Concord Table Tennis Club, going back to January 2024.">
-  <meta property="og:url" content="https://latkecrszy.github.io/concordtabletennisclub/roundrobins.html">
-  <link rel="stylesheet" href="style.css?v=2026121803">
-  <link rel="icon" href="assets/logo.png" type="image/png">
+  <meta property="og:url" content="https://concordtabletennisclub.com/roundrobins.html">
+  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <meta name="apple-mobile-web-app-title" content="CTTC">
   <meta name="theme-color" content="#FAF8F3">
-  <meta property="og:image" content="https://concordtabletennisclub.com/assets/logo.png">
+  <meta property="og:image" content="https://concordtabletennisclub.com/assets/icons/icon-512.png">
 </head>
 <body>
 
@@ -40,7 +41,7 @@
   </div>
 </header>
 
-<main>
+<main class="filled-from-data">
 
   <div class="page-title-row">
     <h1>Round Robins</h1>
@@ -49,7 +50,7 @@
         <span aria-hidden="true">&#9993;</span>
         Subscribe
       </button>
-      <a id="organizer-launch" class="organizer-launch" href="desk.html" target="_blank" rel="noopener">
+      <a id="organizer-launch" class="organizer-launch" href="desk.html" target="_blank" rel="noopener" title="Club Google account sign-in required">
         <span aria-hidden="true">&#128274;</span>
         Organize
       </a>
@@ -109,7 +110,7 @@
 
   <h2>Recent results</h2>
 
-  <div id="recent-results-loading" style="color:var(--muted);font-size:0.9rem">Loading...</div>
+  <div id="recent-results-loading" class="recent-results-loading">Loading...</div>
   <div id="recent-results"></div>
 
   <!-- The newest Equalizer sits below the three regular nights (Monday, Wednesday, Saturday). -->
@@ -210,6 +211,20 @@
   })();
 </script>
 <script src="standings.js?v=20261001c"></script>
+<script>
+// Each data file is downloaded and read once, however many parts of this page ask for it. They share the answer, so none
+// may change it (sort a copy).
+var siteFiles = {};
+function siteFile(url) {
+  if (!siteFiles[url]) {
+    siteFiles[url] = fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (r.ok === false) throw new Error("Could not load " + url);
+      return r.json();
+    });
+  }
+  return siteFiles[url];
+}
+</script>
 
 <script>
 (function () {
@@ -218,7 +233,6 @@
     "July","August","September","October","November","December"
   ];
   var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  var yearDetailsCache = {};
   var rosterCache = null;
   var summaries = null;
   var activeDayFilter = "";
@@ -255,14 +269,7 @@
   }
 
   function loadYearDetails(year) {
-    if (!yearDetailsCache[year]) {
-      yearDetailsCache[year] = fetch("data/session-details-" + year + ".json", { cache: "no-cache" })
-        .then(function (r) {
-          if (!r.ok) throw new Error("Could not load " + year + " results.");
-          return r.json();
-        });
-    }
-    return yearDetailsCache[year];
+    return siteFile("data/session-details-" + year + ".json");
   }
 
   function appendRawLink(container, session) {
@@ -597,7 +604,7 @@
     .catch(function () {});
 
   Promise.all([
-    fetch("data/sessions.json", { cache: "no-cache" }).then(function (r) { return r.json(); }),
+    siteFile("data/sessions.json"),
     fetch("data/session-summaries.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).catch(function () { return null; })
   ]).then(function (results) {
     // Round robins only here for now; Equalizer results get their own page (GitHub issue #104).
@@ -831,8 +838,7 @@
     container.appendChild(details);
   }
 
-  fetch("data/sessions.json", { cache: "no-cache" })
-    .then(function (r) { return r.json(); })
+  siteFile("data/sessions.json")
     .then(function (sessions) {
       sessions = sessions.filter(function (s) { return s.variant !== "equalizer"; });
       var latest = {};
@@ -841,19 +847,12 @@
         if (!latest[d]) latest[d] = sessions[i];
       }
 
-      var yearCache = {};
-      function loadYear(year) {
-        if (!yearCache[year]) yearCache[year] = fetch("data/session-details-" + year + ".json", { cache: "no-cache" }).then(function (r) { return r.json(); });
-        return yearCache[year];
-      }
-
       var container = document.getElementById("recent-results");
-      document.getElementById("recent-results-loading").hidden = true;
 
       Promise.all(RECENT_DAYS.map(function (day) {
         var s = latest[day.day];
         if (!s) return null;
-        return loadYear(s.date.split("-")[0]).then(function (details) {
+        return siteFile("data/session-details-" + s.date.split("-")[0] + ".json").then(function (details) {
           return details.find(function (d) { return d.date === s.date && d.variant !== "equalizer"; }) || null;
         });
       })).then(function (resolved) {
@@ -863,21 +862,27 @@
         var newest = shown.reduce(function (best, session) {
           return session && (!best || session.date > best) ? session.date : best;
         }, null);
+        document.getElementById("recent-results-loading").hidden = true;
         RECENT_DAYS.forEach(function (day, index) {
           // A weekday with no session at all and no pilot note (a night the club no longer runs) is left out.
           if (!shown[index] && !day.waiting) return;
           recentDayPanel(container, day, shown[index], !!shown[index] && shown[index].date === newest);
         });
-      }).catch(function () {
-        document.getElementById("recent-results-loading").hidden = false;
-        document.getElementById("recent-results-loading").textContent = "Could not load recent results.";
-      }).then(function () {
+      }).catch(recentFailed).then(function () {
         if (window.scrollToArchiveHash) window.scrollToArchiveHash();
       });
     })
     .catch(function () {
+      recentFailed();
       if (window.scrollToArchiveHash) window.scrollToArchiveHash();
     });
+
+  function recentFailed() {
+    var loading = document.getElementById("recent-results-loading");
+    loading.hidden = false;
+    loading.textContent = "Could not load recent results.";
+    loading.classList.add("failed");
+  }
 }());
 </script>
 
@@ -1086,12 +1091,11 @@
     if (location.hash === "#" + root.id) root.scrollIntoView();
   }
 
-  fetch("data/sessions.json", { cache: "no-cache" })
-    .then(function (r) { return r.json(); })
+  siteFile("data/sessions.json")
     .then(function (sessions) {
       var latest = sessions.filter(function (s) { return s.variant === "equalizer"; }).sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
       if (!latest) return null;
-      return fetch("data/session-details-" + latest.date.slice(0, 4) + ".json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (details) {
+      return siteFile("data/session-details-" + latest.date.slice(0, 4) + ".json").then(function (details) {
         return details.find(function (d) { return d.variant === "equalizer" && d.date === latest.date; }) || null;
       });
     })

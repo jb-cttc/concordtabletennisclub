@@ -64,6 +64,17 @@ function requestFollowRefresh(sessionDate, build) {
   CacheService.getScriptCache().put(deskRefreshKey_(sessionDate), JSON.stringify(mark), 21600);
   return mark;
 }
+// The logo button in Projector Controls: a following board plays the logo show, and nothing else. It is not a print:
+// no print mark, groups, scores or payments change. One cache write per click. A request is handed out for 2 minutes
+// only, so a projector that was asleep or offline does not play it out of the blue later.
+var DESK_LOGO_FRESH_MS_ = 2 * 60000;
+function deskLogoKey_(sessionDate) { return 'desk-stamp:' + sessionDate + ':logo'; }
+function requestFollowLogo(sessionDate) {
+  validateSessionDate_(sessionDate);
+  var at = Date.now();
+  CacheService.getScriptCache().put(deskLogoKey_(sessionDate), String(at), DESK_LOGO_FRESH_MS_ / 1000);
+  return { at: at };
+}
 function setFollowScreen(sessionDate, choice) {
   validateSessionDate_(sessionDate);
   var clean = cleanScreen_(choice);
@@ -119,7 +130,7 @@ function getDeskStamps(sessionDate) {
   validateSessionDate_(sessionDate);
   var keys = DESK_STAMP_AREAS_.map(function (area) { return deskStampKey_(sessionDate, area); });
   var found;
-  try { found = CacheService.getScriptCache().getAll(keys.concat(deskEventKey_(sessionDate), deskScreenKey_(sessionDate), deskRefreshKey_(sessionDate), deskNoticesKey_(sessionDate))) || {}; } catch (error) { return null; }
+  try { found = CacheService.getScriptCache().getAll(keys.concat(deskEventKey_(sessionDate), deskScreenKey_(sessionDate), deskRefreshKey_(sessionDate), deskNoticesKey_(sessionDate), deskLogoKey_(sessionDate))) || {}; } catch (error) { return null; }
   var out = {};
   DESK_STAMP_AREAS_.forEach(function (area, i) { out[area] = found[keys[i]] || ''; });
   var event = found[deskEventKey_(sessionDate)];
@@ -130,6 +141,8 @@ function getDeskStamps(sessionDate) {
   var refresh = null;
   try { refresh = JSON.parse(found[deskRefreshKey_(sessionDate)] || 'null'); } catch (error) { refresh = null; }
   if (refresh && Number(refresh.at)) out.refresh = { at: Number(refresh.at), build: /^[0-9a-f]{1,32}$/.test(String(refresh.build || '')) ? String(refresh.build) : '' };
+  var logo = Number(found[deskLogoKey_(sessionDate)]) || 0;
+  if (logo && Date.now() - logo < DESK_LOGO_FRESH_MS_) out.logo = logo;
   var notices = null;
   try { notices = JSON.parse(found[deskNoticesKey_(sessionDate)] || 'null'); } catch (error) { notices = null; }
   if (notices && Number(notices.at)) { var sent = Number(notices.at); notices = cleanNotices_(notices); notices.at = sent; out.notices = notices; }

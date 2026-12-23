@@ -33,7 +33,7 @@ const phases = [
       caveats: ['Replies are read when the desk\'s mail reader wakes the volunteer app, within about 5 minutes by day.', 'A volunteer whose mobile is on file and who texted STAFF also gets the question by text (reply CONFIRM or RELEASE).'],
       exceptions: [
         X('The reply can\'t be read ("yes except when it rains")', 'Nothing changes; the volunteer is told once, with their nights and My nights link.', 'They use My nights, or the club uses **Correct a volunteer\'s answer** on the setup page.', 'handled', SF + ':280'),
-        X('The mail reader stops waking the app', 'Replies wait for the hourly sweep; the desk log records `app_wake_failed`.', 'Nothing urgent; confirmations arrive within the hour.', 'partial', OPS + ':498')],
+        X('The mail reader stops waking the app', 'Replies wait for the hourly sweep; the desk log records `app_wake_failed`.', 'Nothing urgent; confirmations arrive within the hour.', 'partial', OPS + ':504')],
       screen: { kind: 'email', status: 'Please confirm your CTTC volunteer nights', note: 'The confirm email listing each pick.' },
       tech: {
         entry: [E(SA, 3902, 'sweep', 'Hourly: expiries, retries, free spots, closures.'), E('apps-script/MailReader.js', 443, 'wakeApps_', 'Calls the staffing and coaching apps\' /exec when a text or a reply arrives.')],
@@ -51,7 +51,7 @@ const phases = [
         X('Nobody signs up for lock-up or the desk', 'The night stays at Needs people; the owner\'s daily summary lists it.', 'Share to WhatsApp, or ask someone trained directly.', 'partial', SF + ':374')],
       screen: { kind: 'calendar', highlight: ['legend', 'night'], note: 'Night markers: ! needs people, + minimum crew, ✓ fully staffed, × closed.' },
       tech: {
-        entry: [E('index.html', 359, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
+        entry: [E('index.html', 383, 'prefetchBoard', 'Asks for the calendar once the home page has loaded; the app\'s page picks it up.'),
           E('staffing-app/Index.html', 906, 'firstBoard', 'Draws the early answer, or asks itself; a second request after 6 seconds.'),
           E(SA, 1192, 'cachedBoard_', 'One shared calendar in the script cache; save_ starts a new one on every Signups write.'),
           E(SA, 1230, 'boardLapse_', 'When the clock alone changes the calendar: tonight\'s cutoff, a pending deadline, midnight.'),
@@ -71,7 +71,7 @@ const phases = [
       exceptions: [X('Someone ahead drops or never confirms', 'The next person moves up; the hourly sweep emails them *Good news: you play free*.', 'Nothing to do.', 'handled', SA + ':1147')],
       screen: { kind: 'calendar', highlight: ['free'], note: 'A ★ on special nights with a free spot left.' },
       tech: {
-        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 21, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 81, 'data-until', 'The same end date on the home page.'), E(SA, 1054, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
+        entry: [E(SA, 85, 'PERK_NIGHTS', 'The special\'s dates and fee in the volunteer app.'), E('apps-script/NightFees.js', 21, 'SPECIAL_NIGHTS', 'The same dates in the desk.'), E('index.html', 82, 'data-until', 'The same end date on the home page.'), E(SA, 1054, 'freeSpots_', 'Who plays free.'), E('apps-script/Volunteers.js', 46, 'freeSpots_', 'The desk\'s copy.')],
         state: ['Signups.free_night'], writes: ['FreeNightPasses tab (desk, hourly)'], reads: ['FreeNightPasses (volunteer app, cached 10 minutes)'],
         invariants: ['The desk and the volunteer app agree on who plays free each night.', 'The special\'s dates are the same in the volunteer app, the desk and the home page.'],
         limits: [], tests: [T('staffing-app/check-staffing.cjs', '', 'freeSpots_ is the same in both apps.'), T('apps-script/check-free-night-passes.cjs', '', 'Pass holders passed over.')],
@@ -80,7 +80,7 @@ const phases = [
       summary: 'Under **Tonight\'s volunteers** the desk lists everyone signed up to open or close tonight, with their roles. Each has **RR** and **Open** buttons, because volunteers are busy setting up and often forget to sign in. Free volunteers carry a gold **★** and their payment button reads **★ FREE**.',
       subtext: 'The desk only reads the volunteer app\'s Sheet. A volunteer is at the gym, not necessarily playing: they count on the Tonight page only once added to RR.',
       caveats: ['The section needs the owner-set script property `CTTC_STAFFING_DB_ID`; without it, it says it is not connected.'],
-      exceptions: [X('A volunteer\'s name is not an active directory player', 'The row says so.', 'Find them under Show archived players, or add them under Add a player.', 'handled', OPS + ':558')],
+      exceptions: [X('A volunteer\'s name is not an active directory player', 'The row says so.', 'Find them under Show archived players, or add them under Add a player.', 'handled', OPS + ':564')],
       screen: { kind: 'desk', highlight: ['volunteers'], note: 'Tonight\'s volunteers with RR and Open beside each name.' },
       tech: {
         entry: [E('apps-script/Volunteers.js', 142, 'listVolunteers', 'Reads Signups for the date by header name; never emails or phones.'), E('apps-script/Volunteers.js', 17, 'staffingSignups_', 'Opens the staffing Sheet by CTTC_STAFFING_DB_ID.')],
@@ -101,7 +101,7 @@ const phases = [
           T('staffing-app/check-staffing.cjs', '', 'Point of contact changes: checked, previewed, saved, recorded, and shown on the calendar at once.')], untested: [], simulate: 'check-volunteer-admin.cjs.' } }
   ],
   findings: [
-    { severity: 'medium', kind: 'fragile', title: 'The Friday/Saturday special\'s dates are typed in three places, and no test compares them', detail: 'The dates live in the volunteer app (PERK_NIGHTS), the desk (SPECIAL_NIGHTS) and the home page (data-until). Today they agree. Extend the special into January in the desk only, and volunteers would be told they pay $5 and play free while the desk charges a different fee, or the reverse.', evidence: [SA + ':85', 'apps-script/NightFees.js:21', 'index.html:81', 'firstvisit.html:53'], confirmed: 'read code only; checked the three values agree today and that no check compares them.', suggest: 'Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match.' }
+    { severity: 'medium', kind: 'fragile', title: 'The Friday/Saturday special\'s dates are typed in three places, and no test compares them', detail: 'The dates live in the volunteer app (PERK_NIGHTS), the desk (SPECIAL_NIGHTS) and the home page (data-until). Today they agree. Extend the special into January in the desk only, and volunteers would be told they pay $5 and play free while the desk charges a different fee, or the reverse.', evidence: [SA + ':85', 'apps-script/NightFees.js:21', 'index.html:82', 'firstvisit.html:58'], confirmed: 'read code only; checked the three values agree today and that no check compares them.', suggest: 'Add a check in npm test that loads PERK_NIGHTS and SPECIAL_NIGHTS and the data-until dates and asserts they match.' }
   ]
 },
 {
@@ -170,7 +170,7 @@ const phases = [
         X('A texter shows at the front desk instead of their zone', 'Their Voice contact name does not match one player.', 'Link the name with the directory pencil\'s **Other names**. (The guide still says to add an Aliases row in the Sheet: see findings.)', 'partial', TF + ':206')],
       screen: { kind: 'tonight', note: 'The gym floor: one court per rating zone, solid, ghost and chalk figures.' },
       tech: {
-        entry: [E('tonight.html', 114, 'TURNOUT_URL', 'Asks the turnout app every 60 s.'), E('turnout-app/Code.js', 52, 'turnout', 'Counts by zone, cached 60 s; no names.'), E('turnout.js', 97, 'likelihood', 'Weighted attendance over the last 8 same-weekday nights.'), E('turnout.js', 126, 'expectedTotal', 'The usual turnout for the weekday.'), E('turnout.js', 30, 'NIGHTS', 'Which days and times count.')],
+        entry: [E('tonight.html', 115, 'TURNOUT_URL', 'Asks the turnout app every 60 s.'), E('turnout-app/Code.js', 52, 'turnout', 'Counts by zone, cached 60 s; no names.'), E('turnout.js', 97, 'likelihood', 'Weighted attendance over the last 8 same-weekday nights.'), E('turnout.js', 126, 'expectedTotal', 'The usual turnout for the weekday.'), E('turnout.js', 30, 'NIGHTS', 'Which days and times count.')],
         state: [], writes: ['Turnout log'], reads: ['Desk Sheet: Sessions, SessionPlayers, VoiceTexts, Players, Aliases', 'site data/session-roster.json'],
         invariants: ['The page never shows a name, number, player id or text.', 'Each person counts once, at their firmest status: signed in, then texted, then likely.'],
         limits: ['60 s cache on Google; the page asks every minute.'],
@@ -180,17 +180,17 @@ const phases = [
       summary: 'The desk lists every text received today, grouped by sender, with likely directory matches. **✓** means the text says they are coming and the contact name is exactly one player; **?** means look first. **Add all ✓** signs in every ✓ sender not already placed; each sender also has **RR**.',
       subtext: 'From 6:45 to 7:30 PM (2:45 to 3:30 PM Saturday) the list refreshes itself every minute and highlights anyone new.',
       caveats: ['Texts from coaches and students with a lesson today are left out; they are under Open Play / Coaching.', 'Signing someone in sends them **Confirmed.** unless the automatic answer already went.'],
-      exceptions: [X('The same person texts and also signs in at the desk', 'They are placed once; the RR button gives way to In RR.', 'Nothing to do.', 'handled', OPS + ':531')],
+      exceptions: [X('The same person texts and also signs in at the desk', 'They are placed once; the RR button gives way to In RR.', 'Nothing to do.', 'handled', OPS + ':537')],
       screen: { kind: 'desk', highlight: ['voice'], note: 'Voice signups with ✓ and ? marks and Add all ✓.' },
       tech: {
-        entry: [E('apps-script/VoiceSuggestions.js', 109, 'voiceSenders_', 'Texts for the date, by sender.'), E('apps-script/VoiceSuggestions.js', 129, 'voiceMatcher_', 'Contact name to player, through Aliases and name links.'), E('apps-script/Index.html', 4799, 'POLL_DAYS', 'When the list refreshes by itself.')],
+        entry: [E('apps-script/VoiceSuggestions.js', 109, 'voiceSenders_', 'Texts for the date, by sender.'), E('apps-script/VoiceSuggestions.js', 129, 'voiceMatcher_', 'Contact name to player, through Aliases and name links.'), E('apps-script/Index.html', 4831, 'POLL_DAYS', 'When the list refreshes by itself.')],
         state: [], writes: ['Confirmed. reply'], reads: ['VoiceTexts'],
         invariants: ['Add all never adds a ? sender.'], limits: [],
         tests: [T('apps-script/check-voice-service.cjs', '', 'Matching and marks.')], untested: [], simulate: 'check-voice-service.cjs.' } }
   ],
   findings: [
-    { severity: 'low', kind: 'doc-mismatch', title: 'Two guides tell people to add an Aliases row in the Sheet', detail: 'The Tonight page guide ("Add an Aliases row in the desk Sheet") and the automatic answers section ("or add an Aliases row") send people to edit the Sheet by hand, against the club\'s rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.', evidence: [TF + ':206', OPS + ':611', 'apps-script/PlayerEdits.js:71'], confirmed: 'read docs and code', suggest: 'Change both lines to point to the directory pencil\'s Other names.' },
-    { severity: 'low', kind: 'fragile', title: 'The round robin schedule is copied in three places', detail: 'NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk\'s automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.', evidence: ['turnout.js:30', 'apps-script/VoiceAutoReply.js:29', 'apps-script/Index.html:4799'], confirmed: 'read code only', suggest: 'One shared schedule file, or a check comparing the three.' }
+    { severity: 'low', kind: 'doc-mismatch', title: 'Two guides tell people to add an Aliases row in the Sheet', detail: 'The Tonight page guide ("Add an Aliases row in the desk Sheet") and the automatic answers section ("or add an Aliases row") send people to edit the Sheet by hand, against the club\'s rule. A desk control already does this: the pencil beside a name in the directory, **Other names**, with Review and Confirm.', evidence: [TF + ':206', OPS + ':617', 'apps-script/PlayerEdits.js:71'], confirmed: 'read docs and code', suggest: 'Change both lines to point to the directory pencil\'s Other names.' },
+    { severity: 'low', kind: 'fragile', title: 'The round robin schedule is copied in three places', detail: 'NIGHTS in turnout.js, VOICE_REPLY_DAYS in the desk\'s automatic answers and POLL_DAYS in the desk page each hold the days and sign-up times. The guide says to change all three together; nothing checks it. A new Friday round robin added to one would leave texts unanswered or the Tonight page on the wrong night.', evidence: ['turnout.js:30', 'apps-script/VoiceAutoReply.js:29', 'apps-script/Index.html:4831'], confirmed: 'read code only', suggest: 'One shared schedule file, or a check comparing the three.' }
   ]
 },
 {
@@ -238,12 +238,12 @@ const phases = [
       subtext: 'Coaching students are club players at a club night; they pay the night\'s fee at the desk and their texts are left out of Voice signups.',
       caveats: ['Needs the owner-set script property `CTTC_COACHING_DB_ID`; without it the list is simply empty.', 'The desk shows the coach and the time, not the table number the lesson was booked on.'],
       exceptions: [
-        X('A student\'s name is not in the directory', 'The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**', 'Add them under Add a player.', 'handled', 'apps-script/Index.html:4615'),
+        X('A student\'s name is not in the directory', 'The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**', 'Add them under Add a player.', 'handled', 'apps-script/Index.html:4646'),
         X('A lesson\'s coach is no longer offered', 'Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.', 'Coach Admin\'s control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.', 'partial', CA + ':1165'),
-        X('The coaching Sheet cannot be read', 'The status bar is overwritten with **Coaching lessons unavailable:** and the error.', 'Reload; check with the owner if it persists.', 'partial', 'apps-script/Index.html:4650')],
+        X('The coaching Sheet cannot be read', 'The status bar is overwritten with **Coaching lessons unavailable:** and the error.', 'Reload; check with the owner if it persists.', 'partial', 'apps-script/Index.html:4681')],
       screen: { kind: 'desk', highlight: ['open-play'], note: 'Open Play / Coaching with the night\'s confirmed lessons.' },
       tech: {
-        entry: [E('apps-script/Coaching.js', 3, 'coachingLessons_', 'Confirmed Requests for the date, with coach and student; reads by CTTC_COACHING_DB_ID.'), E('apps-script/Coaching.js', 44, 'getCoachingParticipants', 'Matches each name to one directory player.'), E('apps-script/Index.html', 4595, 'renderOpen', 'Lists lessons first, then players added with Open.')],
+        entry: [E('apps-script/Coaching.js', 3, 'coachingLessons_', 'Confirmed Requests for the date, with coach and student; reads by CTTC_COACHING_DB_ID.'), E('apps-script/Coaching.js', 44, 'getCoachingParticipants', 'Matches each name to one directory player.'), E('apps-script/Index.html', 4626, 'renderOpen', 'Lists lessons first, then players added with Open.')],
         state: ['coaching (per page)'], writes: ['None (read-only).'], reads: ['Coaching Sheet: Requests, Coaches, Students'],
         invariants: ['Every lesson confirmed for tonight appears at the desk.', 'The desk never writes to the coaching Sheet.'],
         limits: [], tests: [T('apps-script/check-open-play.cjs', '', 'Open Play and the coaching list.')],
@@ -283,7 +283,7 @@ const phases = [
   ],
   findings: [
     { severity: 'medium', kind: 'design-gap', title: 'The desk does not show which table a lesson is booked on', detail: 'A lesson is booked on table 1 to 4 (Availability.table), but the desk\'s lesson rows carry only the coach and time. On a Saturday the round robin and lessons share the 3–6 PM window: the organizer can print groups onto a table a coach expects at 3:30.', evidence: ['apps-script/Coaching.js:29', CA + ':130'], confirmed: 'read code only', suggest: 'Carry the table into coachingLessons_ and show "Table 2, 3:30–4:30 PM" on the desk; on Saturdays, note lesson tables beside Print RR Sheets.' },
-    { severity: 'low', kind: 'fragile', title: '"Coaching lessons unavailable" writes over the status bar', detail: 'If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.', evidence: ['apps-script/Index.html:4650'], confirmed: 'read code only', suggest: 'Use the page\'s setStatus, or show it inside the Open Play / Coaching section.' }
+    { severity: 'low', kind: 'fragile', title: '"Coaching lessons unavailable" writes over the status bar', detail: 'If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.', evidence: ['apps-script/Index.html:4681'], confirmed: 'read code only', suggest: 'Use the page\'s setStatus, or show it inside the Open Play / Coaching section.' }
   ]
 }
 ];

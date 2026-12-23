@@ -512,6 +512,9 @@ broken file never reopens a closed night. Per date:
   short note: the home page notice that mentions that date, else "Reduced play
   area, 10 tables max" / "Open on holiday".
 
+Each notice also carries `until`, the last date it is about: the home page drops
+the notice the day after, so past closures leave the list by themselves.
+
 The private **Closures** tab is an extra, owner-only way to close a night;
 both count. If a night that already has confirmed sign-ups becomes closed, the
 hourly sweep cancels them (`status = cancelled`, `cancelled_by = closure`),
