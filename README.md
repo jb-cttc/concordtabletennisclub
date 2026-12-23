@@ -5,19 +5,9 @@ the public site at [concordtabletennisclub.com](https://concordtabletennisclub.c
 and the owner-only Google desk used to run Monday and Wednesday round robins
 (and, from October 31, 2026, a weekly Saturday afternoon pilot).
 
-> [!IMPORTANT]
-> **Hand-off in progress.** This project is moving from
-> [Latkecrszy/concordtabletennisclub](https://github.com/Latkecrszy/concordtabletennisclub)
-> (built by Seth) to this repository. Until the hand-off is complete:
->
-> - **The site is now served from this repository.** `concordtabletennisclub.com`
->   is its GitHub Pages custom domain (HTTPS enforced) and its workflow is
->   enabled (`CTTC_DEPLOY_ENABLED=true`). Only one repository may publish and
->   email, so Seth's workflow must be off (see [Going live](#going-live)).
-> - **The desk is the record from 2026-09-30.** The site, the session email,
->   and all rating changes come from sessions finalized in the desk. MS Access
->   is still entered in parallel and only used to double-check the desk
->   ([parallel operations](docs/parallel-operations.md)).
+The site, the results email and every rating change come from this repository and
+the desk (since September 30, 2026). The original site was built by Seth; see
+[Credits](#credits).
 
 ## What's in here
 
@@ -403,22 +393,23 @@ that has not been upgraded yet.
 
 ## Session data
 
-Until go-live, the scheduled workflow (after each Monday and Wednesday
-session, 11:45 PM Pacific with an 8 AM fallback; 8:45 PM after a Saturday) reads the club's Google
-Drive session reports, rebuilds `data/`, deploys the site, and emails
-subscribers. `npm run refresh:data` does the same import locally.
-
-After go-live it publishes finalized desk sessions from the Google Sheet
-instead (`npm run publish:finalized`). Session-list updates reject missing
+The workflow publishes finalized desk sessions from the Google Sheet
+(`npm run publish:finalized`), deploys the site, and emails subscribers. It also
+runs on a schedule after each session: 11:45 PM Pacific on Monday and Wednesday,
+8:45 PM on Saturday, and 8 AM the next morning as a fallback. Session-list updates reject missing
 existing dates by default; set `CTTC_ALLOW_SESSION_REMOVALS=true` only when
 intentionally removing sessions.
 
+Before September 30, 2026 it read the club's Google Drive session reports instead.
+`npm run refresh:data` still does that import locally.
+
 ## Going live
 
-These steps finish the hand-off. Details are in the
+The site, email and desk went live here on September 30, 2026, and the hand-off
+from the original repository was completed on October 3, 2026
+([issue #4](https://github.com/jb-cttc/concordtabletennisclub/issues/4)). This is the
+record of the steps; details are in the
 [go-live checklist](docs/round-robin-operations.md#live-publication-cutover-go-live-checklist).
-Track the single-sender email, subscriber, and credential transfer in
-[handoff issue #4](https://github.com/jb-cttc/concordtabletennisclub/issues/4).
 
 - [x] Domain: `concordtabletennisclub.com` is this repository's Pages custom
       domain, the DNS check passes, and HTTPS is enforced (2026-09-30).
@@ -430,13 +421,10 @@ Track the single-sender email, subscriber, and credential transfer in
 - [x] Publishing from the desk (2026-09-30): the
       `GOOGLE_ROUND_ROBIN_DATABASE_ID` secret is set, the service account has
       Viewer access to the round-robin Sheet, and `CTTC_LIVE_START_DATE` is
-      `2026-09-30`. Still to do: run the workflow once to confirm it can read
-      the Sheet.
-- [ ] Confirm Seth's scheduled and manual workflow is disabled so only one
-      repository deploys and emails. Reconcile
-      `.cache/last-emailed-session.json` with the last email actually sent,
-      and test with the "Send Test Email" workflow before any real send.
-      The `TEST_EMAIL_OVERRIDE` secret is no longer used and can be deleted.
+      `2026-09-30`. Finalized sessions publish from the Sheet.
+- [x] One sender: the site and the results email go out from this repository
+      (hand-off issue #4), and the original repository's workflow must stay off. The `TEST_EMAIL_OVERRIDE` secret is no longer used and
+      can be deleted.
 - [ ] **Parallel operations:** keep entering results in MS Access and review
       every session with `npm run compare:parallel` until the comparison has
       been clean for the period you agree on
