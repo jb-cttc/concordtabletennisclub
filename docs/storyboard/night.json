@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "cb5a23fbad9050f95d0a3c4fce4b3c3613d03b9e",
+  "commit": "9948ea026af60ac670545c27c9c86a050cb3ea34",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -1250,7 +1250,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4830,
+        "line": 4831,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -1300,7 +1300,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4830"
+      "apps-script/Index.html:4831"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
