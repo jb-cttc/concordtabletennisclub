@@ -72,6 +72,7 @@
     <p>For a laptop whose Player board follows this desk: it changes within about 10 seconds. A choice here stays until the next one, here or on that laptop.</p>
     <div class="screen-choices"><div class="group-size" role="group" aria-label="Layout" data-screen="concept"><span>Layout</span><button type="button" data-value="carousel" aria-pressed="false">Carousel</button><button type="button" data-value="wall" aria-pressed="false">Wall</button><button type="button" data-value="spot" aria-pressed="false">Spotlight + names</button></div><div class="group-size" role="group" aria-label="Slide every" data-screen="secs"><span>Slide every</span><button type="button" data-value="10" aria-pressed="false">10s</button><button type="button" data-value="14" aria-pressed="false">14s</button><button type="button" data-value="20" aria-pressed="false">20s</button></div><div class="group-size" role="group" aria-label="Look" data-screen="look"><span>Look</span><button type="button" data-value="desk" aria-pressed="false">Desk</button><button type="button" data-value="green" aria-pressed="false">Dark</button></div><div class="group-size" role="group" aria-label="Payment checks" data-screen="pay"><span>Payment checks</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div><div class="group-size" role="group" aria-label="Ratings" data-screen="rating"><span>Ratings</span><button type="button" data-value="true" aria-pressed="false">Show</button><button type="button" data-value="false" aria-pressed="false">Hide</button></div></div>
     <div id="notice-panel" class="notice-panel" role="group" aria-labelledby="notice-title"><h3 id="notice-title">Club notices <span>on the Player board every minute while players sign in, until the sheets print</span></h3><ul id="notice-list" class="notice-list"></ul><form id="notice-own" class="notice-own"><input id="notice-head" maxlength="80" placeholder="Your own notice" aria-label="Your own notice"><input id="notice-sub" maxlength="120" placeholder="Second line (optional)" aria-label="Second line"><button class="small" type="submit">Add</button></form><div class="notice-actions"><label><input id="notice-calendar" type="checkbox"> Show the gym calendar</label><button id="notice-clear" class="small remove" type="button">Clear from projector</button><button id="notice-send" class="small primary" type="button">Send to projector</button></div><p id="notice-note" class="hint" role="status"></p></div>
+    <button id="screen-logo" class="logo-play" type="button" aria-label="Play the logo show on the projector"><img src="https://concordtabletennisclub.com/assets/logo-transparent.png" alt=""><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M8 6.2v7.6l6-3.8z"/></svg></button>
   </div>
   <p id="promotion-context" class="hint promotion-context"></p>
   <div id="summary-row" class="summary-row" hidden><p id="group-summary" class="group-summary"></p><button id="print-labels" class="small print-labels" type="button" aria-expanded="false" aria-controls="print-labels-panel" hidden></button><button id="toggle-organizer" class="small" type="button" aria-expanded="true" aria-controls="organizer-fold">Hide groups</button></div>
@@ -2582,7 +2583,7 @@
     if (follow.on) return '';
     var blocked = followBlocked();
     if (blocked) { setStatus(blocked, 'error'); return blocked; }
-    Object.assign(follow, { on: true, busy: false, stamps: null, screenAt: 0, refreshAt: null, startedAt: Date.now(), lastCheck: 0, lastOk: Date.now(), lastChange: Date.now(), lastRead: 0, loggedAt: Date.now(), checks: 0, reads: 0, stamplessReads: 0, note: '' });
+    Object.assign(follow, { on: true, busy: false, stamps: null, screenAt: 0, refreshAt: null, logoAt: null, startedAt: Date.now(), lastCheck: 0, lastOk: Date.now(), lastChange: Date.now(), lastRead: 0, loggedAt: Date.now(), checks: 0, reads: 0, stamplessReads: 0, note: '' });
     clearTimeout(autoSyncTimer);
     clearInterval(follow.timer);
     follow.timer = setInterval(function () { followCheck(false); }, FOLLOW_MS);
@@ -2638,6 +2639,16 @@
       // The main desk's Projector Controls choice, once per choice (and again when follow mode starts).
       var screen = stamps && stamps.screen;
       if (screen && screen.at !== follow.screenAt && window.cttcPlayerBoard && window.cttcPlayerBoard.followScreen && window.cttcPlayerBoard.followScreen(screen)) follow.screenAt = screen.at;
+      // The logo button on the main desk, once per click (not one from before this desk started following). It only plays
+      // over the board: nothing is read, and the night's checks keep their pace.
+      if (stamps) {
+        var logo = Number(stamps.logo) || 0;
+        if (follow.logoAt === null) follow.logoAt = logo;
+        else if (logo && logo !== follow.logoAt) {
+          follow.logoAt = logo;
+          if (window.cttcPlayerBoard && window.cttcPlayerBoard.playLogo) window.cttcPlayerBoard.playLogo();
+        }
+      }
       // The main desk's Club notices, once per send.
       if (stamps && stamps.notices) followNotices(sessionDate, stamps.notices);
       var event = stamps && stamps.ev;
@@ -2763,6 +2774,19 @@
     }).catch(function (error) {
       setStatus('The refresh did not reach Google: ' + (error && error.message || error) + '. Try again.', 'error');
     });
+  });
+  // The logo button: the logo show by itself, on this desk's own Player board if it is open and on a following laptop's.
+  // Unlike Print RR Sheets it leaves no print mark and starts no table map, so the night stays exactly where it was.
+  var logoButton = document.getElementById('screen-logo');
+  logoButton.addEventListener('click', function () {
+    if (follow.on) return;
+    var here = window.cttcPlayerBoard && window.cttcPlayerBoard.playLogo ? window.cttcPlayerBoard.playLogo() : null;
+    logoButton.disabled = true;
+    call('requestFollowLogo', loadedDate || date.value).then(function () {
+      setStatus((here ? 'Logo show playing on this desk\u2019s Player board. ' : 'Logo show sent. ') + 'A laptop following this desk plays it within about 10 seconds (up to a minute if the night has been quiet). Nothing about the round robin changed.');
+    }).catch(function (error) {
+      setStatus('The logo show did not reach Google, so a following laptop will not play it: ' + (error && error.message || error) + '. Try again.', 'error');
+    }).finally(function () { logoButton.disabled = false; });
   });
   screenPanel.addEventListener('click', function (event) {
     var button = event.target.closest('[data-screen] button');
@@ -2992,6 +3016,13 @@
 .follow-bar[hidden]{display:none}
 .screen-panel{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 14px;flex-wrap:wrap;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow);border:1px solid var(--brand-line);border-radius:var(--radius-s);background:var(--panel);color:var(--muted);font:13px/1.5 var(--font)}
 .screen-panel[hidden]{display:none}
+.screen-panel{position:relative}
+.logo-play{position:absolute;right:16px;bottom:14px;width:52px;height:52px;padding:2px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.logo-play img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.16)}
+.logo-play svg{position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;fill:var(--brand)}
+.logo-play svg path{fill:#fff}
+.logo-play:hover:not(:disabled){border-color:var(--brand);background:#fff}
+.notice-actions,#notice-note{padding-right:68px}
 .screen-panel p{margin:0;flex:1 1 100%}
 .screen-head{flex:1 1 100%;display:flex;align-items:center;gap:8px}
 .screen-head h2{display:flex;align-items:center;gap:9px;margin:0 auto 0 0;color:var(--ink)}
