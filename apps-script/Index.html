@@ -1593,6 +1593,7 @@
     var previousBase = savedPrintState;
     savedPrintState = null;
     setStatus('Loading ' + longDate(sessionDate) + '...', 'busy');
+    if (document.querySelector('.booting')) document.getElementById('session-title').textContent = longDate(sessionDate);
     try {
       var askedAt = Date.now();
       var appStateRequest = call('getAppState', sessionDate);
