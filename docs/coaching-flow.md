@@ -51,7 +51,8 @@ Sheet:
 | `cancelled`, `cancelled_by = student` | Student cancelled a confirmed lesson on the page (from late November 2026, at once; `undo = open:{ms}`, the cancel time), or confirmed a cancel by emailed YES (before then), or replied NO to the confirm email (before November 2026). | Nobody (the student may reply UNDO, §3) | Student: *Coaching lesson cancelled [CTTC ref …]* with an **UNDO** button when cancelled on the page, else *Coaching lesson cancelled*. Coach: *Lesson cancelled by {student}*, only if the coach had been asked (`verified_at` set). | UNDO counts until the lesson starts, at most 3 days (`UNDO_MS`) | time is open again |
 | `cancelled`, `cancelled_by = withdrawn` | Student cancelled the request on the page before the coach answered (from November 2026; no YES needed). | Nobody | Student: *Coaching request cancelled*. Coach: *Request withdrawn by {student}*, and a text if registered. | n/a | time is open again |
 | `cancelled`, `cancelled_by = move` | Student moved to another time; look for the new row (status `pending`). | See the new row | Coach of the old time: *Lesson cancelled by {student}* ("moved"). | n/a | old time open; new time "requested" |
-| `cancelled`, `cancelled_by = coach` | Set by hand by the club after a coach asked to cancel (coaches reply to their confirmation email; the app does not do this itself). | Nobody | Student: *Lesson cancelled by your coach*. | n/a | time is open again |
+| `cancelled`, `cancelled_by = closure` | The gym closed that date (from late December 2026; *Nights the gym is closed*, below). | Nobody | Student and coach both: *No lesson, the gym is closed: {date} {start}*, and a text to each who gets texts. | n/a | the day says the gym is closed |
+| `cancelled`, `cancelled_by = coach` | The club pressed **Cancel for the coach** on Coach Admin after a coach asked to cancel (coaches reply to their confirmation email). | Nobody | Student: *Lesson cancelled by your coach*. | n/a | time is open again |
 
 `proposed` appears in the code's status checks but is never set; ignore it.
 
@@ -83,6 +84,25 @@ before late November 2026, a cancel of a confirmed lesson).
 Before November 2026 a new request waited up to 2 hours for the student's
 emailed YES (`unverified`); a request still waiting when the change was
 released finishes the old way (its YES still counts; it is not reminded).
+
+**Nights the gym is closed (from late December 2026).** The site's one list of
+closures (`data/closures.json`, days marked `full`) reaches the app the way the
+coach list does: the desk's mail job copies it once an hour to the hidden
+`GymClosures` tab of its Sheet (`apps-script/GymClosures.js`), and the app
+reads that tab (`closedNights_`, held 10 minutes). It needs no web permission,
+and a copy that cannot be read keeps the last good one. On a closed date:
+
+- The booking board and the coach's page show the day as *The gym is closed. No
+  coaching this day.* No time there can be offered or requested.
+- A coach's list confirmed by YES leaves that day out, and the reply says so.
+- Lessons and waiting requests already on it are cancelled by the next sweep
+  (`cancelled_by = closure`), and student and coach are each told once. A coach
+  who answers YES before the sweep gets the same result.
+- If the closure is taken off the list, the coach's times on that day show
+  again by themselves. Lessons already cancelled do not come back: the student
+  books again.
+
+A new closure can take up to an hour to reach the app, plus 10 minutes.
 
 **A likely typo in the email address (from November 2026).** When the student
 leaves the email box (Tab, or a tap elsewhere), the page checks the part after
@@ -125,6 +145,17 @@ original reference code, so a reply to either email counts. The `reminded`
 column holds the step already reminded (`pending`). Students are never
 reminded: no new request waits for them (a cancel or move they asked for is
 not reminded either).
+
+**The day before a lesson (from late December 2026).** From 9 AM Pacific the
+day before (`LESSON_REMIND_FROM`), the hourly sweep emails each student with a
+confirmed lesson tomorrow, *Reminder: your coaching lesson tomorrow, …*, with
+the coach, table, rate and how to cancel or move it; and each coach, *Reminder:
+2 lessons tomorrow, …*, with every student and time. One email each however many
+lessons they have. A coach with no email gets a text instead. Someone whose only
+lesson was booked or changed that same day is not reminded, since they have just
+had an email about it. `student_day_before` and `coach_day_before` hold when the
+reminder went out; with 10 emails or fewer left the sweep tries again the next
+hour.
 
 Unsent messages are retried by every sweep (hourly, and after every booking
 or answer), but only while `updated_at` is under 3 days old
@@ -713,6 +744,7 @@ screen, so a refused request looked like nothing happened.
 | No emails at all for a while | Daily mail quota low (sending pauses at 10 left), or Gmail/MailApp errors. | Coach Admin: **Emails left today**, and bookings marked **Stuck** with an email not sent. | Wait for the quota reset; the sweep retries for 3 days. After that, **Resend** on the booking. |
 | A coach asks the club to cancel a confirmed lesson | Their confirmation email tells them to reply to the club. | The booking on Coach Admin. | **Cancel for the coach** on Coach Admin. |
 | A time is missing from the board | It has started (Pacific time), so it no longer takes requests. Expected. ("Closed (less than a day ahead)" is only shown by an app released before November 2026.) | `date`/`start`. | None in the app. |
+| A day says the gym is closed but it is open, or the other way round | The site's list of closures, or its copy (up to an hour behind). | `data/closures.json` on the live site; `gym_closures_changed` in the desk log. | Change the site's list; the app follows within about an hour. |
 | Public Sheet out of date | It is rebuilt only after changes and hourly; a failed rebuild is logged, never fatal. | Executions log for "Could not update the public schedule". | **Run the sweep and the check** on Coach Admin. |
 
 ## 9. Timing reference
@@ -729,5 +761,6 @@ screen, so a refused request looked like nothing happened.
 | `CHANGE_WAIT_MS` | 10 minutes | gap between move requests for one lesson |
 | `UNDO_MS` | 3 days | how long a student can reply UNDO to a lesson cancelled on the page (never after the lesson starts) |
 | `REMIND_COACH_MS` | 2 hours | when the one reminder to the coach goes out (halfway to the deadline, if sooner) |
+| `LESSON_REMIND_FROM` | 9 AM Pacific | from when, the day before, students and coaches are reminded of tomorrow's lessons |
 | `RETRY_MAIL_DAYS` | 3 days | unsent messages are retried this long |
 | Timers | `sweep` hourly, which also runs the check; the desk's mail reader wakes the check when a text or email reply comes in | replies are picked up within about 5 minutes by day (a minute during round robin sign-up, 30 at night), at most an hour if a wake is missed |

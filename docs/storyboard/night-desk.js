@@ -2,6 +2,7 @@
 // Built into storyboard.html and docs/storyboard/night.json by scripts/build-storyboard.js (npm run build:storyboard).
 // Evidence is file:line at main 795ebbd (Nov 11, 2026). Made-up names only.
 'use strict';
+const MEMBER = 'apps-script/MemberStatus.js';
 const I = 'apps-script/Index.html', O = 'apps-script/Organizer.html', B = 'apps-script/PlayerBoard.html', P = 'apps-script/Print.html';
 const S = 'apps-script/SessionService.js', ID = 'apps-script/SessionIds.js', OPS = 'docs/round-robin-operations.md';
 const E = (file, line, symbol, note) => ({ file, line, symbol, note });
@@ -14,7 +15,7 @@ const phases = [
   phase: 'open', title: 'Opening the Round Robin Desk',
   intro: 'A volunteer arrives, opens the desk on the main laptop, and checks it is on tonight\'s date with the right players and last week\'s winners. Everything later rests on this: the wrong date or a stale page means every sign-in lands on the wrong night.',
   steps: [
-    { id: 'open-1-reach', title: 'Open the desk from the club site', who: 'Desk volunteer', when: 'About 6:30 PM',
+    { id: 'open-1-reach', title: 'Open the desk from the club site', who: 'Desk volunteer', when: 'About 6:40 PM, once the doors are open',
       summary: 'The volunteer opens **/desk** on the club site (or the bookmarked Google link). The site frames the Google Apps Script web app; Google checks the club account is signed in and serves the desk page. The header pill says **/exec** on the live desk and **/dev** on the test copy.',
       subtext: 'Both /dev and /exec use the same real Sheet. Only /exec is the released code; /dev is whatever was last pushed from a branch.',
       caveats: ['A tab titled "DEV - CTTC Desk" with an amber /dev pill is the test copy. Do not run a night from it.', 'Each page carries a fingerprint of its code, made when Google serves it. A page stays on the code it opened with until it is reloaded.'],
@@ -31,20 +32,20 @@ const phases = [
         untested: ['Nothing checks that the main desk is on /exec rather than /dev on a night.'],
         simulate: '`npm run desk:google -- --exec` opens the real live desk read-only and prints the deployment label; the local preview is `PORT=3100 node scripts/desk-preview.js`.' } },
     { id: 'open-2-date', title: 'Check the desk is on tonight\'s date', who: 'Desk volunteer', when: 'On opening',
-      summary: 'The date picker starts on today\'s date as the laptop\'s clock sees it, unless the link carries `?date=`. If tonight has no session yet the status bar says **No session exists for this date. Add players to begin.**; if one was started earlier (on any device) it loads with **Session loaded. Changes are stored in Google Sheets.**',
+      summary: 'The date picker starts on the club\'s date in Pacific time, whatever time zone the laptop is set to, unless the link carries `?date=`. If tonight has no session yet the status bar says **No session exists for this date. Add players to begin.**; if one was started earlier (on any device) it loads with **Session loaded. Changes are stored in Google Sheets.**',
       subtext: 'The date is the key for everything: the session id is `session-YYYY-MM-DD`, and payments, Voice texts, volunteers and promotions are all looked up by it.',
-      caveats: ['A desk page left open since yesterday still shows yesterday. It does not roll over at midnight.', 'The picker follows the laptop\'s own time zone. A laptop set to another zone shows a different "today" near midnight.'],
+      caveats: ['A desk page left open since yesterday still shows yesterday. It does not roll over at midnight.'],
       exceptions: [
         X('The page was left open from a previous night', 'The picker still shows that night, and an amber **Past night** label sits beside its date. Sign-ins would still be added to the old night\'s session (finalized nights are locked; an unfinalized one is not).', 'Reload the page at the start of every night, or pick tonight in **Session date**. Check the large date over the groups before the first sign-in.', 'gap', 'apps-script/Index.html:603'),
-        X('The laptop\'s clock or time zone is wrong', 'The desk opens on the date the laptop believes it is.', 'Set the laptop to Pacific time with automatic time.', 'partial', 'apps-script/Index.html:603')],
+        X('The laptop\'s clock is wrong', 'Another time zone does not matter: the desk works out the Pacific date (since Dec 23, 2026). A wrong clock does: the desk opens on the date that clock gives.', 'Turn on automatic date and time on the laptop.', 'partial', 'apps-script/Index.html:603')],
       screen: { kind: 'desk', highlight: ['header-date', 'status-bar'], status: 'No session exists for this date. Add players to begin.', note: 'The date picker and the status bar on a fresh night.' },
       tech: {
-        entry: [E(I, 603, 'today', 'new Date(now - getTimezoneOffset) .toISOString().slice(0,10): the browser\'s local date.'), E(I, 1064, '(club date)', 'Elsewhere the page uses Intl with timeZone America/Los_Angeles; the two can differ on a laptop not set to Pacific.'), E('apps-script/Code.js', 157, 'initialDate', '?date=YYYY-MM-DD overrides the default.'), E(S, 156, 'getSessionByDate', 'Looks up session-<date>.')],
+        entry: [E(I, 603, 'today', 'The date in America/Los_Angeles, on a device in any time zone.'), E(I, 1063, 'pacificToday', 'The same rule, for the group size kept for tonight.'), E('apps-script/Code.js', 157, 'initialDate', '?date=YYYY-MM-DD overrides the default.'), E(S, 156, 'getSessionByDate', 'Looks up session-<date>.')],
         state: ['date.value (the picker)', 'loadedDate (the night the page holds)'], writes: ['None until the first change.'], reads: ['getAppState(date)'],
         invariants: ['The date the desk is on equals the club\'s calendar date in Pacific time while the club is open.', 'loadedDate moves only after a load of that date has finished.'],
         limits: [],
-        tests: [T('apps-script/check-session-startup.cjs', '', 'Startup history and loading a night.')],
-        untested: ['A page left open across midnight.', 'A browser time zone other than Pacific.', 'The two different "today" calculations in Index.html (568 and 1003) agreeing.'],
+        tests: [T('apps-script/check-session-startup.cjs', '', 'Startup history and loading a night.'), T('apps-script/check-night-fees.cjs', '', 'The opening date at 7 PM Pacific on devices set to UTC, Tokyo and Pacific.')],
+        untested: ['A page left open across midnight.'],
         simulate: 'In a sim world, set the clock to 00:10 the next day without reloading the tab and add a player: assert which session id the save goes to. Playwright: `context = browser.newContext({ timezoneId: "America/New_York" })` on the preview and read #date at 21:30 Pacific.' } },
     { id: 'open-3-load', title: 'The night loads: players, ratings and last week\'s winners', who: 'Google (server)', when: 'Seconds after opening',
       summary: 'The desk reads the player directory and tonight\'s session from Google, asks the club site for the latest ratings, and reads last week\'s results on the same weekday to find group winners to promote. The workspace line says **ratings current through** a date, and a line under the toolbar names the promotions.',
@@ -94,11 +95,26 @@ const phases = [
         limits: ['Follow checks every 10 s, once a minute after 20 quiet minutes, end at finalize or after 6 hours (docs/round-robin-operations.md).'],
         tests: [T(PB, 'projectorFirst', 'Projector opened before the main desk.'), T(PB, 'followMode', 'Following, read-only, its read pattern.')],
         untested: ['The real browser pop-up and full screen permissions.'],
-        simulate: 'Preview + Playwright: click Player board, wait for the popup page, click #choose-follow; assert document.fullscreenElement.' } }
+        simulate: 'Preview + Playwright: click Player board, wait for the popup page, click #choose-follow; assert document.fullscreenElement.' } },
+    { id: 'open-6-help', title: 'Learn the desk as you go', who: 'Desk volunteer', when: 'Any time',
+      summary: 'The desk explains itself. Rest the mouse on a button for a short description, press the small **(i)** beside a heading for what that section is for, or press **?** at the top right for a step-by-step tour on an example night. One button at a time is filled in blue: the next step of the night, first **Print RR Sheets**, then **Finalize RR Results**.',
+      subtext: 'Each color has one meaning: blue is something to press, green is done or paid, amber needs a look, red removes something or failed.',
+      caveats: ['The tour opens a past night and saves nothing. Closing it goes back to the night you were on.', 'A phone or tablet has no hover: tap the (i) instead. The texts under **Voice signups** show no descriptions, so nothing covers a message.'],
+      exceptions: [
+        X('The example night cannot be loaded', '**The example session could not load. Close the tour and try again.**', 'Close the tour and carry on; the descriptions still work.', 'handled', 'apps-script/Index.html:5484')],
+      screen: { kind: 'desk', highlight: ['help'], note: 'The ? tour button, and the (i) beside Player directory with its description open.' },
+      tech: {
+        entry: [E('apps-script/DeskTips.html', 9, 'HELP', 'The words for each control; a control\'s own title is added under them.'), E('apps-script/DeskTips.html', 38, 'SECTIONS', 'The words behind each (i).'), E(I, 1509, 'renderNextStep', 'Chooses the one blue button.'), E('apps-script/DeskTheme.html', 7, '', 'The colors, icons and font, which this guide\'s pictures use too.')],
+        state: ['The tour\'s step, and the date to return to'], writes: ['None.'], reads: ['getAppState(the example date) for the tour'],
+        invariants: ['The tour saves nothing and returns to the night it was opened from.', 'At most one of Print RR Sheets and Finalize RR Results is filled in blue.', 'No description covers a text message under Voice signups.'],
+        limits: [],
+        tests: [T('apps-script/check-night.cjs', 'nextStepMenuAndTips', 'The one blue button through the night, the More menu, the hover cards.'), T('apps-script/check-night.cjs', 'tourReturnsToTonight', 'The tour shows its example date and closing it returns to tonight.')],
+        untested: ['The tour from its first step to its last, and that it writes nothing.'],
+        simulate: 'Preview (`PORT=3100 node scripts/desk-preview.js`): rest the mouse on Print RR Sheets, press the (i) beside Voice signups, then walk the ? tour and close it.' } }
   ],
   findings: [
-    { severity: 'low', kind: 'fragile', title: 'The default date depends on the laptop, and an open page never rolls over', detail: 'today() uses the browser\'s own time zone while the rest of the page uses Pacific time, and nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday\'s players to Monday\'s night if Monday was not finalized.', evidence: [I + ':603', I + ':1064'], confirmed: 'read code only', suggest: 'Default the picker with the Pacific formatter at line 1003, and warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago.' },
-    { severity: 'low', kind: 'design-gap', title: 'Promotions match last week\'s winners by display name', detail: 'If last week\'s Group 3 winner "Dev M." is renamed "Dev Malhotra" in the directory, the promotion silently does not happen.', evidence: [I + ':1589'], confirmed: 'read code only', suggest: 'Publish player ids with session details and match by id, falling back to name and aliases.' }
+    { severity: 'low', id: 'stale-page', kind: 'fragile', moments: { 'setup-wake': 'A desk page left open from the last club night stays on that night. Check the date before the first sign-in.' }, title: 'An open page never rolls over to the next night', detail: 'Nothing moves the picker at midnight. A desk left open from Monday and used on Wednesday adds Wednesday\'s players to Monday\'s night if Monday was not finalized.', evidence: [I + ':603', I + ':1064'], confirmed: 'read code only', suggest: 'Warn when loadedDate is not today on the first sign-in of a page loaded more than 12 hours ago.' },
+    { severity: 'low', id: 'promotion-names', kind: 'design-gap', moments: { 'play-groups': 'A group winner renamed during the week is not moved up by itself.' }, title: 'Promotions match last week\'s winners by display name', detail: 'If last week\'s Group 3 winner "Dev M." is renamed "Dev Malhotra" in the directory, the promotion silently does not happen.', evidence: [I + ':1589'], confirmed: 'read code only', suggest: 'Publish player ids with session details and match by id, falling back to name and aliases.' }
   ]
 },
 {
@@ -108,7 +124,7 @@ const phases = [
     { id: 'signin-1-rr', title: 'Sign a player in to the round robin', who: 'Desk volunteer', when: 'From about 6:45 PM',
       summary: 'Search the directory and click **RR** beside the name. The player joins the roster and the groups rebuild by rating in groups of 6 (or 5 where the numbers do not divide), with last week\'s winners moved up. The row shows **In RR**.',
       subtext: 'Before printing, every sign-in can move other players between groups. That is intended: the board says "Signing in · groups can still change".',
-      caveats: ['Choosing **Groups of 5 / 6 / 7** rebuilds like **Rebuild by rating**.', 'On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.', '**Open** puts the player on Open Play / Coaching instead of the round robin.'],
+      caveats: ['Choosing 5, 6 or 7 under **Players per group** rebuilds like **Rebuild by rating**.', 'On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.', '**Open** puts the player on Open Play / Coaching instead of the round robin.', 'The **Equalizer** is an optional version of the round robin, on a Saturday if the club runs one. The **Event** switch at the desk chooses it: the same sign-in, payments and printer, with head starts for lower-rated players and its own ratings (docs/equalizer-operations.md).'],
       exceptions: [
         X('Someone was already moved by hand', 'The desk no longer rebuilds: a new player slots in by rating without reshuffling anyone, and promoted players are never bumped down.', 'Use **Rebuild by rating** if a clean rebuild is wanted; it asks first.', 'handled', 'apps-script/Organizer.html:104'),
         X('Two people with the same name', 'Both can sign in; standings tell them apart by id.', 'Check the rating shown beside the name before clicking RR.', 'partial', 'apps-script/Organizer.html:225')],
@@ -122,13 +138,13 @@ const phases = [
         untested: [],
         simulate: 'desk-sim: `tab.addPlayer(id)` for 30 players; assert groupsNow() equals O.organize + applyPromotions on the same roster.' } },
     { id: 'signin-2-voice', title: 'Add players who texted in', who: 'Desk volunteer', when: 'Through the evening',
-      summary: 'Players who text the club\'s Voice number appear under **Voice signups**, matched to directory names. **Add all** signs in every confident match; each row also has its own **RR** and **Hide**.',
+      summary: 'Players who text the club\'s Voice number appear under **Voice signups**, matched to directory names. **Add all ✓** signs in every confident match; each row also has its own **RR** and **Hide**, and a small line under a message says why it was matched or needs a look.',
       subtext: 'Texts arrive through Gmail. A timer reads the mailbox every few minutes in the evening, so a text can take minutes to show; **Refresh** reads at once.',
       caveats: ['A match is a suggestion. Check it is the right person before adding, especially for first names only.'],
       exceptions: [
         X('A text matches the wrong player', 'The suggestion is shown with a question mark when unsure; nothing is added until someone clicks.', 'Search the right name and add with RR instead; Hide the wrong suggestion.', 'handled', 'apps-script/VoiceSuggestions.js'),
-        X('The mail reader timer has stopped', 'No new texts appear.', 'Click **Refresh**. If texts still do not show, sign players in by hand and report it.', 'partial', 'apps-script/MailReader.js:161')],
-      screen: { kind: 'desk', highlight: ['voice'], note: 'Voice signups with Add all and per-row RR.' },
+        X('The mail reader timer has stopped', 'No new texts appear.', 'Click **Refresh**. If texts still do not show, sign players in by hand and report it.', 'partial', 'apps-script/MailReader.js:164')],
+      screen: { kind: 'desk', highlight: ['voice'], note: 'Voice signups: Add all ✓ for the sure ones, RR on each row.' },
       tech: {
         entry: [E('apps-script/MailReader.js', 67, 'mailJob_', 'Timer-driven read of Voice texts into the VoiceTexts tab.'), E('apps-script/MailReader.js', 50, 'MAIL_DAY_EVERY_MS_', 'Every 5 minutes in the day, every 30 minutes 11 PM to 7 AM.')],
         state: ['VoiceTexts tab rows'], writes: ['VoiceTexts (mail reader)'], reads: ['Gmail search for Voice mail'],
@@ -154,7 +170,7 @@ const phases = [
     { id: 'signin-4-pay', title: 'Take payment', who: 'Desk volunteer', when: 'At sign-in',
       summary: 'Each row has a **Payment** button (on a night free for everyone, Christmas Day 2026, every one reads **🎄 Free!** and opens nothing, under a banner saying there is nothing to collect). Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader appear under **Clover card payments** and are matched to players by the name on the card. A payment made ahead online (the pay page\'s pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** ("Paid ahead online, $10 (Member) at 10:05 AM" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time ("Likely Drew: marked Credit at 7:03 PM"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and appear under **Venmo payments**, below Clover, the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*from Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Payers not signed in are listed under **Paid, not checked in** with RR and Open. Until **Turn on Venmo matching…** and **Confirm: turn on**, the Venmo section only shows what it would do. Zelle and Cash are chosen on the button.',
       subtext: 'Payments are kept per player per night. The Clover and Venmo lists check every minute while tonight is open.',
-      caveats: ['A card name that does not match a player waits under "Cards to check" on the Clover page; once linked, that card is remembered.', 'Free spots and volunteer play follow the night\'s fee rules.', 'Juniors (and their member account) and who pays for whom are set in the player\'s pencil window, under **Links**. A member\'s card covering their junior then matches by itself.'],
+      caveats: ['Each Zeffy payment covers 31 days of nights, however long the month is. The desk reads it from Zeffy\'s email, and a pass holder owes $0.', 'A card name that does not match a player waits under "Cards to check" on the Clover page; once linked, that card is remembered.', 'Free spots and volunteer play follow the night\'s fee rules.', 'Juniors (and their member account) and who pays for whom are set in the player\'s pencil window, under **Links**. A member\'s card covering their junior then matches by itself.'],
       exceptions: [
         X('A player pays on someone else\'s card', 'Marked Credit at the desk, the player is ticked for the payment no card fits ("Likely ..."). A card the desk knows (the cardholder\'s) is asked about instead, with the cardholder ticked.', 'Tick the right player and Match. When the same card has paid for them twice, save the offered "pays for" link.', 'handled', 'apps-script/CloverPayments.js:468'),
         X('A Zeffy pass holder pays for someone else (their junior, a friend)', 'The holder\'s fee never counts. With a junior or pays-for link that adds up, the other player is matched by itself. Otherwise: "{holder} has a Zeffy play pass, so their card paid for someone else. Who?", with the holder shown as whose card it is, never ticked.', 'Tick who it was for and Match: the card is remembered as the holder\'s. After a second time, save the offered "pays for" link.', 'handled', 'apps-script/CloverPayments.js:327'),
@@ -175,6 +191,21 @@ const phases = [
         tests: [T('apps-script/check-clover-desk.cjs', '', 'Clover on the desk.'), T('apps-script/check-clover-section.cjs', '', 'The Clover section: card payers offered with RR and Open, Credit clues, pairs, Whose card?, the pays-for offer.'), T('apps-script/check-clover-payments.cjs', '', 'Matching rules, including Credit clues, juniors as paid for, and paid ahead online.'), T('apps-script/check-clover-links.cjs', '', 'Unlink on the Clover page sends only the card and the matches left ticked.'), T('apps-script/check-player-clover-cards.cjs', '', 'Clover cards in the pencil window: shown only with a linked card; Unlink undoes only the ticked matches.'), T('apps-script/check-player-links.cjs', '', 'Junior and pays-for links in the pencil window.'), T('apps-script/check-night-fees.cjs', '', 'Fees.'), T('apps-script/check-free-night-passes.cjs', '', 'Free spots and passes.'), T('apps-script/check-venmo-payments.cjs', '', 'Venmo emails read, the catch-up read, matching by name and by a remembered Venmo account, the note\'s names, the switch and its record, undo and set aside.')],
         untested: ['A player removed after paying.', 'Venmo\'s real email layout: the reader is checked on made-up emails in the layouts Venmo has used; the first real ones are checked on /dev.', 'Credit marked on two desks at once: each desk\'s check sees the other\'s Credit only once Google has it.'],
         simulate: 'Clover paths are covered offline by the check-clover-* fixtures; the real list only through `npm run desk:google -- --view clover` (read-only).' } },
+    { id: 'signin-4-join', title: 'Someone joins the club', who: 'Desk volunteer', when: 'Any club night',
+      summary: 'The membership form is a PDF on the site\'s Membership page, with printed copies at the front desk. The new member hands in the paper form with the yearly fee (cash, check, Zelle or Venmo) where everyone signs in. Then click the **V** beside their name in a group or under Open Play: it turns to **M**, their fee tonight goes from $15 to $10, and it stays that way on every night after.',
+      subtext: 'No app reads the form. The desk only keeps who is a member; the change is saved like any other and recorded.',
+      caveats: ['Hover over the letter to see what it means: **M** member, **V** visitor, **J** junior, **1st** a first visit.', 'One membership covers everyone living at the same address: click the letter for each of them.', 'Prices through the year are on the Membership page.'],
+      exceptions: [
+        X('The person is under 18', 'Juniors show **J** and pay $5 on any night; the letter cannot be clicked.', 'Link the junior to the member in their pencil window, under **Links**.', 'handled', MEMBER + ':57'),
+        X('The yearly fee was paid by Venmo', 'It waits in the Venmo list: no night\'s fee fits it.', '**Not a desk fee** sets it aside.', 'handled', 'apps-script/VenmoPayments.js:239'),
+        X('The wrong name was clicked', 'It shows **M** at once.', 'Click it again to put **V** back. Both changes are recorded.', 'handled', MEMBER + ':46')],
+      screen: { kind: 'desk', highlight: ['group-row'], note: 'The letter beside each name: click V to make it M.' },
+      tech: {
+        entry: [E(I, 3547, 'decorateBadge', 'The M, V, J or 1st beside a name, and the click that changes it.'), E(MEMBER, 46, 'setMemberStatus', 'Saves the change.')],
+        state: ['statuses (per page)'], writes: ['MemberStatus rows', 'AuditLog'], reads: ['MemberStatus, NameLinks'],
+        invariants: ['Linked names share one membership.', 'A junior\'s status comes from their age link, never from a click.', 'A change made offline is kept on the device and sent later.'],
+        limits: [], tests: [T('apps-script/check-member-status.cjs', '', 'Who is a member, linked names and juniors, and what a click saves.'), T('scripts/check-membership-page.js', '', 'The Membership page.')],
+        untested: [], simulate: 'check-member-status.cjs.' } },
     { id: 'signin-5-move', title: 'Move players between groups by hand', who: 'Desk volunteer', when: 'Before printing',
       summary: 'The ↑ and ↓ arrows move a player up or down one group. Moving up marks them with ▲ on the board. Once anyone is moved by hand, new sign-ins slot in without reshuffling, and **Rebuild by rating** asks before undoing the moves.',
       subtext: '"Moved by hand" is read off the groups themselves (they differ from what Rebuild would make), so it survives a reload and another device.',
@@ -196,7 +227,7 @@ const phases = [
         X('More than 4 notices ticked', '**Pick up to 4 notices: N are ticked.** Nothing is sent.', 'Untick some.', 'handled', I + ':2950'),
         X('The website cannot be reached', 'No suggestions and no calendar; typed notices still send.', 'Type the notice.', 'handled', I + ':2848'),
         X('The sheets print', 'The notices stop: the table map, then the scores.', 'Nothing to do.', 'handled', B + ':1119')],
-      screen: { kind: 'board', highlight: ['panels'], status: 'Signing in · groups can still change', note: 'Club notices beside the gym calendar, while players sign in.' },
+      screen: { kind: 'board', highlight: ['panels'], view: 'notices', note: 'Club notices beside the gym calendar, while players sign in.' },
       tech: {
         entry: [E(I, 2848, 'suggestNotices', 'One suggestion per week and kind of night, in the next 21 days, worded from tonight.'), E(I, 2950, 'sendNotices', 'Checks the count, then setFollowNotices.'), E(I, 2974, 'noticesFor', 'What this desk\'s board shows: what it sent, or what the main desk sent when following.'), E(I, 2985, 'followNotices', 'A following desk takes the main desk\'s notices from the stamps.'), E(ID, 103, 'setFollowNotices', 'Up to 4, trimmed, plain text; one cache write for 6 hours.'), E(ID, 92, 'cleanNotices_', 'Also run on the way out with the stamps.'), E(B, 2177, 'noticesHTML', 'The cards and the calendar, escaped.'), E(B, 1119, 'noteCheck', 'Every minute for 15 s while the picture carries notices; a new send at once.')],
         state: ['cttc-club-notices-v1 (this computer: the night\'s list and what it sent)', 'cttc-club-notices-own-v1 (the last 6 typed here)', 'desk-stamp:<date>:notices (Google cache, 6 h)'], writes: ['setFollowNotices: one cache write per send'], reads: ['site data/closures.json (when Projector Controls open, and for the calendar)', 'getDeskStamps (a following desk, as before)'],
@@ -257,12 +288,12 @@ const phases = [
         simulate: 'desk-sim: print, addPlayer(late); compare orderOf(group) with the printed order.' } },
     { id: 'print-4-remove', title: 'A player leaves after printing', who: 'Desk volunteer', when: 'During play',
       summary: 'Click **×** on their row. Only their matches leave the group\'s list; every other match stays where it is on the paper, with its score. Nobody else changes table, and every group keeps the number on its sheet ("Table #").',
-      subtext: 'Before Monday\'s fix this rebuilt the whole order and the screen stopped matching the paper.',
+      subtext: 'Before November 11, 2026 this rebuilt the whole order and the screen stopped matching the paper.',
       caveats: ['Strike the player\'s matches through on the paper sheet.'],
       exceptions: [
         X('Everyone in one group leaves', 'That group goes; every other group keeps its printed number, so Table #3\'s sheet is still Group 3 on the desk, the board and the results. No sheet is named to replace. (Before Nov 11, 2026 the later groups were renumbered.)', 'Nothing to do; the table is free.', 'handled', 'apps-script/Index.html:998'),
         X('A player with scores is removed', 'Their matches and scores are dropped from the night.', 'Use a forfeit instead if the results should count.', 'partial', 'apps-script/Index.html:1208')],
-      screen: { kind: 'desk', highlight: ['group-row', 'scoring'], note: 'A removed row, and the scoring list with the remaining matches in printed order.' },
+      screen: { kind: 'desk', highlight: ['scoring'], note: 'The scoring list with the remaining matches in printed order.' },
       tech: {
         entry: [E(I, 1208, 'removeFromRoster', 'After print: setGroups with the player filtered out (no reorganize).'), E(I, 998, 'setGroups', 'With KEEP_NUMBERS after the print, each group keeps its number and an emptied group goes; numbers from Google, device copies and merges are kept too. Before the print, groups are numbered 1, 2, 3.'), E(B, 1672, 'groupsByNumber', 'Group N at index N - 1, [] for a gap: how the print mark records groups.'), E(B, 1679, 'changedGroups', 'Compares each group with the printed sheet of the same number; a gone group has no sheet to replace.')],
         state: ['state.groups (groupNumber can skip one after the print)', 'state.matches'], writes: ['autosave (SessionPlayers.group_number keeps the printed number)'], reads: [],
@@ -275,7 +306,7 @@ const phases = [
       subtext: 'Undo the print also gives up the kept play order: the matches go back to the plain order for the groups as they are.',
       caveats: ['Never use Undo the print once sheets are on the tables: sign-ins start rebuilding groups again.'],
       exceptions: [X('Clear after a print', 'Clear also undoes the sheets print.', 'Only clear the roster when starting over.', 'handled', 'apps-script/check-player-board.cjs:252')],
-      screen: { kind: 'desk', highlight: ['print-labels'], status: 'Print labels cleared: the groups as they are now count as printed.', note: 'The Print labels note with Clear labels and Undo the print.' },
+      screen: { kind: 'desk', highlight: ['print-labels'], note: 'The Print labels note with Clear labels and Undo the print.' },
       tech: {
         entry: [E(B, 2385, 'labels', 'Late and updated, or null.'), E(B, 2395, 'keepAsPrinted', 'Rewrites the mark with the current groups and order.'), E(B, 2404, 'forgetPrint', 'Shares { undone: true }.'), E(I, 1333, 'renderPrintLabels', 'Shows the note only while a label exists.')],
         state: ['print mark'], writes: ['saveSessionPrint'], reads: [],
@@ -289,7 +320,7 @@ const phases = [
         X('The desk prints again (a reprint)', 'The logo show and the tour play again.', 'Nothing to do; a click on the board or a key skips the show, a layout in the strip skips both.', 'handled', B + ':1005'),
         X('Someone wants to show it again', 'The club logo with a play mark, at the bottom right of **Projector Controls** on the main desk, plays the logo show and then returns to what was there: no print mark, no table map, nothing about the night changes. In the board\'s settings strip **Logo show** does the same and **Table map** plays the tour again.', 'Click the logo in Projector Controls. For the strip, press Esc on the projector laptop.', 'handled', B + ':1424'),
         X('The print is undone', 'The show or the tour ends and the board goes back to sign-in.', 'Nothing to do.', 'handled', B + ':1005')],
-      screen: { kind: 'board', highlight: ['panels'], status: 'Sheets printed · live scores', note: 'Group 3 beside the gym floor, its two tables lit.' },
+      screen: { kind: 'board', highlight: ['panels'], view: 'map', status: 'Sheets printed · live scores', note: 'Group 3 beside the gym floor, its two tables lit; before it, the logo show.', more: [{ kind: 'board', view: 'logo' }] },
       tech: {
         entry: [E(B, 1005, 'tourCheck', 'A print mark the board has not seen, under 3 minutes old, starts the tour; undoing that print ends it. One started from the strip before printing plays on.'), E(B, 972, 'tourStart', 'The first of 4 rounds; tourRound takes the groups as they are at each one.'), E(B, 986, 'introStart', 'The logo show over the board; tour.wait holds the board still until it reveals the tour.'), E('apps-script/PlayerBoardIntro.html', 543, 'play', 'Draws the show with WebGL 2 on a canvas over the board; false when this computer cannot.'), E(B, 1015, 'floorSVG', 'The floor, with the focused group\'s tables and the path from the RR sheets table.'), E(B, 951, 'FLOOR', 'Table positions and each group\'s two tables.'), E(B, 1091, 'tourFill', 'Draws the tour in the board body in place of the layout.'), E(B, 2147, 'rosters', 'Each group\'s sign-in list, sent with the picture after a print.')],
         state: ['tour { on, wait, keys, i, round, seenAt }'], writes: [], reads: ['printedAt and rosters in the board picture'],
@@ -313,7 +344,7 @@ const phases = [
       exceptions: [
         X('9 groups on Wall', 'Panels get narrow; long names are cut off with an ellipsis: 43 of 54 names in the measurement, at every screen size.', 'Switch to Carousel on big nights.', 'gap', 'apps-script/PlayerBoard.html:727'),
         X('Groups of 7 or 8 on Spotlight', '2 names cut off in the measurement.', 'Use Wall or Carousel for big groups.', 'gap', 'apps-script/PlayerBoard.html:899')],
-      screen: { kind: 'board', highlight: ['panels'], note: 'Six groups on the Wall layout.' },
+      screen: { kind: 'board', highlight: ['panels'], note: 'The Wall layout; below it, Carousel and Spotlight + names.', more: [{ kind: 'board', view: 'carousel' }, { kind: 'board', view: 'spot' }] },
       tech: {
         entry: [E(B, 1391, 'fit', 'scale = min(w/1920, h/1080); centered.'), E(B, 727, 'wallFill', 'cols = n ≤ 2 ? n : n ≤ 4 ? 2 : ceil(n/2); at most two rows; .many at 4+ columns.'), E(B, 645, 'carouselFill', 'Two panels at a time.'), E(B, 899, 'spotFill', 'One panel and the index.')],
         state: ['S.concept, S.look, S.secs, S.pay, S.rating'], writes: ['localStorage settings'], reads: [],
@@ -323,7 +354,7 @@ const phases = [
         untested: ['Any measurement of clipping or truncation: jsdom has no layout. Only a real browser can check it.'],
         simulate: 'Preview + Playwright at 1024×768, 1280×720, 1366×768, 1920×1080, 1400×1050, 800×600; for each .name compare scrollWidth with clientWidth (docs/storyboard/repro/measure-board.js).' } },
     { id: 'board-2-strip', title: 'Go full screen; the settings strip goes away', who: 'Projector laptop', when: 'Once the board is up',
-      summary: 'The green settings strip stays up until **Full screen** is clicked, in every layout. In full screen it is gone and the mouse does not bring it back; **Esc** leaves full screen and the strip returns.',
+      summary: 'The navy settings strip stays up until **Full screen** is clicked, in every layout. In full screen it is gone and the mouse does not bring it back; **Esc** leaves full screen and the strip returns.',
       subtext: 'Outside full screen the strip sits over the bottom of the board: at 1280×720 it covered 3 to 4 rows in the measurements. That is expected now; full screen is the projector\'s mode.',
       caveats: ['Change settings, then press Full screen last.'],
       exceptions: [X('The browser refuses full screen', 'The strip stays up over the bottom rows.', 'Use the browser\'s own full screen (F11) or zoom out.', 'partial', 'apps-script/PlayerBoard.html:1507')],
@@ -342,7 +373,7 @@ const phases = [
       exceptions: [
         X('Google stops answering', 'After 90 seconds: **Following the main desk: Google has not answered for N min. Showing the last picture.**', 'Check the main desk\'s status bar; the projector catches up by itself.', 'handled', 'apps-script/PlayerBoard.html:1367'),
         X('The projector\'s desk tab is closed or reloaded', '**Not connected to the desk. Click Player board on the desk to reconnect.**', 'Reopen the desk tab and click Player board.', 'handled', 'apps-script/PlayerBoard.html:1379')],
-      screen: { kind: 'board', highlight: ['stage-pill', 'panels'], status: 'Sheets printed · live scores', note: 'Live standings on the projector.' },
+      screen: { kind: 'board', highlight: ['stage-pill', 'panels'], view: 'carousel', status: 'Sheets printed · live scores', note: 'Live scores on the projector, played matches in gold.' },
       tech: {
         entry: [E(I, 2605, 'followCheck', 'Reads getDeskStamps, then only the changed areas.'), E(ID, 129, 'getDeskStamps', 'Stamps s, p, e, d plus ev, screen, refresh, notices, logo.'), E(ID, 112, 'touchDeskSession_', 'Bumped on every session save.')],
         state: ['follow { on, lastOk, lastCheck, refreshAt, screenAt }'], writes: ['logFollowMode stats'], reads: ['getDeskStamps every 10 s', 'getFollowState / getAppState on change'],
@@ -352,7 +383,7 @@ const phases = [
         simulate: 'desk-sim: device A edits, device B follows; count world.traffic getAppState reads.' } },
     { id: 'board-4-release', title: 'A release during the night', who: 'Projector laptop', when: 'Only if code is released mid-night',
       summary: '**Refresh projector** on the main desk makes the projector read the night again; if its code is older it says **This laptop is running an older version of the desk than the main desk. Reload this page on this laptop...** Someone must reload the desk page on the projector laptop, then click **Player board**: the open board window is rewritten with the new code.',
-      subtext: 'Nothing on the main desk can reload the projector laptop. Until Monday\'s fix, a board window left open kept its old code even after that reload.',
+      subtext: 'Nothing on the main desk can reload the projector laptop. Until November 11, 2026, a board window left open kept its old code even after that reload.',
       caveats: ['Avoid releasing during play. If you must, reload every open desk afterwards: main, projector, phones.'],
       exceptions: [X('The release changes what the desk saves (a new field)', 'Older pages keep running until reloaded and may not carry the new field when they save.', 'Reload every device right after a release.', 'partial', 'apps-script/Index.html:2568')],
       screen: { kind: 'board', highlight: ['notice'], status: 'This laptop is running an older version of the desk than the main desk. Reload this page on this laptop, then click Player board.', note: 'The older-code notice on the projector.' },
@@ -367,7 +398,7 @@ const phases = [
       subtext: 'The board\'s own clock decides, in Pacific time, so a projector following the main desk shows it too. It shows only while the board shows tonight\'s night: a past night opened on the desk never does. The match count and the clock stay as they were. The desk itself does not enforce best of 3: a match cut short is still recorded with the **Winner** badge.',
       caveats: ['The projector laptop\'s clock must be right: a laptop whose clock is a few minutes off shows each rule a few minutes off.'],
       exceptions: [X('The board shows another night (a past night opened on the desk)', 'No countdown or notice, at any time.', 'Nothing to do; load tonight on the desk.', 'handled', B + ':1198')],
-      screen: { kind: 'board', highlight: ['stage-pill'], status: 'All tables open · Best of 3', note: 'From 9:25 PM (Saturday 5:25 PM) both rules in the header, each with a red dot; gold countdowns come 5 minutes before each, and each notice flashes for its first 2 minutes.' },
+      screen: { kind: 'board', highlight: ['stage-pill'], view: 'rules', note: 'From 9:25 PM (Saturday 5:25 PM) both rules in the header, each with a red dot; gold countdowns come 5 minutes before each, and each notice flashes for its first 2 minutes.' },
       tech: {
         entry: [E(B, 1210, 'rules', 'On every tick (render and every 5 s; every second during a countdown or a flash): shows the rules in force, flashing for their first 2 minutes, or the stage pill.'), E(B, 1174, 'ruleSteps', 'The four steps for the night: 20:55 open soon; 21:00 open; 21:20 open + best of 3 soon; 21:25 both. On a Saturday 16:55, 17:00, 17:20, 17:25.'), E(B, 1198, 'ruleNow', 'The step whose time has come on the board\'s night in Pacific time, and seconds to the next.'), E(B, 2144, 'date', 'The desk sends the night\'s date with each board picture.')],
         state: ['.board.rule-on', '.b-rule [data-rule=open|bo3][data-kind=soon|now]', '.b-rule.flashing, .b-rule .rule.flash (first 2 minutes of a notice)'], writes: [], reads: ['The board window\'s clock, in America/Los_Angeles'],
@@ -378,7 +409,7 @@ const phases = [
         simulate: 'desk-sim: run the world clock to 20:55, 21:00, 21:20 and 21:25 Pacific on world.date (a Saturday: createWorld({ date, start: "14:45" }), then 16:55 to 17:25); read .b-top .b-rule [data-rule]. Real browser: Playwright clock.install on the offline preview.' } }
   ],
   findings: [
-    { severity: 'medium', kind: 'bug', title: 'Wall layout cuts off names on nights with 8 or 9 groups', detail: 'With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show "Dev Malh…".', evidence: [B + ':727', B + ':899'], confirmed: 'measured in a real browser on the local preview: Playwright compared each name\'s full width with its box at 6 screen sizes, 3 layouts, 36 to 54 players (docs/storyboard/repro/measure-board.js).', suggest: 'Wrap long names to two lines or shrink the name font to fit on Wall when there are more than 4 columns; add a Playwright measurement to the test suite for 9 groups.' }
+    { severity: 'medium', id: 'wall-cuts-names', kind: 'bug', moments: { 'play-screens': 'With 8 or 9 groups, **Wall** cuts off long names. **Carousel** shows them all.' }, title: 'Wall layout cuts off names on nights with 8 or 9 groups', detail: 'With 54 players in 9 groups of 6, 43 names were cut off with an ellipsis on Wall at every screen size tried (800×600 to 1920×1080). With 8 groups, 3 names. Spotlight with groups of 7 or 8 cut off 2. Carousel cut off none. A projector on a big night would show "Dev Malh…".', evidence: [B + ':727', B + ':899'], confirmed: 'measured in a real browser on the local preview: Playwright compared each name\'s full width with its box at 6 screen sizes, 3 layouts, 36 to 54 players (docs/storyboard/repro/measure-board.js).', suggest: 'Wrap long names to two lines or shrink the name font to fit on Wall when there are more than 4 columns; add a Playwright measurement to the test suite for 9 groups.' }
   ]
 },
 {
@@ -402,13 +433,13 @@ const phases = [
         simulate: 'desk-sim: tab.scoreMatch(index, "one", 1) while a second device adds a late player; assert the score lands on the right pair.' } },
     { id: 'finish-2-finalize', title: 'Finalize the night', who: 'Owner', when: 'After the last match',
       summary: 'Click **Finalize RR Results**. The desk checks every match is complete and that the latest save reached Google, then Google computes every rating change, writes them, and locks the night: **Session finalized. Ratings are now authoritative.** The confirmation also says how many Clover and Venmo payments are still to match and how many players are marked Credit (or Venmo) with no such payment; those can be matched after finalizing too.',
-      subtext: 'Finalize is the one step that changes ratings. Later nights start from them.',
+      subtext: 'Finalize is the one step that changes ratings. Later nights start from them. Publishing starts about 2 minutes later.',
       caveats: ['Finalize in date order. The desk does not stop you finalizing an earlier night after a later one (see findings).'],
       exceptions: [
         X('The latest changes are not confirmed on Google', '**Finalization requires a confirmed Google Sheets save. Reconnect and save to Sheets first.**', 'Reconnect, wait for "Changes saved to Google Sheets", then finalize.', 'handled', 'apps-script/Index.html:1951'),
         X('Finalize stopped partway (Google timed out)', 'On the next load: **An earlier finalize or reopen of this session did not finish. Check the scores, then click Finalize RR Results: it repairs the earlier attempt, so no rating change counts twice.**', 'Do as it says.', 'handled', 'apps-script/SessionService.js:453'),
         X('An earlier night is finalized after a later one', 'Allowed. Its rating changes are applied on top of the later night\'s ratings.', 'Do not do it; reopen the later night first.', 'gap', 'apps-script/SessionService.js:378')],
-      screen: { kind: 'desk', highlight: ['finalize-button'], status: 'Session finalized. Ratings are now authoritative.', note: 'The Finalize RR Results button.' },
+      screen: { kind: 'desk', highlight: ['finalize-button'], note: 'Finalize RR Results turns blue once every match is complete.' },
       tech: {
         entry: [E(S, 361, 'finalizeSession', 'Under the desk lock.'), E(S, 368, 'finalizeLocked_', 'Revision check, synced-through check, completeness, ledger, ratings.'), E(S, 754, 'validateCompleteRoundRobin_', 'Every pair played or forfeited.'), E(S, 453, 'finalizeLeftovers_', 'Repairs an interrupted finalize.')],
         state: ['Sessions.status'], writes: ['RatingLedger rows', 'Players.current_rating', 'Sessions row (status, revision)', 'record archive events', 'CTTC_PENDING_PUBLISH'], reads: [],
@@ -417,6 +448,20 @@ const phases = [
         tests: [T('apps-script/check-finalize-session.cjs', '', 'Finalize, retry, interrupted repair.')],
         untested: ['Finalizing a night dated before the latest finalized one.'],
         simulate: 'docs/storyboard/repro/out-of-order-finalize.cjs: with 2026-10-12 finalized, 2026-10-05 still finalizes (ledger 2100→2067...).' } },
+    { id: 'finish-2-cash', title: 'Count the cash against the page', who: 'Money collector', when: 'At closing',
+      summary: 'The **Cash flow** page (club account only) works out what the night should have brought in from who played and how each one paid. The money collector counts the box, opens the night and types the total under **Cash count at close**. The page shows the cash expected, the count and the difference, with room for a note.',
+      subtext: 'Amounts come from each player\'s status that night, never typed in: $5, $10 or $15, and $0 for a Zeffy pass holder or a volunteer playing free.',
+      caveats: ['The count covers cash only. Card, Venmo and Zelle are listed beside it.', 'Someone still marked unpaid is listed as **Unpaid (still owed)**, not as missing cash.'],
+      exceptions: [
+        X('The count and the page differ', 'The page shows how much over or short. Nothing is changed.', 'Look first for a payment marked with the wrong method at the desk. Leave a note if it cannot be explained.', 'handled', 'apps-script/CashFlow.js:141'),
+        X('The count was typed wrong', 'Type it again and save: the last one counts, and every change is recorded.', 'Nothing else to do.', 'handled', 'apps-script/CashFlow.js:560')],
+      screen: { kind: 'site', view: 'cash', note: 'Cash flow: what the night should have brought in, and the count at close.' },
+      tech: {
+        entry: [E('apps-script/CashFlow.js', 157, 'getCashFlow', 'Every night in a range: players, payments by method, and the count.'), E('apps-script/CashFlow.js', 141, 'cashCountView_', 'Expected, counted and the difference.'), E('apps-script/CashFlow.js', 560, 'saveCashCount', 'One count and note per night.')],
+        state: [], writes: ['CashCounts (one row per night)', 'AuditLog: cash_count_updated'], reads: ['Session rosters, Open Play, SessionPayments, Zeffy passes, member status'],
+        invariants: ['A night\'s amounts use each player\'s status on that night: someone who joined later still counts as a visitor on the nights before.', 'A Zeffy pass holder or a volunteer playing free counts as $0, never as unpaid.', 'Someone in both the round robin and Open Play counts once.', 'The count changes nothing else: no payment, no player.'],
+        limits: [], tests: [T('apps-script/check-cash-flow.cjs', '', 'Every amount, passes, both lists, the count and its record.'), T('scripts/check-cash-page.js', '', 'The link on the site.')],
+        untested: [], simulate: 'check-cash-flow.cjs.' } },
     { id: 'finish-3-publish', title: 'Results publish to the club site', who: 'Timer', when: 'About 2 minutes after finalize',
       summary: 'The desk shows a countdown; after about 2 minutes (or at once with **Publish now**) Google starts the GitHub workflow, which reads the finalized night from the Sheet, commits the site\'s data files ("Update session data"), and the results and new ratings appear on the site. The results email follows.',
       subtext: 'The 2-minute hold is the window to catch a mistake and reopen before the world sees it.',
@@ -438,7 +483,7 @@ const phases = [
       subtext: 'The results saved are correct; only the display on a fresh page is off.',
       caveats: ['Use the club site\'s results page to check rating changes, not the desk.'],
       exceptions: [X('Checking rating changes on a phone after finalize', 'Shows starting rating = the new rating, and a second, smaller change on top.', 'Trust the site.', 'gap', 'apps-script/Organizer.html:229')],
-      screen: { kind: 'phone', highlight: ['status-bar'], status: 'Session loaded. Changes are stored in Google Sheets.', note: 'A finalized night on a second device.' },
+      screen: { kind: 'phone', highlight: ['phone-tabs'], note: 'The desk on a phone: Check-in, Groups and Scores are tabs.' },
       tech: {
         entry: [E(O, 220, 'standings', 'startRating from player(id).currentRating, not the session\'s starting rating.')],
         state: [], writes: [], reads: ['getAppState'],
@@ -454,7 +499,7 @@ const phases = [
         X('The match was a forfeit, or the night is an Equalizer', 'Refused: a forfeit is listed but cannot be chosen; an Equalizer has no button.', 'Not handled yet: a later desk control.', 'gap', 'apps-script/ResultCorrections.js:110'),
         X('Something changed between Review and Confirm', '**Something changed since this correction was reviewed. Review it again before confirming.** Nothing changes.', 'Review again.', 'handled', 'apps-script/ResultCorrections.js:37'),
         X('Google stops partway through', '**Google Sheets stopped partway through the correction (...). Nothing was changed. Try again.** Every write is put back, the record included.', 'Try again.', 'handled', 'apps-script/ResultCorrections.js:267')],
-      screen: { kind: 'desk', highlight: ['finalize-button'], status: 'Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.', note: 'Correct a result sits beside the lock on a finalized round robin.' },
+      screen: { kind: 'desk', highlight: ['correct-button'], status: 'Result corrected: Ben Okafor won (Ana Reyes 1, Ben Okafor 3). The club site shows the correction in a few minutes.', note: 'Correct a result sits beside the lock on a finalized round robin.' },
       tech: {
         entry: [E('apps-script/ResultCorrections.js', 24, 'previewResultCorrection', 'Review: the plan, nothing written.'), E('apps-script/ResultCorrections.js', 37, 'correctResultLocked_', 'Under the desk lock: same plan as reviewed, then ledger, match, ratings, record, revision.'), E('apps-script/ResultCorrections.js', 110, 'resultCorrectionPlan_', 'Latest finalized night only; ratings unchanged since finalize; ledger agrees with the starting ratings.'), E('apps-script/ResultCorrections.js', 294, 'publishCorrection_', 'Rides the night\'s own hold if still waiting, otherwise starts the workflow; no email.'), E('apps-script/CorrectResultWindow.html', 164, 'confirmCorrection', 'Sends exactly the change and ratings the confirm step showed.'), E('scripts/publish-finalized-sessions.js', 134, 'correctedAtDesk', 'The publisher accepts the changed night only through ResultCorrections.')],
         state: ['Sessions.revision'], writes: ['Matches row (games, won_by)', 'RatingLedger rows of the night', 'Players.current_rating (the two players)', 'ResultCorrections row', 'Sessions row (revision)', 'GitHub: workflow dispatch'], reads: ['Sessions', 'SessionPlayers', 'Matches', 'RatingLedger', 'Players', 'CTTC_PENDING_PUBLISH'],
@@ -465,8 +510,8 @@ const phases = [
         simulate: 'desk-sim: finalize a 3-player night, click #correct-result, swap a score, Review, Confirm (apps-script/check-correct-result.cjs).' } }
   ],
   findings: [
-    { severity: 'medium', kind: 'bug', title: 'An earlier night can be finalized after a later one', detail: 'Monday Oct 12 is finalized; Monday Oct 5 was left open. Finalizing Oct 5 now is allowed, and its rating changes are applied on top of the ratings after Oct 12, while the site takes ratings from the latest-dated night.', evidence: [S + ':378'], confirmed: 'reproduced with simulator: latest finalized 2026-10-12, 2026-10-05 finalized; ledger 2100→2067, 2006→2039 (docs/storyboard/repro/out-of-order-finalize.cjs).', suggest: 'Refuse finalizing a date before latestFinalizedSessionDate_ with a message naming the later night.' },
-    { severity: 'medium', kind: 'bug', title: 'A finalized night shows wrong rating changes on a fresh page', detail: 'After finalizing, the same tab shows Ana 2100 → 1997 (−103). A reload or another device shows Ana 1997 → 1966 (−31): it uses the new rating as the start and computes again.', evidence: [O + ':229'], confirmed: 'reproduced with simulator (docs/storyboard/repro/finalized-standings.cjs).', suggest: 'Use each player\'s saved starting rating (SessionPlayers) for standings when the session has one.' }
+    { severity: 'medium', id: 'late-finalize', kind: 'bug', moments: { 'play-final': 'An earlier night left open can still be finalized after a later one, and its rating changes then land out of order.' }, title: 'An earlier night can be finalized after a later one', detail: 'Monday Oct 12 is finalized; Monday Oct 5 was left open. Finalizing Oct 5 now is allowed, and its rating changes are applied on top of the ratings after Oct 12, while the site takes ratings from the latest-dated night.', evidence: [S + ':378'], confirmed: 'reproduced with simulator: latest finalized 2026-10-12, 2026-10-05 finalized; ledger 2100→2067, 2006→2039 (docs/storyboard/repro/out-of-order-finalize.cjs).', suggest: 'Refuse finalizing a date before latestFinalizedSessionDate_ with a message naming the later night.' },
+    { severity: 'medium', id: 'finalized-changes', kind: 'bug', moments: { 'play-final': 'Reload a finalized night at the desk and the rating changes it shows are wrong. The saved ratings are right.' }, title: 'A finalized night shows wrong rating changes on a fresh page', detail: 'After finalizing, the same tab shows Ana 2100 → 1997 (−103). A reload or another device shows Ana 1997 → 1966 (−31): it uses the new rating as the start and computes again.', evidence: [O + ':229'], confirmed: 'reproduced with simulator (docs/storyboard/repro/finalized-standings.cjs).', suggest: 'Use each player\'s saved starting rating (SessionPlayers) for standings when the session has one.' }
   ]
 },
 {
@@ -511,7 +556,7 @@ const phases = [
         simulate: 'desk-sim: two devices, both add players within the same minute.' } }
   ],
   findings: [
-    { severity: 'low', kind: 'design-gap', title: 'The printed play order is saved only with the print mark', detail: 'Matches are saved without an order; the printed order lives in the print mark (a document property kept 21 days). Undo the print, or a lost mark, puts every group back to the plain order. Reasonable, but nothing records which order the paper had if the mark is lost.', evidence: [S + ':235', S + ':188', I + ':1813'], confirmed: 'read code only', suggest: 'Accept, or save the match order with the matches once printed.' }
+    { severity: 'low', id: 'printed-order', kind: 'design-gap', moments: {}, title: 'The printed play order is saved only with the print mark', detail: 'Matches are saved without an order; the printed order lives in the print mark (a document property kept 21 days). Undo the print, or a lost mark, puts every group back to the plain order. Reasonable, but nothing records which order the paper had if the mark is lost.', evidence: [S + ':235', S + ':188', I + ':1813'], confirmed: 'read code only', suggest: 'Accept, or save the match order with the matches once printed.' }
   ]
 },
 {
@@ -525,7 +570,7 @@ const phases = [
       exceptions: [X('A timer has been removed or failed', 'Nothing visible on the desk.', 'The owner checks triggers in the Apps Script editor; ratingSyncStatus and checkPublishSetup report.', 'partial', 'apps-script/RatingSync.js:45')],
       screen: { kind: 'devices', highlight: ['google', 'site', 'github'], note: 'Google, the site and GitHub working without the desk.' },
       tech: {
-        entry: [E('apps-script/MailReader.js', 116, 'mailCadence_', 'Day, busy and night cadence.'), E('apps-script/RatingSync.js', 16, 'syncRatingsFromPublicSite', 'Hourly and on each desk load.'), E('apps-script/PublishTimer.js', 233, 'publishDue_', 'Publishing timer.')],
+        entry: [E('apps-script/MailReader.js', 119, 'mailCadence_', 'Day, busy and night cadence.'), E('apps-script/RatingSync.js', 16, 'syncRatingsFromPublicSite', 'Hourly and on each desk load.'), E('apps-script/PublishTimer.js', 233, 'publishDue_', 'Publishing timer.')],
         state: ['Script properties: CTTC_MAIL_TIMER, CTTC_RATINGS_SYNCED_THROUGH, CTTC_PENDING_PUBLISH'], writes: [], reads: [],
         invariants: ['Every timer wakes only when work is due (AGENTS.md).'], limits: ['Shared club-account daily limits: Gmail reads, email sends, UrlFetch, run time.'],
         tests: [T('apps-script/check-mail-reader.cjs', '', 'Cadence.'), T('apps-script/check-publish-timer.cjs', '', 'Publishing.')], untested: ['That the triggers are actually installed on Google.'],
@@ -557,13 +602,13 @@ const phases = [
         simulate: 'Proposed: a new rehearsal script under scripts/ combining desk-sim (logic) and the preview + Playwright (screens).' } }
   ],
   findings: [
-    { severity: 'medium', kind: 'design-gap', title: 'No rehearsal of a whole night, and nothing checks what is on screen', detail: 'Tests are many and detailed but each checks one rule; none walks a night end to end, and none can see layout (jsdom). Monday\'s three problems and two of today\'s findings (group renumbering, names cut off) are exactly what such a rehearsal would catch.', evidence: ['package.json', 'scripts/lib/desk-sim.js'], confirmed: 'read code only', suggest: 'Build a rehearsal script from this storyboard\'s invariants and run it before each night and in CI.' }
+    { severity: 'medium', id: 'no-rehearsal', kind: 'design-gap', moments: { 'setup-ready': 'Nothing yet walks through a whole night by itself beforehand, or checks what is on the screens.' }, title: 'No rehearsal of a whole night, and nothing checks what is on screen', detail: 'Tests are many and detailed but each checks one rule; none walks a night end to end, and none can see layout (jsdom). Monday\'s three problems and two of today\'s findings (group renumbering, names cut off) are exactly what such a rehearsal would catch.', evidence: ['package.json', 'scripts/lib/desk-sim.js'], confirmed: 'read code only', suggest: 'Build a rehearsal script from this storyboard\'s invariants and run it before each night and in CI.' }
   ]
 }
 ];
 
 const meta = {
-  commit: '5cbcd8ef2e20dc4648f88c26855af4652b142596',
+  commit: '0317a0ba4289fb674cdccde27235920d75e7d8c7',
   intro: 'A round robin night at the club, from opening the desk to results on the site: what each person does, what the screen shows, what can go wrong at each step, and the code underneath.',
   source: 'Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked "reproduced" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.',
   findingsNote: 'Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement.'

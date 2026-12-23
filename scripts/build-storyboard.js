@@ -4,13 +4,16 @@
 //
 // The storyboard (on the site, the Club Night Guide): a night at the club step by step, from volunteers and texts through the desk and
 // the projector to results, with a technical layer under each step. Its content is docs/storyboard/night-club.js and
-// night-desk.js, its page docs/storyboard/template.html. The site page is storyboard.html (linked from About); the
+// night-desk.js, its page docs/storyboard/template.html, and
+// its pictures docs/storyboard/pictures.js and .css (the Moments view: moments.js, apps.js, gym.js, moments-view.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
 // same content as plain JSON, for agents, is docs/storyboard/night.json. See docs/storyboard/README.md.
 
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
+
+const sync = require('./lib/guide-sync');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'storyboard');
@@ -33,12 +36,84 @@ function content() {
   const meta = Object.assign({}, desk.meta, {
     intro: 'A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.'
   });
-  return { meta, map: club.map, phases };
+  const moments = load('moments.js');
+  const apps = load('apps.js');
+  const gym = load('gym.js');
+  checkMoments(moments, gym, phases, apps);
+  const data = { meta, map: club.map, moments, apps, phases };
+  const problems = sync.join(data).concat(sync.problems(data, gym));
+  if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
+  return data;
+}
+
+// The Moments view names steps, and things and places in the drawings of the gym: each must exist.
+// Nothing may be left out either: every step has a time, every app a part in one, and every page of the site and every
+// Apps Script project is one of the apps or in the list of what the pictures leave out.
+function checkMoments(moments, gym, phases, apps) {
+  const steps = new Set(phases.flatMap(p => p.steps.map(s => s.id)));
+  const problems = [];
+  const appList = apps.groups.flatMap(group => group.apps);
+  const appIds = new Set(appList.map(app => app.id));
+  const usedApps = new Set(moments.flatMap(a => a.shots.flatMap(s => (s.flow || []).map(link => link[0]))));
+  const usedSteps = new Set(moments.flatMap(a => a.shots.flatMap(s => s.steps)));
+  const covered = new Set(appList.concat(apps.outside).flatMap(app => app.covers));
+  appIds.forEach(id => { if (!usedApps.has(id)) problems.push('app ' + id + ' has no part in any time'); });
+  steps.forEach(id => { if (!usedSteps.has(id)) problems.push('step ' + id + ' has no time in the pictures'); });
+  fs.readdirSync(ROOT).forEach(name => {
+    const project = fs.existsSync(path.join(ROOT, name, 'appsscript.json'));
+    if ((project || (/\.html$/.test(name) && !['404.html', 'storyboard.html'].includes(name))) && !covered.has(name)) problems.push(name + ' is not in docs/storyboard/apps.js: add it to an app, or to what the pictures leave out');
+  });
+  covered.forEach(name => { if (!fs.existsSync(path.join(ROOT, name))) problems.push('apps.js covers ' + name + ', which does not exist'); });
+  const order = ['before', 'arrive', 'now', 'after'];
+  moments.forEach(anchor => {
+    anchor.shots.slice(1).forEach((shot, i, list) => { if (i && order.indexOf(shot.part) < order.indexOf(list[i - 1].part)) problems.push(anchor.id + '-' + shot.id + ': its part comes before the one above it'); });
+    const scene = gym.draw(anchor.id);
+    const tags = new Set(scene.items.flatMap(item => item.tags));
+    const shots = anchor.shots.map(shot => shot.id);
+    if (new Set(shots).size !== shots.length || shots[0] !== 'all') problems.push(anchor.id + ': times need their own ids, the whole gym (all) first');
+    anchor.shots.forEach(shot => {
+      const need = (kind, names, known) => names.forEach(name => { if (name && !known.has(name)) problems.push(anchor.id + '-' + shot.id + ': no ' + kind + ' named ' + name); });
+      need('step', shot.steps, steps);
+      need('thing in the picture', [...(shot.light || []), ...(shot.cam || []), shot.gold], tags);
+      need('place in the picture', [...shot.pins.map(pin => pin.at), ...(shot.bubbles || []).map(b => b[0]), ...(shot.path || []).flat(), shot.ghost, (shot.away || {}).as], new Set(Object.keys(scene.spots)));
+      need('app', (shot.flow || []).map(link => link[0]), appIds);
+      need('time', shot.pins.map(pin => pin.go), new Set(shots));
+      if (shot.jump) need('time', [shot.jump.slice(0, 2).join('-')], new Set(moments.flatMap(a => a.shots.map(s => a.id + '-' + s.id))));
+    });
+  });
+  if (problems.length) throw new Error('Storyboard, Moments view:\n- ' + problems.join('\n- '));
+}
+
+// The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus three icons only the guide needs. The colours
+// are set again on each picture (.shot), so the pictures keep them when the page is dark. Only icons in use are sent.
+function theme(used) {
+  const source = fs.readFileSync(path.join(ROOT, 'apps-script', 'DeskTheme.html'), 'utf8');
+  const root = /:root \{\n([\s\S]*?)\n\}/.exec(source);
+  if (!root) throw new Error('Storyboard: no :root block in apps-script/DeskTheme.html');
+  const lines = root[1].split('\n').filter(line => /^\s*--/.test(line));
+  const icon = /^\s*--i-([\w]+):/;
+  const names = lines.map(line => (icon.exec(line) || [])[1]).filter(Boolean);
+  const own = {
+    home: "%3Cpath d='M3 11l9-8 9 8v10h-6v-6H9v6H3z'/%3E",
+    link: "%3Ccircle cx='5' cy='6' r='2.5'/%3E%3Ccircle cx='19' cy='12' r='2.5'/%3E%3Ccircle cx='7' cy='19' r='2.5'/%3E%3Cpath d='M7.4 7l9.2 4M16.8 13.2L9 17.8'/%3E",
+    code: "%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14'/%3E"
+  };
+  const draw = shapes => "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E" + shapes + '%3C/svg%3E")';
+  const wanted = name => new RegExp("--i-" + name + "\\b|['\"]" + name + "['\"]").test(used);
+  const unknown = [...used.matchAll(/\bic\('([a-z]+)'\)|btn\('([a-z]+)'/g)].map(m => m[1] || m[2]).filter(name => !names.includes(name) && !own[name]);
+  if (unknown.length) throw new Error('Storyboard: no such icon in apps-script/DeskTheme.html: ' + unknown.join(', '));
+  return ':root, .shot {\n' + lines.filter(line => !icon.test(line)).join('\n') + '\n}\n:root {\n' +
+    lines.filter(line => icon.test(line) && wanted(icon.exec(line)[1])).join('\n') + '\n' +
+    Object.keys(own).filter(name => !names.includes(name)).map(name => '  --i-' + name + ': ' + draw(own[name]) + ';').join('\n') + '\n}';
 }
 
 // The template is written for a page host that adds the document around it; the site page carries its own.
 function page(data) {
-  const template = fs.readFileSync(path.join(DIR, 'template.html'), 'utf8');
+  const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
+  const pictures = read('pictures.js');
+  const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
+    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('moments-view.js').trim())
+    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);
   const body = template.slice(split).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
@@ -121,47 +196,55 @@ function advance(target) {
   if (review.length) console.log('Re-read these (their lines changed), then fix the step by hand:\n  ' + review.join('\n  '));
 }
 
-if (process.argv.includes('--advance')) {
-  const at = process.argv.indexOf('--advance');
-  const target = process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : '';
-  advance(target);
+module.exports = { content };
+
+function main() {
+  if (process.argv.includes('--advance')) {
+    const at = process.argv.indexOf('--advance');
+    const target = process.argv[at + 1] && !process.argv[at + 1].startsWith('--') ? process.argv[at + 1] : '';
+    advance(target);
+  }
+
+  const data = content();
+  const html = page(data);
+  const json = JSON.stringify(data, null, 1) + '\n';
+  const missing = citedFiles(data);
+  const steps = data.phases.reduce((n, p) => n + p.steps.length, 0);
+  const findings = data.phases.reduce((n, p) => n + p.findings.length, 0);
+
+  if (process.argv.includes('--check')) {
+    const problems = [];
+    if (missing.length) problems.push('cited files that do not exist: ' + missing.join(', '));
+    if (!fs.existsSync(PAGE) || fs.readFileSync(PAGE, 'utf8') !== html) problems.push('storyboard.html is out of date: run npm run build:storyboard');
+    if (!fs.existsSync(JSON_FILE) || fs.readFileSync(JSON_FILE, 'utf8') !== json) problems.push('docs/storyboard/night.json is out of date: run npm run build:storyboard');
+    data.phases.forEach(p => p.steps.forEach(s => {
+      if (!s.id || !s.title || !s.summary || !s.tech) problems.push('step ' + (s.id || '?') + ' is missing id, title, summary or tech');
+    }));
+    // Each entry point names a function or constant: it must be on the cited line at meta.commit (skipped where git
+    // cannot show that commit, as in a shallow clone).
+    const { execFileSync } = require('child_process');
+    const shown = {};
+    const at = (file) => {
+      if (!(file in shown)) {
+        try { shown[file] = execFileSync('git', ['show', data.meta.commit + ':' + file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n'); } catch (error) { shown[file] = null; }
+      }
+      return shown[file];
+    };
+    data.phases.forEach(p => p.steps.forEach(s => (s.tech.entry || []).forEach(e => {
+      if (!e.line || !/^[A-Za-z_$][\w$]*$/.test(e.symbol || '')) return;
+      const lines = at(e.file);
+      if (lines && !(lines[e.line - 1] || '').includes(e.symbol)) problems.push(s.id + ': ' + e.symbol + ' is not on ' + e.file + ':' + e.line + ' at ' + data.meta.commit.slice(0, 7) + ' (npm run build:storyboard -- --advance, then fix by hand)');
+    })));
+    sync.stale(sync.current(data), sync.recorded()).forEach(one => problems.push(sync.staleText(one) + ' Read them together (npm run guide -- ' + one.id + '), fix what is no longer true, then npm run guide -- --confirm ' + one.id));
+    if (problems.length) { console.error('Storyboard check failed:\n- ' + problems.join('\n- ')); process.exit(1); }
+    console.log('Storyboard checks passed: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings, every cited file exists');
+  } else {
+    if (missing.length) console.warn('Warning: cited files that do not exist: ' + missing.join(', '));
+    fs.writeFileSync(PAGE, html);
+    fs.writeFileSync(JSON_FILE, json);
+    console.log('Built storyboard.html (' + Math.round(html.length / 1024) + ' KB) and docs/storyboard/night.json: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings');
+  }
 }
-
-const data = content();
-const html = page(data);
-const json = JSON.stringify(data, null, 1) + '\n';
-const missing = citedFiles(data);
-const steps = data.phases.reduce((n, p) => n + p.steps.length, 0);
-const findings = data.phases.reduce((n, p) => n + p.findings.length, 0);
-
-if (process.argv.includes('--check')) {
-  const problems = [];
-  if (missing.length) problems.push('cited files that do not exist: ' + missing.join(', '));
-  if (!fs.existsSync(PAGE) || fs.readFileSync(PAGE, 'utf8') !== html) problems.push('storyboard.html is out of date: run npm run build:storyboard');
-  if (!fs.existsSync(JSON_FILE) || fs.readFileSync(JSON_FILE, 'utf8') !== json) problems.push('docs/storyboard/night.json is out of date: run npm run build:storyboard');
-  data.phases.forEach(p => p.steps.forEach(s => {
-    if (!s.id || !s.title || !s.summary || !s.tech) problems.push('step ' + (s.id || '?') + ' is missing id, title, summary or tech');
-  }));
-  // Each entry point names a function or constant: it must be on the cited line at meta.commit (skipped where git
-  // cannot show that commit, as in a shallow clone).
-  const { execFileSync } = require('child_process');
-  const shown = {};
-  const at = (file) => {
-    if (!(file in shown)) {
-      try { shown[file] = execFileSync('git', ['show', data.meta.commit + ':' + file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n'); } catch (error) { shown[file] = null; }
-    }
-    return shown[file];
-  };
-  data.phases.forEach(p => p.steps.forEach(s => (s.tech.entry || []).forEach(e => {
-    if (!e.line || !/^[A-Za-z_$][\w$]*$/.test(e.symbol || '')) return;
-    const lines = at(e.file);
-    if (lines && !(lines[e.line - 1] || '').includes(e.symbol)) problems.push(s.id + ': ' + e.symbol + ' is not on ' + e.file + ':' + e.line + ' at ' + data.meta.commit.slice(0, 7) + ' (npm run build:storyboard -- --advance, then fix by hand)');
-  })));
-  if (problems.length) { console.error('Storyboard check failed:\n- ' + problems.join('\n- ')); process.exit(1); }
-  console.log('Storyboard checks passed: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings, every cited file exists');
-} else {
-  if (missing.length) console.warn('Warning: cited files that do not exist: ' + missing.join(', '));
-  fs.writeFileSync(PAGE, html);
-  fs.writeFileSync(JSON_FILE, json);
-  console.log('Built storyboard.html (' + Math.round(html.length / 1024) + ' KB) and docs/storyboard/night.json: ' + data.phases.length + ' parts, ' + steps + ' steps, ' + findings + ' findings');
+if (require.main === module) {
+  try { main(); } catch (error) { if (!/^(Storyboard|The two views)/.test(error.message)) throw error; console.error(error.message); process.exit(1); }
 }

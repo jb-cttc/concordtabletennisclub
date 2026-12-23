@@ -81,6 +81,10 @@ const wakeApp = request => {
 const audits = [];
 // Made-up coaches: shown, an owner's exception (shown while Pending), and hidden while Pending.
 const coachFetches = [];
+// data/closures.json as the site serves it (GymClosures.js).
+const closureFetches = [];
+const closureLogs = [];
+let closureFile = { days: { '2026-12-09': 'full', '2026-12-07': 'full', '2026-12-25': 'holiday', '2026-12-26': 'partial' } };
 let siteDown = false;
 let coachFile = { showWhilePending: ['Pat Pending'], coaches: {
   'Ann Active': { status: 'USATT Certification Active', level: 'Coaching Level 1' },
@@ -141,9 +145,10 @@ const context = {
     fetchAll: requests => requests.map(wakeApp),
     // The club site's coach file (CoachList.js): who the coaching page shows.
     fetch: url => {
-      coachFetches.push(url);
+      const closures = /closures\.json$/.test(url);
+      (closures ? closureFetches : coachFetches).push(url);
       if (siteDown) return { getResponseCode: () => 503, getContentText: () => '' };
-      return { getResponseCode: () => 200, getContentText: () => JSON.stringify(coachFile) };
+      return { getResponseCode: () => 200, getContentText: () => closures && typeof closureFile === 'string' ? closureFile : JSON.stringify(closures ? closureFile : coachFile) };
     }
   },
   PropertiesService: { getScriptProperties: () => ({ getProperty: key => (key in properties ? properties[key] : null), setProperty: (key, value) => { properties[key] = String(value); }, deleteProperty: key => { delete properties[key]; } }) },
@@ -157,7 +162,7 @@ const context = {
   },
   Session: { getScriptTimeZone: () => 'America/Los_Angeles', getEffectiveUser: () => ({ getEmail: () => 'Club@example.com' }) },
   // The coach list's own lines are kept apart: they come once at the first read, whatever the mail.
-  deskLog_: (...args) => (args[1] === 'coach_list_changed' ? coachLogs : deskLogs).push(args),
+  deskLog_: (...args) => (args[1] === 'coach_list_changed' ? coachLogs : args[1] === 'gym_closures_changed' ? closureLogs : deskLogs).push(args),
   appendAudit_: (...args) => audits.push(args),
   safeAudit_: (...args) => audits.push(args),
   // The hourly copy of who holds a Zeffy pass on the special nights (FreeNightPasses.js, checked in check-volunteers.cjs):
@@ -172,7 +177,7 @@ let venmoRows = [];
 let gmailDown = false;
 vm.createContext(context);
 // The round robin days and sign-up hours come from the desk's automatic answers.
-for (const file of ['VoiceAutoReply.js', 'MailReader.js', 'JobRuntime.js', 'CoachList.js', 'VenmoPayments.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
+for (const file of ['VoiceAutoReply.js', 'MailReader.js', 'JobRuntime.js', 'CoachList.js', 'GymClosures.js', 'VenmoPayments.js']) vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context);
 // What a read found; the job also says what the automatic answers did (off here), and which apps it woke (woke).
 let woke = null;
 const read = event => {
@@ -181,6 +186,7 @@ const read = event => {
   woke = result.woke || null;
   if (result.coaches) coachRuns.push(result.coaches);
   delete result.coaches;
+  delete result.closures;
   delete result.answered;
   delete result.woke;
   return result;
@@ -414,7 +420,7 @@ assert.deepEqual(answered(), ['coaching:0:YES', 'staffing:0:YES']);
 assert.deepEqual(woke, { coaching: 'checked', staffing: 'checked' });
 assert.match(grids.AppWake[1][0], /^[0-9a-f]{64}$/, 'a long random key');
 assert.ok(wakes.every(entry => entry.body.key === grids.AppWake[1][0] && entry.body.fn === 'wake'));
-assert.deepEqual(hidden.filter(name => name !== 'CoachList'), ['AppWake'], 'the key\'s tab is hidden');
+assert.deepEqual(hidden.filter(name => name !== 'CoachList' && name !== 'GymClosures'), ['AppWake'], 'the key\'s tab is hidden');
 assert.equal(properties.CTTC_WAKE_coaching, undefined, 'nothing left to tell');
 // A text that is no answer: the apps say there is nothing to check.
 clock += minutes(5);
@@ -546,5 +552,38 @@ assert.match(day[4], /^coaching=7 staffing=7 coaching_failed=3 staffing_failed=3
 }
 
 assert.equal(context.voiceBodyText_('<https://voice.google.com>\n\nHi\n  there \nGoogle LLC\nignored'), 'Hi\nthere');
+// ---- And the nights the gym is closed to the hidden GymClosures tab, for the coaching app too ----
+{
+  const closed = () => grids.GymClosures.map(line => line[0]);
+  assert.deepEqual(closed(), ['closed_date', '2026-12-07', '2026-12-09'], 'full closures only, in order: a holiday or a partial night keeps its lessons');
+  assert.ok(hidden.includes('GymClosures'), 'the tab is hidden');
+  assert.ok(closureFetches.length >= 1 && closureFetches.every(url => url === 'https://concordtabletennisclub.com/data/closures.json'));
+  const fetches = closureFetches.length;
+  assert.equal(context.publishGymClosures_(), null);
+  assert.equal(closureFetches.length, fetches, 'at most once an hour');
+  const again = () => { delete cache['gym-closures-checked']; return JSON.parse(JSON.stringify(context.publishGymClosures_())); };
+  assert.deepEqual(again(), { unchanged: 2 });
+  const logged = closureLogs.length;
+  closureFile.days['2027-01-22'] = 'full';
+  assert.deepEqual(again(), { changed: 3 });
+  assert.deepEqual(closureLogs.slice(logged).map(line => line[4]), ['closed: 2026-12-07, 2026-12-09, 2027-01-22'], 'each change is in the desk log');
+  // A broken file or a site that is down never reopens a closed night.
+  const good = closureFile;
+  for (const bad of ['not json', { notices: [] }, { days: [] }]) {
+    closureFile = bad;
+    assert.ok(again().skipped);
+    assert.equal(closed().length, 4);
+  }
+  closureFile = good;
+  siteDown = true;
+  assert.deepEqual(again(), { skipped: 'site returned 503' });
+  siteDown = false;
+  assert.equal(closed().length, 4);
+  // No closures at all is a real answer.
+  closureFile = { days: {} };
+  assert.deepEqual(again(), { changed: 0 });
+  assert.deepEqual(closed(), ['closed_date']);
+}
+
 assert.ok(passCopies > 0, 'each mail job run offers the hourly copy of Zeffy passes');
 console.log('Mail reader checks passed');

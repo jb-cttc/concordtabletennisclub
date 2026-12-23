@@ -401,6 +401,20 @@ const SUNDAY = '2027-01-10T19:30:00-08:00';
   await settle();
   assert.match(win.document.querySelector('.pay-back-paid').textContent, /^Paid for tonight by card\. Just check in at the desk\./);
   assert.match(win.document.querySelector('.pay-back-paid a').getAttribute('href'), /^sms:/, 'and a reminder to text, so they count on the Tonight page');
+  // With the reference Clover sent back, the turnout app counts them, and the page stops asking for the text.
+  const ref = 'ab'.repeat(16);
+  const paidUrl = 'https://concordtabletennisclub.com/pay.html?paid=2026-11-23&ref=' + ref;
+  win = open(payPage, MONDAY, { url: paidUrl, answer: { ok: true, counted: true } });
+  await settle();
+  assert.equal(win.requests.filter(request => request.address === PREPAY_URL + '?prepaid=1&ref=' + ref).length, 1);
+  assert.equal(win.document.querySelector('.pay-back-count a').getAttribute('href'), 'tonight.html');
+  assert.match(win.document.querySelector('.pay-back-count').textContent, /^You count on the Tonight page now, no text needed\./);
+  // Not counted (sign-up has closed, or an app from before this): the note still asks for the text.
+  for (const answer of [{ ok: true, counted: false }, { ok: true, date: null }]) {
+    win = open(payPage, MONDAY, { url: paidUrl, answer });
+    await settle();
+    assert.match(win.document.querySelector('.pay-back-count').textContent, /^Haven.t texted yet\?/);
+  }
   win = open(payPage, MONDAY, { url: 'https://concordtabletennisclub.com/pay.html?prepay=cancelled' });
   await settle();
   assert.equal(win.document.querySelector('.pay-back').textContent, 'Card payment cancelled. Nothing was charged.');

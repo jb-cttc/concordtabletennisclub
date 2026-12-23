@@ -291,7 +291,7 @@ const MONDAY_10AM = Date.parse('2026-10-26T17:00:00Z');
   assert.equal(online.$('tonight-status').hidden, true);
   assert.equal(online.$('stat-playing').textContent, '4');
   assert.equal(online.$('stat-expected').textContent, '7');
-  assert.match(online.$('tonight-lede').textContent, /4 already in: 2 signed in at the desk, 2 texted/);
+  assert.match(online.$('tonight-lede').textContent, /4 already in: 2 signed in at the desk, 2 texted or paid ahead/);
   let floor = online.window.document.querySelectorAll('#gym-floor .court');
   assert.equal(floor[4].querySelector('.scoreboard').textContent, '03');
   assert.equal(floor[4].querySelectorAll('.body.is-here').length, 2);

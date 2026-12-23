@@ -82,7 +82,7 @@
     <p id="tonight-ticker" class="tonight-ticker" role="status" aria-live="polite"></p>
     <ul class="gym-legend" aria-label="Key">
       <li><svg viewBox="-12 -14 24 26" aria-hidden="true"><g class="body is-here"><ellipse rx="9" ry="5.5" cy="2"></ellipse><circle r="4.6" cy="-1"></circle></g></svg>Playing: signed in at the desk</li>
-      <li><svg viewBox="-12 -14 24 26" aria-hidden="true"><g class="body is-texted"><ellipse rx="9" ry="5.5" cy="2"></ellipse><circle r="4.6" cy="-1"></circle><circle class="bubble" r="3.4" cx="8" cy="-9"></circle></g></svg>Playing: texted the club that day</li>
+      <li><svg viewBox="-12 -14 24 26" aria-hidden="true"><g class="body is-texted"><ellipse rx="9" ry="5.5" cy="2"></ellipse><circle r="4.6" cy="-1"></circle><circle class="bubble" r="3.4" cx="8" cy="-9"></circle></g></svg>Playing: texted the club or paid ahead that day</li>
       <li><svg viewBox="-12 -14 24 26" aria-hidden="true"><g class="body is-likely"><ellipse rx="9" ry="5.5" cy="2"></ellipse><circle r="4.6" cy="-1"></circle></g></svg>Likely: a regular who comes 9 nights in 10</li>
       <li><svg viewBox="-12 -14 24 26" aria-hidden="true"><circle class="open-spot" r="8"></circle></svg>Expected: a spot our forecast says will fill</li>
     </ul>
@@ -91,7 +91,7 @@
   <h2>How this works</h2>
   <ul class="tonight-notes">
     <li>Players are grouped by rating, the way the round robin groups them. Each zone shows two tables; groups are 5 or 6 players.</li>
-    <li><strong>Playing</strong> counts everyone signed in at the front desk and everyone who texted the club that day to say they are coming.</li>
+    <li><strong>Playing</strong> counts everyone signed in at the front desk and everyone who told us that day they are coming, by a text to the club or by <a href="pay.html">paying ahead</a>.</li>
     <li><strong>Likely</strong> marks regulars who, going by their recent round robins on the same day of the week, come about 9 nights in 10. <strong>Expected</strong> is our forecast: about as many as usually come on this day of the week, shared out by rating according to who has been coming lately. Saturday round robins began on October 31, so until there is a Saturday to go by, the Saturday forecast is a head count without ratings.</li>
     <li>Only counts are shown here, never names.</li>
     <li>Monday and Wednesday: sign up in person between 6:45 and 7:15&nbsp;PM; play starts at 7:30. Saturday: sign up between 2:45 and 3:15&nbsp;PM; play starts at 3:30. Running late? Text <a href="sms:9252383505">(925) 238-3505</a> before the gym opens (7&nbsp;PM, or 3&nbsp;PM on Saturday) and your spot will be held.</li>
@@ -244,10 +244,10 @@
       lede = "Sign-up has closed: " + plural(sum.playing, "player is", "players are") + " on the floor " + word + ". " + (T.weekday(view.date) === 6 ? "Come watch, or join open play." : "Come watch.");
     } else if (view.today) {
       lede = "About " + plural(sum.expected, "player", "players") + " expected " + word +
-        (sum.playing ? ", and " + sum.playing + " already in: " + sum.here + " signed in at the desk, " + sum.texted + " texted." : ". Be one of the first in.") +
+        (sum.playing ? ", and " + sum.playing + " already in: " + sum.here + " signed in at the desk, " + sum.texted + " texted or paid ahead." : ". Be one of the first in.") +
         " " + times;
     } else {
-      lede = "About " + plural(sum.expected, "player", "players") + " expected on " + day + ". Players who sign in at the desk or text the club that day appear here as they come in. " + times;
+      lede = "About " + plural(sum.expected, "player", "players") + " expected on " + day + ". Players who sign in at the desk, text the club or pay ahead that day appear here as they come in. " + times;
     }
     // A new round robin day has no history to forecast ratings from, so its expected players wait at the front desk.
     if (view.phase !== "underway" && unratedExpected(view) > view.unrated.here + view.unrated.texted) {

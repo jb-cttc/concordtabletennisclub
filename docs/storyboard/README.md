@@ -17,6 +17,17 @@ it.
 
 ## Using it
 
+**Read one part, not the whole file.** From the repository:
+
+```sh
+npm run guide                          # every part, step, moment, app and known issue, by id
+npm run guide -- signin-4-join         # one step: the story, what must stay true, the code, its moments
+npm run guide -- play-join             # one moment, with what its steps say
+npm run guide -- venmo                 # one app: its part in the night, and what passes to and from it
+npm run guide -- turnout-app/Prepay.js # the steps that cite a file
+npm run guide -- closed                # everything that mentions a word
+```
+
 **Before a night, or before calling something "working".** Walk the parts the
 change touches. Each step's `tech.invariants` are the things that must stay true
 (for example "After print, a group keeps its printed number for the rest of the
@@ -42,12 +53,74 @@ exception handled, remove the finding, and make its repro print `FIXED`.
 The content is two files: [`night-club.js`](night-club.js) (volunteers,
 texting ahead, coaching, and the map of how the apps connect) and
 [`night-desk.js`](night-desk.js) (the round robin night). The page is
-[`template.html`](template.html). After editing either:
+[`template.html`](template.html), and the drawings of each screen are
+[`pictures.js`](pictures.js) and [`pictures.css`](pictures.css). Colors, font
+and icons come from the desk itself (`apps-script/DeskTheme.html`), so a change
+to the desk's theme needs a rebuild here too. After editing any of them:
 
 ```sh
 npm run build:storyboard   # writes storyboard.html and docs/storyboard/night.json
-npm test                   # check:storyboard: both are up to date, every cited file exists
+npm run guide -- --stale   # what to read again because of it
+npm run check:storyboard   # both are up to date and agree, every cited file exists
 ```
+
+### Two views, one guide
+
+The steps and the Moments tell the same night, so they are kept from saying
+different things ([`scripts/lib/guide-sync.js`](../../scripts/lib/guide-sync.js),
+tested by `scripts/check-guide-sync.js`). `npm test` runs all of this, and a
+pull request cannot pass while any of it fails.
+
+- **Written once.** A known issue is written on its finding, with the words
+  each moment shows (`moments: { 'coaching-saturday': '…' }`). Remove the
+  finding when it is fixed and it leaves both views. The links between a step
+  and its moments, and between a row of the map and the moment that shows it,
+  are worked out at each build.
+- **Checked by the build.**
+  - Every step has a moment. Every moment has a step, or a known issue saying
+    why not. Every app has a part in one, and every row of the map is in one
+    (its last item names the two apps it joins).
+  - Everything in **bold** is on a screen somewhere in the apps' code, so a
+    renamed button fails the build. Use bold only for what a screen says.
+  - A clock time, a price or a length of time in a moment is also in one of
+    its steps.
+  - The gym's tables are where the Player board's table map has them.
+- **Read again when either side changes.** [`checked.json`](checked.json) holds
+  a fingerprint of what each moment and its steps said, and of the functions
+  each step cites, when they were last read together. Change a step and its
+  moments are listed; change a moment and it is listed; change what a cited
+  function does (not its comments or spacing) and its steps are listed:
+
+  ```sh
+  npm run guide -- --stale                              # what to read again, and why
+  npm run guide -- play-ahead                           # the moment beside its steps
+  npm run guide -- --confirm play-ahead text-1-prepay   # read, and true
+  ```
+
+  Confirm only what you have read: it is the one part a machine cannot check.
+  Never edit `checked.json` by hand.
+
+**Moments** (`storyboard.html#gym`) shows the same night over three pictures of
+the gym that never change: a round robin at 7:30, set up and pack up, and a
+coaching and open play night. Each time button lights and frames one part of the picture and
+says how it is prepared, run or reported, with links to the steps.
+
+- [`moments.js`](moments.js): the words, and what each time lights, frames and
+  points at. The build fails if a time names a step, a thing or a place that
+  does not exist, so removing or renaming a step means fixing its moment.
+- [`apps.js`](apps.js): every app, page and service, and what the pictures leave
+  out and why. A time's `flow` says how they hand over to one another, and **Follow an
+  app** walks through every time one of them has a part in. The build fails when a step has no time, an app no
+  part, or a new page or Apps Script project is not listed.
+- What happens away from the club (a text, a booking, the WhatsApp group) is an
+  `away` in the time: that person is on their phone in the space above the
+  projector wall, and a ghost at their place in the gym. Speech bubbles in the
+  gym are only for things people say there.
+- [`gym.js`](gym.js): draws the gym from the Player board's table map (`FLOOR`
+  in `apps-script/PlayerBoard.html`). If the club's floor changes there, the
+  build fails until it changes here too.
+- [`moments-view.js`](moments-view.js) and [`moments.css`](moments.css): the
+  camera, the light and the callouts.
 
 File references are `path:line` and link to that line at `meta.commit` in
 `night-desk.js`, so they stay right as the code moves on. After committing a

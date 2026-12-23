@@ -131,6 +131,13 @@ site; the same content as plain data is `docs/storyboard/night.json`.
   check their `tech.invariants`, especially those listed in `tech.untested`.
   Green tests prove only what they assert. A step is not affected just because
   its file changed: update it only when what it says is no longer true.
+- For context on any part of a night, `npm run guide -- <step, moment, app, file
+  or words>` prints just that part, with what must stay true and the code.
+- The steps and the Moments (the same night over pictures of the gym) cannot be
+  changed apart: the build compares their button names, times, prices and known
+  issues, and `check:storyboard` fails until every step or moment whose other
+  side or cited code changed has been read again (`npm run guide -- --stale`,
+  then `-- --confirm <id>` for what you have read and found true).
 - When a change alters how a step works, update that step in
   `docs/storyboard/night-*.js` and run `npm run build:storyboard` in the same
   PR (`npm test` fails while the page is out of date). A new app or feature

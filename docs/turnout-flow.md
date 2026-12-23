@@ -12,6 +12,7 @@ player. The plain table above the floor carries the same numbers.
 | --- | --- | --- |
 | Solid body | **Playing tonight**: signed in at the desk | The desk Sheet: `SessionPlayers` rows for tonight's `Sessions` row, at `starting_rating`. |
 | Solid body with a green bubble | **Playing tonight**: texted the club today | Forwarded Google Voice texts, collected by the desk's mail reader in the desk Sheet's `VoiceTexts` tab ([One Gmail reader](round-robin-operations.md#one-gmail-reader)), matched to a player by contact name (`Players.display_name`, then `Aliases`). The app never reads Gmail. |
+| Solid body with a green bubble | **Playing tonight**: paid ahead today, by card or Venmo (late December 2026) | Card: the name picked when paying, once Clover sends them back (`Prepay.js` `prepaid_`). Venmo: today's `VenmoPayments` of a round robin fee from an account that is exactly one player (section 7). |
 | Ghost body | **Likely**: a regular with a 90% or better chance of coming | `turnout.js` `likelihood()` on the site's `data/session-roster.json`. |
 | Chalk spot | **Expected**: the rest of the forecast | The night's total is the usual turnout for that weekday (`expectedTotal`: the last 8 same-weekday nights, recent ones counting most). Everyone playing is in it; the rest is shared out between the zones by each other recent player's chance. |
 | Body at the front desk | Playing tonight, but no rating known (an unmatched text, a number with no contact name, a player with a blank rating) | Counted in the **New faces** column. |
@@ -20,7 +21,7 @@ Zones: under 600, 600–799, 800–999, 1000–1199, 1200–1399, 1400–1599 an
 1600+. The bottom of each range is in it and the top is not.
 
 Each person is counted once, at their firmest status: signed in, then
-texted, then likely. People who sign in or text move from the forecast into
+texted or paid ahead, then likely. People who sign in, text or pay move from the forecast into
 "playing tonight" rather than being added on top: the expected number holds
 at the night's total until more people are playing than were expected
 (`scripts/check-turnout.js` plays out a night to check this).
@@ -187,6 +188,7 @@ detail`). Read it from GitHub: **Actions > Desk log > Run workflow**, with
 | `turnout_failed` | error | What went wrong, cleaned of anything personal |
 | `texts_not_collected` | error | The desk's mail reader has not read mail for over 45 minutes, so new texts are missing; the page still answers. At most once in 10 minutes |
 | `prepay_started` | step | A card checkout started for paying ahead: the fee chosen, the amount and the day's count (`kind=member amount=$10 count=3`). `ref` is `P` and a code for the name, never the name |
+| `paid_counted` | step | Someone who paid ahead now counts: `by=card` or `by=venmo` and their zone. `ref` is `P` and a code for the name, never the name |
 | `prepay_failed` | error | Clover refused or could not be reached (`HTTP 401 …`): the player was told to pay at the desk |
 | `prepay_not_set_up` | error | `CLOVER_CHECKOUT_TOKEN` or `CLOVER_MERCHANT_ID` is missing from the Script Properties. At most once in 10 minutes |
 | `prepay_cap_near` / `prepay_cap_reached` | warn / error | 120 checkouts started today; 150 reached, so paying ahead is off until tomorrow |
@@ -202,7 +204,7 @@ minutes. The tab keeps the latest 2,000 rows.
 | Symptom | Likely cause |
 | --- | --- |
 | Page says "Live sign-ins are not showing right now" | `TURNOUT_URL` empty, the app not deployed for *Anyone*, `DESK_SHEET_ID` unset, or the site's JSON unreachable. Open the `/exec` URL directly; failures are logged in the project's **Executions**. |
-| Someone who texted is at the front desk, not their zone | Their Voice contact name does not match one desk player. Add an `Aliases` row in the desk Sheet, or fix the contact name in Google Voice. |
+| Someone who texted is at the front desk, not their zone | Their Voice contact name does not match one desk player. Add that name as one of the player's **Other names** (the pencil beside them in the desk's directory), or fix the contact name in Google Voice. |
 | Counts lag the desk by up to a minute | The 60-second cache, plus the desk's own save a moment after each change. |
 | "Likely" never appears | Expected: at a 90% bar only near-perfect regulars qualify. See section 2. |
 
@@ -250,9 +252,14 @@ before, they were hidden).
    how the desk knows them, so they type their own details on Clover's page.
 5. The player pays on Clover's page (no card number reaches the site or
    Google) and Clover sends them back to `pay.html?paid=<date>`: *Paid for
-   tonight by card. Just check in at the desk*, with a link to text the club
-   so they count on the Tonight page (not on a Friday). Cancelled or declined, the page says
+   tonight by card. Just check in at the desk*. Cancelled or declined, the page says
    nothing was charged.
+   **They count from that moment** (late December 2026): the checkout's return
+   address carries a random reference that only this app and Clover know, and
+   the page hands it back (`?prepaid=1&ref=…`). The app keeps which player it
+   was for 3 hours (`PREPAY_REF_SECONDS`), so an opened or shared
+   `pay.html?paid=…` without a real reference counts nobody. The message then
+   says *You count on the Tonight page now, no text needed.*
 6. The checkout's one line carries the night, the fee and the name picked
    (*CTTC round robin, Mon Nov 23*, *Member: Ada Every*). The desk's Clover
    section reads that line with tonight's payments and matches the payment to
@@ -261,6 +268,24 @@ before, they were hidden).
    **Open** until signed in, then show **Credit ✓**. A wrong fee (a visitor
    who chose Member), or a name the desk cannot place, waits for the organizer
    saying it was paid ahead, as what and for whom.
+
+**Who counts as paid ahead** (`paidAhead_` in `Code.js`), on a round robin day
+until sign-up closes:
+
+- **Card:** the players above.
+- **Venmo:** the desk's mail reader already saves each Venmo payment to the
+  desk's `VenmoPayments` tab. One counts when its amount is that night's member,
+  visitor or first-visit fee (or the special's) and its account belongs to
+  exactly one player: linked at the desk, or the same name. A $5 payment is not
+  counted: it is usually a parent paying for a junior, so the desk decides.
+- **Not counted:** a payment the desk refunded, ignored or is holding; anyone
+  already signed in (they count there) or on tonight's Open play list; anyone
+  who then texts that they cannot make it.
+
+This only counts people. Matching the money stays at the desk, under **Paid,
+not checked in**, and nothing here marks anyone paid or signs them in. On a
+Saturday, someone who pays by Venmo for coaching or open play counts until the
+desk adds them to Open play: this app cannot tell which they came for.
 
 The page never learns whether a name is in the directory or what anyone's
 status is: the app does not look names up, and the desk checks the amount.
@@ -277,7 +302,8 @@ come back to the pay page. If the token leaks, delete it on Clover's
 Ecommerce API Tokens page, make a new one and replace the property.
 
 **Limits.** One web call to Clover per checkout started. At most 150 a day
-(`PREPAY_COUNT_<date>` in the Script Properties, earlier days removed), with
+(`PREPAY_COUNT_<date>` in the Script Properties, earlier days removed; who
+paid by card is kept the same way in `PREPAY_PAID_<date>`), with
 `prepay_cap_near` in the log at 120 (`docs/google-limits.md`). A checkout
 page lasts 15 minutes; one never paid costs nothing.
 

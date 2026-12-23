@@ -62,6 +62,8 @@ function deskPage() {
 }
 const DYNAMIC = {
   'scripts/lib/desk-sim.js': () => fs.readdirSync(path.join(ROOT, 'apps-script')).filter(name => /^[A-Z].*\.js$/.test(name)).map(name => 'apps-script/' + name).concat(deskPage()),
+  // The guide's button names are looked for in every app and page.
+  'scripts/lib/guide-sync.js': () => require('./lib/guide-sync').appFiles(),
   // The site check reads every file the deploy publishes (scripts/lib/site-build.js lists them from the workflow).
   'scripts/check-site-build.js': () => require('./lib/site-build').sources()
 };
@@ -187,7 +189,7 @@ function storyboard() {
   const tests = {}; // file -> the checks the storyboard lists for the steps that cite it
   const add = (file, line, reach, step) => {
     if (!file) return;
-    (cites[file] = cites[file] || []).push({ id: step.id, title: step.title, line: Number(line) || 0, reach });
+    (cites[file] = cites[file] || []).push({ id: step.id, title: step.title, moments: step.moments || [], line: Number(line) || 0, reach });
     (step.tech.tests || []).forEach(test => (tests[file] = tests[file] || new Set()).add(test.file));
   };
   night.phases.forEach(phase => phase.steps.forEach(step => {
@@ -244,7 +246,7 @@ function plan() {
     if (cited) {
       const ranges = changedRanges(base, file);
       const near = cited.filter(cite => !cite.line || ranges.some(([from, to]) => to >= cite.line - cite.reach[0] && from <= cite.line + cite.reach[1]));
-      near.forEach(cite => { if (!steps.has(cite.id)) steps.set(cite.id, { title: cite.title, files: new Set() }); steps.get(cite.id).files.add(file); });
+      near.forEach(cite => { if (!steps.has(cite.id)) steps.set(cite.id, { title: cite.title, moments: cite.moments, files: new Set() }); steps.get(cite.id).files.add(file); });
       const elsewhere = new Set(cited.map(cite => cite.id).filter(id => !near.some(cite => cite.id === id)));
       if (elsewhere.size) entry.elsewhere = elsewhere.size;
       if (storyCheck) choose(storyCheck, 'a storyboard step cites ' + file);
@@ -308,9 +310,9 @@ function report(result) {
   result.crossings.forEach(crossing => out.push('- ' + crossing.kind + ' `' + crossing.name + '` (changed in `' + crossing.from + '`) is also used by ' + crossing.users.map(file => '`' + file + '`').join(', ')));
   result.links.forEach(link => out.push('  - Storyboard map: ' + link[0] + ' → ' + link[1] + ': ' + link[2] + ' (if it breaks: ' + link[4] + ')'));
   out.push('');
-  out.push('**Storyboard**');
+  out.push('**Storyboard** (read one: `npm run guide -- <id>`; what must be read again before the check passes: `npm run guide -- --stale`)');
   if (!result.steps.size) out.push('- Not affected: no step cites the changed files.');
-  result.steps.forEach((step, id) => out.push('- `' + id + '` ' + step.title + ' (cites ' + [...step.files].map(file => '`' + file + '`').join(', ') + '): re-read it; update it only if what it says is no longer true.'));
+  result.steps.forEach((step, id) => out.push('- `' + id + '` ' + step.title + ' (cites ' + [...step.files].map(file => '`' + file + '`').join(', ') + ')' + (step.moments.length ? ', in the gym as ' + step.moments.map(id => '`' + id + '`').join(', ') : '') + ': re-read it; update it only if what it says is no longer true.'));
   out.push('');
   if (result.level !== 'full' && result.run.length) {
     out.push('**Checks**');
