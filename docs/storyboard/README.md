@@ -42,7 +42,10 @@ exception handled, remove the finding, and make its repro print `FIXED`.
 The content is two files: [`night-club.js`](night-club.js) (volunteers,
 texting ahead, coaching, and the map of how the apps connect) and
 [`night-desk.js`](night-desk.js) (the round robin night). The page is
-[`template.html`](template.html). After editing either:
+[`template.html`](template.html), and the drawings of each screen are
+[`pictures.js`](pictures.js) and [`pictures.css`](pictures.css). Colors, font
+and icons come from the desk itself (`apps-script/DeskTheme.html`), so a change
+to the desk's theme needs a rebuild here too. After editing any of them:
 
 ```sh
 npm run build:storyboard   # writes storyboard.html and docs/storyboard/night.json

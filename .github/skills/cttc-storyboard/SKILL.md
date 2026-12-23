@@ -60,7 +60,10 @@ to `SHORT` for desk parts) in `scripts/build-storyboard.js`. Give it a node in
 what passes, how often, and what stops if it breaks. Steps need a `screen`; if
 none of the picture kinds fits (`desk`, `board`, `sheet`, `phone`, `devices`,
 `site`, `email`, `calendar`, `tonight`, `booking`, `sms`), add a small
-renderer to `docs/storyboard/template.html` beside the others.
+renderer to `docs/storyboard/pictures.js` (styles in `pictures.css`) beside the
+others, and look at it wide and at phone width. The pictures take the desk's
+colors and icons from `apps-script/DeskTheme.html` at each build; when a
+screen's layout or buttons change, change its renderer to match.
 
 ## Findings
 

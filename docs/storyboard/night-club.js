@@ -91,7 +91,7 @@ const phases = [
       summary: 'The **Volunteer Admin** page (club account only) shows the season by night and position, records who is trained for the desk, front desk and keys, lets the club add someone to an open spot or correct an answer, and assigns each weekday\'s **point of contact** at the top of its column, each with a review step before saving.',
       subtext: 'This is the desk\'s page talking to the volunteer app with the desk\'s admin key: no one edits the volunteer Sheet by hand.',
       caveats: ['Some older steps in docs/staffing-flow.md still describe editing the Emails and Closures tabs: treat them as forms still to build.'],
-      exceptions: [], screen: { kind: 'calendar', highlight: ['night'], note: 'Volunteer Admin: nights by position.' },
+      exceptions: [], screen: { kind: 'site', view: 'volunteers', note: 'Volunteer Admin: nights by position, with changes waiting to be submitted.' },
       tech: {
         entry: [E('apps-script/VolunteerAdmin.js', 22, '(admin key)', 'A long random value in the desk\'s hidden AppWake tab.'), E(SA, 4490, 'adminApply_', 'Applies a reviewed change.'),
           E(SA, 4519, 'adminRun_', 'Checks the bucket; a contact change saves the Contacts tab and an AdminChanges row, and emails nobody.')],
@@ -125,7 +125,7 @@ const phases = [
         X('The player chose the wrong fee, or typed a name the desk does not know', 'The payment is not matched by itself: it waits in the desk\'s Clover section, saying it was paid ahead, as what and for whom, with the player ticked when the name is theirs.', 'Match it there, as for any Clover payment.', 'handled', 'docs/clover-payments.md:100'),
         X('Clover or the setup fails, or 150 checkouts were started today', '*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why.', 'Pay at the desk.', 'handled', 'turnout-app/Prepay.js:41'),
         X('The page was left open from another day, or shows an old price', '*This page is out of date* / *Tonight\'s price is $10. Reload the page and try again.*', 'Reload.', 'handled', 'turnout-app/Prepay.js:41')],
-      screen: { kind: 'site', note: 'The pay page: who\'s playing, the Pilot card option, the name picker and Pay $10 by card.' },
+      screen: { kind: 'site', view: 'pay', note: 'The pay page: who\'s playing, the Pilot card option, the name picker and Pay $10 by card.' },
       tech: {
         entry: [E('text.html', 28, 'text-cttc-pay', 'The link under the Text button.'), E('pay.js', 284, 'Card, ahead of time', 'The pilot option: name picker, review, the request.'), E('pay.js', 223, 'returned', 'Back from Clover: paid, cancelled, declined.'), E('turnout-app/Code.js', 44, 'doGet', '?prepay=1 goes to Prepay.js.'), E('turnout-app/Prepay.js', 41, 'prepay_', 'Checks, price, the Clover checkout, the log.'), E('turnout-app/Prepay.js', 113, 'prepayOpen_', 'Round robin day or Friday, open, before 8:30 PM.'), E('turnout-app/Prepay.js', 125, 'prepayFee_', 'The desk\'s fees and specials.')],
         state: ['PREPAY_COUNT_<date> (turnout app Script Properties)', 'cttc-pay-name (the phone remembers the name)'], writes: ['Turnout log: prepay_started, prepay_failed, prepay_cap_near, prepay_cap_reached'], reads: ['site data/player-index.json, data/closures.json', 'Script Properties: CLOVER_CHECKOUT_TOKEN, CLOVER_MERCHANT_ID'],
@@ -266,7 +266,7 @@ const phases = [
         X('A message has not gone out hours after its step', 'The booking shows **Stuck** with the message not sent.', '**Run the sweep and the check** (it sends what is due), or **Resend** the email; after 3 days the sweep stops retrying and only Resend sends it.', 'handled', CF + ':634'),
         X('A booked lesson\'s coach is no longer offered', 'The lesson stays booked but leaves the desk\'s list for the night; a request waiting for that coach cannot be accepted and will expire.', 'It shows **Stuck**, with what to do: offer the coach again on their card, or **Cancel for the coach**. Accept, Decline and Remind are not offered, since the coach\'s YES cannot be applied.', 'handled', CF + ':602'),
         X('The coaching app has not got this release yet', 'The control center says *The coaching app does not know this request yet: it needs its latest release.*; the coaches above still work.', 'Release the coaching app (`/exec`) after the merge.', 'handled', 'apps-script/CoachAdmin.js:33')],
-      screen: { kind: 'site', note: 'Coach Admin: Coach management folded, the control center below it.' },
+      screen: { kind: 'site', view: 'coaches', note: 'Coach Admin: the control center, with a stuck request first.' },
       tech: {
         entry: [E(CA, 1030, 'adminOverview_', 'Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines.'), E(CA, 1096, 'lessonOverview_', 'One booking\'s steps, what is stuck, and the controls that fit.'),
           E(CA, 1193, 'adminAct_', 'A control: preview, then done, logged as club-action:<kind>.'), E(CA, 2492, 'dayCounts_', 'The day counts shared with the daily summary.'), E(CA, 3384, 'answer_', 'A coach\'s YES or NO; channel club for one the club applies.'),

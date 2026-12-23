@@ -4,7 +4,8 @@
 //
 // The storyboard (on the site, the Club Night Guide): a night at the club step by step, from volunteers and texts through the desk and
 // the projector to results, with a technical layer under each step. Its content is docs/storyboard/night-club.js and
-// night-desk.js, its page docs/storyboard/template.html. The site page is storyboard.html (linked from About); the
+// night-desk.js, its page docs/storyboard/template.html, and
+// its pictures docs/storyboard/pictures.js and .css, in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
 // same content as plain JSON, for agents, is docs/storyboard/night.json. See docs/storyboard/README.md.
 
 'use strict';
@@ -36,9 +37,34 @@ function content() {
   return { meta, map: club.map, phases };
 }
 
+// The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus two icons only the guide needs. The colours
+// are set again on each picture (.shot), so the pictures keep them when the page is dark. Only icons in use are sent.
+function theme(used) {
+  const source = fs.readFileSync(path.join(ROOT, 'apps-script', 'DeskTheme.html'), 'utf8');
+  const root = /:root \{\n([\s\S]*?)\n\}/.exec(source);
+  if (!root) throw new Error('Storyboard: no :root block in apps-script/DeskTheme.html');
+  const lines = root[1].split('\n').filter(line => /^\s*--/.test(line));
+  const icon = /^\s*--i-([\w]+):/;
+  const names = lines.map(line => (icon.exec(line) || [])[1]).filter(Boolean);
+  const own = {
+    home: "%3Cpath d='M3 11l9-8 9 8v10h-6v-6H9v6H3z'/%3E",
+    code: "%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14'/%3E"
+  };
+  const draw = shapes => "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E" + shapes + '%3C/svg%3E")';
+  const wanted = name => new RegExp("--i-" + name + "\\b|['\"]" + name + "['\"]").test(used);
+  const unknown = [...used.matchAll(/\bic\('([a-z]+)'\)|btn\('([a-z]+)'/g)].map(m => m[1] || m[2]).filter(name => !names.includes(name) && !own[name]);
+  if (unknown.length) throw new Error('Storyboard: no such icon in apps-script/DeskTheme.html: ' + unknown.join(', '));
+  return ':root, .shot {\n' + lines.filter(line => !icon.test(line)).join('\n') + '\n}\n:root {\n' +
+    lines.filter(line => icon.test(line) && wanted(icon.exec(line)[1])).join('\n') + '\n' +
+    Object.keys(own).filter(name => !names.includes(name)).map(name => '  --i-' + name + ': ' + draw(own[name]) + ';').join('\n') + '\n}';
+}
+
 // The template is written for a page host that adds the document around it; the site page carries its own.
 function page(data) {
-  const template = fs.readFileSync(path.join(DIR, 'template.html'), 'utf8');
+  const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
+  const pictures = read('pictures.js');
+  const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
+    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);
   const body = template.slice(split).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
