@@ -4219,7 +4219,7 @@
        "happens": "Tap the right numbers on both lines; the last value wins.",
        "handling": "Watch the standings change as you enter.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:2205"
+       "evidence": "apps-script/Index.html:2199"
       },
       {
        "when": "A player did not play a match",
@@ -4246,7 +4246,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 2205,
+        "line": 2199,
         "symbol": "(click handler)",
         "note": "Reads state.matches[Number(dataset.score)]."
        },

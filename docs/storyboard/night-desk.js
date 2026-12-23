@@ -390,11 +390,11 @@ const phases = [
       subtext: 'Each score saves within seconds, first to the laptop, then to Google.',
       caveats: ['A match cut short (best of 3 when time runs out) is entered as 2 games to the winner.', 'Check the player on the left of the screen is the player on the top line of the paper.'],
       exceptions: [
-        X('A score is entered on the wrong line', 'Tap the right numbers on both lines; the last value wins.', 'Watch the standings change as you enter.', 'handled', 'apps-script/Index.html:2205'),
+        X('A score is entered on the wrong line', 'Tap the right numbers on both lines; the last value wins.', 'Watch the standings change as you enter.', 'handled', 'apps-script/Index.html:2199'),
         X('A player did not play a match', 'Choose **Forfeit** for that player, or for both if the match was never played.', '', 'handled', 'apps-script/Organizer.html:200')],
       screen: { kind: 'desk', highlight: ['scoring'], note: 'The scoring section: games-won balls for each player.' },
       tech: {
-        entry: [E(I, 1415, 'data-score', 'Each ball carries the match\'s index in state.matches.'), E(I, 2205, '(click handler)', 'Reads state.matches[Number(dataset.score)].'), E(O, 170, 'matchWinner', 'Winner from games, forfeit or wonBy.'), E(O, 200, 'applyForfeit', 'A player id or both.')],
+        entry: [E(I, 1415, 'data-score', 'Each ball carries the match\'s index in state.matches.'), E(I, 2199, '(click handler)', 'Reads state.matches[Number(dataset.score)].'), E(O, 170, 'matchWinner', 'Winner from games, forfeit or wonBy.'), E(O, 200, 'applyForfeit', 'A player id or both.')],
         state: ['state.matches'], writes: ['autosave'], reads: [],
         invariants: ['A tap changes the match drawn under the finger: every rebuild of state.matches re-renders before the next tap.', 'The match just tapped stays where it is on the screen, even when a tie-break note comes or goes above it.', 'Only what changed is redrawn, and the page then equals a fresh drawing.'],
         limits: [], tests: [T('apps-script/check-night.cjs', 'scoresRedrawOnlyWhatChanged', 'One tap redraws one match and its group\'s table; the rest is left alone.'), T('apps-script/check-forfeit.cjs', '', 'Forfeits.'), T('apps-script/check-best-of-3.cjs', '', 'Short matches.')],
