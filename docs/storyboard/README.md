@@ -64,7 +64,7 @@ npm run guide -- --stale   # what to read again because of it
 npm run check:storyboard   # both are up to date and agree, every cited file exists
 ```
 
-### Two views, one guide
+### Its views, one guide
 
 The steps and the Moments tell the same night, so they are kept from saying
 different things ([`scripts/lib/guide-sync.js`](../../scripts/lib/guide-sync.js),
@@ -121,6 +121,25 @@ says how it is prepared, run or reported, with links to the steps.
   build fails until it changes here too.
 - [`moments-view.js`](moments-view.js) and [`moments.css`](moments.css): the
   camera, the light and the callouts.
+
+**Exploded view** (`storyboard.html#gym-exploded`) shows everything at once: the
+three pictures, and every app pulled out of them as a part made of its real
+source files, one tower a file, with a line to where it lands in the gym.
+Picking a part shows what it does in each picture, its longest files and the
+apps it works with; `#gym-exploded-mail` opens on one.
+
+- Nothing in it is written twice: what an app does and works with comes from the
+  Moments and the map, and [`guide-code.js`](../../scripts/lib/guide-code.js)
+  finds and measures the files at each build.
+- In [`apps.js`](apps.js), `at` is where an app's lines end and `code` is which
+  files are its own. A new file goes to the app that owns its folder without
+  being listed. The build fails when an app has no place or no code, or points
+  into a picture where no time gives it a part.
+- `check:storyboard` asks for a new build when a file is added, removed or
+  changes length by more than a fifth, not at every edit.
+- [`exploded.js`](exploded.js) and [`exploded.css`](exploded.css) draw it. On a
+  wide page `ROWS` says where each part stands; keep the lanes clear so no line
+  runs through a name. Narrow pages number the parts instead.
 
 File references are `path:line` and link to that line at `meta.commit` in
 `night-desk.js`, so they stay right as the code moves on. After committing a

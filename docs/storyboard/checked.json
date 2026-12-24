@@ -508,7 +508,7 @@
    "apps-script/CloverPayments.js addCloverPaysFor": "f10c0a17c8",
    "apps-script/CloverPayments.js unlinkCloverCard": "57c3be37f4",
    "apps-script/LinkedNames.js linkPlan_": "b9b1a3d815",
-   "apps-script/VenmoPayments.js parseVenmoEmail_": "89a110875f",
+   "apps-script/VenmoPayments.js parseVenmoEmail_": "0c2df52b72",
    "apps-script/VenmoPayments.js getVenmoDesk": "f50ca0eaf1",
    "apps-script/CloverPayments.js cloverNamed_": "47e18d876a",
    "apps-script/VenmoPayments.js setVenmoMatching": "bd57e81c6d",

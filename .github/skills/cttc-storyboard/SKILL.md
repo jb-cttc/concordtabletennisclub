@@ -87,6 +87,11 @@ A new app or feature people meet at the club gets a moment on the picture it
 belongs to, and a place in `docs/storyboard/apps.js` (the build fails without
 it); the three pictures themselves stay the same.
 
+The **Exploded view** (`storyboard.html#gym-exploded`) draws every app and its
+source files around those pictures, from `apps.js` and the code itself. A new app needs
+`at` (where its lines end) and `code` (its files) there, and a clear spot in
+`ROWS` in `docs/storyboard/exploded.js`; a new file needs only a rebuild.
+
 ## Findings
 
 Each has an `id` and its `moments`: the words shown on each moment it affects

@@ -311,19 +311,25 @@
   }
 
   // ---- Which view: #gym… is this one, anything else the steps ----
-  var looks = document.querySelectorAll('.look a');
+  var looks = document.querySelectorAll('.look a'), exploded = false;
   function route() {
-    var m = /^#gym(?:-(\w+))?(?:-(\w+))?(?:-(\w+))?$/.exec(location.hash), was = open;
-    open = !!m;
-    document.body.classList.toggle('moments', open);
+    var m = /^#gym(?:-(\w+))?(?:-(\w+))?(?:-(\w+))?$/.exec(location.hash), was = open, before = open || exploded;
+    exploded = !!m && m[1] === 'exploded';
+    open = !!m && !exploded;
+    document.body.classList.toggle('moments', open || exploded);
+    document.body.classList.toggle('exploded', exploded);
     el.hidden = !open;
-    [].forEach.call(looks, function (a) { if ((a.getAttribute('href') === '#gym') === open) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var here = exploded ? '#gym-exploded' : open ? '#gym' : '#steps';
+    [].forEach.call(looks, function (a) { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (was && !open) {
+      clearTimeout(timer); clearTimeout(pinTimer);
+      gymCam.innerHTML = glowCam.innerHTML = ''; anchor = shot = null;
+    }
+    if (exploded) nightExploded.show(m[2]); else nightExploded.hide();
     if (open) {
       if (!was) { window.scrollTo(0, 0); view = null; anchor = shot = null; drawn = ''; gymCam.innerHTML = glowCam.innerHTML = ''; }
       show(m[1], m[2], m[3]);
-    } else if (was) {
-      clearTimeout(timer); clearTimeout(pinTimer);
-      gymCam.innerHTML = glowCam.innerHTML = ''; anchor = shot = null;
+    } else if (before && !exploded) {
       var to = document.getElementById(location.hash.slice(1));
       if (to) to.scrollIntoView(); else window.scrollTo(0, 0);
     }
