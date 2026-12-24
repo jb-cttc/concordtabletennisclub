@@ -20,10 +20,13 @@
   anchors.forEach(function (a) { a.shots.forEach(function (s) { (s.flow || []).forEach(function (f) { var tour = apps[f[0]].tour; if (!tour.some(function (t) { return t.shot === s; })) tour.push({ anchor: a, shot: s }); }); }); });
 
   el.innerHTML = '<div class="mo-anchors" role="group" aria-label="The three pictures">' + anchors.map(function (a) { return '<button type="button" data-anchor="' + a.id + '"><b>' + (a.short ? '<i class="full">' + esc(a.name) + '</i><i class="brief">' + esc(a.short) + '</i>' : esc(a.name)) + '</b><span>' + esc(a.when) + '</span></button>'; }).join('') + '<button type="button" class="mo-apps" data-apps><b>' + ic('link') + 'Follow an app</b><span>' + Object.keys(apps).length + ' of them, end to end</span></button></div>' +
-    '<div class="mo-hold"><div class="stage" id="stage"><div class="cam" id="cam-gym"></div><div class="veil"></div><div class="cam" id="cam-glow"></div><div class="pins" id="pins"></div><button type="button" class="whole" id="whole">' + ic('home') + 'Whole gym</button></div>' +
+    '<div class="mo-hold"><div class="stage" id="stage"><div class="cam" id="cam-gym"></div><div class="veil"></div><div class="cam" id="cam-glow"></div><div class="cam balls" id="cam-balls"></div><div class="cam" id="cam-over"></div><div class="pins" id="pins"></div><button type="button" class="whole" id="whole">' + ic('home') + 'Whole gym</button></div>' +
     '<div class="mo-times" id="mo-times" role="group" aria-label="Times"></div></div>' +
     '<div class="mo-panel" id="mo-panel" aria-live="polite"></div>';
   var stage = document.getElementById('stage'), gymCam = document.getElementById('cam-gym'), glowCam = document.getElementById('cam-glow');
+  // Each picture is drawn once and holds still, which costs a browser nothing. What moves is apart from it: the balls
+  // and the beads on the dotted lines, small pieces the graphics chip moves by itself, and over them the bubbles.
+  var ballCam = document.getElementById('cam-balls'), overCam = document.getElementById('cam-over'), cams = [gymCam, glowCam, ballCam, overCam];
   var pins = document.getElementById('pins'), panel = document.getElementById('mo-panel'), times = document.getElementById('mo-times'), whole = document.getElementById('whole');
   var scenes = {}, anchor = null, shot = null, view = null, timer = 0, open = false;
   var follow = '', listing = false; // the app being followed; the list of apps in the panel
@@ -54,10 +57,11 @@
   }
   function bake(b) {
     view = b;
-    [gymCam, glowCam].forEach(function (c) {
+    cams.forEach(function (c) {
       c.style.transition = 'none'; c.style.transform = '';
-      [].forEach.call(c.children, function (s) { s.setAttribute('viewBox', [b.x, b.y, b.w, b.h].join(' ')); });
+      if (c !== ballCam) [].forEach.call(c.children, function (s) { s.setAttribute('viewBox', [b.x, b.y, b.w, b.h].join(' ')); });
     });
+    placeBalls();
   }
   // Moves by a transform, which costs little, then draws the picture again at the new place so it is sharp.
   function moveTo(b) {
@@ -72,12 +76,33 @@
     if (calm.matches || !stage.clientWidth || (Math.abs(b.w - view.w) < 1 && Math.abs(b.x - view.x) < 1 && Math.abs(b.y - view.y) < 1)) { bake(b); return 0; }
     var s = view.w / b.w, px = stage.clientWidth / view.w;
     void gymCam.offsetWidth;
-    [gymCam, glowCam].forEach(function (c) {
+    cams.forEach(function (c) {
       c.style.transition = 'transform .95s cubic-bezier(.5, .05, .2, 1)';
       c.style.transform = 'translate(' + -(b.x - view.x) * px * s + 'px,' + -(b.y - view.y) * px * s + 'px) scale(' + s + ')';
     });
     timer = setTimeout(function () { bake(b); }, 1000);
     return 560;
+  }
+
+  // ---- The balls: all of them over the whole gym, or those that are lit. And beads along the dotted lines ----
+  function placeBalls() {
+    var field = ballCam.firstElementChild, k = stage.clientWidth / view.w;
+    if (field) field.style.transform = 'scale(' + k + ') translate(' + -view.x + 'px,' + -view.y + 'px)';
+  }
+  function balls() {
+    var up = scenes[anchor.id].items.filter(function (i) { return i.flight && (!shot.light || has(i, shot.light)); }).map(function (i) { return i.flight; });
+    if (!calm.matches) [].forEach.call(glowCam.querySelectorAll('.glow:not(.out) .flow'), function (line) {
+      var long = line.getTotalLength(), many = Math.max(1, Math.round(long / 130)), way = [], secs = long / 75;
+      for (var i = 0; i <= 24; i++) { var q = line.getPointAtLength(long * i / 24); way.push([+q.x.toFixed(1), +q.y.toFixed(1)]); }
+      for (var k = 0; k < many; k++) up.push({ way: way, secs: secs, late: secs * k / many, bead: true });
+    });
+    ballCam.innerHTML = '<div>' + up.map(function (f) { return '<i' + (f.bead ? ' class="bead"' : '') + ' style="transform:translate(' + f.way[0].join('px,') + 'px)"></i>'; }).join('') + '</div>';
+    placeBalls();
+    if (calm.matches) return;
+    [].forEach.call(ballCam.firstElementChild.children, function (node, k) {
+      var f = up[k];
+      if (node.animate) node.animate(f.way.map(function (p) { return { transform: 'translate(' + p.join('px,') + 'px)' }; }), { duration: f.secs * 1000, delay: -f.late * 1000, iterations: Infinity });
+    });
   }
 
   // ---- The light ----
@@ -115,13 +140,14 @@
   }
   // A place nobody has taken yet.
   function missing(q) { return '<g class="ghost" transform="translate(' + q[0] + ' ' + (q[1] + 48) + ')" fill="#ffffff26" stroke="#ffd36b" stroke-width="2" stroke-dasharray="4 3"><path d="M-7-15V0M7-15V0"/><rect x="-8" y="-36" width="16" height="21" rx="7"/><circle cy="-43" r="7"/></g>'; }
-  function outside() {
+  function outside(line) {
     if (!shot.away) return '';
     var here = ghosted(), to = shot.away.as && scenes[anchor.id].spots[shot.away.as], s = '', from = [nightGym.AWAY.x - 30, nightGym.AWAY.y - 8];
-    if (to) {
+    if (to && line) {
       var d = 'M' + from.join(' ') + 'Q' + (from[0] * 0.55 + to[0] * 0.45) + ' ' + (Math.max(from[1], to[1] - 40) + 14) + ' ' + (to[0] + 9) + ' ' + (to[1] - 4);
-      s += '<path class="flow-under" d="' + d + '"/><path class="flow" d="' + d + '"/>';
+      return '<path class="flow-under" d="' + d + '"/><path class="flow" d="' + d + '"/>';
     }
+    if (line) return '';
     if (here) s += '<g class="ghosted">' + here.svg + '</g>'; else if (to) s += missing(to);
     return s + '<g class="faraway">' + nightGym.away(here && here.who) + '</g>' + messages(shot.away.say, shot.away.title);
   }
@@ -129,17 +155,17 @@
     var w = words.length * 7.3 + 22;
     return '<g transform="translate(' + at[0] + ' ' + (at[1] - 8) + ') scale(' + grow() + ')"><g class="pop" style="animation-delay:' + (0.5 + i * 0.35) + 's"><path d="M-5-9L0 0L6-9z" fill="#fff"/><rect x="' + -w / 2 + '" y="-33" width="' + w + '" height="25" rx="12" fill="#fff"/><text y="-16" text-anchor="middle" font-size="13.5" font-weight="650" fill="#14213a">' + esc(words) + '</text></g></g>';
   }
+  // What is lit, and what is drawn over it.
   function glow() {
-    if (!shot.light) return '';
-    var sc = scenes[anchor.id], s = '';
-    var here = ghosted();
+    if (!shot.light) return ['', ''];
+    var sc = scenes[anchor.id], lit = '', s = '', here = ghosted();
     sc.items.forEach(function (i) {
       if (i === here || !has(i, shot.light)) return;
       var group = shot.numbers && i.tags[0] === 'table' && (/group-(\d)/.exec(i.tags.join(' ')) || [])[1];
       var cls = group ? 'g' + group : shot.gold && i.tags[0] === 'table' && i.tags.indexOf(shot.gold) >= 0 ? 'gold' : '';
-      s += (cls ? '<g class="' + cls + '">' : '') + (i.tags[0] === 'wall' ? nightGym.wall(shot.wall || anchor.base) : i.svg) + (cls ? '</g>' : '');
+      lit += (cls ? '<g class="' + cls + '">' : '') + (i.tags[0] === 'wall' ? nightGym.wall(shot.wall || anchor.base) : i.svg) + (cls ? '</g>' : '');
     });
-    (shot.path || []).forEach(function (names) { var d = arc(sc.spots, names); s += '<path class="flow-under" d="' + d + '"/><path class="flow" d="' + d + '"/>'; });
+    (shot.path || []).forEach(function (names) { var d = arc(sc.spots, names); lit += '<path class="flow-under" d="' + d + '"/><path class="flow" d="' + d + '"/>'; });
     if (shot.numbers) Object.keys(nightGym.GROUPS).forEach(function (id) {
       var g = nightGym.GROUPS[id], p = sc.spots['table-' + id];
       s += '<g transform="translate(' + p[0] + ' ' + (p[1] - 6) + ') scale(' + grow() + ')"><g class="pop" style="animation-delay:' + (0.35 + g * 0.13) + 's"><circle r="13" fill="#fff" stroke="#0c2347" stroke-width="1.5"/><text y="5.6" text-anchor="middle" font-size="16" font-weight="800" fill="#0c2347">' + g + '</text></g></g>';
@@ -150,31 +176,28 @@
       var at = sc.spots[b[0]], up = /^coach/.test(b[0]) ? 22 * (grow() > 1 ? 1.5 : 1) : 0;
       s += bubble([at[0], at[1] - up], b[1], i);
     });
-    return s + outside();
+    return [lit + outside(true), s + outside()];
   }
-  function pause(node, off) { try { if (off) node.pauseAnimations(); else node.unpauseAnimations(); } catch (error) { /* still picture */ } }
   function light() {
-    [].forEach.call(glowCam.children, function (old) { old.classList.add('out'); setTimeout(function () { old.remove(); }, 560); });
-    var inner = glow();
-    if (inner) {
-      glowCam.insertAdjacentHTML('beforeend', svg(inner, 'glow out ' + anchor.id));
-      var now = glowCam.lastElementChild;
-      if (calm.matches) pause(now, true);
-      void now.getBoundingClientRect();
-      now.classList.remove('out');
-    }
+    var inner = glow(), fresh = [];
+    [glowCam, overCam].forEach(function (cam, k) {
+      [].forEach.call(cam.children, function (old) { old.classList.add('out'); setTimeout(function () { old.remove(); }, 560); });
+      if (!inner[k]) return;
+      cam.insertAdjacentHTML('beforeend', svg(inner[k], 'glow out ' + anchor.id));
+      fresh.push(cam.lastElementChild);
+    });
+    if (fresh.length) void stage.offsetWidth;
+    fresh.forEach(function (now) { now.classList.remove('out'); });
+    balls();
     stage.setAttribute('data-anchor-scene', anchor.id);
     stage.classList.toggle('lit', !!shot.light);
     stage.classList.toggle('night', !!shot.night);
-    // The gym holds still while one part is lit. A ball that is lit is left out of the still picture.
-    stage.classList.toggle('still', !!shot.light);
     var base = gymCam.lastElementChild;
-    pause(base, !!shot.light || calm.matches);
-    [].forEach.call(base.querySelectorAll('.ball'), function (b) { b.style.visibility = shot.light ? 'hidden' : ''; });
     // Someone who is not here yet is not in the still picture either.
     var here = shot.light && ghosted(), k = here ? scenes[anchor.id].items.indexOf(here) : -1;
     [].forEach.call(base.querySelectorAll('[data-who]'), function (g) { g.style.visibility = +g.getAttribute('data-who') === k ? 'hidden' : ''; });
   }
+  function empty() { cams.forEach(function (c) { c.innerHTML = ''; }); }
   function scene() {
     var sc = scenes[anchor.id] || (scenes[anchor.id] = nightGym.draw(anchor.id));
     [].forEach.call(gymCam.children, function (old) { old.classList.add('out'); setTimeout(function () { old.remove(); }, 520); });
@@ -323,11 +346,11 @@
     [].forEach.call(looks, function (a) { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (was && !open) {
       clearTimeout(timer); clearTimeout(pinTimer);
-      gymCam.innerHTML = glowCam.innerHTML = ''; anchor = shot = null;
+      empty(); anchor = shot = null;
     }
     if (exploded) nightExploded.show(m[2]); else nightExploded.hide();
     if (open) {
-      if (!was) { window.scrollTo(0, 0); view = null; anchor = shot = null; drawn = ''; gymCam.innerHTML = glowCam.innerHTML = ''; }
+      if (!was) { window.scrollTo(0, 0); view = null; anchor = shot = null; drawn = ''; empty(); }
       show(m[1], m[2], m[3]);
     } else if (before && !exploded) {
       var to = document.getElementById(location.hash.slice(1));

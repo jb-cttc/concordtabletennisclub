@@ -4,7 +4,10 @@
 .look a:hover { color: #fff; } .look a[aria-current] { background: #fff; color: #0b57c2; }
 .mo-invite { justify-self: start; display: inline-flex; gap: 8px; align-items: center; color: #ffe2a0; font-weight: 650; text-underline-offset: 3px; }
 body.moments { background: #0c2347; }
-body.moments .mast p, body.moments .tally, body.moments .rail, body.moments main, body.moments .mo-invite { display: none; }
+body.moments .mast p, body.moments .tally, body.moments .rail, body.moments .mo-invite { display: none; }
+/* The steps are a very long page. The browser keeps them as they were laid out and skips them, so either way is quick. */
+body.moments main { content-visibility: hidden; height: 0; min-height: 0; padding-block: 0; margin-block: 0; overflow: hidden; }
+@supports not (content-visibility: hidden) { body.moments main { display: none; } }
 body.moments .mast .wrap { max-width: none; padding-block: 12px; }
 body.moments .mast { background: #0c2347; }
 body.moments .mast-logo img { height: 60px; width: 60px; margin: 0 -11px 0 -8px; }
@@ -31,25 +34,15 @@ body.moments .mast h1 { font-size: clamp(21px, 2.2vw, 27px); }
 .glow { opacity: 1; transition: opacity .55s ease; } .glow.out { opacity: 0; } .glow .sign { fill: #fff; }
 .gold { --t: #f3c14b; --e: #d69c22; }
 .g1 { --t: #c8452a; --e: #93301b; } .g2 { --t: #d9931a; --e: #a56b0c; } .g3 { --t: #23905a; --e: #17683f; } .g4 { --t: #1591a8; --e: #0d6a7c; } .g5 { --t: #7a5ac9; --e: #573d99; } .g6 { --t: #c9488a; --e: #953163; }
-/* What is lit keeps moving; the rest of the gym holds still. */
-.sway { animation: sway 1.15s ease-in-out infinite alternate; } .arm { animation: arm 1.15s ease-in-out infinite alternate; transform-origin: 0 -26px; }
-.hop { animation: hop .8s ease-in-out infinite; } .live { animation: live 1.6s ease-in-out infinite; }
-.setup .walk { animation: walk 2.8s ease-in-out infinite alternate; }
-.flow { fill: none; stroke: #ffd36b; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 11; animation: flow .9s linear infinite; }
+/* The gym is drawn once and holds still. Only the balls move, each a small piece of its own. */
+.balls div { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.balls i { position: absolute; left: -3.4px; top: -3.4px; width: 6.8px; height: 6.8px; border-radius: 50%; background: #ffb02e; will-change: transform; }
+.balls .bead { background: #fff; box-shadow: 0 0 0 1.6px #ffd36b, 0 0 7px 2px #ffd36b99; }
+.flow { fill: none; stroke: #ffd36b; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 11; }
 .flow-under { fill: none; stroke: #0c2347; stroke-opacity: .5; stroke-width: 9; stroke-linecap: round; }
 .plate { transform-box: fill-box; transform-origin: 50% 100%; }
 .pop { animation: pop .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-box: fill-box; transform-origin: center; }
-.ghosted { opacity: .62; filter: brightness(1.5) saturate(.6) drop-shadow(0 0 2.5px #ffd36b) drop-shadow(0 0 9px #ffc53d); animation: haunt 2.6s ease-in-out infinite alternate; }
-.ghosted .sway, .ghosted .arm { animation: none; }
-@keyframes haunt { from { opacity: .5; } to { opacity: .82; } }
-.ghost { animation: live 2.2s ease-in-out infinite; }
-.still .gym * { animation-play-state: paused !important; }
-@keyframes sway { from { transform: translate(-1.5px, 0); } to { transform: translate(2px, -1.2px); } }
-@keyframes arm { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
-@keyframes hop { 0%, 55%, 100% { transform: none; } 28% { transform: translateY(-7px); } }
-@keyframes live { 50% { opacity: .35; } }
-@keyframes walk { from { transform: none; } to { transform: translate(11px, 6px); } }
-@keyframes flow { to { stroke-dashoffset: -12; } }
+.ghosted { opacity: .62; filter: brightness(1.5) saturate(.6) drop-shadow(0 0 2.5px #ffd36b) drop-shadow(0 0 9px #ffc53d); }
 @keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
 
 .pins { position: absolute; inset: 0; pointer-events: none; transition: opacity .28s ease; } .pins.out { opacity: 0; transition-duration: .1s; }
@@ -106,7 +99,6 @@ button.pin { pointer-events: auto; } button.pin:hover { background: #17386d; }
   .mo-anchors .full { display: none; } .mo-anchors .brief { display: inline; } .plate { transform: scale(1.5); }
   .mo-group button, .mo-chain button { min-height: 28px; }
   .whole { display: none; } /* The first time button and a tap on the picture do the same. */
-  .gym .sway, .gym .arm { animation: none; } /* Only the balls move across the whole gym: easier on a phone's battery. */
   .stage { height: min(74vw, 46dvh); border-radius: 0; border-width: 1px 0; } .mo-times { border-radius: 0; border-width: 0 0 1px; scrollbar-width: none; padding: 6px var(--pad); }
   .mo-panel { margin: 12px var(--pad) 0; padding: 17px 16px; border-radius: 14px; overflow: visible; } .mo-move { position: static; margin: 0; padding: 4px 0 0; border: 0; }
 }

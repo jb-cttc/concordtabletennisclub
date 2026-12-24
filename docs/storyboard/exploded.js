@@ -106,19 +106,19 @@ var nightExploded = (function () {
     return { w: w, h: y, wide: w, spot: spot, gyms: gyms, small: true };
   }
 
-  var scenes = {}, art = {}, now = null, picked = '', open = false, svg, sheet, scroller, size = '', entered = false;
+  var scenes = {}, art = {}, now = null, picked = '', open = false, svg, sheet, scroller, size = '', entered = false, lit = '';
   function scene(id) { return scenes[id] || (scenes[id] = nightGym.draw(id)); }
   // A spot of a gym's drawing on the stage: the drawing is centred on the middle of its own box.
   function onStage(id, spot) { var g = now.gyms[id], q = scene(id).spots[spot]; return [g[0] + (q[0] - 572.5) * g[2], g[1] + (q[1] - 411) * g[2]]; }
   function move(x, y, s) { return 'translate(' + n(x) + 'px,' + n(y) + 'px)' + (s === undefined ? '' : ' scale(' + s + ')'); }
 
   function build() {
-    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym"><g class="ex-axis"></g><g class="ex-gyms"></g><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g></svg></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div>';
+    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym"><g class="ex-axis ex-rest"></g><g class="ex-gyms"></g><g class="ex-rest"><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g></g></svg></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div>';
     scroller = el.firstElementChild; svg = scroller.firstElementChild; sheet = el.lastElementChild;
     svg.querySelector('.ex-gyms').innerHTML = ORDER.map(function (id) {
       var sc = scene(id), a = anchors[id];
       return '<g class="ex-gym ' + id + '" data-gym="' + id + '" role="link" tabindex="0" aria-label="' + esc(a.name) + ': go into this picture"><g transform="translate(-572.5 -411)"><polygon class="ex-floor" points="505,212 1056,522 640,762 90,444"/>' + sc.room +
-        sc.items.map(function (i) { return i.tags[0] === 'wall' ? nightGym.wall(a.base) : i.tags.indexOf('ball') >= 0 ? '' : i.svg; }).join('') + '</g></g>';
+        sc.items.map(function (i) { return i.tags[0] === 'wall' ? nightGym.wall(a.base) : i.svg; }).join('') + '</g></g>';
     }).join('');
     svg.querySelector('.ex-parts').innerHTML = parts.map(function (p) {
       var a = art[p.id] = plate(p), x = n(a.half + 9);
@@ -143,7 +143,7 @@ var nightExploded = (function () {
     parts.forEach(function (p) {
       Object.keys(p.at).forEach(function (id, i) {
         var l = route(p, id), main = !i;
-        lines += '<path class="' + (main ? 'main' : 'more') + '" data-of="' + p.id + '" d="' + l[0] + '" stroke="' + p.look[3] + '" pathLength="1"/>';
+        lines += '<path class="' + (main ? 'main' : 'more') + '" data-of="' + p.id + '" d="' + l[0] + '" stroke="' + p.look[3] + '"/>';
         dots += '<g class="dot ' + (main ? 'main' : 'more') + '" data-of="' + p.id + '" transform="translate(' + l[1].map(n).join(' ') + ')"><circle r="' + (now.small ? 7 : main ? 4.2 : 2.6) + '" fill="' + p.look[3] + '"/>' + (now.small ? '<text text-anchor="middle" y="3">' + p.no + '</text>' : '') + '</g>';
       });
     });
@@ -174,11 +174,10 @@ var nightExploded = (function () {
     }).join('');
   }
   function settle(apart) {
-    ORDER.forEach(function (id) { var g = now.gyms[id]; svg.querySelector('.ex-gym.' + id).style.transform = apart ? move(g[0], g[1], n(g[2] * 1000) / 1000) : move(now.w / 2, now.small ? 300 : now.h / 2, n(g[2] * 900) / 1000); });
-    [].forEach.call(svg.querySelectorAll('.ex-part'), function (node, i) {
-      var q = now.spot[parts[i].id], size = (parts[i].scale || 1) * (now.small ? 0.92 : 1);
-      node.style.transform = apart ? move(q[0], q[1], size) : move(now.w / 2 + (q[0] - now.w / 2) * 0.12, (now.small ? 300 : now.h / 2) + (now.small ? 0 : (q[1] - now.h / 2) * 0.12), 0.4);
-      node.style.transitionDelay = apart && !entered ? n(0.12 + (i % 9) * 0.035) + 's' : '';
+    ORDER.forEach(function (id) { var g = now.gyms[id]; svg.querySelector('.ex-gym.' + id).style.transform = apart ? move(g[0], g[1], n(g[2] * 1000) / 1000) : move(now.w / 2 + (g[0] - now.w / 2) * 0.3, now.small ? g[1] : now.h / 2, n(g[2] * 1000) / 1000); });
+    if (apart) [].forEach.call(svg.querySelectorAll('.ex-part'), function (node, i) {
+      var q = now.spot[parts[i].id];
+      node.style.transform = move(q[0], q[1], (parts[i].scale || 1) * (now.small ? 0.92 : 1));
     });
   }
   function layout() {
@@ -194,6 +193,8 @@ var nightExploded = (function () {
 
   // ---- One part picked, or pointed at ----
   function light(id) {
+    if (lit === id + '|' + picked + '|' + size) return; // the pointer is still on the same one
+    lit = id + '|' + picked + '|' + size;
     var p = parts.filter(function (x) { return x.id === id; })[0];
     svg.classList.toggle('picked', !!p);
     [].forEach.call(svg.querySelectorAll('.ex-part'), function (g) { var k = g.getAttribute('data-part'); g.classList.toggle('on', k === id); g.classList.toggle('with', !!p && !!p.with[k]); g.setAttribute('aria-pressed', String(k === picked)); });
@@ -258,7 +259,7 @@ var nightExploded = (function () {
         void svg.getBoundingClientRect();
         svg.classList.remove('packed');
         settle(true);
-        setTimeout(function () { entered = true; svg.classList.remove('opening'); [].forEach.call(svg.querySelectorAll('.ex-part'), function (g) { g.style.transitionDelay = ''; }); }, 1700);
+        setTimeout(function () { entered = true; svg.classList.remove('opening'); }, 900);
       }
     }
     picked = parts.some(function (p) { return p.id === id; }) ? id : '';
