@@ -501,7 +501,7 @@
   },
   "signin-4-pay": {
    "apps-script/CloverPayments.js cloverMatchNight_": "28eade4354",
-   "apps-script/CloverPayments.js cloverByName_": "8320040a43",
+   "apps-script/CloverPayments.js cloverByName_": "90390e24de",
    "apps-script/Index.html arrivalsOf": "5f8a141686",
    "apps-script/CloverPayments.js cloverCreditClues_": "6d3f9186c9",
    "apps-script/CloverPayments.js cloverPaysForOffers_": "29ca648bce",
@@ -512,7 +512,7 @@
    "apps-script/VenmoPayments.js getVenmoDesk": "f50ca0eaf1",
    "apps-script/CloverPayments.js cloverNamed_": "47e18d876a",
    "apps-script/VenmoPayments.js setVenmoMatching": "bd57e81c6d",
-   "apps-script/Index.html paymentSection": "5a2872f8ff"
+   "apps-script/Index.html paymentSection": "1e268f2094"
   },
   "signin-5-move": {
    "apps-script/Index.html move": "d69312743e",

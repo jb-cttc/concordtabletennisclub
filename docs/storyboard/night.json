@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "29283bc3aa1a55a48967ceb5a69780268a383053",
+  "commit": "e88643b4a8d001be141c04dbd16e0ace8f496afd",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -4719,7 +4719,7 @@
     ],
     "checks": [
      49,
-     11312
+     11321
     ]
    },
    "projector": {
@@ -4849,7 +4849,7 @@
     "files": [
      [
       "apps-script/CloverPayments.js",
-      1597
+      1621
      ],
      [
       "apps-script/Clover.html",
@@ -8175,35 +8175,35 @@
        "happens": "Marked Credit at the desk, the player is ticked for the payment no card fits (\"Likely ...\"). A card the desk knows (the cardholder's) is asked about instead, with the cardholder ticked.",
        "handling": "Tick the right player and Match. When the same card has paid for them twice, save the offered \"pays for\" link.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:468"
+       "evidence": "apps-script/CloverPayments.js:492"
       },
       {
        "when": "A Zeffy pass holder pays for someone else (their junior, a friend)",
        "happens": "The holder's fee never counts. With a junior or pays-for link that adds up, the other player is matched by itself. Otherwise: \"{holder} has a Zeffy play pass, so their card paid for someone else. Who?\", with the holder shown as whose card it is, never ticked.",
        "handling": "Tick who it was for and Match: the card is remembered as the holder's. After a second time, save the offered \"pays for\" link.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:327"
+       "evidence": "apps-script/CloverPayments.js:351"
       },
       {
        "when": "One person pays for two",
        "happens": "A $20 payment from a card the desk does not know: **For two?** offers pairs whose fees add up, those marked Credit (or linked) first. Ticking two asks **Whose card?**.",
        "handling": "Press the pair, choose whose card, Match. The card is remembered as theirs; after a second time the desk offers to save that they pay for the other.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:1024"
+       "evidence": "apps-script/CloverPayments.js:1048"
       },
       {
        "when": "A card was remembered for the wrong person (a match made by mistake)",
        "happens": "Each time that card pays, the desk marks the wrong player **Credit ✓** by itself.",
        "handling": "Tonight's match: **Undo** it under Matched (the card is forgotten). Any night: the player's pencil window shows **Clover cards** when they have one, or **Every night** opens the Clover payments page, where **Cards linked to players** lists every card the desk knows. **Unlink…** shows what changes and the matches made through the card (ticked to undo too), and **Confirm and unlink** does it and records it.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:1510"
+       "evidence": "apps-script/CloverPayments.js:1534"
       },
       {
        "when": "A player paid ahead online with the wrong fee, or a name the desk does not have",
        "happens": "The payment waits: \"Paid ahead online as “Dana Chen” (Member): paid $10, Dana Chen’s fee is $15. Check it, then Match.\" with the player ticked; or \"… no player has that name yet. Add them, then tick who it is for.\"",
        "handling": "Collect the difference or add the new player, then tick and Match.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:362"
+       "evidence": "apps-script/CloverPayments.js:386"
       },
       {
        "when": "A paid player is removed or moves to Open Play",
@@ -8217,14 +8217,14 @@
        "happens": "The payer's name fits no player, so the payment waits with the note shown; a junior the note names at the junior fee is ticked.",
        "handling": "Check the note, Match with Remember this Venmo account on: next time that Venmo matches the junior by itself.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:433"
+       "evidence": "apps-script/CloverPayments.js:457"
       },
       {
        "when": "Someone pays by Venmo and by card (or was marked Credit)",
        "happens": "\"{player} is already marked Credit (paid twice?)\": the Venmo payment waits.",
        "handling": "Sort it out with the player; Not a desk fee if it was for something else.",
        "status": "handled",
-       "evidence": "apps-script/CloverPayments.js:397"
+       "evidence": "apps-script/CloverPayments.js:421"
       },
       {
        "when": "Venmo for something other than a night (dues, a lesson)",
@@ -8254,13 +8254,13 @@
       "entry": [
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 352,
+        "line": 376,
         "symbol": "cloverMatchNight_",
         "note": "Matches the night's card payments to players."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 275,
+        "line": 294,
         "symbol": "cloverByName_",
         "note": "Name match, with learned card links first."
        },
@@ -8278,25 +8278,25 @@
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 468,
+        "line": 492,
         "symbol": "cloverCreditClues_",
         "note": "Credit marked by hand as the clue for payments no card fits: likely player, pairs, and the one case matched by itself."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1024,
+        "line": 1048,
         "symbol": "cloverPaysForOffers_",
         "note": "Offers to save \"X pays for Y\" once a card has covered the same player twice."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1057,
+        "line": 1081,
         "symbol": "addCloverPaysFor",
         "note": "Saves the offer after Confirm, with the pencil window's link checks."
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 1510,
+        "line": 1534,
         "symbol": "unlinkCloverCard",
         "note": "The Clover page's Unlink, after Review and Confirm: forgets a card and undoes the ticked matches made through it."
        },
@@ -8320,7 +8320,7 @@
        },
        {
         "file": "apps-script/CloverPayments.js",
-        "line": 433,
+        "line": 457,
         "symbol": "cloverNamed_",
         "note": "Players a Venmo note names, offered first; never a match by itself."
        },
@@ -8358,7 +8358,7 @@
        "A Credit marked by hand matches a card payment by itself only when each is the only one at that amount, within 15 minutes, on a payment the organizer never undid; no card is learned from it.",
        "A card is remembered only for the person the organizer says it is (the one player ticked, or Whose card?), and forgotten only by Undo or by Unlink after Confirm.",
        "A card's history and who usually pays by card only order and tick suggestions; neither matches a payment by itself.",
-       "A Venmo payment matches by itself only from the payer's Venmo name (linked to one player, or one player's name or alias) at the fee; the names in its note only order and tick suggestions.",
+       "A Venmo payment matches by itself only from the payer's Venmo name (linked to one player, or one player's name, alias, or last name with a nickname, short form or initial that no one else fits) at the fee; the names in its note only order and tick suggestions.",
        "A Venmo match records Venmo and lives in VenmoMatches and VenmoLinks; a Clover match records Credit in Clover's; neither section changes the other's.",
        "Nothing from Venmo is recorded until Venmo matching is turned on in the section after Confirm, and each switch is in the desk log."
       ],
