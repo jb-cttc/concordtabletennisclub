@@ -34,7 +34,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mast .wrap { padding-block: 26px 26px; display: grid; gap: 16px; }
 .mast-top { display: flex; align-items: center; gap: 18px; }
 .mast-logo { flex: none; }
-.mast-logo img { display: block; height: 84px; width: 84px; margin: 0 -24px 0 -12px; clip-path: polygon(50% 11%, 76% 14%, 79% 17%, 79% 81%, 77% 85%, 50% 95%, 23% 85%, 21% 81%, 21% 17%, 24% 14%); transform: scale(1.25); }
+/* The logo with its own cream letters, cut to the badge: the see-through one goes dark on navy. */
+.mast-logo img { display: block; height: 84px; width: 84px; max-width: none; margin: 0 -14px 0 -12px; clip-path: polygon(50% 11%, 76% 14%, 79% 17%, 79% 81%, 77% 85%, 50% 95%, 23% 85%, 21% 81%, 21% 17%, 24% 14%); transform: scale(1.25); }
 .eyebrow { font-weight: 600; font-size: 14px; }
 .eyebrow a { color: var(--on-navy); text-decoration: none; }
 .eyebrow a:hover { text-decoration: underline; }
@@ -174,7 +175,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .wrap { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
-  .mast-logo img { height: 64px; width: 64px; margin: 0 -18px 0 -9px; } .mast-top { gap: 14px; }
+  .mast-logo img { height: 64px; width: 64px; margin: 0 -11px 0 -9px; } .mast-top { gap: 14px; }
   .tally { grid-template-columns: repeat(2, 1fr); gap: 8px; } .tally div:last-child { grid-column: 1 / -1; }
   .tools { flex-wrap: wrap; } .tools .find { flex: 1 1 100%; } .tools .seg { flex: 1; } .tools .seg button { flex: 1; padding-inline: 6px; font-size: 13px; }
   .find input { font-size: 16px; }
@@ -200,7 +201,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
 
 <header class="mast"><div class="wrap">
   <div class="mast-top">
-    <a class="mast-logo" href="https://concordtabletennisclub.com/" aria-label="Concord Table Tennis Club homepage"><img src="assets/logo-transparent.png" alt="" width="70" height="96"></a>
+    <a class="mast-logo" href="https://concordtabletennisclub.com/" aria-label="Concord Table Tennis Club homepage"><img src="assets/logo-400.png" alt="" width="84" height="84"></a>
     <div><div class="eyebrow"><a href="https://concordtabletennisclub.com/about.html">Concord Table Tennis Club</a></div>
     <h1>Club Night Guide</h1></div>
     <nav class="look" aria-label="Ways to read the guide"><a href="#steps" aria-current="page"><i class="ic" style="--i:var(--i-sort)"></i>Steps</a><a href="#gym"><i class="ic" style="--i:var(--i-eye)"></i>Moments</a><a href="#gym-exploded"><i class="ic" style="--i:var(--i-link)"></i><span>Exploded<b> view</b></span></a></nav>

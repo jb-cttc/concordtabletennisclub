@@ -9,7 +9,7 @@
 window.nightPictures = (function () {
   'use strict';
   var NAMES = ['Ana Reyes', 'Ben Okafor', 'Chloe Tran', 'Dev Malhotra', 'Elif Kaya', 'Finn Carter', 'Gia Rossi', 'Hugo Lind', 'Iris Holt', 'Jonas Keane', 'Kira Frost', 'Leo Pryce'];
-  var LOGO = '<img src="assets/logo-transparent.png" alt="">';
+  var LOGO = '<img src="assets/logo-400.png" alt="">';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(name) { return '<i class="ic" style="--i:var(--i-' + name + ')"></i>'; }
   function name(i) { return NAMES[i % NAMES.length]; }
@@ -140,7 +140,7 @@ window.nightPictures = (function () {
   function board(s) {
     var on = marker(s);
     var view = s.view || 'wall';
-    if (view === 'logo') return '<div class="shot b-logo">' + LOGO + '<span class="fire"></span></div>';
+    if (view === 'logo') return '<div class="shot b-logo"><span class="badge">' + LOGO + '</span><span class="fire"></span></div>';
     var live = /score|print|live|decid|result/i.test(s.status || '') || view === 'rules';
     var stage = view === 'rules' ? '<span class="row' + on('stage-pill') + '"><span class="b-stage rule">All tables open</span><span class="b-stage rule">Best of 3</span></span>' :
       '<span class="b-stage' + (live ? '' : ' in') + on('stage-pill') + '">' + (live ? 'Sheets printed · live scores' : 'Signing in · groups can still change') + '</span>';
