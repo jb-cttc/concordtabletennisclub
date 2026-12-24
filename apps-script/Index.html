@@ -3893,7 +3893,8 @@ function draw() {
 
   // Which kind to show, once there are both.
   kinds.hidden = views.some(function (view) { return !view.waiting.length && !view.matched.length && !view.aside.length; });
-  if (kinds.hidden) kind = '';
+  // Kept through a Refresh, while a source is being read again.
+  if (kinds.hidden && !views.some(function (view) { return view.loading; })) kind = '';
   var choices = [['', 'All', total('waiting', views)]].concat(views.map(function (view, index) { return [SOURCES[index].key, SOURCES[index].tag, view.waiting.length]; }));
   choices.forEach(function (choice, index) {
     var node = kinds.children[index];

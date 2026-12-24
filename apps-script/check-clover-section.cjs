@@ -495,6 +495,9 @@ function boot(desk, venmo) {
   assert.equal(page.$('[data-kind="venmo"]').getAttribute('aria-pressed'), 'true');
   assert.equal(page.$('.clover-matched-group summary').textContent, 'Matched (1)');
   assert.equal(page.$('.cashless-payments h2 .count').textContent, '3', 'the count is always everything left');
+  page.$('.clover-footer button').click();
+  await tick();
+  assert.deepEqual(listed(), ['venmo-7', 'venmo-9'], 'Refresh keeps the kind chosen');
   page.$('[data-kind=""]').click();
   assert.deepEqual(listed(), ['venmo-7', 'C1', 'venmo-9']);
   // A card match is saved as a card match, from the same list.
