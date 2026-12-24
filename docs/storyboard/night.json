@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "e88643b4a8d001be141c04dbd16e0ace8f496afd",
+  "commit": "6ccec421f833afc11fa38c8c1f2ae14e9ebc335d",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -278,7 +278,7 @@
    ],
    [
     "Venmo (email to the club account)",
-    "Desk mail reader → Venmo section",
+    "Desk mail reader → Cashless payments",
     "Each payment to the club: the payer's Venmo name, the amount and their note",
     "With the mail reader (every 5 minutes, or each minute while the desk is open on the night)",
     "Venmo is marked by hand on the button, as before",
@@ -290,7 +290,7 @@
    ],
    [
     "Clover order (paid ahead)",
-    "Desk Clover section",
+    "Desk, Cashless payments",
     "The order's line: the night, the fee and the name picked",
     "Every minute on the night, with the payments",
     "The payment matches by card or name as before, or waits for the organizer",
@@ -4614,7 +4614,7 @@
     "files": [
      [
       "apps-script/Index.html",
-      6207
+      6356
      ],
      [
       "apps-script/EqualizerRules.js",
@@ -4638,7 +4638,7 @@
      ],
      [
       "apps-script/DeskTheme.html",
-      422
+      421
      ],
      [
       "apps-script/Organizer.html",
@@ -4666,7 +4666,7 @@
      ],
      [
       "apps-script/DeskTips.html",
-      207
+      206
      ],
      [
       "apps-script/CorrectResultWindow.html",
@@ -4689,12 +4689,12 @@
       113
      ],
      [
-      "apps-script/JobRuntime.js",
-      105
+      "desk.html",
+      107
      ],
      [
-      "desk.html",
-      86
+      "apps-script/JobRuntime.js",
+      105
      ],
      [
       "apps-script/MemberStatus.js",
@@ -4719,7 +4719,7 @@
     ],
     "checks": [
      49,
-     11321
+     11469
     ]
    },
    "projector": {
@@ -4730,7 +4730,7 @@
      ],
      [
       "apps-script/PlayerBoardIntro.html",
-      584
+      682
      ]
     ],
     "checks": [
@@ -4937,7 +4937,7 @@
      ],
      [
       "scripts/desk-preview.js",
-      673
+      685
      ],
      [
       "scripts/fetch-and-parse.js",
@@ -4986,6 +4986,10 @@
      [
       "scripts/sync-nav.js",
       123
+     ],
+     [
+      "scripts/film-logo-show.js",
+      121
      ],
      [
       "scripts/lib/desk-night.js",
@@ -5050,7 +5054,7 @@
     ],
     "checks": [
      26,
-     3705
+     3741
     ]
    },
    "usatt": {
@@ -5218,7 +5222,7 @@
      ],
      [
       "docs/storyboard/pictures.js",
-      230
+      229
      ],
      [
       "scripts/lib/guide-sync.js",
@@ -5380,7 +5384,7 @@
        "happens": "Replies wait for the hourly sweep; the desk log records `app_wake_failed`.",
        "handling": "Nothing urgent; confirmations arrive within the hour.",
        "status": "partial",
-       "evidence": "docs/round-robin-operations.md:520"
+       "evidence": "docs/round-robin-operations.md:528"
       }
      ],
      "screen": {
@@ -5671,7 +5675,7 @@
        "happens": "The row says so.",
        "handling": "Find them under Show archived players, or add them under Add a player.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:580"
+       "evidence": "docs/round-robin-operations.md:588"
       }
      ],
      "screen": {
@@ -5894,7 +5898,7 @@
      "exceptions": [
       {
        "when": "The player chose the wrong fee, or typed a name the desk does not know",
-       "happens": "The payment is not matched by itself: it waits in the desk's Clover section, saying it was paid ahead, as what and for whom, with the player ticked when the name is theirs.",
+       "happens": "The payment is not matched by itself: it waits in the desk's Cashless payments, saying it was paid ahead, as what and for whom, with the player ticked when the name is theirs.",
        "handling": "Match it there, as for any Clover payment.",
        "status": "handled",
        "evidence": "docs/clover-payments.md:100"
@@ -6343,7 +6347,7 @@
        "happens": "They are placed once; the RR button gives way to In RR.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/round-robin-operations.md:553"
+       "evidence": "docs/round-robin-operations.md:561"
       }
      ],
      "screen": {
@@ -6369,7 +6373,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4858,
+        "line": 4985,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -6411,7 +6415,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4858"
+      "apps-script/Index.html:4985"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -6968,7 +6972,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4673"
+       "evidence": "apps-script/Index.html:4800"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -6982,7 +6986,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4708"
+       "evidence": "apps-script/Index.html:4835"
       }
      ],
      "screen": {
@@ -7008,7 +7012,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4653,
+        "line": 4780,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -7270,7 +7274,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4708"
+      "apps-script/Index.html:4835"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -7292,7 +7296,8 @@
      "subtext": "Both /dev and /exec use the same real Sheet. Only /exec is the released code; /dev is whatever was last pushed from a branch.",
      "caveats": [
       "A tab titled \"DEV - CTTC Desk\" with an amber /dev pill is the test copy. Do not run a night from it.",
-      "Each page carries a fingerprint of its code, made when Google serves it. A page stays on the code it opened with until it is reloaded."
+      "Each page carries a fingerprint of its code, made when Google serves it. A page stays on the code it opened with until it is reloaded.",
+      "The computer stays awake while the desk's tab is the one showing. On another tab, or minimized, it sleeps as usual."
      ],
      "exceptions": [
       {
@@ -7367,6 +7372,11 @@
         "file": "apps-script/check-embed.cjs",
         "case": "",
         "covers": "The club site frame and its sign-in fallback."
+       },
+       {
+        "file": "scripts/check-desk-page.js",
+        "case": "",
+        "covers": "The /desk page: sign-in card, and keeping the computer awake."
        }
       ],
       "untested": [
@@ -7778,7 +7788,7 @@
        "happens": "**The example session could not load. Close the tour and try again.**",
        "handling": "Close the tour and carry on; the descriptions still work.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:5484"
+       "evidence": "apps-script/Index.html:5611"
       }
      ],
      "screen": {
@@ -8161,8 +8171,8 @@
      "title": "Take payment",
      "who": "Desk volunteer",
      "when": "At sign-in",
-     "summary": "Each row has a **Payment** button (on a night free for everyone, Christmas Day 2026, every one reads **🎄 Free!** and opens nothing, under a banner saying there is nothing to collect). Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader appear under **Clover card payments** and are matched to players by the name on the card. A payment made ahead online (the pay page's pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** (\"Paid ahead online, $10 (Member) at 10:05 AM\" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time (\"Likely Drew: marked Credit at 7:03 PM\"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and appear under **Venmo payments**, below Clover, the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*from Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Payers not signed in are listed under **Paid, not checked in** with RR and Open. Until **Turn on Venmo matching…** and **Confirm: turn on**, the Venmo section only shows what it would do. Zelle and Cash are chosen on the button.",
-     "subtext": "Payments are kept per player per night. The Clover and Venmo lists check every minute while tonight is open.",
+     "summary": "Each row has a **Payment** button (on a night free for everyone, Christmas Day 2026, every one reads **🎄 Free!** and opens nothing, under a banner saying there is nothing to collect). Monthly Zeffy pass holders show **Zeffy ✓** automatically; card payments taken on the Clover reader and Venmo payments appear together under **Cashless payments**, newest first, each marked **Card** or **Venmo** (**All**, **Card** and **Venmo** show one kind). Card payments are matched to players by the name on the card. A payment made ahead online (the pay page's pilot) is matched by the name the player picked, before anything else. Someone a known card paid for, or who paid ahead, who is not signed in yet is listed at the top of that section under **Paid, not checked in** (\"Paid ahead online, $10 (Member) at 10:05 AM\" for the pilot), with **RR** and **Open** as for Voice signups. Cash, Venmo and Zelle are chosen on the button. Choosing **Credit** on the button is a clue too: a card payment the desk cannot place is ticked for whoever was marked Credit at about that time (\"Likely Drew: marked Credit at 7:03 PM\"), and one person paying for two gets pairs whose fees add up, then **Whose card?**. With no Credit mark, what the same card paid for on earlier nights is the next clue, and players who usually pay by card come first. Venmo payments come by email (Venmo writes to the club account) and are matched the same way: a payer whose Venmo name is a player (or a Venmo account matched before) at their fee turns **Venmo ✓** by themselves; anything else waits with who paid (*Morgan Stone*), their note in quotes, and the players the note names offered first (*Likely Casey Stone: named in the note, and the amount is their fee*). **Remember this Venmo account** links that Venmo name to the player for next time. Until **Turn on Venmo matching…** and **Confirm: turn on**, Venmo payments only show what the desk would do. Zelle and Cash are chosen on the button.",
+     "subtext": "Payments are kept per player per night. Card and Venmo payments are checked every minute while tonight is open.",
      "caveats": [
       "Each Zeffy payment covers 31 days of nights, however long the month is. The desk reads it from Zeffy's email, and a pass holder owes $0.",
       "A card name that does not match a player waits under \"Cards to check\" on the Clover page; once linked, that card is remembered.",
@@ -8228,14 +8238,14 @@
       },
       {
        "when": "Venmo for something other than a night (dues, a lesson)",
-       "happens": "It waits in the Venmo list: no player's fee fits.",
+       "happens": "It waits in the list: no player's fee fits.",
        "handling": "**Not a desk fee** sets it aside.",
        "status": "handled",
        "evidence": "apps-script/VenmoPayments.js:253"
       },
       {
        "when": "Venmo's email cannot be read (a new layout)",
-       "happens": "The Venmo section says *1 Venmo email on this date could not be read: check the Venmo app.*",
+       "happens": "Cashless payments says *1 Venmo email on this date could not be read: check the Venmo app.*",
        "handling": "Check the Venmo app and mark Venmo on the button by hand.",
        "status": "handled",
        "evidence": "apps-script/VenmoPayments.js:60"
@@ -8248,7 +8258,7 @@
        "zeffy",
        "group-row"
       ],
-      "note": "A row's Payment button beside the Clover, Venmo and Zeffy lists."
+      "note": "A row's Payment button beside Cashless payments and the Zeffy list."
      },
      "tech": {
       "entry": [
@@ -8272,7 +8282,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4240,
+        "line": 4377,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
@@ -8316,7 +8326,7 @@
         "file": "apps-script/VenmoPayments.js",
         "line": 253,
         "symbol": "getVenmoDesk",
-        "note": "The Venmo section's check: the Clover rules on that day's Venmo payments, in VenmoMatches and VenmoLinks."
+        "note": "The Venmo payments' check: the Clover rules on that day's Venmo payments, in VenmoMatches and VenmoLinks."
        },
        {
         "file": "apps-script/CloverPayments.js",
@@ -8332,9 +8342,15 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 3797,
-        "symbol": "paymentSection",
-        "note": "One section builder for Clover and for Venmo."
+        "line": 3965,
+        "symbol": "paymentSource",
+        "note": "Card or Venmo payments: checked, matched and saved by themselves."
+       },
+       {
+        "file": "apps-script/Index.html",
+        "line": 3872,
+        "symbol": "draw",
+        "note": "Puts both together in the Cashless payments section."
        }
       ],
       "state": [
@@ -8359,7 +8375,9 @@
        "A card is remembered only for the person the organizer says it is (the one player ticked, or Whose card?), and forgotten only by Undo or by Unlink after Confirm.",
        "A card's history and who usually pays by card only order and tick suggestions; neither matches a payment by itself.",
        "A Venmo payment matches by itself only from the payer's Venmo name (linked to one player, or one player's name, alias, or last name with a nickname, short form or initial that no one else fits) at the fee; the names in its note only order and tick suggestions.",
-       "A Venmo match records Venmo and lives in VenmoMatches and VenmoLinks; a Clover match records Credit in Clover's; neither section changes the other's.",
+       "A Venmo match records Venmo and lives in VenmoMatches and VenmoLinks; a Clover match records Credit in Clover's; neither changes the other's.",
+       "When Clover or Venmo cannot be reached, the section says so and the other's payments still show and match.",
+       "Someone another payment is already known to be for, card or Venmo, is not suggested for a payment from the other.",
        "Nothing from Venmo is recorded until Venmo matching is turned on in the section after Confirm, and each switch is in the desk log."
       ],
       "limits": [
@@ -8374,7 +8392,7 @@
        {
         "file": "apps-script/check-clover-section.cjs",
         "case": "",
-        "covers": "The Clover section: card payers offered with RR and Open, Credit clues, pairs, Whose card?, the pays-for offer."
+        "covers": "Cashless payments: card and Venmo in one list, one source out of reach, card payers offered with RR and Open, Credit clues, pairs, Whose card?, the pays-for offer."
        },
        {
         "file": "apps-script/check-clover-payments.cjs",
@@ -8449,7 +8467,7 @@
       },
       {
        "when": "The yearly fee was paid by Venmo",
-       "happens": "It waits in the Venmo list: no night's fee fits it.",
+       "happens": "It waits in Cashless payments: no night's fee fits it.",
        "handling": "**Not a desk fee** sets it aside.",
        "status": "handled",
        "evidence": "apps-script/VenmoPayments.js:253"
@@ -9176,7 +9194,7 @@
      "subtext": "The floor is the laminated map at the desk: three columns of tables, Open Play at the top left, and the bottom-right pair Group 7's on a 7-group night, Open Play otherwise. Group 8 takes the top-left pair; a Group 9 is told to ask at the desk.",
      "caveats": [
       "A board that sees the print more than 3 minutes later (opened late, or a projector that lost Google for a while) skips the show and the tour.",
-      "A computer without 3D graphics, or set to reduce motion, skips the logo show and starts the table map at once. **Logo show** in the strip tells you before the night.",
+      "A computer whose graphics are too slow plays the logo show as a film from the club site, switching by itself. One set to reduce motion, or with neither 3D graphics nor the film, skips it and starts the table map at once. **Logo show** in the strip tells you before the night.",
       "On the laptop that prints, its own board may wait until the print window closes.",
       "The floor is fixed in the code (FLOOR): a night in another room, or tables moved, shows the usual layout."
      ],
@@ -9240,9 +9258,9 @@
        },
        {
         "file": "apps-script/PlayerBoardIntro.html",
-        "line": 543,
+        "line": 601,
         "symbol": "play",
-        "note": "Draws the show with WebGL 2 on a canvas over the board; false when this computer cannot."
+        "note": "Draws the show with WebGL 2 on a canvas over the board, or plays its film on a computer too slow for that; false when it can do neither."
        },
        {
         "file": "apps-script/PlayerBoard.html",
@@ -9303,6 +9321,11 @@
         "file": "apps-script/check-player-board.cjs",
         "case": "logoShow",
         "covers": "Plays once a print, the board waits for it, undo or a layout stops it, and a computer that cannot play it goes straight to the tour."
+       },
+       {
+        "file": "apps-script/check-player-board.cjs",
+        "case": "logoFilm",
+        "covers": "The film matches the drawing; which computers play it, the handover from a slow drawing, the board behind the burn."
        },
        {
         "file": "apps-script/check-player-board.cjs",
