@@ -26,6 +26,14 @@ const checked = change => { const data = copy(); change(data); sync.join(data); 
 
 // The real guide agrees with itself and with the apps.
 assert.deepEqual(joined(() => {}).problems, []);
+// The pictures are drawn once and hold still: anything moving inside one has the browser draw the whole gym again for
+// every frame, which froze the page on ordinary computers. A ball is a path that moments-view.js moves apart from it.
+for (const id of ['play', 'setup', 'coaching']) {
+  const scene = gym.draw(id);
+  assert.doesNotMatch(scene.room + scene.items.map(item => item.svg).join(''), /<animate|animation/, id + ': the drawing of the gym moves');
+  for (const { flight } of scene.items.filter(item => item.flight)) assert(flight.secs > 0 && flight.way.length > 20 && flight.way.flat().every(Number.isFinite), id + ': a ball has no path');
+}
+assert.doesNotMatch(['moments', 'exploded'].map(name => fs.readFileSync(path.join(ROOT, 'docs/storyboard/' + name + '.css'), 'utf8')).join(''), /animation:[^;}]*infinite/, 'something moves without end in the Moments or the Exploded view');
 assert.deepEqual(checked(() => {}), []);
 
 // A known issue is written once: fixing it takes it off the moment too, and its words show there.

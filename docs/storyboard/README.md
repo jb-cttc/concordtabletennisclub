@@ -121,6 +121,13 @@ says how it is prepared, run or reported, with links to the steps.
   build fails until it changes here too.
 - [`moments-view.js`](moments-view.js) and [`moments.css`](moments.css): the
   camera, the light and the callouts.
+- **The pictures hold still.** Anything that moves inside one makes the browser
+  draw the whole gym again for every frame, which froze the page on ordinary
+  computers in December 2026. What moves (the balls, the beads on the dotted
+  lines) is a small piece of its own over the picture, moved by `transform`
+  only; the check fails if a drawing or its CSS animates without end. The
+  steps stay laid out, and skipped, while another view is open
+  (`content-visibility` in `moments.css`).
 
 **Exploded view** (`storyboard.html#gym-exploded`) shows everything at once: the
 three pictures, and every app pulled out of them as a part made of its real

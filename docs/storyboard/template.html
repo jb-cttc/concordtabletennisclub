@@ -378,6 +378,7 @@ body.techview .step-top { grid-template-columns: 1fr; }
   var links = [].slice.call(nav.querySelectorAll('a'));
   var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
   function mark() {
+    if (/^#gym/.test(location.hash)) return; // another view is open: do not have the steps laid out for it
     var at = 0;
     heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 140) at = i; });
     links.forEach(function (a, i) {

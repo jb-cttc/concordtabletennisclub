@@ -61,14 +61,14 @@ var nightGym = (function () {
     if (phase === 'off') return g + '<rect width="' + w + '" height="' + h + '" fill="#22304d"/></g>';
     var pill = { names: 'Signing in', map: 'Sheets printed', live: 'Live scores', rules: '', notices: 'Club notices', spotlight: 'Live scores' }[phase];
     g += '<rect width="' + w + '" height="' + h + '" fill="#f2f5fa"/><rect width="' + w + '" height="17" fill="#0c2347"/><circle cx="11" cy="8.5" r="5" fill="#f58220"/><text x="21" y="12.5" font-size="10.5" font-weight="800" fill="#fff">Round Robin</text>' +
-      (pill ? '<rect x="' + (w - 72) + '" y="3.5" width="66" height="10" rx="5" fill="#ffffff26"/><circle class="live" cx="' + (w - 65) + '" cy="8.5" r="2" fill="#5fd39a"/><text x="' + (w - 60) + '" y="11.3" font-size="7.5" font-weight="700" fill="#fff">' + pill + '</text>' : '');
+      (pill ? '<rect x="' + (w - 72) + '" y="3.5" width="66" height="10" rx="5" fill="#ffffff26"/><circle cx="' + (w - 65) + '" cy="8.5" r="2" fill="#5fd39a"/><text x="' + (w - 60) + '" y="11.3" font-size="7.5" font-weight="700" fill="#fff">' + pill + '</text>' : '');
     var i, r;
     if (phase === 'rules') {
-      return g + '<rect x="14" y="26" width="' + (w - 28) + '" height="62" rx="5" fill="#0c2347"/><circle class="live" cx="34" cy="50" r="5" fill="#e5533a"/><text x="48" y="55" font-size="17" font-weight="800" fill="#fff">All tables open</text><text x="48" y="73" font-size="11" fill="#c9d8f0">Play on any table</text></g>';
+      return g + '<rect x="14" y="26" width="' + (w - 28) + '" height="62" rx="5" fill="#0c2347"/><circle cx="34" cy="50" r="5" fill="#e5533a"/><text x="48" y="55" font-size="17" font-weight="800" fill="#fff">All tables open</text><text x="48" y="73" font-size="11" fill="#c9d8f0">Play on any table</text></g>';
     }
     if (phase === 'notices') {
       g += '<rect x="8" y="25" width="128" height="62" rx="4" fill="#0c2347"/><text x="17" y="44" font-size="12.5" font-weight="800" fill="#ffd36b">This Saturday</text><text x="17" y="60" font-size="11.5" font-weight="700" fill="#fff">10 tables max</text><text x="17" y="76" font-size="9" fill="#c9d8f0">Round robin at 3:30</text><rect x="144" y="25" width="123" height="62" rx="4" fill="#fff"/>';
-      for (r = 0; r < 4; r++) for (i = 0; i < 7; i++) g += '<rect x="' + (149 + i * 16.4) + '" y="' + (31 + r * 13.4) + '" width="14" height="11" rx="2" fill="' + (r === 2 && i === 6 ? '#f3c14b' : i === 1 || i === 3 || i > 4 ? '#bfe3cd' : '#e6ebf3') + '"' + (r === 1 && i === 3 ? ' class="live" stroke="#c8452a" stroke-width="2"' : '') + '/>';
+      for (r = 0; r < 4; r++) for (i = 0; i < 7; i++) g += '<rect x="' + (149 + i * 16.4) + '" y="' + (31 + r * 13.4) + '" width="14" height="11" rx="2" fill="' + (r === 2 && i === 6 ? '#f3c14b' : i === 1 || i === 3 || i > 4 ? '#bfe3cd' : '#e6ebf3') + '"' + (r === 1 && i === 3 ? ' stroke="#c8452a" stroke-width="2"' : '') + '/>';
       return g + '</g>';
     }
     if (phase === 'spotlight') {
@@ -83,7 +83,7 @@ var nightGym = (function () {
       g += '<rect x="124" y="22" width="145" height="70" rx="2" fill="#fff"/><rect x="124" y="22" width="145" height="13" fill="#17386d"/><text x="129" y="31.6" font-size="8.5" font-weight="800" fill="#fff">Group 3 plays here</text>';
       IDS.forEach(function (id) {
         var t = TABLES[id];
-        g += '<rect x="' + n(134 + t.x * 5) + '" y="' + n(37 + t.y * 3.1) + '" width="20" height="4.6" rx="1" fill="' + (GROUPS[id] === 3 ? '#e0a21b' : '#b3bfd2') + '"' + (GROUPS[id] === 3 ? ' class="live"' : '') + '/>';
+        g += '<rect x="' + n(134 + t.x * 5) + '" y="' + n(37 + t.y * 3.1) + '" width="20" height="4.6" rx="1" fill="' + (GROUPS[id] === 3 ? '#e0a21b' : '#b3bfd2') + '"' + (GROUPS[id] === 3 ? '' : '') + '/>';
       });
       return g + '</g>';
     }
@@ -92,15 +92,30 @@ var nightGym = (function () {
       g += '<rect x="' + x + '" y="' + y + '" width="84" height="35" rx="2" fill="#fff"/><rect x="' + x + '" y="' + y + '" width="84" height="8.5" fill="#17386d"/><text x="' + (x + 4) + '" y="' + (y + 7) + '" font-size="6.6" font-weight="700" fill="#fff">Group ' + (i + 1) + '</text>';
       for (r = 0; r < (phase === 'names' ? 2 + (i * 5) % 3 : 4); r++) {
         g += '<rect x="' + (x + 4) + '" y="' + (y + 12 + r * 5.6) + '" width="' + (36 + (i * 7 + r * 11) % 18) + '" height="2.7" fill="' + (phase === 'live' && !r ? '#17713f' : '#8d9ab0') + '"/>';
-        if (phase === 'live') g += '<rect x="' + (x + 70) + '" y="' + (y + 12 + r * 5.6) + '" width="9" height="2.7" fill="' + (r % 2 ? '#f3c14b' : '#c2ccdb') + '"' + (i === 2 && r === 1 ? ' class="live"' : '') + '/>';
+        if (phase === 'live') g += '<rect x="' + (x + 70) + '" y="' + (y + 12 + r * 5.6) + '" width="9" height="2.7" fill="' + (r % 2 ? '#f3c14b' : '#c2ccdb') + '"' + (i === 2 && r === 1 ? '' : '') + '/>';
       }
     }
     return g + '</g>';
   }
 
+  // Curves through c (end, bend, end, bend, end…) as 33 points, each as far along as the last.
+  function even(c) {
+    var fine = [c[0]], far = [0], out = [], k = 0;
+    for (var i = 0; i + 2 < c.length; i += 2) for (var s = 1; s <= 24; s++) {
+      var u = s / 24, v = 1 - u, last = fine[fine.length - 1], p = [0, 1].map(function (a) { return v * v * c[i][a] + 2 * u * v * c[i + 1][a] + u * u * c[i + 2][a]; });
+      far.push(far[far.length - 1] + Math.sqrt(Math.pow(p[0] - last[0], 2) + Math.pow(p[1] - last[1], 2))); fine.push(p);
+    }
+    for (var j = 0; j <= 32; j++) {
+      while (k < far.length - 2 && far[k + 1] < far[far.length - 1] * j / 32) k++;
+      var w = (far[far.length - 1] * j / 32 - far[k]) / (far[k + 1] - far[k] || 1);
+      out.push([n(fine[k][0] + (fine[k + 1][0] - fine[k][0]) * w), n(fine[k][1] + (fine[k + 1][1] - fine[k][1]) * w)]);
+    }
+    return out;
+  }
+
   // ---- People ----
-  // A person standing at 0,0: body, head, and what they hold or wear. slow: how far into its sway this one starts.
-  function figure(shirt, o, slow) {
+  // A person standing at 0,0: body, head, and what they hold or wear.
+  function figure(shirt, o) {
     var tall = o.tall || 1, h = o.sit ? 21.6 : 30, skin = o.skin || SKIN[0], hair = o.hair || HAIR[0], s = '';
     s += '<path d="M-3.4-1V' + -h * 0.5 + 'M3.4-1V' + -h * 0.5 + '" stroke="#22304d" stroke-width="4.4" stroke-linecap="round"/><rect x="-7" y="' + n(-h - 5) + '" width="14" height="' + n(h * 0.62) + '" rx="6" fill="' + shirt + '"/>';
     s += '<circle cy="' + n(-h - 11) + '" r="' + (tall < 1 ? 7.4 : 6.3) + '" fill="' + skin + '"/>' + (tall < 1 ? '<path d="M-7.4 ' + n(-h - 12) + 'a7.4 7.4 0 0 1 14.8 0z" fill="' + hair + '"/>' : '<path d="M-6.3 ' + n(-h - 12) + 'a6.3 6.3 0 0 1 12.6 0z" fill="' + hair + '"/>');
@@ -110,7 +125,7 @@ var nightGym = (function () {
       var c = -h - 13, d = o.arm || o.reach || 1;
       s += '<path d="M' + 3 * d + ' ' + (c + 0.4) + 'h' + 10 * d + 'q0 2.6 ' + -2.6 * d + ' 2.6h' + -6 * d + 'z" fill="#f3c14b" stroke="#0c2347" stroke-width=".5"/><path d="M-7.3 ' + (c + 1.8) + 'v-3a7.3 7.6 0 0 1 14.6 0v3z" fill="#0c2347" stroke="#fff" stroke-width=".9"/><circle cy="' + n(c - 8.9) + '" r="1.1" fill="#f3c14b"/><text y="' + n(c - 0.9) + '" text-anchor="middle" font-size="4.7" font-weight="800" fill="#ffd36b">CTTC</text>';
     }
-    if (o.arm) s += '<g' + (o.move ? ' class="arm" style="animation-delay:-' + slow + '"' : '') + '><path d="M' + o.arm * 5 + ' ' + (-h + 2) + 'L' + o.arm * 13 + ' ' + (-h - 1) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/><circle cx="' + o.arm * 17 + '" cy="' + (-h - 4) + '" r="5" fill="#d23c22"/></g>';
+    if (o.arm) s += '<g><path d="M' + o.arm * 5 + ' ' + (-h + 2) + 'L' + o.arm * 13 + ' ' + (-h - 1) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/><circle cx="' + o.arm * 17 + '" cy="' + (-h - 4) + '" r="5" fill="#d23c22"/></g>';
     if (o.reach) s += '<path d="M' + o.reach * 5 + ' ' + (-h + 2) + 'L' + o.reach * 14 + ' ' + (-h + 6) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/>';
     if (o.paper) s += '<path d="M5 ' + (-h + 2) + 'l8 3" stroke="' + skin + '" stroke-width="3.6"/><rect x="9" y="' + (-h - 4) + '" width="11" height="14" fill="#fff" stroke="#8793a7" transform="rotate(8 9 ' + -h + ')"/>';
     if (o.phone) s += '<path d="M-5 ' + (-h + 2) + 'L-13 ' + (-h + 1) + 'M5 ' + (-h + 2) + 'L-9 ' + (-h + 4) + '" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round" fill="none"/><rect x="-18" y="' + (-h - 8) + '" width="7" height="12" rx="1.4" fill="#0c2347" stroke="#dbe6f8" stroke-width=".8" transform="rotate(-10 -15 ' + -h + ')"/>';
@@ -120,7 +135,7 @@ var nightGym = (function () {
   var AWAY = { x: 1005, y: 262, box: [712, 58, 1068, 300], say: [944, 182] };
   function away(who) {
     who = who || { shirt: SHIRT[3], o: { skin: SKIN[2], hair: HAIR[2] } };
-    var o = Object.assign({}, who.o, { sit: 0, arm: 0, reach: 0, paper: 0, move: '', phone: 1 });
+    var o = Object.assign({}, who.o, { sit: 0, arm: 0, reach: 0, paper: 0, phone: 1 });
     return '<circle cx="' + AWAY.x + '" cy="' + (AWAY.y - 52) + '" r="88" fill="#ffffff14"/><circle cx="' + AWAY.x + '" cy="' + (AWAY.y - 52) + '" r="68" fill="#ffffff1c"/><ellipse cx="' + AWAY.x + '" cy="' + AWAY.y + '" rx="25" ry="10" fill="#08173066"/>' +
       '<g transform="translate(' + AWAY.x + ' ' + AWAY.y + ') scale(' + 2.35 * (o.tall || 1) + ')">' + figure(who.shirt, o, '0s') + '</g>';
   }
@@ -168,16 +183,16 @@ var nightGym = (function () {
       });
       spot('table-' + id, x + TW / 2, y + TD / 2, 1.3);
     }
-    // o: tall (1; a child about .74), sit, arm (1 or -1, a paddle), paper, k (nudges the depth), lift (sitting up on something), move (the class that moves it).
+    // o: tall (1; a child about .74), sit, arm (1 or -1, a paddle), paper, k (nudges the depth), lift (sitting up on something).
     function person(tags, x, y, shirt, o) {
       o = o || {};
       var tall = o.tall || 1;
       item('person ' + tags, x + y + 0.2 + (o.k || 0), function () {
-        var p = P(x, y, o.lift || 0), a = p[0], b = p[1], h = o.sit ? 21.6 : 30, slow = ((seed * 37) % 100) / 100 + 's', s = '';
+        var p = P(x, y, o.lift || 0), a = p[0], b = p[1], h = o.sit ? 21.6 : 30, s = '';
         P(x, y, (o.lift || 0) + 1.9 * tall);
         if (!o.lift) s += '<ellipse cx="' + n(a) + '" cy="' + n(b) + '" rx="' + n(9 * tall) + '" ry="' + n(4.6 * tall) + '" fill="#0c234733"/>';
-        s += '<g transform="translate(' + n(a) + ' ' + n(b) + ')' + (tall !== 1 ? ' scale(' + tall + ')' : '') + '"><g' + (o.move ? ' class="' + o.move + '" style="animation-delay:-' + slow + '"' : '') + '>';
-        s += figure(shirt, o, slow);
+        s += '<g transform="translate(' + n(a) + ' ' + n(b) + ')' + (tall !== 1 ? ' scale(' + tall + ')' : '') + '"><g>';
+        s += figure(shirt, o);
         s += '</g>';
         if (o.coach) {
           s += '<g transform="translate(0 ' + n(-h - 25) + ')"><g class="plate"><path d="M-3-2.5L0 1.5L3-2.5z" fill="#0c2347"/><rect x="-27" y="-18" width="54" height="16" rx="4" fill="#0c2347" stroke="#f3c14b" stroke-width="1.6"/><text y="-6.2" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".2" fill="#fff">' + o.coach + '</text></g></g>';
@@ -193,18 +208,17 @@ var nightGym = (function () {
     // Two players and a ball: over the net, off the far half, and back.
     function rally(id, tags, left, right) {
       var t = place[id], x = t.x, y = t.y, k = seed, i = IDS.indexOf(id);
-      var look = function (o, arm) { var c = seed; return Object.assign({ arm: arm, skin: SKIN[c % 4], hair: HAIR[(c * 3) % 4], move: 'sway' }, o); };
+      var look = function (o, arm) { var c = seed; return Object.assign({ arm: arm, skin: SKIN[c % 4], hair: HAIR[(c * 3) % 4] }, o); };
       spots['left-' + id] = person(tags + ' player', x - 0.6, y + 0.95, (left && left.shirt) || SHIRT[(k + 1) % 5], look(left, 1));
       spots['right-' + id] = person(tags + ' player', x + TW + 0.6, y + 0.75, (right && right.shirt) || SHIRT[(k + 2) % 5], look(right, -1));
       flight(id, tags, 1.5 + (i % 4) * 0.13, (i * 0.37) % 1.5 + 0.2);
     }
     function flight(id, tags, secs, late) {
       var x = place[id].x, y = place[id].y;
-      item(tags + ' ball', x + y + 4, function () {
-        var q = function (dx, z) { return P(x + dx, y + 0.8, z).map(n).join(' '); };
-        var path = 'M' + q(-0.1, 1.55) + 'Q' + q(1.6, 2.6) + ' ' + q(2.7, 1.12) + 'Q' + q(3.2, 1.75) + ' ' + q(3.5, 1.55) + 'Q' + q(1.8, 2.6) + ' ' + q(0.7, 1.12) + 'Q' + q(0.2, 1.75) + ' ' + q(-0.1, 1.55);
-        return '<circle class="ball" r="3.4" fill="#ffb02e"><animateMotion dur="' + secs.toFixed(2) + 's" begin="-' + late.toFixed(2) + 's" repeatCount="indefinite" path="' + path + '"/></circle>';
-      });
+      // Its way over the net and back, as points at an even pace: the page moves it (moments-view.js).
+      item(tags + ' ball', x + y + 4, function () { return ''; });
+      var q = function (dx, z) { return P(x + dx, y + 0.8, z); };
+      items[items.length - 1].flight = { secs: secs, late: late, way: even([q(-0.1, 1.55), q(1.6, 2.6), q(2.7, 1.12), q(3.2, 1.75), q(3.5, 1.55), q(1.8, 2.6), q(0.7, 1.12), q(0.2, 1.75), q(-0.1, 1.55)]) };
     }
     function desk(two) {
       item('desk', dq(75, 0)[0] + dq(75, 0)[1], function () {
@@ -243,8 +257,8 @@ var nightGym = (function () {
     // Someone on the bleachers, at a distance along them.
     function seated(tags, along, shirt, o) { return person(tags, bx + along, by + 0.4, shirt, Object.assign({ sit: 1, lift: 0.45, k: back + 0.1 + along * 0.001 - (bx + along + by + 0.4) - 0.2 }, o)); }
     function loose(p) { var q = P(p[0], p[1], 0.1); return '<circle cx="' + n(q[0]) + '" cy="' + n(q[1]) + '" r="2.8" fill="#ffb02e"/>'; }
-    function fold(tags, x, y) { item(tags, x + y + 1.2, function () { return poly([P(x, y), P(x + 1.4, y), P(x + 1.4, y + TD), P(x, y + TD)], '#0c234722') + '<g' + (/carry/.test(tags) ? ' class="walk"' : '') + '>' + block(x + 0.35, y, 0.25, 0.18, TD, 1.9, '#4a8be6', '#1d63c4', '#1a57ad', '#fff') + block(x + 0.85, y, 0.25, 0.18, TD, 1.9, '#4a8be6', '#1d63c4', '#1a57ad', '#fff') + '</g>'; }); }
-    function barrier(tags, x, y, len, along) { item('barrier ' + tags, x + y + 0.2, function () { return '<g' + (/carry/.test(tags) ? ' class="walk"' : '') + '>' + (along ? block(x, y, 0, 0.12, len, 0.9, '#4a8be6', '#17386d', '#1f4a8f', '#7cc0f7') : block(x, y, 0, len, 0.12, 0.9, '#4a8be6', '#1f4a8f', '#17386d', '#7cc0f7')) + '</g>'; }); }
+    function fold(tags, x, y) { item(tags, x + y + 1.2, function () { return poly([P(x, y), P(x + 1.4, y), P(x + 1.4, y + TD), P(x, y + TD)], '#0c234722') + '<g>' + block(x + 0.35, y, 0.25, 0.18, TD, 1.9, '#4a8be6', '#1d63c4', '#1a57ad', '#fff') + block(x + 0.85, y, 0.25, 0.18, TD, 1.9, '#4a8be6', '#1d63c4', '#1a57ad', '#fff') + '</g>'; }); }
+    function barrier(tags, x, y, len, along) { item('barrier ' + tags, x + y + 0.2, function () { return '<g>' + (along ? block(x, y, 0, 0.12, len, 0.9, '#4a8be6', '#17386d', '#1f4a8f', '#7cc0f7') : block(x, y, 0, len, 0.12, 0.9, '#4a8be6', '#1f4a8f', '#17386d', '#7cc0f7')) + '</g>'; }); }
 
     // A low barrier around a coaching court, some with the club's letters.
     function panel(tags, x, y, len, along, letters) {
@@ -274,12 +288,12 @@ var nightGym = (function () {
       for (var f = 0; f < 3; f++) fold('stack', 0.9 + f * 1.5, 5.3);
       spot('stack', 3, 6, 2.1);
       fold('carry', 8.6, 9.7);
-      spots.pusher = person('volunteer', 8.1, 10.3, CREW, { skin: SKIN[1], move: 'walk' });
-      spots.volunteer = person('volunteer', 10.7, 10.2, CREW, { hair: HAIR[2], skin: SKIN[2], long: 1, move: 'walk' });
+      spots.pusher = person('volunteer', 8.1, 10.3, CREW, { skin: SKIN[1] });
+      spots.volunteer = person('volunteer', 10.7, 10.2, CREW, { hair: HAIR[2], skin: SKIN[2], long: 1 });
       barrier('standing', 7.6, 2, 4.2, true);
-      person('volunteer', 6.2, 13.3, CREW, { skin: SKIN[3], hair: '#111', move: 'walk' });
+      person('volunteer', 6.2, 13.3, CREW, { skin: SKIN[3], hair: '#111' });
       barrier('carry', 6.6, 13.5, 3);
-      spots.barrier = person('volunteer', 10, 13.4, CREW, { move: 'walk' });
+      spots.barrier = person('volunteer', 10, 13.4, CREW, {});
       spots.early = person('early', 1.7, 1.2, '#17713f', { skin: SKIN[2] });
       spot('gap', 13.2, 9.4, 1.95); spot('floor-in', 1, 6.6, 0.4); spot('floor-mid', 9.6, 7.6, 0.4); spot('floor-out', 16.4, 8.4, 0.4);
     } else {
@@ -308,8 +322,8 @@ var nightGym = (function () {
         });
       };
       var scatter = function (id, list) { item('lesson loose court-' + id, -4, function () { return list.map(function (p) { return loose([courts[id][0] + p[0], courts[id][1] + p[1]]); }).join(''); }); };
-      var coach = function (id, plate, x, y, o) { spots['coach-' + id] = person('lesson coach court-' + id, x, y, '#fff', Object.assign({ coach: plate, tall: 1.16, move: 'sway' }, o)); };
-      var student = function (id, x, y, shirt, o) { spots['student-' + id] = person('lesson student court-' + id, x, y, shirt, Object.assign({ move: 'sway' }, o)); };
+      var coach = function (id, plate, x, y, o) { spots['coach-' + id] = person('lesson coach court-' + id, x, y, '#fff', Object.assign({ coach: plate, tall: 1.16 }, o)); };
+      var student = function (id, x, y, shirt, o) { spots['student-' + id] = person('lesson student court-' + id, x, y, shirt, o); };
       var s1 = place.s1, s2 = place.s2, s3 = place.s3, s4 = place.s4;
       // Feeding ball after ball from the basket.
       coach('s1', 'Coach R', s1.x - 0.75, s1.y + 0.95, { arm: 1, skin: SKIN[1], hair: HAIR[1] });
@@ -324,12 +338,12 @@ var nightGym = (function () {
       scatter('s2', [[5.9, 1.2], [6.5, 2.4], [6.1, 3.7], [6.7, 4.6], [5.4, 4.9]]);
       // A rally, the student on their toes.
       coach('s3', 'Coach T', s3.x - 0.75, s3.y + 0.95, { arm: 1, skin: SKIN[3], hair: HAIR[1] });
-      student('s3', s3.x + TW + 0.6, s3.y + 0.8, '#f58220', { arm: -1, skin: SKIN[0], hair: HAIR[0], tall: 0.76, move: 'hop' });
+      student('s3', s3.x + TW + 0.6, s3.y + 0.8, '#f58220', { arm: -1, skin: SKIN[0], hair: HAIR[0], tall: 0.76 });
       flight('s3', 'lesson court-s3', 1.9, 0.5);
       basket('s3', s3.x - 1.5, s3.y - 0.35);
       scatter('s3', [[6.5, 1], [5.6, 4.6], [6.6, 4.7]]);
       // Footwork through the cones beside the table.
-      student('s4', s4.x + TW + 0.75, s4.y + 1.9, '#7cc0f7', { arm: -1, skin: SKIN[1], hair: HAIR[1], tall: 0.76, move: 'hop', long: 1 });
+      student('s4', s4.x + TW + 0.75, s4.y + 1.9, '#7cc0f7', { arm: -1, skin: SKIN[1], hair: HAIR[1], tall: 0.76, long: 1 });
       coach('s4', 'Coach D', s4.x + TW + 0.85, s4.y - 0.1, { reach: -1, skin: SKIN[2], hair: HAIR[2] });
       item('lesson cones court-s4', -3, function () {
         return [0, 1, 2, 3].map(function (c) { var q = P(s4.x + 0.5 + c * 0.95, s4.y + 2.65); return '<path d="M' + n(q[0] - 5) + ' ' + n(q[1]) + 'L' + n(q[0]) + ' ' + n(q[1] - 12) + 'L' + n(q[0] + 5) + ' ' + n(q[1]) + 'z" fill="#ffb02e" stroke="#fff" stroke-width="1"/>'; }).join('');
