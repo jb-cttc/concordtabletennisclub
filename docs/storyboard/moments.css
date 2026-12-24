@@ -7,7 +7,7 @@ body.moments { background: #0c2347; }
 body.moments .mast p, body.moments .tally, body.moments .rail, body.moments main, body.moments .mo-invite { display: none; }
 body.moments .mast .wrap { max-width: none; padding-block: 12px; }
 body.moments .mast { background: #0c2347; }
-body.moments .mast-logo img { height: 60px; width: 60px; margin: 0 -17px 0 -8px; }
+body.moments .mast-logo img { height: 60px; width: 60px; margin: 0 -11px 0 -8px; }
 body.moments .mast h1 { font-size: clamp(21px, 2.2vw, 27px); }
 #moments { --pad: max(20px, env(safe-area-inset-left, 0px)); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 380px; gap: 12px 18px; height: calc(100dvh - 88px); min-height: 620px; padding: 0 var(--pad) 16px; color: #fff; }
 .mo-anchors { grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 260px)) minmax(0, 210px); gap: 8px; }

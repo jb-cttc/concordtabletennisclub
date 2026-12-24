@@ -637,7 +637,8 @@ function cashPage() {
 }
 
 function page(date) {
-  const read = function (name) { return fs.readFileSync(path.join(DESK, name + '.html'), 'utf8'); };
+  // The logo show's film comes from this preview, so a new one can be seen before it is on the site.
+  const read = function (name) { return fs.readFileSync(path.join(DESK, name + '.html'), 'utf8').replace('https://concordtabletennisclub.com/assets/logo-show.mp4', 'http://localhost:' + PORT + '/assets/logo-show.mp4'); };
   return stub + read('Index')
     .replace(/<\?!= include\('(\w+)'\) \?>/g, function (_, name) { return read(name); })
     .replace('var ancestors = window.location.ancestorOrigins ? Array.prototype.slice.call(window.location.ancestorOrigins) : null;', 'var ancestors = null; // preview only: skip the framing guard')
@@ -664,6 +665,17 @@ http.createServer(function (request, response) {
         response.end(JSON.stringify({ error: error.message }));
       }
     });
+    return;
+  }
+  if (url.pathname === '/assets/logo-show.mp4') {
+    // In parts, as the site serves it, so the board can start it anywhere.
+    const film = fs.readFileSync(path.join(ROOT, 'assets', 'logo-show.mp4'));
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+    const from = range ? Number(range[1]) : 0;
+    const to = range && range[2] ? Math.min(Number(range[2]), film.length - 1) : film.length - 1;
+    response.writeHead(range ? 206 : 200, Object.assign({ 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': to - from + 1 },
+      range ? { 'content-range': 'bytes ' + from + '-' + to + '/' + film.length } : {}));
+    response.end(film.subarray(from, to + 1));
     return;
   }
   const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : '';

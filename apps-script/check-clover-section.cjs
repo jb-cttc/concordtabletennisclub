@@ -13,7 +13,7 @@ function block(marker) {
 }
 const outboxCode = block("var KEY = 'cttc-outbox-v1'");
 const paymentsCode = block("var CACHE_PREFIX = 'cttc-payment-overview-v1:'");
-const cloverCode = block('function paymentSection(');
+const cloverCode = block('function paymentSource(');
 const DATE = '2026-09-28';
 const tick = () => new Promise(resolve => setTimeout(resolve, 5));
 // Values made in the page's window compare as plain data.
@@ -89,12 +89,13 @@ function boot(desk, venmo) {
   // Live: placed with the other payment sections, with only what needs the organizer in the open list.
   let page = boot(tonight(true));
   await tick();
-  const section = page.$('.clover-payments');
-  assert.ok(section.nextElementSibling.classList.contains('venmo-payments'), 'just above the Venmo payments');
-  assert.ok(section.nextElementSibling.nextElementSibling.classList.contains('zeffy-passes'), 'and then the Zeffy play passes');
+  const section = page.$('.cashless-payments');
+  assert.equal(page.$$('.sidebar > section').length, 2, 'one section for card and Venmo');
+  assert.equal(section.querySelector('h2').firstChild.textContent, 'Cashless payments ');
+  assert.ok(section.nextElementSibling.classList.contains('zeffy-passes'), 'just above the Zeffy play passes');
   assert.equal(section.querySelector('h2 .count').textContent, '2');
-  assert.deepEqual(plain(page.$$('.clover-payments > ul > li').map(li => li.getAttribute('data-clover-payment'))), ['B', 'C']);
-  assert.match(page.$('.clover-payments > p.hint').textContent, /1 matched, 2 to match by hand\. Checked/);
+  assert.deepEqual(plain(page.$$('.cashless-payments > ul > li').map(li => li.getAttribute('data-clover-payment'))), ['B', 'C']);
+  assert.match(page.$('.cashless-payments > p.hint').textContent, /1 matched, 2 to match by hand\. Checked/);
   assert.equal(page.$('.clover-matched-group').hidden, false);
   assert.equal(page.$('.clover-aside-group summary').textContent, 'Refunds and set aside (2)');
   assert.equal(page.$('.clover-aside-group li[data-clover-payment="R"] .clover-who').textContent, 'Refunded on Clover after it was matched: Credit taken back from Drew Lane');
@@ -139,7 +140,7 @@ function boot(desk, venmo) {
   Object.assign(after.items[1], { state: 'matched', reason: 'hand', playerIds: ['p2', 'p3'], recorded: true, note: '' });
   sent[0].ok(after);
   await tick();
-  assert.deepEqual(plain(page.$$('.clover-payments > ul > li').map(li => li.getAttribute('data-clover-payment'))), ['C']);
+  assert.deepEqual(plain(page.$$('.cashless-payments > ul > li').map(li => li.getAttribute('data-clover-payment'))), ['C']);
   assert.match(page.$('.clover-matched-group summary').textContent, /Matched \(2\)/);
   assert.equal(page.window.localStorage.getItem('cttc-outbox-v1'), null);
   assert.ok(page.reads.filter(name => name === 'getPrivatePaymentOverview').length >= 2, 'the payment buttons are read again from Google');
@@ -177,8 +178,8 @@ function boot(desk, venmo) {
   // Dry run: shows what it would do; nothing can be pressed and no button changes.
   page = boot(tonight(false));
   await tick();
-  assert.match(page.$('.clover-payments > p.hint').textContent, /^Dry run/);
-  assert.equal(page.$('.clover-payments input, .clover-payments .clover-undo'), null);
+  assert.match(page.$('p.hint[data-source="clover"]').textContent, /^Dry run/);
+  assert.equal(page.$('.cashless-payments input, .cashless-payments .clover-undo'), null);
   assert.match(page.$('li[data-clover-payment="B"]').textContent, /Likely Blake Stone \(card used before\)/);
   assert.match(page.$('.clover-matched-group summary').textContent, /Would match \(1\)/);
   assert.match(page.$('.clover-matched-group li').textContent, /would be Credit, by card used before/);
@@ -380,7 +381,7 @@ function boot(desk, venmo) {
   // Not connected: says what to set.
   page = boot({ connected: false, enabled: false, date: DATE, problem: 'Add CLOVER_API_TOKEN in the script\'s Project Settings > Script Properties.' });
   await tick();
-  assert.match(page.$('.clover-payments > p.hint').textContent, /^Clover is not connected: Add CLOVER_API_TOKEN/);
+  assert.match(page.$('p.hint[data-source="clover"]').textContent, /^Clover is not connected: Add CLOVER_API_TOKEN/);
 
   // Venmo payments: the same section, built for Venmo, below Clover's. Recorded matches are Venmo ✓ on the buttons, the
   // note is shown with the players it names offered first, a payer not on tonight's lists is flagged with RR and Open,
@@ -393,11 +394,11 @@ function boot(desk, venmo) {
   ] });
   page = boot(night(true, []), venmoNight(true));
   await tick();
-  const venmo = page.$('.venmo-payments');
-  assert.equal(venmo.querySelector('h2').firstChild.textContent, 'Venmo payments ');
+  const venmo = page.$('.cashless-payments');
+  assert.equal(venmo.querySelector('h2').firstChild.textContent, 'Cashless payments ');
   assert.equal(venmo.querySelector('h2 .count').textContent, '1');
   const memoItem = venmo.querySelector('li[data-clover-payment="venmo-2"]');
-  assert.match(memoItem.querySelector('.clover-card').textContent, /^from Morgan Stone$/, 'who paid, by their Venmo name');
+  assert.match(memoItem.querySelector('.clover-card').textContent, /^Morgan Stone$/, 'who paid, by their Venmo name');
   assert.equal(memoItem.querySelector('.clover-memo').textContent, '\u201cfor Casey tonight\u201d', 'with the note they wrote');
   assert.match(memoItem.textContent, /The note names Casey Stone/);
   assert.match(memoItem.querySelector('.clover-likely').textContent, /Likely Casey Stone: named in the note/);
@@ -431,14 +432,14 @@ function boot(desk, venmo) {
   unread.unreadable = 1;
   page = boot(night(true, []), unread);
   await tick();
-  assert.match(page.$('.venmo-payments > p.hint').textContent, /1 Venmo email on this date could not be read: check the Venmo app\./);
+  assert.match(page.$('p.hint[data-source="venmo"]').textContent, /^1 Venmo email on this date could not be read: check the Venmo app\./);
 
   // The dry run: nothing recorded, and Venmo matching is turned on from the section after a Review step.
   const cloverQuiet = night(true, []);
   page = boot(cloverQuiet, venmoNight(false));
   await tick();
-  const dryVenmo = page.$('.venmo-payments');
-  assert.match(dryVenmo.querySelector('p.hint').textContent, /^Dry run: the desk shows what it would match and records nothing until Venmo matching is turned on\. 3 Venmo payments on this date\./);
+  const dryVenmo = page.$('.cashless-payments');
+  assert.match(dryVenmo.querySelector('p.hint[data-source="venmo"]').textContent, /^Dry run: the desk shows what it would match and records nothing until Venmo matching is turned on\. 3 Venmo payments on this date\./);
   assert.equal(page.button('p1').textContent, 'Payment', 'nothing on the buttons in the dry run');
   assert.match(dryVenmo.querySelector('li[data-clover-payment="venmo-1"]').textContent, /would be Venmo, by name on Venmo/);
   assert.equal(dryVenmo.querySelector('.clover-footer button:nth-child(2)').hidden, true, 'no Turn off while it is off');
@@ -453,15 +454,74 @@ function boot(desk, venmo) {
   assert.equal(dryVenmo.querySelector('.clover-switch').hidden, true);
   assert.match(dryVenmo.querySelector('p.hint').textContent, /^2 matched, 1 to match by hand\./);
   assert.equal(page.button('p1').textContent, 'Venmo \u2713', 'the matches show on the buttons once on');
-  const turnOffButton = [...dryVenmo.querySelectorAll('.clover-footer button')].find(node => node.textContent === 'Turn off matching');
+  const turnOffButton = [...dryVenmo.querySelectorAll('.clover-footer button')].find(node => node.textContent === 'Turn off Venmo matching');
   assert.equal(turnOffButton.hidden, false);
   turnOffButton.click();
   assert.match(dryVenmo.querySelector('.clover-switch p').textContent, /^Turn off Venmo matching\?/);
   dryVenmo.querySelector('[data-venmo-switch="off"]').click();
   await tick();
   assert.deepEqual(plain(page.saved[1]), ['setVenmoMatching', false, DATE]);
-  // The Clover section has no switch: it is CLOVER_ENABLED.
-  assert.equal(page.$('.clover-payments:not(.venmo-payments) .clover-switch').hidden, true);
+  // Clover has no switch here: it is CLOVER_ENABLED.
+  assert.equal(page.$$('.clover-switch').length, 1);
+
+  // Card and Venmo in one list: newest first, each marked, counted together, with All, Card and Venmo to show one kind.
+  const at = (hour, minute) => Date.parse('2026-09-29T00:00:00Z') + (hour * 60 + minute) * 60000;
+  const both = () => [night(true, [
+    item('C1', { time: at(1, 0), note: 'No player found', suggestions: ['p2', 'p4'], pairs: [['p2', 'p4'], ['p1', 'p4']] }),
+    item('C2', { time: at(2, 0), state: 'matched', reason: 'card', playerIds: ['p5'], notCheckedIn: ['p5'], recorded: true, clock: '7:00 PM' })
+  ]), Object.assign(venmoNight(true), { items: [
+    venmoItem('venmo-7', { time: at(1, 30), net: 5, amount: 5, note: 'No player has this Venmo name', cardholder: 'Morgan Stone' }),
+    venmoItem('venmo-8', { time: at(1, 10), state: 'matched', reason: 'venmo', payerId: 'p5', playerIds: ['p5'], notCheckedIn: ['p5'], recorded: true, clock: '6:10 PM' }),
+    venmoItem('venmo-9', { time: at(0, 50), net: 20, amount: 20, state: 'needs-action', reason: 'name', payerId: 'p2', playerIds: ['p2'], note: 'Paid $20, fee is $10' })
+  ] })];
+  const [cards, venmos] = both();
+  cards.names.p5 = 'Emery Fox';
+  page = boot(cards, venmos);
+  await tick();
+  const listed = () => plain(page.$$('.cashless-payments > ul > li').map(li => li.getAttribute('data-clover-payment')));
+  assert.deepEqual(listed(), ['venmo-7', 'C1', 'venmo-9'], 'one list, newest first');
+  assert.deepEqual(plain(page.$$('.cashless-payments > ul .clover-tag').map(tag => tag.textContent)), ['Venmo', 'Card', 'Venmo']);
+  assert.equal(page.$('.cashless-payments h2 .count').textContent, '3');
+  assert.match(page.$('.cashless-payments > p.hint').textContent, /^2 matched, 3 to match by hand\. Checked/);
+  assert.equal(page.$('.clover-matched-group summary').textContent, 'Matched (2)');
+  assert.equal(page.$$('[data-clover-arrival="p5"]').length, 1, 'someone who paid both ways is offered once');
+  assert.match(page.$('[data-clover-arrival="p5"]').textContent, /by card at 7:00 PM/, 'by their latest payment');
+  // Blake's Venmo waits for a look, so Blake is not suggested for the card payment, alone or in a pair.
+  assert.deepEqual(plain(Array.from(page.$$('li[data-clover-payment="C1"] input[data-player]')).map(input => input.getAttribute('data-player'))), ['p4']);
+  assert.deepEqual(plain(page.$$('li[data-clover-payment="C1"] [data-clover-pair]').map(choice => choice.getAttribute('data-clover-pair'))), ['p1,p4']);
+  assert.deepEqual(plain(page.$$('.clover-kinds button').map(node => node.textContent)), ['All 3', 'Card 1', 'Venmo 2']);
+  page.$('[data-kind="venmo"]').click();
+  assert.deepEqual(listed(), ['venmo-7', 'venmo-9']);
+  assert.equal(page.$('[data-kind="venmo"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.$('.clover-matched-group summary').textContent, 'Matched (1)');
+  assert.equal(page.$('.cashless-payments h2 .count').textContent, '3', 'the count is always everything left');
+  page.$('.clover-footer button').click();
+  await tick();
+  assert.deepEqual(listed(), ['venmo-7', 'venmo-9'], 'Refresh keeps the kind chosen');
+  page.$('[data-kind=""]').click();
+  assert.deepEqual(listed(), ['venmo-7', 'C1', 'venmo-9']);
+  // A card match is saved as a card match, from the same list.
+  page.$('li[data-clover-payment="C1"] input[data-player="p4"]').click();
+  page.$('li[data-clover-payment="C1"] .clover-match').click();
+  await tick();
+  assert.equal(page.button('p4').textContent, 'Credit \u2713');
+  assert.deepEqual(plain(page.server.filter(call => /match(Clover|Venmo)Payment/.test(call.name)).map(call => call.name)), ['matchCloverPayment']);
+  // One source out of reach: it says so, and the other carries on.
+  page = boot({ connected: false, enabled: false, date: DATE, problem: 'Clover did not answer.' }, both()[1]);
+  await tick();
+  assert.match(page.$('p.hint[data-source="clover"]').textContent, /^Clover is not connected: Clover did not answer\./);
+  assert.deepEqual(listed(), ['venmo-7', 'venmo-9']);
+  assert.match(page.$('.cashless-payments > p.hint').textContent, /^1 matched, 2 to match by hand/);
+  assert.equal(page.$('.clover-kinds').hidden, true, 'nothing to choose between');
+  // Venmo still in its dry run beside a live Clover: each payment says which it is, and only the live ones count.
+  const half = both()[1];
+  half.enabled = false;
+  half.items.forEach(entry => { entry.recorded = false; });
+  page = boot(both()[0], half);
+  await tick();
+  assert.equal(page.$('.cashless-payments h2 .count').textContent, '1');
+  assert.equal(page.$('.clover-matched-group summary').textContent, 'Matched (1), would match (1)');
+  assert.match(page.$('p.hint[data-source="venmo"]').textContent, /^Dry run: .* 3 Venmo payments on this date\./);
 
   opened.forEach(window => window.close());
   console.log('Clover section checks passed');

@@ -11,7 +11,8 @@
 //   1. a card, Clover customer, phone or email already linked to one player (CloverLinks; a key that has paid for two
 //      different players stops matching);
 //   2. the name on the card, or on the Clover customer, is exactly one player's name or saved alias;
-//   3. the same last name and a first name or initial that fits exactly one active player ("J SMITH", "Rob"/"Robert").
+//   3. the same last name and a first name, nickname or initial that fits exactly one active player ("J SMITH",
+//      "Rob"/"Robert", "Bob"/"Robert").
 // The amount then has to be that player's fee, or the fees of a payer and the players a NameLinks 'pays_for' row says
 // they pay for. Anything else (a wrong amount, a Zeffy pass holder, a second payment, a method already chosen by hand)
 // waits for the organizer with the likely payer shown.
@@ -34,6 +35,21 @@ var CLOVER_LINK_HEADERS = ['link_key', 'player_id', 'source', 'updated_at'];
 // Words Clover and the card networks put where a cardholder name would be.
 var CLOVER_PLACEHOLDER_NAME_ = /\b(valued|cardholder|card holder|customer|guest|instant issue|apple pay|google pay)\b/;
 var CLOVER_NAME_SUFFIXES_ = ['jr', 'sr', 'ii', 'iii', 'iv'];
+// First names people use for one another, one name a line: a Venmo or bank account has the long one, the directory often
+// the short one. Short forms that only cut the end off (Rob, Dan, Chris) fit without being here. A name may be on two lines.
+var NICKNAMES_ = [
+  'robert rob robbie robby bob bobby bobbie', 'william will willie bill billy', 'richard rich richie rick ricky dick', 'james jim jimmy jimmie jamie',
+  'john johnny johnnie jack', 'jonathan jon jonny', 'joseph joe joey', 'michael mike mikey mick mickey', 'charles charlie charley chuck chip', 'edward ed eddie ted teddy ned',
+  'theodore theo ted teddy', 'thomas tom tommy', 'anthony tony', 'david dave davy', 'daniel dan danny', 'andrew andy drew', 'steven stephen steve', 'peter pete', 'paul paulie',
+  'lawrence laurence larry', 'raymond ray', 'ronald ron ronnie', 'donald don donnie', 'kenneth ken kenny', 'gerald jerry gerry', 'jerome jerry', 'jeffrey geoffrey jeff geoff',
+  'gregory greg gregg', 'henry hank harry', 'harold hal harry', 'francis frank frankie', 'franklin frank frankie', 'frederick fred freddie freddy', 'george georgie', 'leonard len lenny leo',
+  'matthew matt matty', 'nathaniel nathan nate', 'nicholas nick nicky nico', 'patrick pat paddy', 'phillip philip phil', 'samuel sam sammy', 'timothy tim timmy', 'walter walt wally',
+  'vincent vince vinny vinnie', 'victor vic', 'alexander alex alec sasha', 'alfred al fred', 'albert al bert', 'arthur art artie', 'benjamin ben benny', 'christopher chris topher kit',
+  'eugene gene', 'russell russ rusty', 'terence terrence terry', 'zachary zach zack', 'louis lou louie', 'lewis lou lew',
+  'margaret maggie meg peggy peg marge', 'elizabeth liz lizzie beth betsy betty eliza', 'katherine catherine kathryn kate katie kathy cathy kat', 'patricia pat patty patti tricia trish',
+  'susan suzanne sue susie suzy', 'deborah debra deb debbie', 'barbara barb barbie', 'jennifer jen jenny', 'christina christine chris tina chrissy', 'jacqueline jackie', 'rebecca becky becca',
+  'victoria vicky vicki tori', 'theresa teresa terry tess', 'sandra sandy', 'cynthia cindy', 'pamela pam', 'nancy nan', 'dorothy dot dottie', 'judith judy', 'virginia ginny', 'samantha sam', 'alexandra alex sasha lexi'
+].map(function (line) { return line.split(' '); });
 var CLOVER_METHOD_NAMES_ = { cash: 'Cash', venmo: 'Venmo', zelle: 'Zelle', credit: 'Credit', zeffy: 'Zeffy' };
 // Clover and Venmo payments go through the same rules (VenmoPayments.js). A source says where its matches and learned links
 // are kept, the method a match records, what pays ("card": "their card paid"), and the functions the desk's changes use:
@@ -270,6 +286,9 @@ function cloverFirstNamesFit_(cardFirst, playerFirst) {
   if (cardFirst.length === 1 || playerFirst.length === 1) return cardFirst[0] === playerFirst[0];
   return cardFirst.indexOf(playerFirst) === 0 || playerFirst.indexOf(cardFirst) === 0;
 }
+function nicknamesFit_(one, other) {
+  return NICKNAMES_.some(function (names) { return names.indexOf(one) >= 0 && names.indexOf(other) >= 0; });
+}
 
 // { playerId, reason } for exactly one player, or { candidates } when the name fits several.
 function cloverByName_(name, index) {
@@ -284,10 +303,15 @@ function cloverByName_(name, index) {
   if (!tokens.length) return { candidates: [] };
   var first = tokens[0];
   var last = tokens[tokens.length - 1];
+  // By an initial, a cut-short name or a nickname, all counted together: a Bob and a Rob are two people a Robert could be.
   found = {};
-  index.people.forEach(function (person) { if (person.last === last && cloverFirstNamesFit_(first, person.first)) found[person.playerId] = true; });
+  index.people.forEach(function (person) {
+    if (person.last !== last) return;
+    if (cloverFirstNamesFit_(first, person.first)) found[person.playerId] = 'initial';
+    else if (nicknamesFit_(first, person.first)) found[person.playerId] = found[person.playerId] || 'nickname';
+  });
   ids = Object.keys(found);
-  return ids.length === 1 ? { playerId: ids[0], reason: 'initial' } : { candidates: ids };
+  return ids.length === 1 ? { playerId: ids[0], reason: found[ids[0]] } : { candidates: ids };
 }
 
 function cloverIdentify_(payment, context) {
@@ -903,7 +927,7 @@ function cloverRecent_(sessionDate) {
   return sessionDate === today || sessionDate === yesterday;
 }
 var CLOVER_REASON_WORDS_ = { credit: 'a Credit marked by hand at the same time', card: 'a card used before', customer: 'a Clover customer seen before', phone: 'a phone used before', email: 'an email used before', name: 'the name on the card',
-  prepay: 'the name picked when paying ahead online', initial: 'the initial and last name on the card', 'customer-name': 'the Clover customer name', 'customer-initial': 'the Clover customer\'s initial and last name', 'pays-for': 'a pays_for link',
+  prepay: 'the name picked when paying ahead online', initial: 'the initial and last name on the card', nickname: 'a nickname and the last name on the card', 'customer-nickname': 'the Clover customer\'s nickname and last name', 'customer-name': 'the Clover customer name', 'customer-initial': 'the Clover customer\'s initial and last name', 'pays-for': 'a pays_for link',
   venmo: 'a Venmo account matched before' };
 
 // What the Clover section shows for the night, newest payment first. Each item's state:

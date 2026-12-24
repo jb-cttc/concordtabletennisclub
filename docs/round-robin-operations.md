@@ -232,9 +232,13 @@ payments.
   It goes four times round the groups, 7.5 seconds a group (three minutes for 6 groups), then
   back to the chosen layout with live scores. A following
   projector plays it too. **Table map** in the settings strip plays it again, and
-  **Logo show** the show; picking a layout skips both. A computer without 3D graphics,
-  or set to reduce motion, goes straight to the table map: click **Logo show** to see
-  whether the projector laptop can play it. The floor follows the laminated map at the desk: Open Play at the
+  **Logo show** the show; picking a layout skips both. A computer whose
+  graphics are too slow to draw the show plays a film of it instead
+  (`assets/logo-show.mp4`, 6 MB, fetched when the board opens): it switches by itself, during
+  the first show if need be, and remembers for next time. After changing how the show is
+  drawn, `node scripts/film-logo-show.js` films it again (the board's check says so). A
+  computer set to reduce motion, or with neither 3D graphics nor the film, goes straight to
+  the table map: click **Logo show** to see what the projector laptop does. The floor follows the laminated map at the desk: Open Play at the
   top left, Group 7's pair at the bottom right (Open Play on a smaller night), Group 8
   at the top left on a big night.
 - **Late-night rules: 9:00 PM all tables open, 9:25 PM best of 3** (on a Saturday,
@@ -306,6 +310,10 @@ payments.
   no sleep and no screen saver (the browser's screen wake lock). The settings strip
   says *Screen stays on*, or *Screen may sleep* where the browser cannot hold it;
   then set that computer not to sleep while the board is up.
+- **The desk keeps its computer awake too**, while its tab is the one showing: on another
+  tab, or minimized, the computer sleeps as usual. Phones keep their own screen lock. If the
+  browser refuses, the club site's desk page says so at the bottom. Closing a laptop's lid or
+  locking the computer still turns the screen off.
 
 ## Membership, linked names, juniors
 

@@ -23,6 +23,9 @@ assert.doesNotMatch(html, /<iframe[^>]*\ssrc=/, 'the frame address is set by the
 // The script: one fixed released address, and only a well-formed date is passed on.
 const script = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
 let frame, direct, page;
+// The computer the page runs on, for keeping the screen on: a laptop whose browser allows it, unless a check says otherwise.
+const laptop = () => ({ phone: false, refuses: false, held: [], hidden: false });
+let computer = laptop();
 function element() { const el = { hidden: false, src: '', href: '', handlers: {} }; el.addEventListener = (name, fn) => { el.handlers[name] = fn; }; return el; }
 function run(search) {
   const els = {};
@@ -35,8 +38,16 @@ function run(search) {
     location: { search },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, cleared: false }); return timers.length; },
     clearTimeout: id => { if (timers[id - 1]) timers[id - 1].cleared = true; },
+    setInterval: (fn, ms) => { page.every = { fn, ms }; return 1; },
+    matchMedia: () => ({ matches: computer.phone }),
+    navigator: { wakeLock: { request: kind => {
+      assert.equal(kind, 'screen');
+      const lock = { addEventListener: (name, fn) => { lock[name] = fn; } };
+      if (!computer.refuses) computer.held.push(lock);
+      return { then: ok => { if (!computer.refuses) ok(lock); return { catch: bad => { if (computer.refuses) bad(new Error('refused')); } }; } };
+    } } },
     window: { addEventListener: (name, fn) => { page.listeners[name] = fn; } },
-    document: { getElementById: id => id === 'desk' ? frame : id === 'direct' ? direct : (els[id] = els[id] || element()) }
+    document: { get hidden() { return computer.hidden; }, addEventListener: (name, fn) => { page.listeners[name] = fn; }, getElementById: id => id === 'desk' ? frame : id === 'direct' ? direct : (els[id] = els[id] || element()) }
   });
   return frame.src;
 }
@@ -105,6 +116,31 @@ const roundRobins = site.read('roundrobins.html');
 assert.match(roundRobins, /<a id="organizer-launch"[^>]*href="desk\.html"/);
 // The only Google address on the page is the public sign-up form, never the desk.
 assert.doesNotMatch(roundRobins.replace(/SUBSCRIBE_URL = '[^']+'/, ''), /script\.google\.com/);
+
+// The computer stays awake while this tab is the one showing: the screen wake lock, asked for again when the tab comes back.
+assert.match(html, /<iframe id="desk"[^>]*allow="screen-wake-lock"/, 'and the desk inside may ask too');
+assert.match(html, /<p id="awake"[^>]*hidden>/, 'the note starts hidden');
+computer = laptop();
+run('');
+assert.equal(computer.held.length, 1, 'held as soon as the page opens');
+page.listeners.visibilitychange();
+assert.equal(computer.held.length, 1, 'once, while it is held');
+computer.hidden = true;
+computer.held[0].release();
+page.listeners.visibilitychange();
+assert.equal(computer.held.length, 1, 'another tab in front: the computer may sleep');
+computer.hidden = false;
+page.listeners.visibilitychange();
+assert.equal(computer.held.length, 2, 'back on the desk: awake again');
+computer.held[1].release();
+page.every.fn();
+assert.equal(computer.held.length, 3, 'and looked at again every ' + page.every.ms / 1000 + ' seconds');
+computer = Object.assign(laptop(), { refuses: true });
+run('');
+assert.equal(page.els.awake.hidden, false, 'a browser that refuses is said, so the computer can be set not to sleep');
+computer = Object.assign(laptop(), { phone: true });
+run('');
+assert.equal(computer.held.length, 0, 'a phone keeps its own screen lock');
 
 console.log('Club site desk page checks passed');
 

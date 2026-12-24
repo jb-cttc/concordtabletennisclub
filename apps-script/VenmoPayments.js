@@ -6,8 +6,8 @@
 // A Venmo payment carries the payer's Venmo name and the note they typed. A payment is matched by itself only when:
 //   1. the payer's Venmo name is linked to one player (VenmoLinks, learned from a match the organizer made with Remember
 //      on, or from an earlier match by name); or
-//   2. the payer's name is exactly one player's name or saved alias, or the same last name and a first name or initial
-//      that fits one active player;
+//   2. the payer's name is exactly one player's name or saved alias, or the same last name and a first name, nickname or
+//      initial that fits one active player;
 // and the amount is that player's fee, or the fees of a payer and the players a 'pays_for' link says they pay for.
 // Everything else waits in the section for the organizer, with the note shown and the players it names offered first:
 // the desk never matches on the note alone.
@@ -29,7 +29,7 @@ var VENMO_AMOUNT_LINE_ = /^[+\-]?\s*\$\s?[\d,]+(\.\d{1,2})?$/;
 
 var VENMO_SOURCE_ = { key: 'venmo', name: 'Venmo', method: 'venmo', matches: 'VenmoMatches', links: 'VenmoLinks', audit: 'venmo_payment', its: 'Venmo', view: '',
   kinds: ['venmo'], notPaid: 'Not a completed Venmo payment.', account: 'Venmo account', unknown: 'No player has this Venmo name',
-  words: { name: 'the name on the Venmo account', initial: 'the initial and last name on the Venmo account' },
+  words: { name: 'the name on the Venmo account', initial: 'the initial and last name on the Venmo account', nickname: 'a nickname and the last name on the Venmo account' },
   live: function () { return venmoLive_(); }, find: function (config, date, id) { return venmoPaymentFor_(date, id); } };
 
 function venmoConfig_() {

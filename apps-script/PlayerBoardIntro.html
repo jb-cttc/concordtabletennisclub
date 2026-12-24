@@ -4,9 +4,10 @@
 // cuts the ball out of it, then the paddle; the ball bounces on top until the paddle is ready. In slow motion the paddle
 // plays a forehand topspin loop: the ball catches fire where it is brushed and arcs away as a fireball, and the scene
 // burns off the table map tour behind it (PlayerBoard.html, tourCheck). About 16 seconds to the tour.
-// It only draws, on a canvas over the board, with the graphics chip (WebGL 2). A browser without it, or a device that
-// asks for less motion, goes straight to the tour, and so does anything that goes wrong here. A click or a key skips it.
-// The logo is assets/logo.png redrawn as outlines, so it is sharp on any screen and needs nothing from the internet.
+// It only draws, on a canvas over the board, with the graphics chip (WebGL 2). A computer too slow for that plays a film
+// of the same drawing instead (see Playing it); one that can do neither, or asks for less motion, goes straight to the
+// tour, and so does anything that goes wrong here. A click or a key skips it. The logo is assets/logo.png redrawn as
+// outlines, so it is sharp on any screen.
 (function () {
   'use strict';
   var LOGO = {
@@ -524,9 +525,61 @@
   }
 
   // ---- Playing it ----
-  var now = null;
-  function possible() {
-    try { return !!window.WebGL2RenderingContext && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { return false; }
+  // Drawn live where the graphics chip keeps up. Where it does not (the projector's computer), the same show as a film:
+  // every frame drawn beforehand by the code above (scripts/film-logo-show.js), so the computer only plays a video.
+  // FILM: of: the drawing it was filmed from; edge: where the picture ends on each row while the scene burns away, from
+  // `from` seconds, a line of rows + 1 points every `every` seconds, two base-36 digits each, so the board shows past it.
+  var FILM = { of: 'ad04703f42cc', rows: 80, every: 0.03333333333333333, from: 15.775, edge: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyztzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzwzwcwevqwrwttyu6u9u9uatythtku2tutkr6rdqoq6q2rds4rmsnslsoshsqssscsarzrwrrrormrurtrqs0rorhrcr5r2r1r5rprts2skshsfsfshspssssspsosqsot5t8tetyu5udu7uqzvzzzzzzzzzzzzzzvkvhveviu2twtututststdtbtet4sxs9s8qypkpdp6p6pfprpqr8r1r1qqqqr8r0r9r8qvqnqmqnqrqwrcrar7rdqwqxqmqlqgqtrcrororkr9r3r2rss8scs4ryrvsfsjszt1t3tstdrorftyujzzzzzzzzuoujunv7v6ueu1tvtrtstitdtctat4svsnraphp8p5p1osowp4pephpipyqmqpqoqlqrqvqvqqqhqgqjqhqkqoqjqpr1qmqjqgqgqcq2q6q8qoqhqnqmqkqzror5qxqzqvqcq9r0stsusxrpriqvqhqdspyvviulufubu3udufuftztwtptmtetctbtat4sss8q4php7p2omooopoqoup7p8pepmqlq4ppqmqnqqqiqeqcqfq9q8q0ptq0q8qhq8qaq8q4pzpvpvq2qaqeqkqgqcr5qzq6qbqaq9q8q6qas8srrsrbqtq9q7qaq7vjueuau7u0u5sss9s2twtrtktdtbtat9t4shr3plpvp6omolomomobodomoxoroipbpkpjpnqgqgqfqbq6q1pvq3pdpfproipcptpnphptpqpopnpqptpspipmq4qiq9q2q4q5q0q6q5q2qhshrvr1qtqaq0pnpspxubt2rar6rrrdrzrtshtqtit1t0t8srt1s4r4pepgoxokoho7nxo5o5o9obobo7obo9p9ounenemxn1pmptplpjp7p8p7odobo7osoqp9p6obmcm7phmnnxpbpeo5q0q3pypzpqpppxpnpyqmqnn1qkqdpfphpdp3p4rbr5r3r1r3r8rfsas8s0s0s3s1sisnryqopdp9ouooo3o2npntnzo3o1o5o0nxo2nrnrnhn2mtmhmpmwpinamomwn6n7nknvnxnznmnhnrmblwm1m9mfo1o3njnrptprpppppioymnninpmmmjmnm9p7p8p4myn0naqxqxr0qzp2r3s0s1qyq1qiqkqgpxq4q8pbp6opoko2nxodnencnlntnqnxnmnonnnlnhn4mrm4m6m7m5mlmbm5lultmdnknkninbnen2lylelmlkm5m4nzngninqn4mumymrmbmdmgmgmbm7m7m5mkn4mpmsmvl6l6qrqtqwoyovowpsptpupxmem9memymzmbo2o1o0nfnko0nenbn8n8ngn4ningnlnhn9mumplylwlslalblck1jzk1l8n0mtmtlzm5lskhkjkrktkxlolaksmdmmmhmlmlmem9m3m2m7lwlwlylzmjm7m7lnjlkmkkkoqnqop2ooododozownhkajym1kylglmlplklmk0l1nsnen8n4mvmzn0n2mtndncmsmqlwlklklal7kgjpjrjujwjzkvlslllokwkfkfkdkhkkkjkrkxknktlnm0lwmfmam9lmlrljl8ldl8lhlgl8m1jhj9j7j9jpk5lblcl7mbm5mhmmkcjxjsjpiqkcjhjijkjjjljrk4jwk0k8m0mpmvlsmqmjm8m9l1kzl3knkwjdjojjiyjoi2jtjxjxjwjmjdjuk4k5k4kakekdkmkkkmksl3kqkzlclhlhktkhkckukxkykvkljhj5j6hrixiojnjykwkyl3jqm9kfkcjsjqicieibi6j1j7j7j9j9jajnjqjok0juk2lml1kzl1l5kvkxkrkhj3j0ihibhzhphlhghoi8iaifihikimi1jck0k5k3k8kbkakekikck4jvjwk0kbjsjgjuk0hjhohrhwhjhkhmhmhvi7itj1k3k2jjjjkajyjpi8i4i8i8i3i2i9idifinirj6jdj7ilj7jcjjkpkrkxkzkrkpkok7ivi6i2hlhhhehchbgqgsgugqgogpgsh0hdhqjmjnjwjxk3k3j0hhj4j0jajqikihiehrg0h6hbhfhghdhdhehfhhhjhjhrhnjgjfjejdjoi7i7i0hnh4h7hihwhhh6guimihj3iiigicitiwicikiriukpg4g7g2g5i0hrhif7h9glh8gkgdg9gagigkgmgmgsh4h0hkjdjdi2hhh0guh1h9h4iji8ici6fzfrfhfqfug9gpgzhah7hbh7h8h9h9gpj7jaj5iui2i0hqhlh0gygugnh8gwghgigqi6huhzi5i3i6i1hyimiqi6g1f2eyfof9fjekeyf4g8gfgfg4g5g1fyfzg8gagggkgogmglh6h9h0g7g1g3g8gbgmi1hzi5fwf7euf6fcfnfsfxfifgfhfifrfvfxgfghipiqhzhjhfg2gdgqgkgigggafwfrfrfxgqhjh7h4h5h6efcpctfcf8czdvdoe4e1e3dzdweuexdbdedmdufyfufpenehe9g7ghgggdg7g7fvfkf0eqg3g7gfgmhvhtfpexenepepetf4f9f8f4f4f7f8fmfpfofofrimhggvgqfxg5g3euf6g8ftejeififafcgkgsh1gielc8c7c4c6cbcfccccclczdkdodncvcacncvcuclccc7drdodrdodug0gbg2g5fzfkfdekdodog4g8g7gaglfperejd6bbb3b5b9d6d7dkeyf2f2f0f0eyf6f8gbg0fyfrfmfmdxejefehe7dwdwe7e9ecehf4c7cac0bwc0c1c3c4brbuc4chclckchcdc4c0byc4ccc0bwd6cpcwcadedxedepf8f0ejcgc8c6c1d5d3e8edf1eveocyctb3azawatb2b1b5d5dbdoe6dye4e3e5e6fnfpezfkdfdkdxe4dydudtdqdpdxe1bsbqbsbqbqb7bubwbfaqaia0a7aiaeabaea3c4bbbbbmbwbpbjbobzbybxc1bycadudyctbsc7bzbwbubrbzamc5c0bnegcscib2ag9v9r9n9r9q9n9oaaa0a8acate2dze5f3ewcrcxd9dqdwdzdldkdideddbmbjbcbgbeb8b3aobqb09i9o9va2a4a49t9v9t9ta2a99v9k969e9b9oa0a2a1acbjasal998o8n8o948c899zacamarav9tb28q8q8u899d899f9b9d9i9i9g9ja2a4acadadamc1cacrd0dkdpdtbfbdbdbbbeb6azb0b0avav9i9g9790998j8u9x9r9n9n9m9l9m9o9l9b988o8l929b9e9q9v9y9z9z918o8b8g8b897p7n7j7kaian9l9j9c8o8a7x7h797d7o858t979795999d9wa0aaa8a6a29sa2acanarb7bdb9b7b4axasaqarasam9m9b9c908t8e7x7x7t7s858m969a8i8g6l6j6l6q8c8i8u8u939p9k9d9w8k8c7i7h6p7p7i5y5y605s5w5q5q5s5l7x7k7573757476788b8p8q8y949a9c9k9p999b9j8u8x958l8z8j8b8d8n9qagaga9a99g9d95908f837z7p7a78777r847t7r6a686a6a6h6j6s7v8a8988818n8w8p7g79746d6c615y5m5c5k595857575653544u4q6b6x707070777w898a8d8s8d8s8o8y8787877i72706w6p72757c8e8o929b999b96928j8c847v7f6t6j6g5w5m5k5j5i5c5k5q6d6e6a6f6d7c7p666b6d6h6c6a69675u5q58534x4c4r4r4z4x4v4r4n4f473w3m59466i6h6a3m6b66645k7k7l7i7v7p7q7n6y6w68696a6f65615w8c8m8u8i708c8b877u726r5w52675f574u4v525355595t5z5q5860605y5y64676a6a69645y5o4642413y3q3k3j2y424f4h4f4b3j2v2t2s2o2i2f2f2f2i2l2l2m2o3q3t47447a6r6f5q5t615z615x5r5i5g5c5f5x6w6z6x75423m2v2u4d4v4t2o333335333251534t4p4r3x4c584n4q4z5k635u5j4h3c2z28211z262c2x2u2r2a2e3o3q2v2o2o2p2h2f2c2627282b2e24222d2x2z2p373w4g464i3z3x4f4t3f4x392t2g2638352q2r2y362u2j2j2a1v1z2a201z1z20251i1j3r3k3o3b3k3g3x3u3o3j2m2h2i221x1t1n1p1n1r261a1c22262a2h2i2i242e282d241s1r1z23221n1o1x27271y1r2x2z3c3s102g3b3b312k2k2g1x1v1v1t1o1l1b1b241s1n151c171n14171h1j00000000000i0c070b04081b1r1u1u1t1p1j1h1d0t101515141214131x242518101d1n1n1p1i1i1p1q1p1g1d1a1l1q1m1i2026262y2g0w141y252423221l1q1i1l1e16100y110u0o0u0s0k0q0d0d0c0j000000000000000000000000040c0l0s0y0l000h0j0r0s0s0r0s0s0w0l0i0j0s0q0g0s0u1312120q1b00010a1311141706001p1d1c1h1j0s0w08090b190x1j1d18100u0m0m0302030100000007070000000000000000000000000000000000000000000000000004040m0o0i0b03000701090g0m0q0q0d0000000000000000000000001011130l0f0000000000000000060y0p0d0000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000005000a000000000000000000000000000000090m000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' };
+  var FILM_URL = 'https://concordtabletennisclub.com/assets/logo-show.mp4', FILM_WIDE = 1920, FILM_HIGH = 1080;
+  // Which this computer plays, once known: 'film' after a show it could not draw smoothly, 'live' after one it could.
+  var KEPT = 'cttc-logo-show-v1';
+  var now = null, reel = null, chip = null;
+  function kept() { try { return localStorage.getItem(KEPT) || ''; } catch (error) { return ''; } }
+  function keep(how) { try { localStorage.setItem(KEPT, how); } catch (error) { /* found out again next time */ } }
+  function motion() {
+    try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { return false; }
+  }
+  // The film is fetched ahead, so it starts at once and plays through a lost connection.
+  function fetchFilm() {
+    if (reel) return;
+    reel = document.createElement('video');
+    reel.muted = true; reel.playsInline = true; reel.preload = 'auto';
+    reel.src = FILM_URL;
+  }
+  function filmReady() { return !!reel && !reel.error && reel.readyState >= 3 && !!FILM.of; }
+  // Whether the browser draws 3D with a graphics chip, not by hand (which is far too slow for this): it says so itself, or
+  // names a drawing program instead of a chip.
+  function hasChip() {
+    if (chip === null) {
+      var gl = null;
+      try { gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); } catch (error) { gl = null; }
+      var info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      chip = !!gl && !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+      var lose = gl && gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+    }
+    return chip;
+  }
+  // The outline of what has not burnt yet, for the film: as a clip in the window's own pixels. Null before the burn.
+  function unburnt(t) {
+    var step = (t - FILM.from) / FILM.every, size = (FILM.rows + 1) * 2, last = FILM.edge.length / size - 1;
+    if (step < 0 || last < 1) return null;
+    var i = Math.min(last - 1, Math.floor(step)), k = clamp(step - i, 0, 1), points = ['0 0'];
+    // The film covers the window, its middle in the middle.
+    var scale = Math.max(window.innerWidth / FILM_WIDE, window.innerHeight / FILM_HIGH), left = (window.innerWidth - FILM_WIDE * scale) / 2, top = (window.innerHeight - FILM_HIGH * scale) / 2;
+    function end(line, row) { return parseInt(FILM.edge.substr(line * size + row * 2, 2), 36) / 1295; }
+    for (var row = 0; row <= FILM.rows; row += 1) {
+      points.push((left + mix(end(i, row), end(i + 1, row), k) * FILM_WIDE * scale).toFixed(1) + 'px ' + (top + row / FILM.rows * FILM_HIGH * scale).toFixed(1) + 'px');
+    }
+    points.push('0 100%');
+    return 'polygon(' + points.join(',') + ')';
+  }
+  function clearDrawing(show) {
+    if (!show.canvas) return;
+    if (show.canvas.parentNode) show.canvas.parentNode.removeChild(show.canvas);
+    var lose = show.stage && show.stage.gl.getExtension('WEBGL_lose_context');
+    show.canvas = null;
+    if (lose) lose.loseContext();
   }
   function stop() {
     if (!now) return;
@@ -535,50 +588,95 @@
     cancelAnimationFrame(show.frame);
     clearInterval(show.guard);
     document.removeEventListener('keydown', show.skip, true);
-    if (show.el.parentNode) show.el.parentNode.removeChild(show.el);
-    var lose = show.stage && show.stage.gl.getExtension('WEBGL_lose_context');
-    if (lose) lose.loseContext();
+    clearDrawing(show);
+    if (show.film) {
+      show.film.removeEventListener('click', show.skip);
+      show.film.pause();
+      if (show.film.parentNode) show.film.parentNode.removeChild(show.film);
+      show.film.style.clipPath = show.film.style.opacity = '';
+      show.film.currentTime = 0;
+    }
   }
   // Calls reveal once, when the board underneath should be ready to be seen. False: it cannot play here.
   function play(reveal) {
     stop();
-    if (!possible()) return false;
-    var el = document.createElement('canvas'), show = { el: el, t: 0, last: 0, slow: 0, frames: 0, told: false };
-    el.id = 'board-intro';
-    el.setAttribute('aria-hidden', 'true');
-    function size(k) { el.width = Math.max(2, Math.round(Math.min(1920, window.innerWidth * (window.devicePixelRatio || 1)) * k)); el.height = Math.max(2, Math.round(el.width * window.innerHeight / Math.max(1, window.innerWidth))); }
-    size(1);
-    try { show.stage = stage(el); } catch (error) { if (window.console) console.warn(error); }
-    if (!show.stage) return false;
+    if (document.hidden || !motion()) return false;
+    var show = { canvas: null, film: null, stage: null, t: 0, last: 0, slow: 0, frames: 0, told: false };
     function tell() { if (show.told) return; show.told = true; reveal(); }
     function finish() { if (now !== show) return; stop(); tell(); }
     show.skip = function (event) { if (event.type === 'keydown' && /^(Escape|F\d+|Shift|Control|Alt|Meta)$/.test(event.key)) return; finish(); };
-    el.addEventListener('click', show.skip);
-    el.addEventListener('webglcontextlost', finish);
+
+    // The film from a given second, under the drawing if there is one: the drawing goes once the film is moving.
+    function roll(from) {
+      var film = show.film = reel;
+      film.id = 'board-intro';
+      film.setAttribute('aria-hidden', 'true');
+      film.addEventListener('click', show.skip);
+      film.currentTime = from;
+      film.style.opacity = String(ss(0, T.cover, from));
+      document.body.insertBefore(film, show.canvas);
+      var started = film.play();
+      if (started && started.catch) started.catch(function () { if (now === show && show.film === film && !show.canvas) finish(); });
+    }
+    function filmFrame() {
+      if (now !== show) return;
+      var film = show.film, t = film.currentTime, clip = unburnt(t);
+      if (film.error) { finish(); return; }
+      film.style.opacity = t < T.cover ? String(ss(0, T.cover, t)) : '';
+      if (clip) film.style.clipPath = clip;
+      if (t >= T.reveal) tell();
+      if (film.ended || t >= T.end - 0.05) { finish(); return; }
+      show.frame = requestAnimationFrame(filmFrame);
+    }
+
+    function size(k) { var c = show.canvas; c.width = Math.max(2, Math.round(Math.min(1920, window.innerWidth * (window.devicePixelRatio || 1)) * k)); c.height = Math.max(2, Math.round(c.width * window.innerHeight / Math.max(1, window.innerWidth))); }
+    function drawingFrame(time) {
+      if (now !== show) return;
+      if (show.film && !show.film.paused && show.film.currentTime > show.turn) { clearDrawing(show); filmFrame(); return; }
+      var step = show.last ? (time - show.last) / 1000 : 0;
+      show.last = time;
+      show.t += Math.min(step, 0.1);
+      show.frames += 1;
+      // Frames coming slowly: the film takes over where the drawing is, now and from now on on this computer. Without the
+      // film (no connection), fewer pixels rather than fewer frames.
+      if (show.frames > 3) show.slow = step > 0.03 ? show.slow + 1 : Math.max(0, show.slow - 0.2);
+      if (show.slow >= 6 && !show.eased) {
+        show.eased = true;
+        keep('film');
+        if (filmReady()) { show.turn = show.t + 0.3; roll(show.t + 0.3); } else { size(0.6); fetchFilm(); }
+      }
+      try { show.stage.draw(show.t); } catch (error) { finish(); return; }
+      if (show.t >= T.reveal) tell();
+      if (show.t >= T.end) { if (!show.eased) keep('live'); stop(); return; }
+      show.frame = requestAnimationFrame(drawingFrame);
+    }
+    function drawn() {
+      if (!window.WebGL2RenderingContext) return false;
+      var el = show.canvas = document.createElement('canvas');
+      el.id = 'board-intro';
+      el.setAttribute('aria-hidden', 'true');
+      size(1);
+      try { show.stage = stage(el); } catch (error) { if (window.console) console.warn(error); }
+      if (!show.stage) { show.canvas = null; return false; }
+      el.addEventListener('click', show.skip);
+      el.addEventListener('webglcontextlost', function () { if (show.canvas === el) finish(); });
+      return true;
+    }
+
+    var film = filmReady() && (kept() === 'film' || !hasChip());
+    if (!film && !drawn()) { if (!filmReady()) return false; film = true; }
+    now = show;
     document.addEventListener('keydown', show.skip, true);
     // Frames stop while a print window is open over this one, or the window is covered. The show waits (a frame never
     // moves the clock more than 1/10 s), but not for ever: 45 s of this page's own beats and it is over.
     var beats = 0;
     show.guard = setInterval(function () { beats += 1; if (beats > 90 || document.hidden) finish(); }, 500);
-    function frame(time) {
-      if (now !== show) return;
-      var step = show.last ? (time - show.last) / 1000 : 0;
-      show.last = time;
-      show.t += Math.min(step, 0.1);
-      // A slow graphics chip gets fewer pixels rather than fewer frames.
-      show.frames += 1;
-      if (step > 0.03 && show.frames > 3) show.slow += 1;
-      if (show.slow === 8) { size(0.6); show.slow = 9; }
-      try { show.stage.draw(show.t); } catch (error) { finish(); return; }
-      if (show.t >= T.reveal) tell();
-      if (show.t >= T.end) { stop(); return; }
-      show.frame = requestAnimationFrame(frame);
-    }
-    now = show;
-    document.body.appendChild(el);
-    show.frame = requestAnimationFrame(frame);
+    if (film) { roll(0); show.frame = requestAnimationFrame(filmFrame); }
+    else { document.body.appendChild(show.canvas); show.frame = requestAnimationFrame(drawingFrame); }
     return true;
   }
+  // Not on a computer that draws it smoothly, which has no use for the film.
+  if (kept() !== 'live' && motion()) setTimeout(fetchFilm, 2000);
   window.cttcBoardIntro = { play: play, stop: stop, playing: function () { return !!now; }, times: T, still: function (el, t) { var s = el.cttcStage || (el.cttcStage = stage(el)); s.draw(t); } };
 })();
 </script>

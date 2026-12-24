@@ -10,7 +10,7 @@ The plan and its history are in
 [issue #87](https://github.com/jb-cttc/concordtabletennisclub/issues/87).
 
 Code: `apps-script/CloverPayments.js` (reading Clover, the matching rules and
-the desk's server functions), the **Clover card payments** section of
+the desk's server functions), the **Cashless payments** section of
 `apps-script/Index.html`, and the Clover payments page `apps-script/Clover.html`
 (`?view=clover` on the desk's address).
 
@@ -52,7 +52,7 @@ one player, in this order:
 | 0 | Paid ahead online: the name the player picked on the pay page, exactly one player's name or saved alias (below) | The order's line, written by the turnout app |
 | 1 | A card (brand, first 6 and last 4 digits), Clover customer, phone or email already linked to one player | A match by hand with **Remember this card**, a match by the name on the card, or a card saved on the Clover page |
 | 2 | The name on the card, or on the Clover customer, is exactly one player's name or saved alias | `Players`, `Aliases` |
-| 3 | The same last name, with a first name or initial only one active player fits ("J SMITH", "Rob"/"Robert") | `Players`, `Aliases` |
+| 3 | The same last name, with a first name, nickname or initial only one active player fits ("J SMITH", "Rob"/"Robert", "Bob"/"Robert": `NICKNAMES_`) | `Players`, `Aliases` |
 
 The amount must then be that player's fee for the night: Junior $5, Member
 $10, Visitor $15, or $10 on a first visit; $5 for everyone, and $0 for a volunteer playing free, on a Friday or Saturday
@@ -120,8 +120,14 @@ payment says **Paid ahead online** beside the card.
 
 ## 3. At the desk
 
-The **Clover card payments** section sits in the sidebar above the Zeffy play
-passes. Its count is the number of payments waiting for the organizer.
+The **Cashless payments** section sits in the sidebar above the Zeffy play
+passes. Card payments and [Venmo payments](venmo-payments.md) are in one list,
+newest first, each marked **Card** or **Venmo**; **All**, **Card** and **Venmo**
+show one kind once the date has both. Its count is the number of payments
+waiting for the organizer. Each source is still checked, matched and saved by
+itself (a card records Credit, Venmo records Venmo): when one cannot be reached
+the section says so and the other carries on. Someone whose Venmo payment the
+desk knows is not suggested for a card payment, and the other way round.
 
 - **Paid, not checked in.** At the top: everyone a payment tonight is matched
   to (or whose payment needs a look, with them ticked) who is on none of the

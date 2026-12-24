@@ -179,7 +179,8 @@
 .b-cal span.r { background: #c0341f; color: #fff; font-weight: 700; }
 .b-cal span.t { outline: .16em solid var(--gold); }
 .b-logo { background: radial-gradient(circle at 50% 42%, #21427a, #0a1a36 62%, #050d1d); align-items: center; justify-content: center; }
-.b-logo img { height: 62%; width: auto; filter: drop-shadow(0 .4em 0 #0a2f6b) drop-shadow(0 1.4em 1.6em #000b); transform: perspective(40em) rotateY(-14deg) rotateX(5deg); }
+.b-logo img { display: block; height: 100%; width: auto; clip-path: polygon(50% 11%, 76% 14%, 79% 17%, 79% 81%, 77% 85%, 50% 95%, 23% 85%, 21% 81%, 21% 17%, 24% 14%); }
+.b-logo .badge { height: 62%; filter: drop-shadow(0 .4em 0 #0a2f6b) drop-shadow(0 1.4em 1.6em #000b); transform: perspective(40em) rotateY(-14deg) rotateX(5deg); }
 .b-logo .fire { position: absolute; right: 15%; top: 23%; width: 3em; height: 3em; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff3c4, #ffb02e 38%, #f0560f 72%, #f0560f00 78%); box-shadow: 0 0 2em .8em #ff7a1a99, -3em 1.6em 3em .6em #ff5a0f55; }
 .b-logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, #fff0 41%, #ffffff40 48%, #fff0 55%); }
 

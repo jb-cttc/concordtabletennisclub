@@ -21,7 +21,7 @@
   "coaching-desk": {
    "words": "f8b9ef4576",
    "coach-3-desk": "17b97c44d8",
-   "signin-4-pay": "1958292e6b"
+   "signin-4-pay": "5d82ec9c97"
   },
   "coaching-lesson": {
    "words": "69a88081d2",
@@ -39,7 +39,7 @@
   },
   "coaching-open": {
    "words": "1646ea64da",
-   "signin-4-pay": "1958292e6b",
+   "signin-4-pay": "5d82ec9c97",
    "coach-4-tables": "4357a1e0df"
   },
   "coaching-remind": {
@@ -61,7 +61,7 @@
   },
   "play-ahead": {
    "words": "cf4e70ca00",
-   "text-1-prepay": "308cede83f",
+   "text-1-prepay": "aca836e01c",
    "text-4-tonight": "ab59513b66"
   },
   "play-all": {
@@ -81,7 +81,7 @@
   "play-cash": {
    "words": "f692237caf",
    "finish-2-cash": "b52eead831",
-   "signin-4-pay": "1958292e6b"
+   "signin-4-pay": "5d82ec9c97"
   },
   "play-chat": {
    "words": "c01344b0eb"
@@ -111,7 +111,7 @@
   },
   "play-join": {
    "words": "e304683050",
-   "signin-4-join": "683adfe612"
+   "signin-4-join": "8ad696d14e"
   },
   "play-late": {
    "words": "44458d324f",
@@ -140,16 +140,16 @@
   },
   "play-pass": {
    "words": "ff5c753cb4",
-   "signin-4-pay": "1958292e6b"
+   "signin-4-pay": "5d82ec9c97"
   },
   "play-pay": {
    "words": "3264f53cc5",
-   "signin-4-pay": "1958292e6b"
+   "signin-4-pay": "5d82ec9c97"
   },
   "play-print": {
    "words": "16cdff2ac4",
    "print-1-print": "d2fe13f8e7",
-   "print-6-table-map": "54ee36e4d8"
+   "print-6-table-map": "e4f84ce027"
   },
   "play-results": {
    "words": "42c6e4ec37",
@@ -198,7 +198,7 @@
   "setup-all": {
    "words": "a72bde2471",
    "staff-5-desk": "cbd1792291",
-   "open-1-reach": "961491d0c4"
+   "open-1-reach": "dad94907a7"
   },
   "setup-back": {
    "words": "da83d311d2",
@@ -249,7 +249,7 @@
   "setup-out": {
    "words": "365f0798fd",
    "staff-1-pick": "23e978b256",
-   "print-6-table-map": "54ee36e4d8"
+   "print-6-table-map": "e4f84ce027"
   },
   "setup-pick": {
    "words": "7d8960c6b2",
@@ -267,7 +267,7 @@
   },
   "setup-wake": {
    "words": "aeebec04b5",
-   "open-1-reach": "961491d0c4",
+   "open-1-reach": "dad94907a7",
    "open-2-date": "435c670c86",
    "open-3-load": "9a14ee1d0d",
    "open-5-board-laptop": "92a3b6028d"
@@ -412,7 +412,7 @@
   },
   "open-6-help": {
    "apps-script/DeskTips.html HELP": "c25489e1ce",
-   "apps-script/DeskTips.html SECTIONS": "80c5fbbb1e",
+   "apps-script/DeskTips.html SECTIONS": "2be1643e44",
    "apps-script/Index.html renderNextStep": "a5cfd63c63"
   },
   "ops-1-timers": {
@@ -456,7 +456,7 @@
    "apps-script/PlayerBoard.html tourCheck": "eca5996916",
    "apps-script/PlayerBoard.html tourStart": "1b5b8acbf8",
    "apps-script/PlayerBoard.html introStart": "af9ad2c510",
-   "apps-script/PlayerBoardIntro.html play": "7df3008f49",
+   "apps-script/PlayerBoardIntro.html play": "7c1a23adc7",
    "apps-script/PlayerBoard.html floorSVG": "cdefe94486",
    "apps-script/PlayerBoard.html FLOOR": "ccfdc3320d",
    "apps-script/PlayerBoard.html tourFill": "a7a12c71b4",
@@ -501,7 +501,7 @@
   },
   "signin-4-pay": {
    "apps-script/CloverPayments.js cloverMatchNight_": "28eade4354",
-   "apps-script/CloverPayments.js cloverByName_": "8320040a43",
+   "apps-script/CloverPayments.js cloverByName_": "90390e24de",
    "apps-script/Index.html arrivalsOf": "5f8a141686",
    "apps-script/CloverPayments.js cloverCreditClues_": "6d3f9186c9",
    "apps-script/CloverPayments.js cloverPaysForOffers_": "29ca648bce",
@@ -512,7 +512,8 @@
    "apps-script/VenmoPayments.js getVenmoDesk": "f50ca0eaf1",
    "apps-script/CloverPayments.js cloverNamed_": "47e18d876a",
    "apps-script/VenmoPayments.js setVenmoMatching": "bd57e81c6d",
-   "apps-script/Index.html paymentSection": "5a2872f8ff"
+   "apps-script/Index.html paymentSource": "363a95fa7c",
+   "apps-script/Index.html draw": "cc41fc910f"
   },
   "signin-5-move": {
    "apps-script/Index.html move": "d69312743e",

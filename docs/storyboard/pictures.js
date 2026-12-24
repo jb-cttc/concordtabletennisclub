@@ -9,7 +9,7 @@
 window.nightPictures = (function () {
   'use strict';
   var NAMES = ['Ana Reyes', 'Ben Okafor', 'Chloe Tran', 'Dev Malhotra', 'Elif Kaya', 'Finn Carter', 'Gia Rossi', 'Hugo Lind', 'Iris Holt', 'Jonas Keane', 'Kira Frost', 'Leo Pryce'];
-  var LOGO = '<img src="assets/logo-transparent.png" alt="">';
+  var LOGO = '<img src="assets/logo-400.png" alt="">';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(name) { return '<i class="ic" style="--i:var(--i-' + name + ')"></i>'; }
   function name(i) { return NAMES[i % NAMES.length]; }
@@ -37,11 +37,10 @@ window.nightPictures = (function () {
       'add-player': function () { return section(on, 'add-player', 'userplus', 'Add a player', '<div class="row"><span class="dk-field grow">Full name</span><span class="dk-field">Rating</span>' + btn('userplus', 'Add') + '</div>'); },
       voice: function (n) { return section(on, 'voice', 'message', 'Voice signups', '<div class="row">' + btn('users', 'Add all ✓ (4)') + '</div>' + times(n, function (i) { return person(name(i + 2) + ' <span class="k-pill ' + (i === 2 ? 'warn">?' : 'ok">✓') + '</span>', i === 2 ? 'Is RR on tonight?' : 'I’ll join CTTC’s RR today', '<span class="k-btn">🏓 RR</span>'); })); },
       volunteers: function (n) { return section(on, 'volunteers', 'heart', 'Tonight’s volunteers', times(n, function (i) { return person(name(i + 6) + (i === 0 ? ' <span style="color:var(--gold)">★</span>' : ''), ['Desk organizer', 'Front desk', 'Table/barrier setup', 'Lock-up'][i], RR + OPEN); })); },
-      clover: function () { return section(on, 'clover', 'card', 'Clover card payments', '<div class="dk-pay"><b class="amt">$10</b> <small>VISA ••4021 · 7:03 PM</small><br><span class="hint">Likely Dev Malhotra: marked Credit at 7:03 PM</span></div><div class="row">' + btn('check', 'Match', 'solid') + '<span class="grow"></span>' + btn('eyeoff', 'Not a desk fee') + '</div>'); },
-      venmo: function () { return section(on, 'clover', 'phonepay', 'Venmo payments', '<div class="dk-pay"><b class="amt">$10</b> <small>from Gia Rossi · 7:08 PM</small><br><span class="hint">Venmo ✓ by itself</span></div>'); },
+      clover: function () { return section(on, 'clover', 'card', 'Cashless payments', '<div class="dk-pay"><b class="amt">$10</b> <span class="k-pill ok">Card</span> <small>VISA ••4021 · 7:03 PM</small><br><span class="hint">Likely Dev Malhotra: marked Credit at 7:03 PM</span></div><div class="row">' + btn('check', 'Match', 'solid') + '<span class="grow"></span>' + btn('eyeoff', 'Not a desk fee') + '</div><div class="dk-pay"><b class="amt">$10</b> <span class="k-pill">Venmo</span> <small>Gia Rossi · 7:01 PM</small><br><span class="hint">Venmo ✓ by itself</span></div>'); },
       zeffy: function () { return section(on, 'zeffy', 'ticket', 'Zeffy play passes', person('Hugo Lind', '', '<span class="in">In RR</span>') + person('Kira Frost', '', RR)); }
     };
-    var lead = on.is('clover', 'zeffy') ? ['clover', 'venmo', 'zeffy'] : on.is('voice') ? ['add-player', 'voice', 'volunteers'] : on.is('volunteers') ? ['voice', 'volunteers'] : on.is('add-player') ? ['directory', 'add-player', 'voice'] : ['directory', 'add-player', 'voice'];
+    var lead = on.is('clover', 'zeffy') ? ['clover', 'zeffy'] : on.is('voice') ? ['add-player', 'voice', 'volunteers'] : on.is('volunteers') ? ['voice', 'volunteers'] : on.is('add-player') ? ['directory', 'add-player', 'voice'] : ['directory', 'add-player', 'voice'];
     var rows = { directory: on.is('add-player') ? 2 : 4, voice: on.is('voice') ? 4 : on.is('volunteers') ? 1 : 2, volunteers: on.is('volunteers') ? 4 : 2 };
     return '<div class="dk-side">' + lead.map(function (id) { return parts[id](rows[id] || 0); }).join('') + '</div>';
   }
@@ -141,7 +140,7 @@ window.nightPictures = (function () {
   function board(s) {
     var on = marker(s);
     var view = s.view || 'wall';
-    if (view === 'logo') return '<div class="shot b-logo">' + LOGO + '<span class="fire"></span></div>';
+    if (view === 'logo') return '<div class="shot b-logo"><span class="badge">' + LOGO + '</span><span class="fire"></span></div>';
     var live = /score|print|live|decid|result/i.test(s.status || '') || view === 'rules';
     var stage = view === 'rules' ? '<span class="row' + on('stage-pill') + '"><span class="b-stage rule">All tables open</span><span class="b-stage rule">Best of 3</span></span>' :
       '<span class="b-stage' + (live ? '' : ' in') + on('stage-pill') + '">' + (live ? 'Sheets printed · live scores' : 'Signing in · groups can still change') + '</span>';

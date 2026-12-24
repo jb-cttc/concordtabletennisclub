@@ -56,8 +56,8 @@ Gmail search and no timer: Venmo's emails come in the mail reader's one search
 (`from:venmo.com` joined its query), and each new one costs about 5 Gmail calls
 to open (sender, subject, body, id, date), about 100 on a busy night. The first
 check after a new reader version reads the last 14 days of Venmo email once (one
-search and the same 5 calls per email). The desk's Venmo section checks once a
-minute while tonight's date is open, like the Clover section: each check asks the
+search and the same 5 calls per email). The desk checks its Venmo payments once a
+minute while tonight's date is open, like the card payments: each check asks the
 mail reader to read if it has not in the last minute (the same shared read the
 Voice signups already ask for, so no extra search while they are open), reads
 2 script properties (about 240 a night per open desk), and reads the night's tabs

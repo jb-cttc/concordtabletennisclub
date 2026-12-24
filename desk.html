@@ -32,7 +32,7 @@
 </head>
 <body>
   <div class="stage">
-    <iframe id="desk" title="CTTC Round Robin Desk"></iframe>
+    <iframe id="desk" title="CTTC Round Robin Desk" allow="screen-wake-lock"></iframe>
     <div id="signin" class="signin" role="dialog" aria-labelledby="signin-title" hidden>
       <div class="card">
         <h1 id="signin-title">Sign in to open the desk</h1>
@@ -45,6 +45,7 @@
     </div>
   </div>
   <p id="fallback" class="fallback">Opening the desk…</p>
+  <p id="awake" class="fallback" hidden>This browser could not keep the screen on: set the computer not to sleep while the desk is open.</p>
   <script>
     (function () {
       // The desk is owner-only: this address is not a credential. Google will not show its sign-in page inside a frame, so a
@@ -77,6 +78,26 @@
         signin.hidden = true;
         fallback.hidden = true;
       });
+      // The computer stays awake (no sleep, no screen saver) while this tab is the one showing, as the Player board and the
+      // meeting page do: the browser's screen wake lock, asked for again whenever the tab comes back into view (the browser
+      // drops it while the tab is hidden), every 30 seconds, and after a click. The desk itself asks too, for when it is
+      // opened without this page (apps-script/Index.html). Phones are left to their own screen lock.
+      var phone = matchMedia('(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches;
+      var lock = null;
+      var awake = document.getElementById('awake');
+      function keepAwake() {
+        if (phone || lock || document.hidden) return;
+        if (!navigator.wakeLock || !navigator.wakeLock.request) { awake.hidden = false; return; }
+        navigator.wakeLock.request('screen').then(function (held) {
+          lock = held;
+          awake.hidden = true;
+          held.addEventListener('release', function () { lock = null; });
+        }).catch(function () { lock = null; if (!document.hidden) awake.hidden = false; });
+      }
+      document.addEventListener('visibilitychange', keepAwake);
+      document.addEventListener('click', keepAwake);
+      setInterval(keepAwake, 30000);
+      keepAwake();
       document.getElementById('retry').addEventListener('click', open);
       document.getElementById('dismiss').addEventListener('click', function () { signin.hidden = true; fallback.hidden = true; });
       open();
