@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "0317a0ba4289fb674cdccde27235920d75e7d8c7",
+  "commit": "29283bc3aa1a55a48967ceb5a69780268a383053",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -4719,7 +4719,7 @@
     ],
     "checks": [
      49,
-     11300
+     11312
     ]
    },
    "projector": {
@@ -4865,7 +4865,7 @@
     "files": [
      [
       "apps-script/VenmoPayments.js",
-      284
+      298
      ]
     ],
     "checks": [
@@ -7300,7 +7300,7 @@
        "happens": "After about 10 seconds the /desk page covers the frame with a sign-in card whose button opens the desk directly.",
        "handling": "Click the button, sign in with the club account, then reopen /desk.",
        "status": "handled",
-       "evidence": "README.md:384"
+       "evidence": "README.md:372"
       },
       {
        "when": "Someone opened the /dev link by mistake",
@@ -8231,7 +8231,7 @@
        "happens": "It waits in the Venmo list: no player's fee fits.",
        "handling": "**Not a desk fee** sets it aside.",
        "status": "handled",
-       "evidence": "apps-script/VenmoPayments.js:239"
+       "evidence": "apps-script/VenmoPayments.js:253"
       },
       {
        "when": "Venmo's email cannot be read (a new layout)",
@@ -8314,7 +8314,7 @@
        },
        {
         "file": "apps-script/VenmoPayments.js",
-        "line": 239,
+        "line": 253,
         "symbol": "getVenmoDesk",
         "note": "The Venmo section's check: the Clover rules on that day's Venmo payments, in VenmoMatches and VenmoLinks."
        },
@@ -8326,7 +8326,7 @@
        },
        {
         "file": "apps-script/VenmoPayments.js",
-        "line": 274,
+        "line": 288,
         "symbol": "setVenmoMatching",
         "note": "The Venmo switch, after Confirm, recorded in the desk log."
        },
@@ -8414,7 +8414,7 @@
       ],
       "untested": [
        "A player removed after paying.",
-       "Venmo's real email layout: the reader is checked on made-up emails in the layouts Venmo has used; the first real ones are checked on /dev.",
+       "A Venmo email layout newer than December 2026's: the reader is checked on made-up emails in the layouts Venmo has used so far.",
        "Credit marked on two desks at once: each desk's check sees the other's Credit only once Google has it."
       ],
       "simulate": "Clover paths are covered offline by the check-clover-* fixtures; the real list only through `npm run desk:google -- --view clover` (read-only)."
@@ -8452,7 +8452,7 @@
        "happens": "It waits in the Venmo list: no night's fee fits it.",
        "handling": "**Not a desk fee** sets it aside.",
        "status": "handled",
-       "evidence": "apps-script/VenmoPayments.js:239"
+       "evidence": "apps-script/VenmoPayments.js:253"
       },
       {
        "when": "The wrong name was clicked",
