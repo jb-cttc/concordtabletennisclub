@@ -1288,7 +1288,7 @@ const cases = {
     boardClick(board, '#choose-desk');
     boardClick(board, '[data-set="concept"] [data-value="wall"]');
     await run(world, 500);
-    assert.equal(board.w.cttcBoardIntro.play(() => {}), false, 'the real show declines a window without 3D graphics');
+    assert.equal(board.w.cttcBoardIntro.play(() => {}), false, 'the real show declines a window with neither 3D graphics nor its film');
     boardClick(board, '#bc-logo');
     assert.match(board.$('#board-notice').textContent, /cannot play the logo show/, 'and Logo show says so');
     // From here a computer that can play it.
@@ -1339,6 +1339,97 @@ const cases = {
     assert.equal(plays, 4);
     assert.ok(board.$('.carousel') && !board.$('.tour'), 'the board carries on under it');
     assert.ok(!tab.errors.length, tab.errors.join('\n'));
+  },
+
+  // The logo show as a film, for a computer whose graphics cannot draw it: which one plays, when the film takes over, and
+  // that the board shows behind the burn. A stand-in film with a clock moved by hand.
+  async logoFilm() {
+    const code = require('node:fs').readFileSync(__dirname + '/PlayerBoardIntro.html', 'utf8');
+    const { fingerprint } = require('../scripts/film-logo-show');
+    const FILM = Function(/^ {2}var FILM = \{.*\};$/m.exec(code)[0] + ' return FILM;')();
+    assert.equal(FILM.of, fingerprint(code), 'the film is of the show as it is drawn now: run node scripts/film-logo-show.js');
+    assert.equal(FILM.edge.length % ((FILM.rows + 1) * 2), 0);
+    assert.match(FILM.edge, new RegExp('0{' + (FILM.rows + 1) * 2 + '}$'), 'the burn takes the whole picture');
+    // chip: what draws 3D here (null: nothing does). kept: what this computer played before.
+    function computer(chip, kept, offline) {
+      const dom = new JSDOM('<!DOCTYPE html><body></body>', { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true });
+      const w = dom.window, frames = [], timers = [];
+      w.matchMedia = () => ({ matches: false });
+      w.requestAnimationFrame = fn => frames.push(fn);
+      w.cancelAnimationFrame = () => {};
+      w.setTimeout = fn => { timers.push(fn); return timers.length; };
+      w.setInterval = () => 1;
+      if (kept) w.localStorage.setItem('cttc-logo-show-v1', kept);
+      const media = w.HTMLMediaElement.prototype;
+      const film = { at: 0, playing: false };
+      Object.defineProperty(media, 'readyState', { get: () => offline ? 0 : 4 });
+      Object.defineProperty(media, 'currentTime', { get: () => film.at, set: at => { film.at = at; } });
+      Object.defineProperty(media, 'paused', { get: () => !film.playing });
+      media.play = () => { film.playing = true; return Promise.resolve(); };
+      media.pause = () => { film.playing = false; };
+      // Enough of WebGL to draw on: every call answers with something true, and nothing is drawn.
+      if (chip) w.WebGL2RenderingContext = function () {};
+      const gl = new Proxy({}, { get: (_, name) => name === 'getParameter' ? () => chip : name === 'getContextAttributes' ? () => ({}) : /^[A-Z0-9_]+$/.test(String(name)) ? 1 : () => ({ loseContext() {} }) });
+      const pen = new Proxy({}, { get: (_, name) => name === 'getImageData' || name === 'createImageData' ? (x, y, a, b) => ({ data: new Uint8ClampedArray(4 * (b ? a * b : x * y)) }) : () => pen, set: () => true });
+      w.HTMLCanvasElement.prototype.getContext = kind => kind === '2d' ? pen : chip ? gl : null;
+      w.Path2D = function () { this.addPath = () => {}; };
+      w.SVGElement.prototype.getTotalLength = () => 100;
+      w.SVGElement.prototype.getPointAtLength = at => ({ x: at, y: at / 2 });
+      const script = w.document.createElement('script');
+      script.textContent = code.replace(/^<script[^>]*>/, '').replace(/<\/script>\s*$/, '');
+      w.document.body.appendChild(script);
+      timers.splice(0).forEach(fn => fn());
+      let now = 1000;
+      return { w, film, intro: w.cttcBoardIntro, on: () => [...w.document.querySelectorAll('#board-intro')].map(node => node.tagName).join('+'),
+        frame(ms) { now += ms; if (film.playing) film.at += ms / 1000; frames.splice(0).forEach(fn => fn(now)); },
+        kept: () => w.localStorage.getItem('cttc-logo-show-v1'), video: () => w.document.querySelector('video') };
+    }
+    // No graphics chip (the browser draws by hand): the film from the start, to the end.
+    let revealed = 0;
+    let pc = computer('Google SwiftShader');
+    assert.equal(pc.intro.play(() => { revealed += 1; }), true);
+    assert.equal(pc.on(), 'VIDEO');
+    for (let i = 0; i < 155; i += 1) pc.frame(100);
+    assert.equal(revealed, 0);
+    assert.equal(pc.video().style.clipPath, '', 'the whole picture until it burns');
+    for (let i = 0; i < 10; i += 1) pc.frame(100);
+    assert.equal(revealed, 1, 'the board is ready behind it as it burns');
+    assert.match(pc.video().style.clipPath, /^polygon\(/, 'and shows past the flames');
+    for (let i = 0; i < 20; i += 1) pc.frame(100);
+    assert.equal(pc.on(), '', 'gone at the end');
+    assert.equal(pc.film.playing, false);
+    assert.equal(revealed, 1);
+    // Played again: from the start, whole.
+    assert.equal(pc.intro.play(() => {}), true);
+    assert.equal(pc.film.at, 0);
+    assert.equal(pc.video().style.clipPath, '');
+    pc.intro.stop();
+    assert.equal(pc.on(), '');
+    // Nothing draws 3D at all: still the film; without it, the board goes straight on.
+    assert.equal(computer(null).intro.play(() => {}), true);
+    assert.equal(computer(null, '', true).intro.play(() => {}), false);
+    // A chip that cannot keep up: the film takes over where the drawing is, and plays from the start next time.
+    pc = computer('Old Chip');
+    assert.equal(pc.intro.play(() => {}), true);
+    assert.equal(pc.on(), 'CANVAS');
+    for (let i = 0; i < 9; i += 1) pc.frame(200);
+    assert.equal(pc.kept(), 'film');
+    for (let i = 0; i < 3; i += 1) pc.frame(200);
+    assert.equal(pc.on(), 'VIDEO', 'the film, with the drawing gone');
+    assert.ok(pc.film.at > 0.9 && pc.film.at < 2.5, 'from about where the drawing was: ' + pc.film.at);
+    pc.intro.stop();
+    pc = computer('Old Chip', 'film');
+    pc.intro.play(() => {});
+    assert.equal(pc.on(), 'VIDEO');
+    // A chip that keeps up draws it, to the end, and does not fetch the film again.
+    pc = computer('Good Chip');
+    pc.intro.play(() => {});
+    for (let i = 0; i < 1200; i += 1) pc.frame(16);
+    assert.equal(pc.on(), '');
+    assert.equal(pc.kept(), 'live');
+    pc = computer('Good Chip', 'live');
+    pc.intro.play(() => {});
+    assert.equal(pc.on(), 'CANVAS');
   },
 
   // The logo button in the desk's Projector Controls: the show by itself on this desk's board and a following one, once

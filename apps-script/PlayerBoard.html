@@ -597,7 +597,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
 .bc .tour-btn { border: 1px solid rgba(255, 255, 255, .5); border-radius: 4px; background: transparent; color: #fff; padding: 5px 10px; font: 700 12px var(--font-name); cursor: pointer; }
 .bc button:focus-visible, .bc input:focus-visible { outline: 2px solid #f2c14e; outline-offset: 2px; }
 /* The logo show after a print (PlayerBoardIntro.html): over the board, under the settings strip. A click skips it. */
-#board-intro { position: fixed; inset: 0; z-index: 9; display: block; width: 100%; height: 100%; cursor: pointer; }
+#board-intro { position: fixed; inset: 0; z-index: 9; display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
 .bc.hidden ~ #board-intro { cursor: none; }
 .board-notice { position: fixed; left: 50%; top: 16px; z-index: 11; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 16px; border: 1px solid #e0a21b; border-radius: 6px; background: #fff5de; color: #855000; font: 700 15px/1.35 var(--font-name); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 
@@ -982,7 +982,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     return tour.keys.length > 0;
   }
   // The logo show over the board; what comes next is ready underneath before it lifts. A computer that cannot play it
-  // (no 3D graphics, reduced motion, a covered window) goes straight to the tour.
+  // (no 3D graphics and no film, reduced motion, a covered window) goes straight to the tour.
   function introStart() {
     if (!window.cttcBoardIntro || !motionOK()) return;
     if (!window.cttcBoardIntro.play(function () { if (!tour.wait) return; tour.wait = false; rebuild(); })) return;
@@ -1428,7 +1428,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     var intro = window.cttcBoardIntro;
     if (tour.wait || (intro && intro.playing && intro.playing())) return true;
     if (intro && motionOK() && intro.play(function () {})) return true;
-    notice.textContent = 'This computer cannot play the logo show (it needs 3D graphics, and animations turned on). Printing goes straight to the table map here.';
+    notice.textContent = 'This computer cannot play the logo show (it needs 3D graphics or the show\u2019s film from the club site, and animations turned on). Printing goes straight to the table map here.';
     notice.hidden = false;
     setTimeout(function () { notice.hidden = true; }, 8000);
     return false;

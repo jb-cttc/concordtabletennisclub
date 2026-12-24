@@ -11,8 +11,8 @@ Venmo name and the note they wrote.
 
 Code: `apps-script/VenmoPayments.js` (reading Venmo's emails and the desk's server
 functions), the matching rules shared with Clover in
-`apps-script/CloverPayments.js`, and the **Venmo payments** section of
-`apps-script/Index.html` (built by the same code as the Clover section).
+`apps-script/CloverPayments.js`, and the **Cashless payments** section of
+`apps-script/Index.html` (one list with the card payments).
 
 ## 1. Setup
 
@@ -20,7 +20,7 @@ Nothing to set up in Google. Venmo's emails reach the club account, and the
 desk's one mail reader (`apps-script/MailReader.js`) already reads that mailbox:
 `from:venmo.com` is part of its one search.
 
-The first time the desk opens the Venmo section on tonight's date, it reads the
+The first time the desk opens on tonight's date, it reads the
 last 14 days of Venmo email once, so payments from before this went live are in
 the list too. Until Venmo matching is turned on (section 3), the section only
 shows what it would do and records nothing.
@@ -70,9 +70,10 @@ for **Match**.
 
 ## 3. At the desk
 
-The **Venmo payments** section is below **Clover card payments**, above the
-Zeffy play passes. Each payment shows the amount, *from* the payer's Venmo name,
-the time, and the note in quotes (*No note with this payment* when there is
+Venmo payments are in **Cashless payments**, above the Zeffy play passes, in one
+list with the card payments (see [Clover card payments](clover-payments.md),
+section 3). Each shows the amount, **Venmo**, the payer's Venmo name, the time,
+and the note in quotes (*No note with this payment* when there is
 none), with the players the note names.
 
 - **Paid, not checked in**: players a Venmo payment is for who are on none of
@@ -90,10 +91,10 @@ none), with the players the note names.
 - **Turn on Venmo matching…**: in the dry-run note. It explains what changes;
   **Confirm: turn on** switches it on (the `VENMO_ENABLED` script property, set
   by the desk itself) and records it in the desk log (`venmo_matching_on`, with
-  who did it in the audit log). **Turn off matching**, at the foot of the
+  who did it in the audit log). **Turn off Venmo matching**, at the foot of the
   section once it is on, works the same way. Matches already recorded stay.
 
-Every change goes through the desk's queue, like the Clover section's.
+Every change goes through the desk's queue, like the card payments'.
 
 The **Finalize RR Results** confirmation also says how many Venmo payments are
 still to match and how many players are marked Venmo with no Venmo payment.

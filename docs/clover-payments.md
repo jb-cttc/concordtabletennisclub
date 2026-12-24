@@ -10,7 +10,7 @@ The plan and its history are in
 [issue #87](https://github.com/jb-cttc/concordtabletennisclub/issues/87).
 
 Code: `apps-script/CloverPayments.js` (reading Clover, the matching rules and
-the desk's server functions), the **Clover card payments** section of
+the desk's server functions), the **Cashless payments** section of
 `apps-script/Index.html`, and the Clover payments page `apps-script/Clover.html`
 (`?view=clover` on the desk's address).
 
@@ -120,8 +120,14 @@ payment says **Paid ahead online** beside the card.
 
 ## 3. At the desk
 
-The **Clover card payments** section sits in the sidebar above the Zeffy play
-passes. Its count is the number of payments waiting for the organizer.
+The **Cashless payments** section sits in the sidebar above the Zeffy play
+passes. Card payments and [Venmo payments](venmo-payments.md) are in one list,
+newest first, each marked **Card** or **Venmo**; **All**, **Card** and **Venmo**
+show one kind once the date has both. Its count is the number of payments
+waiting for the organizer. Each source is still checked, matched and saved by
+itself (a card records Credit, Venmo records Venmo): when one cannot be reached
+the section says so and the other carries on. Someone whose Venmo payment the
+desk knows is not suggested for a card payment, and the other way round.
 
 - **Paid, not checked in.** At the top: everyone a payment tonight is matched
   to (or whose payment needs a look, with them ticked) who is on none of the
