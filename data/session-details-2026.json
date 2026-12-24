@@ -3,7 +3,7 @@
     "date": "2026-12-21",
     "sessionId": "session-2026-12-21",
     "source": "app",
-    "revision": 122,
+    "revision": 123,
     "finalizedAt": "12/21/2026",
     "groups": [
       {
@@ -221,13 +221,13 @@
         "players": [
           {
             "name": "William Craig",
-            "wins": 5,
-            "losses": 0,
-            "gamesWon": 14,
-            "gamesLost": 4,
+            "wins": 4,
+            "losses": 1,
+            "gamesWon": 13,
+            "gamesLost": 5,
             "ratingBefore": 1669,
-            "ratingAfter": 1670,
-            "ratingAdj": 1,
+            "ratingAfter": 1624,
+            "ratingAdj": -45,
             "matches": [
               {
                 "opponent": "Behnam Behjoo",
@@ -259,9 +259,57 @@
               },
               {
                 "opponent": "Bob Zandipour",
+                "gamesWon": 1,
+                "gamesLost": 2,
+                "adj": -45,
+                "forfeit": false
+              }
+            ],
+            "matchesUnavailable": false
+          },
+          {
+            "name": "Bob Zandipour",
+            "wins": 4,
+            "losses": 1,
+            "gamesWon": 13,
+            "gamesLost": 5,
+            "ratingBefore": 1440,
+            "ratingAfter": 1482,
+            "ratingAdj": 42,
+            "matches": [
+              {
+                "opponent": "Li Long",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 2,
+                "forfeit": false
+              },
+              {
+                "opponent": "Faith Matas",
+                "gamesWon": 3,
+                "gamesLost": 1,
+                "adj": 8,
+                "forfeit": false
+              },
+              {
+                "opponent": "Behnam Behjoo",
+                "gamesWon": 3,
+                "gamesLost": 0,
+                "adj": 0,
+                "forfeit": false
+              },
+              {
+                "opponent": "J. B. Birch",
+                "gamesWon": 2,
+                "gamesLost": 3,
+                "adj": -13,
+                "forfeit": false
+              },
+              {
+                "opponent": "William Craig",
                 "gamesWon": 2,
                 "gamesLost": 1,
-                "adj": 1,
+                "adj": 45,
                 "forfeit": false
               }
             ],
@@ -310,54 +358,6 @@
                 "gamesWon": 2,
                 "gamesLost": 0,
                 "adj": 4,
-                "forfeit": false
-              }
-            ],
-            "matchesUnavailable": false
-          },
-          {
-            "name": "Bob Zandipour",
-            "wins": 3,
-            "losses": 2,
-            "gamesWon": 12,
-            "gamesLost": 6,
-            "ratingBefore": 1440,
-            "ratingAfter": 1436,
-            "ratingAdj": -4,
-            "matches": [
-              {
-                "opponent": "Li Long",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 2,
-                "forfeit": false
-              },
-              {
-                "opponent": "Faith Matas",
-                "gamesWon": 3,
-                "gamesLost": 1,
-                "adj": 8,
-                "forfeit": false
-              },
-              {
-                "opponent": "Behnam Behjoo",
-                "gamesWon": 3,
-                "gamesLost": 0,
-                "adj": 0,
-                "forfeit": false
-              },
-              {
-                "opponent": "J. B. Birch",
-                "gamesWon": 2,
-                "gamesLost": 3,
-                "adj": -13,
-                "forfeit": false
-              },
-              {
-                "opponent": "William Craig",
-                "gamesWon": 1,
-                "gamesLost": 2,
-                "adj": -1,
                 "forfeit": false
               }
             ],
