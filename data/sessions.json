@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-23",
+    "sessionId": "session-2026-12-23",
+    "source": "app"
+  },
+  {
     "date": "2026-12-21",
     "sessionId": "session-2026-12-21",
     "source": "app"
