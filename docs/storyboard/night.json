@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "6ccec421f833afc11fa38c8c1f2ae14e9ebc335d",
+  "commit": "c53247fd1eda0e90d35f51fb5a1281a0cdb9ff43",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -4614,7 +4614,7 @@
     "files": [
      [
       "apps-script/Index.html",
-      6356
+      6357
      ],
      [
       "apps-script/EqualizerRules.js",
@@ -4719,7 +4719,7 @@
     ],
     "checks": [
      49,
-     11469
+     11472
     ]
    },
    "projector": {
@@ -6373,7 +6373,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4985,
+        "line": 4986,
         "symbol": "POLL_DAYS",
         "note": "When the list refreshes by itself."
        }
@@ -6415,7 +6415,7 @@
      "evidence": [
       "turnout.js:30",
       "apps-script/VoiceAutoReply.js:29",
-      "apps-script/Index.html:4985"
+      "apps-script/Index.html:4986"
      ],
      "confirmed": "read code only",
      "suggest": "One shared schedule file, or a check comparing the three."
@@ -6972,7 +6972,7 @@
        "happens": "The row has no player link; hovering says **Not matched to the directory. Add them under Add a player to track payment.**",
        "handling": "Add them under Add a player.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:4800"
+       "evidence": "apps-script/Index.html:4801"
       },
       {
        "when": "A lesson's coach is no longer offered",
@@ -6986,7 +6986,7 @@
        "happens": "The status bar is overwritten with **Coaching lessons unavailable:** and the error.",
        "handling": "Reload; check with the owner if it persists.",
        "status": "partial",
-       "evidence": "apps-script/Index.html:4835"
+       "evidence": "apps-script/Index.html:4836"
       }
      ],
      "screen": {
@@ -7012,7 +7012,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4780,
+        "line": 4781,
         "symbol": "renderOpen",
         "note": "Lists lessons first, then players added with Open."
        }
@@ -7274,7 +7274,7 @@
      "title": "\"Coaching lessons unavailable\" writes over the status bar",
      "detail": "If the coaching Sheet cannot be read, the page writes the error straight into the status bar, replacing whatever it said (for example the offline warning), and nothing clears it.",
      "evidence": [
-      "apps-script/Index.html:4835"
+      "apps-script/Index.html:4836"
      ],
      "confirmed": "read code only",
      "suggest": "Use the page's setStatus, or show it inside the Open Play / Coaching section."
@@ -7788,7 +7788,7 @@
        "happens": "**The example session could not load. Close the tour and try again.**",
        "handling": "Close the tour and carry on; the descriptions still work.",
        "status": "handled",
-       "evidence": "apps-script/Index.html:5611"
+       "evidence": "apps-script/Index.html:5612"
       }
      ],
      "screen": {
@@ -8282,7 +8282,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 4377,
+        "line": 4378,
         "symbol": "arrivalsOf",
         "note": "Card payers on this date not yet in RR, Open Play or Coaching, offered with RR and Open."
        },
@@ -8342,7 +8342,7 @@
        },
        {
         "file": "apps-script/Index.html",
-        "line": 3965,
+        "line": 3966,
         "symbol": "paymentSource",
         "note": "Card or Venmo payments: checked, matched and saved by themselves."
        },

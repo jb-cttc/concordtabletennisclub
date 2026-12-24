@@ -513,7 +513,7 @@
    "apps-script/CloverPayments.js cloverNamed_": "47e18d876a",
    "apps-script/VenmoPayments.js setVenmoMatching": "bd57e81c6d",
    "apps-script/Index.html paymentSource": "363a95fa7c",
-   "apps-script/Index.html draw": "199687a1d6"
+   "apps-script/Index.html draw": "cc41fc910f"
   },
   "signin-5-move": {
    "apps-script/Index.html move": "d69312743e",
