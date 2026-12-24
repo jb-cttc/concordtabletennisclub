@@ -43,8 +43,8 @@ card):
    match by name. A Venmo name that has paid for two different players stops
    matching;
 2. the Venmo name is exactly one player's name or saved alias;
-3. the same last name and a first name or initial that fits exactly one active
-   player.
+3. the same last name and a first name, nickname (Bob for Robert) or initial that
+   fits exactly one active player.
 
 The amount then has to be that player's fee, or the fees of a payer and the
 players a `pays_for` link (or a junior link) says they pay for. Anything else

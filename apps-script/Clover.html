@@ -169,7 +169,7 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
 </section>
 <div id="nights" class="nights"></div>
 <div class="footnote">
-  <p>Each completed card payment on Clover is matched to a player only when the evidence points to exactly one: a card or Clover customer matched before, the name on the card (or Clover customer) exactly matching one player or saved alias, or the same last name with a first name or initial only one active player fits. The amount must then be that player's fee (Junior $5, Member $10, Visitor $15), or the fees of a payer and the players they are linked to pay for (Pays for, in the payer's pencil window on the desk).</p>
+  <p>Each completed card payment on Clover is matched to a player only when the evidence points to exactly one: a card or Clover customer matched before, the name on the card (or Clover customer) exactly matching one player or saved alias, or the same last name with a first name, nickname or initial only one active player fits. The amount must then be that player's fee (Junior $5, Member $10, Visitor $15), or the fees of a payer and the players they are linked to pay for (Pays for, in the payer's pencil window on the desk).</p>
   <p>Clover rarely has a name for a tap-to-pay card, so the desk learns cards from your records (see "Cards learned from your records") and, once switched on, from each payment you match by hand at the desk. The nights below show what the desk would do with the cards learned so far; "Your record" compares that with the method chosen by hand that night.</p>
   <p>Refunds, voids, declines and cash entered on Clover are listed but never matched. Card details are the brand and last four digits only.</p>
 </div>
@@ -199,7 +199,7 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
   var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var REASONS = {
     card: 'card used before', customer: 'Clover customer before', phone: 'phone used before', email: 'email used before',
-    name: 'name on card', initial: 'initial and last name on card', 'customer-name': 'Clover customer name', prepay: 'paid ahead online',
+    name: 'name on card', initial: 'initial and last name on card', nickname: 'nickname and last name on card', 'customer-nickname': 'Clover customer nickname and last name', 'customer-name': 'Clover customer name', prepay: 'paid ahead online',
     'customer-initial': 'Clover customer initial and last name', 'pays-for': 'pays-for link'
   };
   var STATES = { matched: 'Credit ✓', 'needs-action': 'Needs you', unmatched: 'Unmatched', ignored: 'Ignored' };

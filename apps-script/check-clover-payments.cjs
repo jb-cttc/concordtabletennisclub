@@ -106,6 +106,15 @@ assert.deepEqual(byName('A PARK'), { playerId: 'p1', reason: 'initial' }, 'initi
 assert.deepEqual(byName('ROB LEE'), { playerId: 'p3', reason: 'initial' }, 'a shortened first name fits');
 assert.deepEqual(byName('J SMITH').candidates.sort(), ['p4', 'p5'], 'two J. Smiths: no match');
 assert.deepEqual(byName('RACHEL LEE'), { candidates: [] }, 'a different first name is not the same person');
+// Nicknames: the account has Robert and the directory Bob, or the other way round.
+const named = (...names) => context.cloverPlayerIndex_(names.map((name, at) => ({ playerId: 'n' + at, name })), {});
+const nick = (name, ...names) => plain(context.cloverByName_(name, named(...names)));
+assert.deepEqual(nick('Robert Stone', 'Bob Stone', 'Bob Park'), { playerId: 'n0', reason: 'nickname' });
+assert.deepEqual(nick('STONE/PEG A', 'Margaret Stone'), { playerId: 'n0', reason: 'nickname' });
+assert.deepEqual(nick('Robert Stone', 'Bob Stone', 'Rob Stone').candidates.sort(), ['n0', 'n1'], 'a Bob and a Rob: the organizer decides');
+assert.deepEqual(nick('Robert Stone', 'Bob Stone', 'Robert Stone'), { playerId: 'n1', reason: 'name' }, 'the exact name comes first');
+assert.deepEqual(nick('Robert Stone', 'Bob Stoner'), { candidates: [] }, 'never without the last name');
+assert.deepEqual(nick('Theodore Stone', 'Edward Stone'), { candidates: [] }, 'both can be Ted, but they are not each other');
 assert.deepEqual(byName('OLD MEMBER'), { candidates: [] }, 'archived players are never matched');
 
 // One night.

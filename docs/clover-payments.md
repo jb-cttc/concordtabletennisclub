@@ -52,7 +52,7 @@ one player, in this order:
 | 0 | Paid ahead online: the name the player picked on the pay page, exactly one player's name or saved alias (below) | The order's line, written by the turnout app |
 | 1 | A card (brand, first 6 and last 4 digits), Clover customer, phone or email already linked to one player | A match by hand with **Remember this card**, a match by the name on the card, or a card saved on the Clover page |
 | 2 | The name on the card, or on the Clover customer, is exactly one player's name or saved alias | `Players`, `Aliases` |
-| 3 | The same last name, with a first name or initial only one active player fits ("J SMITH", "Rob"/"Robert") | `Players`, `Aliases` |
+| 3 | The same last name, with a first name, nickname or initial only one active player fits ("J SMITH", "Rob"/"Robert", "Bob"/"Robert": `NICKNAMES_`) | `Players`, `Aliases` |
 
 The amount must then be that player's fee for the night: Junior $5, Member
 $10, Visitor $15, or $10 on a first visit; $5 for everyone, and $0 for a volunteer playing free, on a Friday or Saturday
