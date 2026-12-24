@@ -5,7 +5,7 @@
 // The storyboard (on the site, the Club Night Guide): a night at the club step by step, from volunteers and texts through the desk and
 // the projector to results, with a technical layer under each step. Its content is docs/storyboard/night-club.js and
 // night-desk.js, its page docs/storyboard/template.html, and
-// its pictures docs/storyboard/pictures.js and .css (the Moments view: moments.js, apps.js, gym.js, moments-view.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
+// its pictures docs/storyboard/pictures.js and .css (the Moments and the Exploded view: moments.js, apps.js, gym.js, moments-view.js, exploded.js and .css), in the colours and icons of apps-script/DeskTheme.html. The site page is storyboard.html (linked from About); the
 // same content as plain JSON, for agents, is docs/storyboard/night.json. See docs/storyboard/README.md.
 
 'use strict';
@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const sync = require('./lib/guide-sync');
+const code = require('./lib/guide-code');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'storyboard');
@@ -40,7 +41,7 @@ function content() {
   const apps = load('apps.js');
   const gym = load('gym.js');
   checkMoments(moments, gym, phases, apps);
-  const data = { meta, map: club.map, moments, apps, phases };
+  const data = { meta, map: club.map, moments, apps, code: code.measure(apps), phases };
   const problems = sync.join(data).concat(sync.problems(data, gym));
   if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
   return data;
@@ -55,6 +56,18 @@ function checkMoments(moments, gym, phases, apps) {
   const appList = apps.groups.flatMap(group => group.apps);
   const appIds = new Set(appList.map(app => app.id));
   const usedApps = new Set(moments.flatMap(a => a.shots.flatMap(s => (s.flow || []).map(link => link[0]))));
+  // The Exploded view: every app's line ends at a place in each picture it names, and only where it has a part.
+  const plays = {};
+  moments.forEach(a => a.shots.forEach(s => (s.flow || []).forEach(link => (plays[link[0]] = plays[link[0]] || new Set()).add(a.id))));
+  appList.forEach(app => {
+    const at = Object.entries(app.at || {});
+    if (!at.length) problems.push('app ' + app.id + ' has no place in the Exploded view (at, in apps.js)');
+    at.forEach(([id, spot]) => {
+      if (!(plays[app.id] || new Set()).has(id)) problems.push('app ' + app.id + ' points into ' + id + ', where no time gives it a part');
+      else if (!gym.draw(id).spots[spot]) problems.push('app ' + app.id + ' points at ' + spot + ', which is not in the ' + id + ' picture');
+    });
+    if (!app.code || (!app.code.length && !app.note)) problems.push('app ' + app.id + ' needs its code, or a note saying why it has none (apps.js)');
+  });
   const usedSteps = new Set(moments.flatMap(a => a.shots.flatMap(s => s.steps)));
   const covered = new Set(appList.concat(apps.outside).flatMap(app => app.covers));
   appIds.forEach(id => { if (!usedApps.has(id)) problems.push('app ' + id + ' has no part in any time'); });
@@ -112,8 +125,8 @@ function page(data) {
   const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
   const pictures = read('pictures.js');
   const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
-    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('moments-view.js').trim())
-    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js')));
+    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim() + '\n' + read('exploded.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('exploded.js').trim() + '\n' + read('moments-view.js').trim())
+    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js') + read('exploded.js')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);
   const body = template.slice(split).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
@@ -206,6 +219,14 @@ function main() {
   }
 
   const data = content();
+  // The Exploded view shows how long each file is. A build measures again; the check lets files grow a little first.
+  let grown = '';
+  if (process.argv.includes('--check')) {
+    let built = null;
+    try { built = JSON.parse(fs.readFileSync(JSON_FILE, 'utf8')).code; } catch (error) { /* reported below as out of date */ }
+    grown = code.drift(data.code, built);
+    if (!grown) data.code = built;
+  }
   const html = page(data);
   const json = JSON.stringify(data, null, 1) + '\n';
   const missing = citedFiles(data);
@@ -214,6 +235,7 @@ function main() {
 
   if (process.argv.includes('--check')) {
     const problems = [];
+    if (grown) problems.push('the Exploded view shows the code as it was (' + grown + '): run npm run build:storyboard');
     if (missing.length) problems.push('cited files that do not exist: ' + missing.join(', '));
     if (!fs.existsSync(PAGE) || fs.readFileSync(PAGE, 'utf8') !== html) problems.push('storyboard.html is out of date: run npm run build:storyboard');
     if (!fs.existsSync(JSON_FILE) || fs.readFileSync(JSON_FILE, 'utf8') !== json) problems.push('docs/storyboard/night.json is out of date: run npm run build:storyboard');

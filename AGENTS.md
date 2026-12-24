@@ -138,6 +138,9 @@ site; the same content as plain data is `docs/storyboard/night.json`.
   issues, and `check:storyboard` fails until every step or moment whose other
   side or cited code changed has been read again (`npm run guide -- --stale`,
   then `-- --confirm <id>` for what you have read and found true).
+- `storyboard.html#gym-exploded` shows every app and source file at once, around
+  the pictures of the gym. Adding or removing a source file changes it: run
+  `npm run build:storyboard` (the check says so).
 - When a change alters how a step works, update that step in
   `docs/storyboard/night-*.js` and run `npm run build:storyboard` in the same
   PR (`npm test` fails while the page is out of date). A new app or feature

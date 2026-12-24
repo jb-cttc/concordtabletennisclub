@@ -3861,6 +3861,17 @@
       "what": "The gym calendar, closures, fees and special nights",
       "covers": [
        "index.html"
+      ],
+      "at": {
+       "play": "enter",
+       "setup": "enter",
+       "coaching": "enter"
+      },
+      "code": [
+       "index.html",
+       "style.css",
+       "navtoggle.js",
+       "*"
       ]
      },
      {
@@ -3868,6 +3879,13 @@
       "name": "First Visit page",
       "what": "When to come, what it costs, and the rules of play",
       "covers": [
+       "firstvisit.html",
+       "rules.html"
+      ],
+      "at": {
+       "play": "left-c1"
+      },
+      "code": [
        "firstvisit.html",
        "rules.html"
       ]
@@ -3878,6 +3896,12 @@
       "what": "What it costs, what it brings, and the form to hand in at the desk",
       "covers": [
        "membership.html"
+      ],
+      "at": {
+       "play": "runner"
+      },
+      "code": [
+       "membership.html"
       ]
      },
      {
@@ -3887,6 +3911,17 @@
       "covers": [
        "tonight.html",
        "turnout-app"
+      ],
+      "at": {
+       "play": "left-c2",
+       "setup": "early"
+      },
+      "code": [
+       "tonight.html",
+       "turnout.js",
+       "tonight-launch.js",
+       "turnout-app/",
+       "scripts/turnout-backtest.js"
       ]
      },
      {
@@ -3895,6 +3930,16 @@
       "what": "Pay tonight’s fee by card before arriving (a pilot)",
       "covers": [
        "pay.html"
+      ],
+      "at": {
+       "play": "right-b2",
+       "coaching": "right-c1"
+      },
+      "code": [
+       "pay.html",
+       "pay.js",
+       "turnout-app/Prepay.js",
+       "scripts/pay-lock.js"
       ]
      },
      {
@@ -3903,6 +3948,15 @@
       "what": "Who opens, runs the desk, sets up and closes",
       "covers": [
        "staffing-app"
+      ],
+      "at": {
+       "setup": "volunteer",
+       "play": "organizer"
+      },
+      "code": [
+       "staffing-app/",
+       "apps-script/Volunteers.js",
+       "scripts/staffing-preview.js"
       ]
      },
      {
@@ -3912,6 +3966,16 @@
       "covers": [
        "coaching.html",
        "coaching-app"
+      ],
+      "at": {
+       "coaching": "coach-s1"
+      },
+      "code": [
+       "coaching.html",
+       "coaching-app/",
+       "apps-script/Coaching.js",
+       "apps-script/CoachList.js",
+       "scripts/coaching-preview.js"
       ]
      },
      {
@@ -3923,6 +3987,22 @@
        "leaderboard.html",
        "player.html",
        "halloffame.html"
+      ],
+      "at": {
+       "play": "left-a3",
+       "setup": "board"
+      },
+      "code": [
+       "roundrobins.html",
+       "leaderboard.html",
+       "player.html",
+       "halloffame.html",
+       "standings.js",
+       "rating-engine.js",
+       "round-robin.js",
+       "bracket.js",
+       "equalizer.js",
+       "handicap.js"
       ]
      },
      {
@@ -3932,6 +4012,19 @@
       "covers": [
        "subscribe-app",
        "unsubscribe.html"
+      ],
+      "at": {
+       "play": "right-a1"
+      },
+      "code": [
+       "subscribe-app/",
+       "unsubscribe.html",
+       "scripts/build-session-email.js",
+       "scripts/build-latest-email.js",
+       "scripts/build-equalizer-email.js",
+       "scripts/send-session-email.js",
+       "scripts/lib/personalized-send.js",
+       "scripts/lib/unsubscribe-token.js"
       ]
      }
     ]
@@ -3946,13 +4039,31 @@
       "covers": [
        "desk.html",
        "apps-script"
+      ],
+      "at": {
+       "play": "desk",
+       "setup": "desk",
+       "coaching": "desk"
+      },
+      "code": [
+       "desk.html",
+       "apps-script/"
       ]
      },
      {
       "id": "projector",
       "name": "Projector",
       "what": "The wall: names, the table map, live scores and notices",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "board",
+       "setup": "board",
+       "coaching": "table-c3"
+      },
+      "code": [
+       "apps-script/PlayerBoard.html",
+       "apps-script/PlayerBoardIntro.html"
+      ]
      },
      {
       "id": "cash",
@@ -3960,6 +4071,16 @@
       "what": "What each night should have brought in, beside the count",
       "covers": [
        "cash.html"
+      ],
+      "at": {
+       "play": "cash",
+       "setup": "organizer",
+       "coaching": "cash"
+      },
+      "code": [
+       "cash.html",
+       "apps-script/Cash.html",
+       "apps-script/CashFlow.js"
       ]
      },
      {
@@ -3968,6 +4089,14 @@
       "what": "Training, open spots and points of contact",
       "covers": [
        "volunteer-admin.html"
+      ],
+      "at": {
+       "setup": "organizer"
+      },
+      "code": [
+       "volunteer-admin.html",
+       "apps-script/VolunteerAdmin.js",
+       "apps-script/VolunteerAdminPage.html"
       ]
      },
      {
@@ -3976,6 +4105,15 @@
       "what": "Every coach and every booking, with what is stuck",
       "covers": [
        "coach-admin.html"
+      ],
+      "at": {
+       "coaching": "coach-s4"
+      },
+      "code": [
+       "coach-admin.html",
+       "apps-script/CoachAdmin.js",
+       "apps-script/CoachAdminPage.html",
+       "scripts/coach-exception.js"
       ]
      }
     ]
@@ -3989,37 +4127,85 @@
       "what": "Google Voice: players, volunteers and coaches text one number",
       "covers": [
        "text.html"
+      ],
+      "at": {
+       "play": "left-b2",
+       "setup": "volunteer",
+       "coaching": "coach-s2"
+      },
+      "code": [
+       "text.html",
+       "apps-script/VoiceAutoReply.js",
+       "apps-script/VoiceSuggestions.js",
+       "scripts/make-text-icons.py"
       ]
      },
      {
       "id": "mail",
       "name": "Club mail reader",
       "what": "Reads texts, replies and payment emails once, for every app",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "organizer",
+       "setup": "desk",
+       "coaching": "coach-s1"
+      },
+      "code": [
+       "apps-script/MailReader.js"
+      ]
      },
      {
       "id": "whatsapp",
       "name": "WhatsApp group",
       "what": "Where members talk, and where the call for volunteers goes",
-      "covers": []
+      "covers": [],
+      "at": {
+       "setup": "gap",
+       "play": "right-b1"
+      },
+      "code": [],
+      "note": "WhatsApp’s own app"
      },
      {
       "id": "clover",
       "name": "Clover",
       "what": "Cards, at the front desk or paid ahead",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "cash",
+       "coaching": "arriving"
+      },
+      "code": [
+       "apps-script/Clover.html",
+       "apps-script/CloverPayments.js"
+      ]
      },
      {
       "id": "venmo",
       "name": "Venmo",
       "what": "Its payment emails are matched to players",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "money"
+      },
+      "code": [
+       "apps-script/VenmoPayments.js"
+      ]
      },
      {
       "id": "zeffy",
       "name": "Zeffy pass",
       "what": "The monthly play pass",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "left-a4",
+       "setup": "organizer",
+       "coaching": "left-c3"
+      },
+      "code": [
+       "apps-script/ZeffyTracking.js",
+       "apps-script/FreeNightPasses.js"
+      ]
      }
     ]
    },
@@ -4030,7 +4216,21 @@
       "id": "records",
       "name": "Club records",
       "what": "The club’s private Google Sheets, changed only by the apps",
-      "covers": []
+      "covers": [],
+      "at": {
+       "play": "sheets",
+       "setup": "desk"
+      },
+      "code": [
+       "apps-script/SessionService.js",
+       "apps-script/SessionIds.js",
+       "apps-script/RecordArchive.js",
+       "apps-script/ResultCorrections.js",
+       "apps-script/DeskLog.js",
+       "scripts/lib/google-sheets.js",
+       "scripts/sheet-read.js",
+       "scripts/desk-log.js"
+      ]
      },
      {
       "id": "publish",
@@ -4038,19 +4238,42 @@
       "what": "GitHub: checks new code, then puts results on the site and sends the email",
       "covers": [
        ".github"
+      ],
+      "at": {
+       "play": "left-b5",
+       "setup": "desk",
+       "coaching": "coach-s3"
+      },
+      "code": [
+       ".github/workflows/",
+       "apps-script/PublishTimer.js",
+       "server.js",
+       "scripts/"
       ]
      },
      {
       "id": "usatt",
       "name": "USATT coach check",
       "what": "Looks up each coach’s certification",
-      "covers": []
+      "covers": [],
+      "at": {
+       "coaching": "coach-s2"
+      },
+      "code": [
+       "scripts/check-usatt-coaches.js"
+      ]
      },
      {
       "id": "summary",
       "name": "Daily summary",
       "what": "One email each morning on what is waiting",
-      "covers": []
+      "covers": [],
+      "at": {
+       "setup": "gap",
+       "coaching": "s4"
+      },
+      "code": [],
+      "note": "In the coaching app"
      }
     ]
    }
@@ -4063,6 +4286,14 @@
      "meeting.html",
      "meeting-app",
      "meeting-mailer"
+    ],
+    "short": "EC meetings",
+    "code": [
+     "meeting.html",
+     "meeting-app/",
+     "meeting-mailer/",
+     "scripts/meeting-draft-email.js",
+     "scripts/lib/meeting-email.js"
     ]
    },
    {
@@ -4070,6 +4301,14 @@
     "why": "Written by hand and sent to the subscribers whenever there is news, on any day.",
     "covers": [
      "email-list.html"
+    ],
+    "short": "EC emails",
+    "code": [
+     "email-list.html",
+     "apps-script/EmailList.js",
+     "apps-script/EmailListPage.html",
+     "scripts/club-email.js",
+     "scripts/lib/club-email.js"
     ]
    },
    {
@@ -4079,6 +4318,936 @@
      "about.html",
      "contact.html",
      "pictures.html"
+    ],
+    "short": "About pages",
+    "code": [
+     "about.html",
+     "contact.html",
+     "pictures.html",
+     "404.html"
+    ]
+   },
+   {
+    "name": "This guide",
+    "why": "It describes the night; it does not run any of it.",
+    "covers": [
+     "storyboard.html"
+    ],
+    "short": "This guide",
+    "code": [
+     "docs/storyboard/",
+     "scripts/build-storyboard.js",
+     "scripts/guide.js",
+     "scripts/lib/guide-sync.js",
+     "scripts/lib/guide-code.js"
+    ]
+   }
+  ]
+ },
+ "code": {
+  "apps": {
+   "home": {
+    "files": [
+     [
+      "style.css",
+      3295
+     ],
+     [
+      "index.html",
+      504
+     ],
+     [
+      "navtoggle.js",
+      171
+     ],
+     [
+      "index.js",
+      1
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "visit": {
+    "files": [
+     [
+      "rules.html",
+      161
+     ],
+     [
+      "firstvisit.html",
+      118
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "join": {
+    "files": [
+     [
+      "membership.html",
+      172
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "tonight": {
+    "files": [
+     [
+      "tonight.html",
+      521
+     ],
+     [
+      "turnout-app/Code.js",
+      405
+     ],
+     [
+      "turnout-app/Turnout.js",
+      234
+     ],
+     [
+      "turnout.js",
+      234
+     ],
+     [
+      "tonight-launch.js",
+      66
+     ],
+     [
+      "scripts/turnout-backtest.js",
+      49
+     ]
+    ],
+    "checks": [
+     1,
+     608
+    ]
+   },
+   "pay": {
+    "files": [
+     [
+      "pay.js",
+      467
+     ],
+     [
+      "turnout-app/Prepay.js",
+      217
+     ],
+     [
+      "scripts/pay-lock.js",
+      58
+     ],
+     [
+      "pay.html",
+      47
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "volunteer": {
+    "files": [
+     [
+      "staffing-app/Code.js",
+      5101
+     ],
+     [
+      "staffing-app/Index.html",
+      941
+     ],
+     [
+      "scripts/staffing-preview.js",
+      288
+     ],
+     [
+      "apps-script/Volunteers.js",
+      200
+     ]
+    ],
+    "checks": [
+     1,
+     2608
+    ]
+   },
+   "coaching": {
+    "files": [
+     [
+      "coaching-app/Code.js",
+      4598
+     ],
+     [
+      "coaching-app/Index.html",
+      1395
+     ],
+     [
+      "scripts/coaching-preview.js",
+      313
+     ],
+     [
+      "coaching.html",
+      152
+     ],
+     [
+      "apps-script/Coaching.js",
+      66
+     ],
+     [
+      "apps-script/CoachList.js",
+      49
+     ]
+    ],
+    "checks": [
+     1,
+     3267
+    ]
+   },
+   "results": {
+    "files": [
+     [
+      "roundrobins.html",
+      1108
+     ],
+     [
+      "leaderboard.html",
+      716
+     ],
+     [
+      "player.html",
+      523
+     ],
+     [
+      "equalizer.js",
+      467
+     ],
+     [
+      "standings.js",
+      247
+     ],
+     [
+      "bracket.js",
+      241
+     ],
+     [
+      "halloffame.html",
+      188
+     ],
+     [
+      "handicap.js",
+      97
+     ],
+     [
+      "round-robin.js",
+      70
+     ],
+     [
+      "rating-engine.js",
+      44
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "email": {
+    "files": [
+     [
+      "subscribe-app/Code.js",
+      296
+     ],
+     [
+      "scripts/build-equalizer-email.js",
+      269
+     ],
+     [
+      "scripts/build-session-email.js",
+      233
+     ],
+     [
+      "scripts/send-session-email.js",
+      230
+     ],
+     [
+      "unsubscribe.html",
+      70
+     ],
+     [
+      "subscribe-app/Confirm.html",
+      65
+     ],
+     [
+      "subscribe-app/Index.html",
+      60
+     ],
+     [
+      "subscribe-app/Unsubscribe.html",
+      59
+     ],
+     [
+      "scripts/lib/personalized-send.js",
+      43
+     ],
+     [
+      "scripts/build-latest-email.js",
+      25
+     ],
+     [
+      "scripts/lib/unsubscribe-token.js",
+      18
+     ]
+    ],
+    "checks": [
+     1,
+     285
+    ]
+   },
+   "desk": {
+    "files": [
+     [
+      "apps-script/Index.html",
+      6207
+     ],
+     [
+      "apps-script/EqualizerRules.js",
+      1179
+     ],
+     [
+      "apps-script/EqualizerRulesPage.html",
+      932
+     ],
+     [
+      "apps-script/Equalizer.html",
+      663
+     ],
+     [
+      "apps-script/EqualizerGuide.html",
+      536
+     ],
+     [
+      "apps-script/EqualizerService.js",
+      439
+     ],
+     [
+      "apps-script/DeskTheme.html",
+      422
+     ],
+     [
+      "apps-script/Organizer.html",
+      404
+     ],
+     [
+      "apps-script/Print.html",
+      371
+     ],
+     [
+      "apps-script/EqualizerPrint.html",
+      369
+     ],
+     [
+      "apps-script/PlayerEdits.js",
+      296
+     ],
+     [
+      "apps-script/Standings.html",
+      249
+     ],
+     [
+      "apps-script/Code.js",
+      217
+     ],
+     [
+      "apps-script/DeskTips.html",
+      207
+     ],
+     [
+      "apps-script/CorrectResultWindow.html",
+      203
+     ],
+     [
+      "apps-script/LinkedNames.js",
+      188
+     ],
+     [
+      "apps-script/NightFees.js",
+      160
+     ],
+     [
+      "apps-script/PrivatePayments.js",
+      151
+     ],
+     [
+      "apps-script/RatingSync.js",
+      113
+     ],
+     [
+      "apps-script/JobRuntime.js",
+      105
+     ],
+     [
+      "desk.html",
+      86
+     ],
+     [
+      "apps-script/MemberStatus.js",
+      74
+     ],
+     [
+      "apps-script/OpenPlay.js",
+      53
+     ],
+     [
+      "apps-script/RatingEngine.js",
+      50
+     ],
+     [
+      "apps-script/GymClosures.js",
+      49
+     ],
+     [
+      "apps-script/MembershipDues.js",
+      23
+     ]
+    ],
+    "checks": [
+     49,
+     11300
+    ]
+   },
+   "projector": {
+    "files": [
+     [
+      "apps-script/PlayerBoard.html",
+      2429
+     ],
+     [
+      "apps-script/PlayerBoardIntro.html",
+      584
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "cash": {
+    "files": [
+     [
+      "apps-script/Cash.html",
+      835
+     ],
+     [
+      "apps-script/CashFlow.js",
+      584
+     ],
+     [
+      "cash.html",
+      34
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "voladmin": {
+    "files": [
+     [
+      "apps-script/VolunteerAdminPage.html",
+      1034
+     ],
+     [
+      "apps-script/VolunteerAdmin.js",
+      127
+     ],
+     [
+      "volunteer-admin.html",
+      83
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "coachadmin": {
+    "files": [
+     [
+      "apps-script/CoachAdminPage.html",
+      867
+     ],
+     [
+      "apps-script/CoachAdmin.js",
+      266
+     ],
+     [
+      "coach-admin.html",
+      83
+     ],
+     [
+      "scripts/coach-exception.js",
+      58
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "texts": {
+    "files": [
+     [
+      "apps-script/VoiceSuggestions.js",
+      207
+     ],
+     [
+      "apps-script/VoiceAutoReply.js",
+      187
+     ],
+     [
+      "scripts/make-text-icons.py",
+      102
+     ],
+     [
+      "text.html",
+      83
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "mail": {
+    "files": [
+     [
+      "apps-script/MailReader.js",
+      533
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "whatsapp": {
+    "files": [],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "clover": {
+    "files": [
+     [
+      "apps-script/CloverPayments.js",
+      1597
+     ],
+     [
+      "apps-script/Clover.html",
+      583
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "venmo": {
+    "files": [
+     [
+      "apps-script/VenmoPayments.js",
+      284
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "zeffy": {
+    "files": [
+     [
+      "apps-script/ZeffyTracking.js",
+      189
+     ],
+     [
+      "apps-script/FreeNightPasses.js",
+      39
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "records": {
+    "files": [
+     [
+      "apps-script/SessionService.js",
+      944
+     ],
+     [
+      "apps-script/ResultCorrections.js",
+      307
+     ],
+     [
+      "apps-script/RecordArchive.js",
+      244
+     ],
+     [
+      "apps-script/SessionIds.js",
+      150
+     ],
+     [
+      "scripts/desk-log.js",
+      147
+     ],
+     [
+      "apps-script/DeskLog.js",
+      89
+     ],
+     [
+      "scripts/lib/google-sheets.js",
+      71
+     ],
+     [
+      "scripts/sheet-read.js",
+      29
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "publish": {
+    "files": [
+     [
+      "scripts/lib/desk-sim.js",
+      694
+     ],
+     [
+      "scripts/desk-preview.js",
+      673
+     ],
+     [
+      "scripts/fetch-and-parse.js",
+      551
+     ],
+     [
+      "scripts/build-sessions.js",
+      542
+     ],
+     [
+      "scripts/test-plan.js",
+      362
+     ],
+     [
+      "scripts/publish-finalized-sessions.js",
+      277
+     ],
+     [
+      "apps-script/PublishTimer.js",
+      254
+     ],
+     [
+      ".github/workflows/update-data.yml",
+      189
+     ],
+     [
+      "scripts/check-data.js",
+      158
+     ],
+     [
+      "scripts/equalizer-desk-screenshots.js",
+      157
+     ],
+     [
+      "scripts/lib/finalized-equalizer.js",
+      152
+     ],
+     [
+      "scripts/desk-google-view.js",
+      145
+     ],
+     [
+      "scripts/lib/finalized-session.js",
+      135
+     ],
+     [
+      "scripts/sync-nav.js",
+      123
+     ],
+     [
+      "scripts/lib/desk-night.js",
+      117
+     ],
+     [
+      "scripts/lib/site-build.js",
+      76
+     ],
+     [
+      "scripts/lib/apps-script-call.js",
+      75
+     ],
+     [
+      "scripts/desk-release.js",
+      66
+     ],
+     [
+      "scripts/lib/equalizer-fixture.js",
+      63
+     ],
+     [
+      "scripts/lib/admin-launcher.js",
+      55
+     ],
+     [
+      "server.js",
+      55
+     ],
+     [
+      ".github/workflows/desk-log.yml",
+      51
+     ],
+     [
+      "scripts/lib/forfeit-overrides.js",
+      50
+     ],
+     [
+      ".github/workflows/send-test-email.yml",
+      49
+     ],
+     [
+      "scripts/sync-desk-standings.js",
+      46
+     ],
+     [
+      ".github/workflows/test.yml",
+      39
+     ],
+     [
+      "scripts/preflight-live-publication.js",
+      35
+     ],
+     [
+      "scripts/build-latest-results.js",
+      27
+     ],
+     [
+      "scripts/compact-site-data.js",
+      21
+     ]
+    ],
+    "checks": [
+     26,
+     3705
+    ]
+   },
+   "usatt": {
+    "files": [
+     [
+      "scripts/check-usatt-coaches.js",
+      191
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   "summary": {
+    "files": [],
+    "checks": [
+     0,
+     0
+    ]
+   }
+  },
+  "outside": [
+   {
+    "files": [
+     [
+      "meeting-app/Control.html",
+      1428
+     ],
+     [
+      "meeting-app/Board.html",
+      493
+     ],
+     [
+      "meeting-app/Model.js",
+      443
+     ],
+     [
+      "meeting-app/Code.js",
+      272
+     ],
+     [
+      "scripts/lib/meeting-email.js",
+      185
+     ],
+     [
+      "meeting.html",
+      124
+     ],
+     [
+      "meeting-mailer/Code.js",
+      84
+     ],
+     [
+      "meeting-app/Sync.html",
+      77
+     ],
+     [
+      "scripts/meeting-draft-email.js",
+      71
+     ],
+     [
+      "meeting-app/Theme.html",
+      62
+     ],
+     [
+      "meeting-app/Guard.html",
+      19
+     ]
+    ],
+    "checks": [
+     2,
+     853
+    ]
+   },
+   {
+    "files": [
+     [
+      "apps-script/EmailListPage.html",
+      210
+     ],
+     [
+      "email-list.html",
+      83
+     ],
+     [
+      "scripts/lib/club-email.js",
+      82
+     ],
+     [
+      "scripts/club-email.js",
+      53
+     ],
+     [
+      "apps-script/EmailList.js",
+      44
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   {
+    "files": [
+     [
+      "about.html",
+      114
+     ],
+     [
+      "pictures.html",
+      93
+     ],
+     [
+      "404.html",
+      58
+     ],
+     [
+      "contact.html",
+      58
+     ]
+    ],
+    "checks": [
+     0,
+     0
+    ]
+   },
+   {
+    "files": [
+     [
+      "docs/storyboard/moments.js",
+      751
+     ],
+     [
+      "docs/storyboard/night-desk.js",
+      616
+     ],
+     [
+      "docs/storyboard/template.html",
+      395
+     ],
+     [
+      "docs/storyboard/moments-view.js",
+      365
+     ],
+     [
+      "docs/storyboard/gym.js",
+      349
+     ],
+     [
+      "docs/storyboard/night-club.js",
+      343
+     ],
+     [
+      "docs/storyboard/pictures.css",
+      293
+     ],
+     [
+      "docs/storyboard/exploded.js",
+      286
+     ],
+     [
+      "scripts/build-storyboard.js",
+      272
+     ],
+     [
+      "docs/storyboard/pictures.js",
+      230
+     ],
+     [
+      "scripts/lib/guide-sync.js",
+      189
+     ],
+     [
+      "docs/storyboard/moments.css",
+      116
+     ],
+     [
+      "scripts/guide.js",
+      90
+     ],
+     [
+      "docs/storyboard/apps.js",
+      80
+     ],
+     [
+      "scripts/lib/guide-code.js",
+      60
+     ],
+     [
+      "docs/storyboard/exploded.css",
+      48
+     ]
+    ],
+    "checks": [
+     0,
+     0
     ]
    }
   ]

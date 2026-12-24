@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const sync = require('./lib/guide-sync');
+const code = require('./lib/guide-code');
 const { content } = require('./build-storyboard');
 
 const ROOT = path.join(__dirname, '..');
@@ -68,5 +69,24 @@ assert.deepEqual(list.map(one => [one.id, one.changed]), [['text-1-prepay', ['tu
 assert.deepEqual(changed(() => {}, edited('turnout-app/Prepay.js', 'function prepaid_(params, now) {', 'function prepaid_(params, now) {\n\n  // A note.')), [], 'comments and spacing are not what the code does');
 assert.equal(sync.codeOf('x', 'later', () => 'var LIMIT = 3;\nfunction later(a) {\n  if (a) {\n    go();\n  }\n}\nfunction other() {}'), 'function later(a) {\nif (a) {\ngo();\n}\n}');
 assert.equal(sync.codeOf('x', 'LIMIT', () => 'var LIMIT = 3; // three\nvar other = 4;'), 'var LIMIT = 3;');
+
+// The Exploded view has every source file, once, on the app it belongs to; a new one goes to the owner of its folder.
+const inAll = Object.values(real.code.apps).concat(real.code.outside);
+const shown = inAll.flatMap(part => part.files.map(one => one[0]));
+assert.equal(new Set(shown).size, shown.length);
+assert.deepEqual(shown.concat(code.sources().filter(code.isCheck)).sort(), code.sources().sort());
+inAll.forEach(part => assert(part.files.every((one, i) => !i || part.files[i - 1][1] >= one[1]), 'the longest first'));
+const homeOf = file => code.owner(file, real.apps.groups.flatMap(group => group.apps).concat(real.apps.outside));
+assert.equal(homeOf('apps-script/CloverPayments.js').id, 'clover');
+assert.equal(homeOf('apps-script/SomethingNew.js').id, 'desk');
+assert.equal(homeOf('turnout-app/Prepay.js').id, 'pay');
+assert.equal(homeOf('new.html').id, 'home');
+// The check asks for a new build when a file comes, goes or changes a lot, not at each edit.
+const measured = lines => code.measure(real.apps, Object.keys(lines), file => lines[file]);
+const was = measured({ 'pay.js': 400, 'index.html': 500 });
+assert.equal(code.drift(measured({ 'pay.js': 450, 'index.html': 500 }), was), '');
+assert.match(code.drift(measured({ 'pay.js': 600, 'index.html': 500 }), was), /pay.js went from 400 to 600 lines/);
+assert.match(code.drift(measured({ 'pay.js': 400, 'index.html': 500, 'new.html': 9 }), was), /new.html is new/);
+assert.match(code.drift(measured({ 'pay.js': 400 }), was), /index.html is gone/);
 
 console.log('Guide sync checks passed: ' + sync.shotsOf(real).length + ' moments and ' + sync.stepsOf(real).length + ' steps say the same thing');
