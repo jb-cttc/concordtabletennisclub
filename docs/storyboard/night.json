@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "0bd0ad4b4b6aa8cdfb89a91d33c08bfe72b2ab80",
+  "commit": "91f10023c752c273a64fa0a0b0319e50902c37f5",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -5997,19 +5997,19 @@
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 169,
+        "line": 179,
         "symbol": "prepayOpen_",
         "note": "Round robin day or Friday, open, before 8:30 PM."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 181,
+        "line": 191,
         "symbol": "prepayFee_",
         "note": "The desk's fees and specials."
        },
        {
         "file": "turnout-app/Prepay.js",
-        "line": 108,
+        "line": 118,
         "symbol": "prepaid_",
         "note": "Back from Clover with the checkout's own reference: that player now counts."
        },
@@ -6285,14 +6285,14 @@
        "happens": "**Live sign-ins are not showing right now**, with the forecast from the site's own files.",
        "handling": "Nothing at the desk is affected.",
        "status": "handled",
-       "evidence": "docs/turnout-flow.md:204"
+       "evidence": "docs/turnout-flow.md:205"
       },
       {
        "when": "A texter shows at the front desk instead of their zone",
        "happens": "Their Voice contact name does not match one player.",
        "handling": "Link the name with the directory pencil's **Other names**.",
        "status": "handled",
-       "evidence": "docs/turnout-flow.md:209"
+       "evidence": "docs/turnout-flow.md:210"
       }
      ],
      "screen": {
