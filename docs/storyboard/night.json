@@ -4344,6 +4344,433 @@
    }
   ]
  },
+ "usage": {
+  "from": "Sep 30",
+  "through": "Dec 23",
+  "year": "2026",
+  "apps": {
+   "home": {
+    "size": 2,
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   "visit": {
+    "size": 1,
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   "join": {
+    "size": 1,
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   "tonight": {
+    "size": 2,
+    "short": "Forecast off by 4",
+    "facts": [
+     [
+      "4 people",
+      "how far its last forecast is from who came, on a typical night"
+     ],
+     [
+      "25",
+      "nights forecast"
+     ]
+    ],
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   "pay": {
+    "size": 1,
+    "short": "Pilot: 1 checkout",
+    "facts": [
+     [
+      "1",
+      "card checkout opened"
+     ],
+     [
+      "8",
+      "tries Clover refused"
+     ]
+    ],
+    "gap": "A refused checkout is logged, but nobody is told. An alert would catch it the same day."
+   },
+   "volunteer": {
+    "size": 2,
+    "short": "51 spots filled ahead",
+    "facts": [
+     [
+      "51",
+      "volunteer spots filled for the nights ahead"
+     ]
+    ],
+    "gap": "How many nights were fully staffed. A count kept each night would show whether it is getting better."
+   },
+   "coaching": {
+    "size": 2,
+    "short": "22 lessons since Dec 3",
+    "facts": [
+     [
+      "22",
+      "lessons confirmed since Dec 3"
+     ]
+    ],
+    "gap": "Its log keeps only the last 300 lines, about three weeks. A monthly total would last."
+   },
+   "results": {
+    "size": 3,
+    "short": "296 nights",
+    "facts": [
+     [
+      "296",
+      "round robins since 2024"
+     ],
+     [
+      "452",
+      "players with a page"
+     ]
+    ],
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   "email": {
+    "size": 2,
+    "short": "14 subscribers",
+    "facts": [
+     [
+      "14",
+      "subscribers, up from 4 in September"
+     ],
+     [
+      "285",
+      "emails sent, over 31 nights"
+     ],
+     [
+      "4 minutes",
+      "from Finalize to the email, typically"
+     ]
+    ],
+    "gap": "How many it went to is only in GitHub’s run logs, which are deleted after 90 days. A line in the desk log would keep it."
+   },
+   "desk": {
+    "size": 3,
+    "short": "950 sign-ins",
+    "facts": [
+     [
+      "950",
+      "sign-ins by 142 players, over 31 nights"
+     ],
+     [
+      "2,303",
+      "matches in 163 groups"
+     ],
+     [
+      "3,367",
+      "saves, 2.5 seconds each, typically"
+     ]
+    ],
+    "gap": "Whether a sign-in came from a text or at the desk, and when. It would show when the line builds up, and how much texting ahead shortens it."
+   },
+   "projector": {
+    "size": 3,
+    "short": "62 hours on the wall",
+    "facts": [
+     [
+      "62 hours",
+      "following the desk from its own computer, over 20 nights"
+     ]
+    ],
+    "gap": "Which layouts are shown, and whether the pictures play smoothly on that computer."
+   },
+   "cash": {
+    "size": 1,
+    "gap": "How often it is opened. One line in the desk log each time would tell."
+   },
+   "voladmin": {
+    "size": 1,
+    "short": "Used 2 times",
+    "facts": [
+     [
+      "2",
+      "changes sent"
+     ]
+    ]
+   },
+   "coachadmin": {
+    "size": 1,
+    "short": "Used 2 times",
+    "facts": [
+     [
+      "2",
+      "actions taken"
+     ]
+    ]
+   },
+   "texts": {
+    "size": 3,
+    "short": "472 texts",
+    "facts": [
+     [
+      "472",
+      "texts since Oct 20"
+     ],
+     [
+      "259",
+      "sign-ups ahead, about 1 for every 3 sign-ins"
+     ],
+     [
+      "46 seconds",
+      "from a text to its answer, typically"
+     ]
+    ],
+    "gap": "Whether an answer reached the phone. Google Voice does not say."
+   },
+   "mail": {
+    "size": 2,
+    "short": "359 reads a day",
+    "facts": [
+     [
+      "359",
+      "Gmail reads on a typical day, of the 20,000 Google allows"
+     ]
+    ]
+   },
+   "whatsapp": {
+    "size": 1,
+    "short": "WhatsApp’s own app"
+   },
+   "clover": {
+    "size": 2,
+    "short": "106 cards matched",
+    "facts": [
+     [
+      "73",
+      "card payments matched to a player by itself"
+     ],
+     [
+      "33",
+      "matched by hand at the desk"
+     ]
+    ]
+   },
+   "venmo": {
+    "size": 1,
+    "short": "15 payments read",
+    "facts": [
+     [
+      "15",
+      "payment emails read"
+     ]
+    ]
+   },
+   "zeffy": {
+    "size": 1,
+    "short": "83 emails read",
+    "facts": [
+     [
+      "83",
+      "play pass emails read"
+     ]
+    ]
+   },
+   "records": {
+    "size": 2,
+    "short": "5,528 changes kept",
+    "facts": [
+     [
+      "5,528",
+      "changes kept, each with its time"
+     ],
+     [
+      "950",
+      "ratings worked out, 16 points up or down, typically"
+     ]
+    ],
+    "gap": "When a match starts and ends. It would show how long matches take and which tables wait."
+   },
+   "publish": {
+    "size": 2,
+    "short": "Live in 2 min 11 s",
+    "facts": [
+     [
+      "2 min 11 s",
+      "from Finalize to results on the site, typically"
+     ],
+     [
+      "31 of 31",
+      "nights published"
+     ]
+    ]
+   },
+   "usatt": {
+    "size": 1,
+    "gap": "When it last looked, and what changed."
+   },
+   "summary": {
+    "size": 1,
+    "short": "22 since Dec 3",
+    "facts": [
+     [
+      "22",
+      "morning emails since Dec 3"
+     ]
+    ]
+   }
+  },
+  "outside": [
+   {
+    "short": "1 meeting so far",
+    "facts": [
+     [
+      "1",
+      "meeting run with it so far"
+     ]
+    ]
+   },
+   {
+    "short": "Opened 11 times",
+    "facts": [
+     [
+      "11",
+      "times the email list was opened"
+     ]
+    ]
+   },
+   {
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   },
+   {
+    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
+   }
+  ],
+  "walk": [
+   {
+    "gym": "left-b2",
+    "title": "A player texts the club",
+    "say": "“Joining tonight”, to the club’s one number, from wherever they are.",
+    "fact": [
+     "259",
+     "sign-ups texted ahead over 25 nights: about 1 for every 3 sign-ins"
+    ]
+   },
+   {
+    "at": "texts",
+    "title": "Google Voice takes it",
+    "say": "One number for players, volunteers and coaches. Voice passes every text on to the club’s Gmail.",
+    "fact": [
+     "472",
+     "texts of every kind since Oct 20"
+    ]
+   },
+   {
+    "at": "mail",
+    "title": "The mail reader finds it",
+    "say": "One reader looks for every app: each minute in the four hours before sign-up closes.",
+    "fact": [
+     "359",
+     "Gmail reads on a typical day, of the 20,000 Google allows"
+    ]
+   },
+   {
+    "at": "texts",
+    "title": "The answer goes back",
+    "say": "“Received - you’re on the list!” A number it does not know is asked for a name.",
+    "fact": [
+     "46 seconds",
+     "from the text to its answer, typically"
+    ]
+   },
+   {
+    "at": "tonight",
+    "title": "It counts on the Tonight page",
+    "say": "Everyone can see how many are coming, by rating, before they leave home.",
+    "fact": [
+     "4 people",
+     "how far the forecast is from who came, typically"
+    ]
+   },
+   {
+    "at": "desk",
+    "title": "One click signs them in",
+    "say": "The text waits under Voice signups. The organizer clicks **RR** when they walk in.",
+    "fact": [
+     "950",
+     "sign-ins over 31 nights"
+    ],
+    "gap": "The desk does not record which of these came from a text."
+   },
+   {
+    "gym": "board",
+    "part": "projector",
+    "title": "Their name is on the wall",
+    "say": "The projector’s computer asks the desk what changed every 10 seconds.",
+    "fact": [
+     "62 hours",
+     "on the wall, over 20 nights"
+    ]
+   },
+   {
+    "gym": "left-b2",
+    "title": "They play someone near their level",
+    "say": "Groups go by rating, so most matches are close ones.",
+    "fact": [
+     "102 points",
+     "between the two players’ ratings, typically"
+    ],
+    "gap": "Nothing records when a match starts or ends."
+   },
+   {
+    "at": "desk",
+    "title": "The score goes in",
+    "say": "From the group’s paper sheet to the desk. The wall shows it a moment later.",
+    "fact": [
+     "2,303",
+     "matches scored"
+    ]
+   },
+   {
+    "at": "records",
+    "title": "Finalize works out the ratings",
+    "say": "Every change is kept in the club’s records, with its time.",
+    "fact": [
+     "16 points",
+     "up or down for one player’s night, typically"
+    ]
+   },
+   {
+    "at": "publish",
+    "title": "The night is published",
+    "say": "GitHub reads the finished night, checks it and builds the site’s pages again.",
+    "fact": [
+     "2 min 11 s",
+     "from Finalize to live, typically"
+    ]
+   },
+   {
+    "at": "results",
+    "title": "The whole night is on the site",
+    "say": "Every group, score and rating, and a page for each player.",
+    "fact": [
+     "296",
+     "nights to look up, back to 2024"
+    ],
+    "gap": "Nothing counts how many people look."
+   },
+   {
+    "at": "email",
+    "title": "The results are emailed",
+    "say": "Each table’s winner, the biggest movers and a link to the rest, to everyone who signed up for it.",
+    "fact": [
+     "14",
+     "subscribers, up from 4 in September"
+    ]
+   },
+   {
+    "gym": "left-b2",
+    "title": "And back to their phone",
+    "say": "It started as a text. For everyone who signed up for the email, it ends as the night’s results.",
+    "fact": [
+     "4 minutes",
+     "from Finalize to the email, typically"
+    ]
+   }
+  ]
+ },
  "code": {
   "apps": {
    "home": {
@@ -4964,6 +5391,10 @@
       189
      ],
      [
+      "scripts/guide-stats.js",
+      175
+     ],
+     [
       "scripts/check-data.js",
       158
      ],
@@ -5054,7 +5485,7 @@
     ],
     "checks": [
      26,
-     3749
+     3773
     ]
    },
    "usatt": {
@@ -5205,6 +5636,10 @@
       363
      ],
      [
+      "docs/storyboard/exploded.js",
+      361
+     ],
+     [
       "docs/storyboard/night-club.js",
       343
      ],
@@ -5213,12 +5648,8 @@
       294
      ],
      [
-      "docs/storyboard/exploded.js",
-      287
-     ],
-     [
       "scripts/build-storyboard.js",
-      272
+      289
      ],
      [
       "docs/storyboard/pictures.js",
@@ -5241,12 +5672,16 @@
       80
      ],
      [
-      "scripts/lib/guide-code.js",
-      60
+      "docs/storyboard/usage.js",
+      69
      ],
      [
       "docs/storyboard/exploded.css",
-      45
+      63
+     ],
+     [
+      "scripts/lib/guide-code.js",
+      60
      ]
     ],
     "checks": [

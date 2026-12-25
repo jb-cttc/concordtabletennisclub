@@ -41,7 +41,9 @@ function content() {
   const apps = load('apps.js');
   const gym = load('gym.js');
   checkMoments(moments, gym, phases, apps);
-  const data = { meta, map: club.map, moments, apps, code: code.measure(apps), phases };
+  const usage = load('usage.js')(JSON.parse(fs.readFileSync(path.join(DIR, 'stats.json'), 'utf8')));
+  checkUsage(usage, apps, gym);
+  const data = { meta, map: club.map, moments, apps, usage, code: code.measure(apps), phases };
   const problems = sync.join(data).concat(sync.problems(data, gym));
   if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
   return data;
@@ -95,6 +97,21 @@ function checkMoments(moments, gym, phases, apps) {
     });
   });
   if (problems.length) throw new Error('Storyboard, Moments view:\n- ' + problems.join('\n- '));
+}
+
+// The numbers on the Exploded view (usage.js, from stats.json): every app has them or says it has none, and the walk that
+// follows one text only stops at apps and places that exist.
+function checkUsage(usage, apps, gym) {
+  const ids = apps.groups.flatMap(group => group.apps).map(app => app.id), spots = gym.draw('play').spots, problems = [];
+  ids.forEach(id => { const use = usage.apps[id]; if (!use || ![1, 2, 3].includes(use.size) || !(use.short || use.gap)) problems.push('app ' + id + ' needs its size, and its number or what is not counted'); });
+  Object.keys(usage.apps).forEach(id => { if (!ids.includes(id)) problems.push(id + ' is not an app'); });
+  if (usage.outside.length !== apps.outside.length) problems.push('outside must match the list in apps.js');
+  usage.walk.forEach(stop => {
+    if (stop.at ? !ids.includes(stop.at) : !spots[stop.gym]) problems.push('the walk stops at ' + (stop.at || stop.gym) + ', which does not exist');
+    if (stop.part && !ids.includes(stop.part)) problems.push('the walk lights ' + stop.part + ', which does not exist');
+  });
+  if (/undefined|NaN|null/.test(JSON.stringify(usage))) problems.push('a number is missing: npm run guide:stats');
+  if (problems.length) throw new Error('Storyboard, usage.js:\n- ' + problems.join('\n- '));
 }
 
 // The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus three icons only the guide needs. The colours

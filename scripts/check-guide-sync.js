@@ -36,6 +36,30 @@ for (const id of ['play', 'setup', 'coaching']) {
 assert.doesNotMatch(['moments', 'exploded'].map(name => fs.readFileSync(path.join(ROOT, 'docs/storyboard/' + name + '.css'), 'utf8')).join(''), /animation:[^;}]*infinite/, 'something moves without end in the Moments or the Exploded view');
 assert.deepEqual(checked(() => {}), []);
 
+// The Exploded view's numbers are public and come from private records: totals, typical times and dates, never a word.
+(function numbers(value, where) {
+  if (value && typeof value === 'object') { Object.entries(value).forEach(([key, one]) => { assert.match(key, /^(\d{4}-\d\d-\d\d|[A-Za-z]{2,14}|\d+)$/, where + key); numbers(one, where + key + '.'); }); return; }
+  assert(Number.isFinite(value) || /^\d{4}-\d\d-\d\d$/.test(value), 'docs/storyboard/stats.json: ' + where + ' is neither a number nor a date');
+})(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/storyboard/stats.json'), 'utf8')), '');
+// What the logs say is counted the way the guide says it: one night, one text ahead, answered in 40 seconds.
+const { count, clubTime } = require('./guide-stats');
+assert.equal(clubTime('12/23/2026 21:49:39'), Date.parse('2026-12-24T05:49:39Z'));
+assert.equal(clubTime('10/14/2026 21:00:00'), Date.parse('2026-10-15T04:00:00Z'));
+const audit = (event_time, action, entity_id, detail) => ({ event_time, action, entity_id, details_json: JSON.stringify(detail || {}) });
+const counted = count({
+  AuditLog: [audit('12/23/2026 17:00:40', 'voice_auto_reply', 'p1', { sessionDate: '2026-12-23' }), audit('12/23/2026 21:00:00', 'session_finalized', 's1'), audit('12/23/2026 21:02:00', 'publish_confirmed', 's1'), audit('12/23/2026 20:00:00', 'session_saved', 's1', { ms: 900 }), audit('12/23/2026 20:00:00', 'follow_mode', 's1', { minutes: 30 }), audit('12/23/2026 21:00:00', 'follow_mode', 's1', { minutes: 60 })],
+  Sessions: [{ session_id: 's1', session_date: '2026-12-23', status: 'finalized' }, { session_id: 's2', session_date: '2026-12-29', status: 'active' }],
+  SessionPlayers: [{ session_id: 's1', player_id: 'p1', group_number: '1', starting_rating: '1500' }, { session_id: 's1', player_id: 'p2', group_number: '1', starting_rating: '1440' }, { session_id: 's2', player_id: 'p1', group_number: '1', starting_rating: '1500' }],
+  Matches: [{ session_id: 's1', player_one_id: 'p1', player_two_id: 'p2' }], RatingLedger: [{ session_id: 's1', adjustment: '-8' }],
+  Players: [{ player_id: 'p1', display_name: 'Ana Reyes' }, { player_id: 'p2', display_name: 'Ben Okafor' }], Aliases: [],
+  VoiceTexts: [{ received_at: String(Date.parse('2026-12-24T01:00:00Z')), subject: 'New text message from Ana Reyes (555) 010-0100' }],
+  'CTTC Desk Logs': [{ what: 'mail_reader_day', detail: 'gmail_calls=300' }],
+  'CTTC Turnout Logs': [{ what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'turnout_counts', session: '2026-12-23', detail: 'phase=ahead here=0 expected=5' }],
+  CloverMatches: [{ how: 'card' }, { how: 'held' }], VenmoPayments: [], ZeffyPayments: [], Subscribers: [{ email: 'ana@example.com' }, { email: '' }]
+}).numbers;
+assert.deepEqual([counted.desk.nights, counted.desk.signins, counted.desk.matches, counted.desk.apart], [1, 2, 1, 60]);
+assert.deepEqual([counted.texts.ahead, counted.texts.answerSeconds, counted.tonight.off, counted.projector.hours, counted.publish.liveSeconds, counted.clover.itself, counted.email.subscribers], [1, 40, 3, 1, 120, 1, 1]);
+
 // A known issue is written once: fixing it takes it off the moment too, and its words show there.
 assert(shot(real, 'coaching-saturday').issues.some(issue => issue.id === 'lesson-table'));
 let after = joined(data => { data.phases.forEach(phase => { phase.findings = phase.findings.filter(one => one.id !== 'lesson-table'); }); });
