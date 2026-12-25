@@ -18,9 +18,11 @@ assert.equal(fs.readFileSync(__dirname + '/.claspignore', 'utf8').trim(), 'check
 
 const source = fs.readFileSync(__dirname + '/Code.js', 'utf8');
 const prepaySource = fs.readFileSync(__dirname + '/Prepay.js', 'utf8');
-const globals = [...(source + prepaySource).matchAll(/^function ([A-Za-z0-9_]+)\(/gm)].map(match => match[1]);
-assert.deepEqual(globals.filter(name => !name.endsWith('_')).sort(), ['doGet', 'setup', 'turnout'], 'a public web app exposes every non-private function: only these may exist');
-assert.doesNotMatch(prepaySource, /=>|`|^\s*(let|const|class)\s/m, 'Prepay.js is ES5 style too');
+const visitsSource = fs.readFileSync(__dirname + '/Visits.js', 'utf8');
+const globals = [...(source + prepaySource + visitsSource).matchAll(/^function ([A-Za-z0-9_]+)\(/gm)].map(match => match[1]);
+assert.deepEqual(globals.filter(name => !name.endsWith('_')).sort(), ['doGet', 'doPost', 'setup', 'turnout'], 'a public web app exposes every non-private function: only these may exist');
+assert.doesNotMatch(prepaySource + visitsSource, /=>|`|^\s*(let|const|class)\s/m, 'Prepay.js and Visits.js are ES5 style too');
+assert.doesNotMatch(visitsSource, /getUserAgent|getTemporaryActiveUserKey|getActiveUser|parameter|queryString|headers|getUuid/, 'counting page visits never looks at who');
 assert.doesNotMatch(prepaySource, /HtmlService|\.setValue|\.appendRow|insertSheet|sendEmail|deleteRow|table_\(/, 'paying ahead never reads the directory or writes the Sheet (its log lines go through log_)');
 assert.doesNotMatch(source, /=>|`|^\s*(let|const|class)\s/m, 'Code.js is ES5 style, like the other Apps Script projects');
 // The one write is the log (log_ appends to LOG_TAB in the desk Sheet); nothing else in the app writes, replies or sends.
@@ -87,7 +89,7 @@ const SpreadsheetApp = {
       getLastRow: () => tabs[name].length,
       appendRow: row => { tabs[name].push(row); },
       deleteRows: (start, count) => { tabs[name].splice(start - 1, count); },
-      getRange: () => ({ setValues: values => { tabs[name][0] = values[0]; return { setFontWeight() {} }; } }),
+      getRange: (row = 1) => ({ setValues: values => { values.forEach((line, i) => { tabs[name][row - 1 + i] = line; }); return { setFontWeight() {} }; } }),
       setFrozenRows() {}
     });
     return {
@@ -144,7 +146,11 @@ let cloverReply = { code: 200, body: { href: 'https://checkout.clover.com/pay/ab
 const UrlFetchApp = {
   fetch(url, options) {
     if (url === CLOVER_URL) {
-      checkouts.push({ options, payload: JSON.parse(options.payload) });
+      const payload = JSON.parse(options.payload);
+      checkouts.push({ options, payload });
+      // As Clover answered in December 2026.
+      if (!payload.customer) return { getResponseCode: () => 404, getContentText: () => JSON.stringify({ message: 'Customer can\'t be null' }) };
+      if (cloverReply.refuseEmpty && !Object.keys(payload.customer).length) return { getResponseCode: () => cloverReply.refuseEmpty, getContentText: () => JSON.stringify({ message: 'First name is required' }) };
       if (cloverReply.code === 'throw') throw new Error('Address unavailable: ' + url);
       return { getResponseCode: () => cloverReply.code, getContentText: () => JSON.stringify(cloverReply.body) };
     }
@@ -172,6 +178,7 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname + '/Turnout.js', 'utf8'), context);
 vm.runInContext(source, context);
 vm.runInContext(prepaySource, context);
+vm.runInContext(visitsSource, context);
 // Answers cross from the script's realm as JSON, the way the page receives them.
 const call = (name, ...args) => JSON.parse(JSON.stringify(context[name](...args)));
 
@@ -367,18 +374,19 @@ assert.equal(sent.options.method, 'post');
 assert.equal(sent.options.headers.Authorization, 'Bearer tok-secret-123');
 assert.equal(sent.options.headers['X-Clover-Merchant-Id'], 'MERCHANT123');
 assert.deepEqual(sent.payload, {
+  customer: {},
   shoppingCart: { lineItems: [{ name: 'CTTC round robin, Mon Oct 26', price: 1000, unitQty: 1, note: 'Member: Ada Every' }] },
   redirectUrls: {
     success: 'https://concordtabletennisclub.com/pay.html?paid=2026-10-26&ref=' + paidRef,
     failure: 'https://concordtabletennisclub.com/pay.html?prepay=failed',
     cancel: 'https://concordtabletennisclub.com/pay.html?prepay=cancelled'
   }
-}, 'no customer (Clover would lock the name); the line has the name the desk matches on, the night, and the price in cents');
+}, 'an empty customer (with none Clover refuses, and it locks a name it is given); the line has the name the desk matches on, the night, and the price in cents');
 assert.equal(properties['PREPAY_COUNT_2026-10-26'], '1');
 const startedRow = rowsOf('prepay_started')[0];
 assert.equal(startedRow[3], '2026-10-26');
 assert.match(startedRow[4], /^P[0-9A-F]{6}$/);
-assert.equal(startedRow[5], 'kind=member amount=$10 count=1');
+assert.match(startedRow[5], /^kind=member amount=\$10 count=1 ms=\d+$/);
 assert.equal(logRows().length, logsBefore + 1);
 
 // The price is the app's own: a page that shows another amount, or another day, is told to reload, and nothing is
@@ -463,6 +471,23 @@ cache = {};
 cloverReply = { code: 401, body: { message: 'Unauthorized for merchant MERCHANT123' } };
 assert.deepEqual(prepay(ada), { ok: false, reason: 'unavailable', error: 'Card payment is not available right now. You can pay at the desk.' });
 assert.match(rowsOf('prepay_failed').slice(-1)[0][5], /^HTTP 401 /);
+assert.equal(rowsOf('prepay_name_sent').length, 0, 'a bad token is not asked twice');
+// Clover refusing an empty customer: asked once more with the name, and the player still gets the page.
+for (const [name, customer] of [['Ada Every', { firstName: 'Ada', lastName: 'Every' }], ['Prince', { firstName: 'Prince' }]]) {
+  const before = startedCount();
+  cloverReply = { code: 200, refuseEmpty: 400, body: { href: 'https://checkout.clover.com/pay/abc123' } };
+  assert.equal(prepay(Object.assign({}, ada, { name })).ok, true, name);
+  assert.equal(startedCount(), before + 2);
+  const [first, second] = checkouts.slice(-2).map(one => one.payload);
+  assert.deepEqual(second, Object.assign({}, first, { customer }), 'the same checkout, with the name');
+  const warned = rowsOf('prepay_name_sent').slice(-1)[0];
+  assert.equal(warned[5], 'HTTP 400 First name is required');
+  assert.ok(!JSON.stringify(warned).includes(name), 'no name in the log');
+}
+cloverReply = { code: 404, body: { message: 'Not found' } };
+n = startedCount();
+assert.equal(prepay(ada).reason, 'unavailable');
+assert.equal(startedCount(), n + 2, 'twice at most');
 cloverReply = { code: 200, body: { href: 'https://evil.example.com/clover.com/' } };
 assert.equal(prepay(ada).reason, 'unavailable', 'only a Clover address is passed on');
 cloverReply = { code: 'throw' };
@@ -604,5 +629,37 @@ const allLog = JSON.stringify(logRows());
 ['Ada', 'Every', 'José', 'Prince', 'Zed', 'Bo ', 'Mondays', 'tok-secret'].forEach(word => assert.ok(!allLog.includes(word), word + ' is not in the log'));
 // And the turnout answer is unchanged: doGet without prepay still answers the counts.
 assert.equal(JSON.parse(context.doGet({ parameter: {} }).body).ok, true);
+
+// ---- How many times each page of the site is opened (Visits.js): one number a page a day, and nothing else ----
+const open = (page, more) => context.doPost(Object.assign({ postData: { contents: page }, parameter: {} }, more)).body;
+const pagesCounted = JSON.parse(JSON.stringify(context.VISIT_PAGES));
+// navtoggle.js sends the name of the page it is on: every page that loads it is on the list or marked data-uncounted, and no other is.
+const siteRoot = __dirname + '/../';
+const sending = fs.readdirSync(siteRoot).filter(name => name.endsWith('.html')).filter(name => {
+  const html = fs.readFileSync(siteRoot + name, 'utf8');
+  return /<script src="\/?navtoggle\.js[^>]*>/.test(html) && !/<body[^>]* data-uncounted/.test(html);
+}).map(name => name.replace('.html', ''));
+assert.deepEqual(pagesCounted, sending.sort());
+clock = Date.parse('2026-12-28T18:00:00Z');
+assert.equal(open('index'), 'ok'); open('index'); open('tonight');
+const visitsNow = () => JSON.parse(properties.SITE_VISITS);
+assert.deepEqual(visitsNow(), { date: '2026-12-28', total: 3, pages: { index: 2, tonight: 1 } });
+// Anything but a page's name counts for nothing, and the answer never says so.
+for (const junk of ['nosuchpage', '', '=IMPORTXML("x")', 'index\nada@example.com', '__proto__']) assert.equal(open(junk), 'ok');
+assert.equal(context.doPost().body, 'ok');
+assert.equal(visitsNow().total, 3);
+assert.equal(tabs['Site Visits'], undefined, 'today waits in one property');
+// Past midnight Pacific, not UTC: the first visit of the new day writes yesterday down.
+clock = Date.parse('2026-12-29T07:59:00Z'); open('about');
+assert.equal(visitsNow().date, '2026-12-28');
+clock = Date.parse('2026-12-29T08:01:00Z'); open('about');
+assert.deepEqual(visitsNow(), { date: '2026-12-29', total: 1, pages: { about: 1 } });
+assert.deepEqual(tabs['Site Visits'].map(row => Array.from(row)).filter(row => row.length), [['date', 'page', 'opened'], ["'2026-12-28", 'about', 1], ["'2026-12-28", 'index', 2], ["'2026-12-28", 'tonight', 1]]);
+assert.equal(rowsOf('site_visits_day').pop()[5], 'opened=4 pages=3');
+// Someone calling the address in a loop is counted no further than the cap.
+properties.SITE_VISITS = JSON.stringify({ date: '2026-12-29', total: 5000, pages: { index: 5000 } });
+assert.equal(open('index'), 'ok'); open('index');
+assert.equal(visitsNow().total, 5000);
+assert.equal(rowsOf('visits_cap_reached').length, 1);
 
 console.log('Turnout app checks passed');

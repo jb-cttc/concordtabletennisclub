@@ -192,7 +192,7 @@ module.exports = [
         steps: ['signin-1-rr', 'signin-5-move']
       },
       {
-        id: 'notices', time: 'Before 7:10', label: 'Club notices', part: 'arrive', title: 'The wall has news, too',
+        id: 'notices', time: 'Before 7:25', label: 'Club notices', part: 'arrive', title: 'The wall has news, too',
         text: '**Club notices** puts a closure, a special night or your own words on the wall for 15 seconds each minute, next to the gym calendar.',
         why: 'Everyone looks at the wall while they wait for their group.',
         light: ['wall', 'desk', 'organizer'], wall: 'notices', path: [['desk', 'wall']],
@@ -204,14 +204,14 @@ module.exports = [
         steps: ['signin-6-notices']
       },
       {
-        id: 'print', time: '7:10 PM', label: 'Sheets + map', part: 'arrive', title: 'Sheets out, everyone finds a table',
+        id: 'print', time: '7:25 PM', label: 'Sheets + map', part: 'arrive', title: 'Sheets out, everyone finds a table',
         text: '**Print RR Sheets** makes one page for each group. The wall plays the logo show, then shows each group where to go.',
-        why: 'Thirty-some people walk to the right table without anyone calling out names.',
+        why: 'Thirty-some people hear their name, look up, and walk to the right table.',
         light: ['sheets', 'writer', 'wall', 'group-3'], gold: 'group-3', wall: 'map', path: [['sheets', 'aisle', 'aisle-3']],
         pins: [
           { at: 'board', name: 'The table map', text: '“Group 3 plays here”, with its two tables lit', to: [130, -60] },
           { at: 'table-b3', name: 'The same two tables', text: 'The map matches the real floor', to: [150, 20] },
-          { at: 'sheets', name: 'The RR sheets table', text: 'Each group picks up its sheet here', to: [60, 90] }
+          { at: 'sheets', name: 'The RR sheets table', text: 'At 7:28 the names are read out from the sheets', to: [60, 90] }
         ],
         flow: [['records', 'The night is saved first'], ['desk', 'Prints one sheet for each group'], ['projector', 'Plays the logo show, then the table map']],
         steps: ['print-1-print', 'print-6-table-map']

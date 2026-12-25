@@ -73,32 +73,43 @@ function prepay_(params, now) {
 
   var ref = 'P' + code_(CTTCTurnout.nameKey(name));
   var paidRef = Utilities.getUuid().replace(/-/g, '');
-  var response;
+  var reply;
+  var asked = Date.now();
   try {
-    response = UrlFetchApp.fetch(PREPAY_CLOVER, {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { Authorization: 'Bearer ' + token, 'X-Clover-Merchant-Id': merchant },
-      payload: JSON.stringify(prepayCheckout_(name, kind, clock.date, dollars, paidRef)),
-      muteHttpExceptions: true
-    });
+    reply = prepayAsk_(token, merchant, prepayCheckout_(name, kind, clock.date, dollars, paidRef));
+    // Refused as asked (not the token, not too many): once more with the name, as the checkouts of November 23 had it.
+    if (reply.code === 400 || reply.code === 404 || reply.code === 422) {
+      log_('warn', 'prepay_name_sent', clock.date, ref, 'HTTP ' + reply.code + ' ' + reply.message);
+      reply = prepayAsk_(token, merchant, prepayCheckout_(name, kind, clock.date, dollars, paidRef, true));
+    }
   } catch (error) {
     log_('error', 'prepay_failed', clock.date, ref, clean_(error && error.message || error));
     return prepayNo_('unavailable');
   }
-  var code = response.getResponseCode();
-  var answer = {};
-  try { answer = JSON.parse(response.getContentText()) || {}; } catch (error) { answer = {}; }
-  var href = String(answer.href || '');
-  if (code < 200 || code >= 300 || !/^https:\/\/([a-z0-9-]+\.)*clover\.com\//i.test(href)) {
-    log_('error', 'prepay_failed', clock.date, ref, 'HTTP ' + code + ' ' + clean_(answer.message || answer.error && answer.error.message || ''));
+  var href = reply.href;
+  if (reply.code < 200 || reply.code >= 300 || !/^https:\/\/([a-z0-9-]+\.)*clover\.com\//i.test(href)) {
+    log_('error', 'prepay_failed', clock.date, ref, 'HTTP ' + reply.code + ' ' + reply.message);
     return prepayNo_('unavailable');
   }
   try {
     CacheService.getScriptCache().put('prepay-ref:' + paidRef, JSON.stringify({ date: clock.date, key: CTTCTurnout.nameKey(name) }), PREPAY_REF_SECONDS);
   } catch (error) { /* the payment still works; it counts on the Tonight page once the desk adds the player */ }
-  log_('step', 'prepay_started', clock.date, ref, 'kind=' + kind + ' amount=$' + dollars + ' count=' + count);
+  log_('step', 'prepay_started', clock.date, ref, 'kind=' + kind + ' amount=$' + dollars + ' count=' + count + ' ms=' + (Date.now() - asked));
   return { ok: true, href: href, amount: dollars };
+}
+
+// Asks Clover for one checkout page: {code, href, message}.
+function prepayAsk_(token, merchant, checkout) {
+  var response = UrlFetchApp.fetch(PREPAY_CLOVER, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token, 'X-Clover-Merchant-Id': merchant },
+    payload: JSON.stringify(checkout),
+    muteHttpExceptions: true
+  });
+  var answer = {};
+  try { answer = JSON.parse(response.getContentText()) || {}; } catch (error) { answer = {}; }
+  return { code: response.getResponseCode(), href: String(answer.href || ''), message: clean_(answer.message || answer.error && answer.error.message || '') };
 }
 
 // The pay page, when Clover sends the player back paid (?paid=<date>&ref=<reference>): {prepaid, ref}. Only the app and
@@ -116,6 +127,8 @@ function prepaid_(params, now) {
     minutes: Number(Utilities.formatDate(now, TZ, 'H')) * 60 + Number(Utilities.formatDate(now, TZ, 'm'))
   };
   var hours = CTTCTurnout.night(clock.date);
+  // Paid: the last line of a checkout that worked, once (PrepayWatch.js on the desk reads it too).
+  if (kept && kept.key && kept.date === clock.date) logOnce_('prepay-paid:' + ref, LOG_REPEAT_SECONDS, 'step', 'prepay_paid', clock.date, 'P' + code_(kept.key), '');
   if (!kept || !kept.key || kept.date !== clock.date || !hours || clock.minutes >= hours.closes) return no;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return no;
@@ -185,13 +198,17 @@ function prepayFee_(kind, date) {
 
 // What Clover is asked for: one line with the night ('CTTC round robin, Mon Nov 23', or 'CTTC open play, Fri Nov 27'),
 // the fee and the name picked, which is what the desk matches on.
-// No customer is sent: Clover's page locks a customer name it is given, and the name the desk knows a player by can
-// differ from the name on their card, so the player fills in their own details on Clover's page.
-function prepayCheckout_(name, kind, date, dollars, ref) {
+// The customer is there but empty. Clover's page locks a customer name it is given, and the name the desk knows a player
+// by can differ from the name on their card, so the player fills in their own details on Clover's page. With no customer at
+// all Clover refuses the checkout ("Customer can't be null"): that is why none worked from November 28 to December 21, 2026.
+// named: the name after all, for when Clover refuses an empty customer.
+function prepayCheckout_(name, kind, date, dollars, ref, named) {
+  var parts = name.split(' ');
   var noon = new Date(date + 'T12:00:00Z');
   var day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][noon.getUTCDay()] + ' ' +
     ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][noon.getUTCMonth()] + ' ' + noon.getUTCDate();
   return {
+    customer: !named ? {} : parts.length > 1 ? { firstName: parts[0], lastName: parts.slice(1).join(' ') } : { firstName: name },
     shoppingCart: { lineItems: [{ name: (prepayOpenPlay_(date) ? 'CTTC open play, ' : 'CTTC round robin, ') + day, price: dollars * 100, unitQty: 1, note: PREPAY_KINDS[kind] + ': ' + name }] },
     redirectUrls: { success: SITE + '/pay.html?paid=' + date + (ref ? '&ref=' + ref : ''), failure: SITE + '/pay.html?prepay=failed', cancel: SITE + '/pay.html?prepay=cancelled' }
   };

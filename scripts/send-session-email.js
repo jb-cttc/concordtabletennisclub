@@ -60,6 +60,10 @@ const ROOT = path.join(__dirname, '..');
 const CACHE_DIR = process.env.CTTC_CACHE_DIR || path.join(ROOT, '.cache');
 const LAST_SENT_FILE = path.join(CACHE_DIR, 'last-emailed-session.json');
 const LAST_EQUALIZER_FILE = path.join(CACHE_DIR, 'last-emailed-equalizer.json');
+// Every send that was asked for, and what became of it: counts and the mail server's codes, never an address. The desk
+// copies the entry to its log (noteEmail_ in apps-script/PublishTimer.js) and data/activity.json counts from it.
+const EMAIL_LOG_FILE = path.join(CACHE_DIR, 'email-log.json');
+const EMAIL_LOG_KEEP = 400;
 const EMAIL_PATTERN = /^[a-z0-9][a-z0-9._%+'-]{0,63}@(?:[a-z0-9-]+\.)+[a-z]{2,24}$/i;
 
 function parseSubscribers(raw) {
@@ -128,9 +132,22 @@ function writeJson(file, data) {
 // robin, and the newest Equalizer (build-equalizer-email.js). A date on the command line is a round robin's;
 // --equalizer [date] sends only the Equalizer email.
 const KINDS = {
-  roundRobin: { label: 'Session', marker: LAST_SENT_FILE, latest: latestSessionDate, build: buildSessionEmail },
-  equalizer: { label: 'Equalizer', marker: LAST_EQUALIZER_FILE, latest: latestEqualizerDate, build: buildEqualizerEmail }
+  roundRobin: { label: 'Session', name: 'round robin', marker: LAST_SENT_FILE, latest: latestSessionDate, build: buildSessionEmail },
+  equalizer: { label: 'Equalizer', name: 'equalizer', marker: LAST_EQUALIZER_FILE, latest: latestEqualizerDate, build: buildEqualizerEmail }
 };
+
+// result: 'sent'; 'already sent', 'nobody on the list' and 'not set up' sent nothing; 'none delivered' failed.
+// Test sends are not recorded, and the scheduled runs' "already sent" is left out: it says nothing new.
+function record(kind, date, result, more) {
+  if (process.env.CTTC_TEST_SEND === 'true' || (result === 'already sent' && process.env.GITHUB_EVENT_NAME === 'schedule')) return;
+  const log = loadJson(EMAIL_LOG_FILE, { sends: [] });
+  const entry = Object.assign({ at: new Date().toISOString(), kind: kind.name, date: date, result: result }, more);
+  if (process.env.GITHUB_RUN_NUMBER) entry.run = Number(process.env.GITHUB_RUN_NUMBER);
+  writeJson(EMAIL_LOG_FILE, { sends: log.sends.concat(entry).slice(-EMAIL_LOG_KEEP) });
+}
+
+// What is being done now, so a run that stops says where.
+let doing = null;
 
 async function main() {
   const args = process.argv.slice(2);
@@ -162,14 +179,18 @@ async function sendOne(kind, date, isTest, context) {
     const lastSent = loadJson(kind.marker, { date: null });
     if (lastSent.date === date) {
       console.log(kind.label + ' ' + date + ' was already emailed; skipping.');
+      record(kind, date, 'already sent');
       return context;
     }
   }
 
+  const started = Date.now();
+  doing = { kind, date, stoppedAt: 'reading the subscriber list' };
   if (!context) {
     const subscribers = await loadSubscribers();
     if (!subscribers.length) {
       console.log('No subscribers found (checked Google Sheet and EMAIL_SUBSCRIBERS); skipping send.');
+      record(kind, date, 'nobody on the list', { subscribers: 0, delivered: 0 });
       return { subscribers: [] };
     }
     if (isTest) console.log('TEST MODE: sending to ' + (process.env.CTTC_TEST_SCOPE === 'sender-only' ? 'the sending account only' : 'the subscriber list') + '; the already-sent marker is bypassed.');
@@ -177,6 +198,7 @@ async function sendOne(kind, date, isTest, context) {
     const gmailPass = process.env.GMAIL_APP_PASSWORD;
     if (!gmailUser || !gmailPass) {
       console.log('GMAIL_USER / GMAIL_APP_PASSWORD not set; skipping send. (This is expected until credentials are configured.)');
+      record(kind, date, 'not set up', { subscribers: subscribers.length, delivered: 0 });
       return { subscribers: [] };
     }
     let nodemailer;
@@ -202,22 +224,28 @@ async function sendOne(kind, date, isTest, context) {
   if (!context.subscribers.length) return context;
 
   const { subscribers, transporter, secret, gmailUser } = context;
+  doing.stoppedAt = 'building the email';
   const template = kind.build(date, { unsubscribeUrl: LINK_MARK });
   const subject = (isTest ? '[Test] ' : '') + template.subject;
   const from = 'Concord Table Tennis Club <' + gmailUser + '>';
   const senderOnly = isTest && process.env.CTTC_TEST_SCOPE === 'sender-only';
   const recipients = senderOnly ? [gmailUser] : subscribers;
+  doing.stoppedAt = 'sending';
   const result = await sendPersonalized(transporter, { from, subject, template, subscribers: recipients, secret, unsubscribeUrl: UNSUBSCRIBE_URL });
+  const counts = { subscribers: result.sent + result.failed, delivered: result.sent, failed: result.failed, reasons: result.failures, seconds: Math.round((Date.now() - started) / 1000) };
   if (!result.sent) {
+    record(kind, date, 'none delivered', counts);
     console.error('No message could be sent (' + JSON.stringify(result.failures) + '); the ' + kind.label.toLowerCase() + ' stays unmarked so the next run tries again.');
     process.exitCode = 1;
     return context;
   }
 
+  if (!isTest) writeJson(kind.marker, { date: date, sentAt: new Date().toISOString() });
+  record(kind, date, 'sent', counts);
+  doing = null;
   // A copy for the sender, so the club can see exactly what went out; it never carries a personal token.
   if (!senderOnly) await sendPersonalized(transporter, { from, subject, template, subscribers: [gmailUser], unsubscribeUrl: UNSUBSCRIBE_URL });
 
-  if (!isTest) writeJson(kind.marker, { date: date, sentAt: new Date().toISOString() });
   console.log('Sent "' + template.subject + '" to ' + result.sent + ' subscriber(s)' + (isTest ? ' (test send)' : '') + '.');
   // Not a failed step: the sent marker must still be committed, or the next run would email everyone twice.
   if (result.failed) console.log('::warning::' + result.failed + ' message(s) were not delivered (' + JSON.stringify(result.failures) + ').');
@@ -225,6 +253,8 @@ async function sendOne(kind, date, isTest, context) {
 }
 
 main().catch(function (err) {
+  // Only the kind of error: its words can hold an address, and this file is public.
+  if (doing) record(doing.kind, doing.date, 'stopped', { delivered: 0, stoppedAt: doing.stoppedAt, reasons: { [String(err.code || err.name || 'error').slice(0, 40)]: 1 } });
   console.error(err.stack || err.message);
   process.exitCode = 1;
 });

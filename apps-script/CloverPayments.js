@@ -1038,8 +1038,10 @@ function getCloverDesk(sessionDate) {
   validateSessionDate_(sessionDate);
   var config = cloverConfig_();
   var problem = cloverConfigProblem_(config);
-  if (problem) return { connected: false, enabled: config.enabled, problem: problem, date: sessionDate };
-  return cloverDeskState_(sessionDate, cloverDayPayments_(config, sessionDate), config);
+  // Players whose try to pay ahead by card failed tonight (PrepayWatch.js), for the notice in Cashless payments.
+  var trouble = prepayTrouble_(sessionDate);
+  if (problem) return { connected: false, enabled: config.enabled, problem: problem, date: sessionDate, prepayTrouble: trouble };
+  return Object.assign(cloverDeskState_(sessionDate, cloverDayPayments_(config, sessionDate), config), { prepayTrouble: trouble });
 }
 
 // A matched payment from a card the desk knows (CloverLinks) as someone's, covering anyone else (with or without its owner,

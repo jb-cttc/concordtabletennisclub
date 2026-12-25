@@ -28,6 +28,10 @@ must stay disabled so only one repository deploys and emails.
 - **Hover for an explanation.** Resting the mouse on a control (or reaching it with
   Tab) shows a short description; the **(i)** beside a section heading does the same
   with a tap. **?** in the header starts the tour.
+- The desk notes the time and way each player is signed in tonight (directory, their text,
+  their payment, the volunteer list, or as new) in the private `CheckIns` tab. It
+  goes in the background and never holds up a sign-in; the club's Trends page
+  shows the busiest minutes, with no names.
 - **⋯** beside Finalize holds **Save on device** and **Clear roster**.
 - **On a phone** the desk shows one part at a time: **Check-in**, **Groups** or
   **Scores**.

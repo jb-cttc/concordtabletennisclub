@@ -8,7 +8,7 @@
 //   problems  what can still drift is checked on every build: button names against the apps' code, times and amounts
 //             against the linked steps, the gym floor against the Player board's.
 //   stale     words can only be compared by reading them. docs/storyboard/checked.json records what each moment and its
-//             steps said, and what the code a step cites was, when someone last read them together. When either side
+//             steps said (and each scene of Follow one text, journey.js), and what the code a step cites was, when someone last read them together. When either side
 //             changes, the check fails and names the pair until it is read again (npm run guide -- --confirm <id>).
 
 const crypto = require('crypto');
@@ -61,6 +61,10 @@ function join(data) {
 }
 
 // ----- Words -----
+// Everything a scene of Follow one text says beside its picture.
+function sceneWords(scene, label) {
+  return [scene.title, scene.text].concat(scene.apps.map(part => part[1]), label ? [scene.time, scene.label] : []).filter(Boolean);
+}
 // Everything a moment says. chat: also what people say on their phones, which is made up.
 function momentWords(shot, chat) {
   return [shot.title, shot.text, shot.why].concat(...shot.pins.map(pin => [pin.name, pin.text]), (shot.flow || []).map(part => part[1]),
@@ -119,6 +123,15 @@ function problems(data, gym, options) {
     const said = digits(one.shot.steps.map(id => stepWords(steps[id]).join(' | ')).join(' | '));
     factsIn(momentWords(one.shot)).forEach(fact => { if (!said.includes(fact)) list.push(one.id + ' says "' + fact + '"; none of its steps do (' + one.shot.steps.join(', ') + ')'); });
   });
+  const apps = new Set(data.apps.groups.flatMap(group => group.apps.map(app => app.id)));
+  (data.walk || []).forEach(scene => {
+    const id = 'walk-' + scene.id;
+    label(id, sceneWords(scene));
+    scene.apps.forEach(part => { if (!apps.has(part[0])) list.push(id + ' names no app called ' + part[0]); });
+    scene.steps.forEach(step => { if (!steps[step]) list.push(id + ' names no step called ' + step); });
+    const said = digits(scene.steps.filter(step => steps[step]).map(step => stepWords(steps[step]).join(' | ')).join(' | '));
+    factsIn(sceneWords(scene)).forEach(fact => { if (!said.includes(fact)) list.push(id + ' says "' + fact + '"; none of its steps do (' + scene.steps.join(', ') + ')'); });
+  });
   return list;
 }
 
@@ -140,11 +153,16 @@ function codeOf(file, symbol, read) {
   return lines.slice(start, end + 1).map(line => line.replace(/(^|\s)\/\/.*$/, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
 }
 
+// The same for walk: each scene of Follow one text and its steps.
 // { moments: { id: { words, <step id>: … } }, steps: { id: { '<file> <symbol>': … } } } as things are now.
 function current(data, options) {
   const read = (options && options.read) || readFile;
   const steps = Object.fromEntries(stepsOf(data).map(step => [step.id, step]));
-  const now = { moments: {}, steps: {} };
+  const now = { moments: {}, walk: {}, steps: {} };
+  (data.walk || []).forEach(scene => {
+    const parts = now.walk['walk-' + scene.id] = { words: hash(sceneWords(scene, true)) };
+    scene.steps.forEach(id => { parts[id] = hash(stepWords(steps[id])); });
+  });
   shotsOf(data).forEach(one => {
     const parts = now.moments[one.id] = { words: hash(momentWords(one.shot, true)) };
     one.shot.steps.forEach(id => { parts[id] = hash(stepWords(steps[id])); });
@@ -160,26 +178,26 @@ const recorded = () => { try { return JSON.parse(fs.readFileSync(RECORD, 'utf8')
 // What to read again: [{ kind: 'moments' | 'steps', id, changed: [what] }]
 function stale(now, was) {
   const list = [];
-  ['steps', 'moments'].forEach(kind => Object.keys(now[kind]).forEach(id => {
-    const before = was[kind][id] || {};
+  ['steps', 'moments', 'walk'].forEach(kind => Object.keys(now[kind]).forEach(id => {
+    const old = was[kind] || {}, before = old[id] || {};
     const changed = Object.keys(now[kind][id]).filter(part => now[kind][id][part] !== before[part]).concat(Object.keys(before).filter(part => !(part in now[kind][id])));
-    if (changed.length || !was[kind][id]) list.push({ kind, id, changed, fresh: !was[kind][id] });
+    if (changed.length || !old[id]) list.push({ kind, id, changed, fresh: !old[id] });
   }));
   return list;
 }
 function staleText(one) {
-  if (one.fresh) return one.id + ' is new: read it beside ' + (one.kind === 'moments' ? 'its steps' : 'the code it cites');
+  if (one.fresh) return one.id + ' is new: read it beside ' + (one.kind === 'steps' ? 'the code it cites' : 'its steps');
   if (one.kind === 'steps') return one.id + ': the code it cites changed (' + one.changed.join(', ') + '). Is what the step says still true?';
   const steps = one.changed.filter(part => part !== 'words');
-  return one.id + ': ' + (steps.length ? 'its step' + (steps.length > 1 ? 's ' : ' ') + steps.join(', ') + ' changed. Does the moment still agree?' : 'its words changed. Do its steps still agree?');
+  return one.id + ': ' + (steps.length ? 'its step' + (steps.length > 1 ? 's ' : ' ') + steps.join(', ') + ' changed. Does the ' + (one.kind === 'walk' ? 'scene' : 'moment') + ' still agree?' : 'its words changed. Do its steps still agree?');
 }
 // Records these ids as read together. Returns the ids it does not know.
 function confirm(ids, now) {
   const was = recorded();
-  const unknown = ids.filter(id => !now.moments[id] && !now.steps[id]);
-  const next = { about: 'What each moment and step said, and the code each step cites, when last read together. Written by npm run guide -- --confirm <id>; never by hand.', moments: {}, steps: {} };
-  ['moments', 'steps'].forEach(kind => Object.keys(now[kind]).sort().forEach(id => {
-    const parts = ids.includes(id) ? now[kind][id] : was[kind][id];
+  const unknown = ids.filter(id => !now.moments[id] && !now.steps[id] && !now.walk[id]);
+  const next = { about: 'What each moment and step said, and the code each step cites, when last read together. Written by npm run guide -- --confirm <id>; never by hand.', moments: {}, walk: {}, steps: {} };
+  ['moments', 'walk', 'steps'].forEach(kind => Object.keys(now[kind]).sort().forEach(id => {
+    const parts = ids.includes(id) ? now[kind][id] : (was[kind] || {})[id];
     if (parts) next[kind][id] = parts;
   }));
   fs.writeFileSync(RECORD, JSON.stringify(next, null, 1) + '\n');

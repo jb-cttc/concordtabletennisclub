@@ -103,9 +103,20 @@ jobs:
       - name: Refresh public indexes and verify data
         run: npm run build:roster && npm run build:player-index && npm run build:latest-email && npm run build:latest-results && npm run check:data
 
+      # The Club Night Guide's weekly and monthly numbers (data/activity.json): totals and dates only. Reads the desk Sheet;
+      # a source that does not answer keeps its last numbers, and nothing here can hold up the results.
+      - name: Count the club's activity
+        continue-on-error: true
+        timeout-minutes: 3
+        run: npm run build:activity
+        env:
+          GOOGLE_ROUND_ROBIN_DATABASE_ID: ${{ secrets.GOOGLE_ROUND_ROBIN_DATABASE_ID }}
+          GOOGLE_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
+
       - name: Commit generated data
         run: |
-          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/latest-round-robin.json data/parse-report.json data/coach-certifications.json coaching.html"
+          FILES="data/sessions.json data/session-details-*.json data/players.json data/site-status.json data/session-roster.json data/player-index.json data/session-summaries.json data/latest-session-email.json data/latest-round-robin.json data/parse-report.json data/coach-certifications.json data/activity.json coaching.html"
           EXISTING=""
           for f in $FILES; do
             [ -e "$f" ] && EXISTING="$EXISTING $f"
@@ -172,12 +183,13 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY }}
           CTTC_LIVE_START_DATE: ${{ vars.CTTC_LIVE_START_DATE }}
 
+      # Also after a failed send: what went wrong is in email-log.json, which the desk reads.
       - name: Commit sent marker
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.send_email == 'true')
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.send_email == 'true')) }}
         run: |
-          # The round robin's marker and the Equalizer's (scripts/send-session-email.js), whichever changed.
+          # The round robin's marker, the Equalizer's and the record of every send (scripts/send-session-email.js), whichever changed.
           MARKERS=""
-          for f in .cache/last-emailed-session.json .cache/last-emailed-equalizer.json; do
+          for f in .cache/last-emailed-session.json .cache/last-emailed-equalizer.json .cache/email-log.json; do
             if [ -f "$f" ] && [ -n "$(git status --porcelain "$f")" ]; then MARKERS="$MARKERS $f"; fi
           done
           if [ -n "$MARKERS" ]; then

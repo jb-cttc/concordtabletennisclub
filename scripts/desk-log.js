@@ -15,7 +15,7 @@ const TABS = { desk: 'CTTC Desk Logs', turnout: 'CTTC Turnout Logs' };
 const TAB = TABS.desk;
 const TURNOUT_STEPS = ['text_counted', 'text_skipped', 'paid_counted', 'turnout_counts', 'turnout_setup'];
 const HOUR = 3600 * 1000;
-const KEY_STEPS = ['session_created', 'session_saved', 'session_finalized', 'publish_dispatched', 'publish_confirmed', 'email_dispatched', 'ratings_synced', 'session_reopened'];
+const KEY_STEPS = ['session_created', 'session_saved', 'session_finalized', 'publish_dispatched', 'publish_confirmed', 'email_dispatched', 'email_sent', 'ratings_synced', 'session_reopened', 'check_ins', 'follow_mode'];
 // After a session is finalized, these should follow within the time given; a missing one is a failure nobody saw.
 const FOLLOW_UPS = [
   ['publish_dispatched', 1, 'the site publish was never started'],

@@ -132,9 +132,20 @@ says how it is prepared, run or reported, with links to the steps.
 **Exploded view** (`storyboard.html#gym-exploded`) shows everything at once: the
 three pictures, and every app pulled out of them as a part made of its real
 source files, one tower a file, with a line to where it lands in the gym.
-Picking a part shows what it does in each picture, its longest files and the
+The bigger a part, the more it is used; under its name is a number from the club's
+own logs, and an amber ring marks something nobody records yet. **Follow one text**
+(`#gym-exploded-walk`, or `#gym-exploded-walk-tie` for one scene) is one made-up player's
+whole night in short moving scenes, from the text to the results email. Picking a part shows what was counted, what it does in each picture, its longest files and the
 apps it works with; `#gym-exploded-mail` opens on one.
 
+- [`journey.js`](journey.js) holds the scenes of Follow one text: the words, the steps and
+  apps behind each, and how it is drawn (once for a wide page, once for a phone).
+  [`journey-view.js`](journey-view.js) plays them. `check-guide-sync.js` puts the group's
+  matches through `standings.js` and `rating-engine.js`, compares the messages and the wall's
+  words with the apps', and fails if a made-up name is a real player's. When a step a scene
+  tells changes, `npm run guide -- --stale` lists it as `walk-<scene>`.
+- Its logo show is `assets/logo-show-short.mp4`, a small copy of the film:
+  `node scripts/film-logo-show.js --short` makes it again.
 - Nothing in it is written twice: what an app does and works with comes from the
   Moments and the map, and [`guide-code.js`](../../scripts/lib/guide-code.js)
   finds and measures the files at each build.
@@ -144,6 +155,23 @@ apps it works with; `#gym-exploded-mail` opens on one.
   into a picture where no time gives it a part.
 - `check:storyboard` asks for a new build when a file is added, removed or
   changes length by more than a fifth, not at every edit.
+- **The numbers are counted, never typed, and keep themselves up to date.** The
+  *Update Data and Deploy* workflow runs `npm run build:activity`
+  ([`build-activity.js`](../../scripts/build-activity.js)) after every published
+  night: it reads the desk Sheet and the apps (read only) and writes
+  [`data/activity.json`](../../data/activity.json), one value a week and a month
+  for each measure. The page reads that file when it opens, so new numbers need no
+  build. A week once counted stays in the file after its source has dropped the
+  rows. The file is public: totals, typical times and dates only, which the check
+  enforces.
+- **Weeks and months, never totals to date.** [`usage.js`](usage.js) names each
+  measure, says which app it belongs to, and works out the recent value (the last 4
+  whole weeks), the change against the 4 before, and *Idle for 3 weeks* when a tool
+  is no longer used. To follow something new, log it, count it in
+  `build-activity.js` and name it in `usage.js`; the build fails when one is
+  missing. A measure with nothing counted yet shows in amber until its first week.
+- [`trends.js`](trends.js) and [`trends.css`](trends.css) draw the charts, in each
+  part's panel and all together at `#gym-exploded-trends`.
 - [`exploded.js`](exploded.js) and [`exploded.css`](exploded.css) draw it. On a
   wide page `ROWS` says where each part stands; keep the lanes clear so no line
   runs through a name. Narrow pages number the parts instead.

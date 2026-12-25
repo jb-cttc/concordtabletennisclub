@@ -15,6 +15,7 @@ const real = content();
 const gym = require('../docs/storyboard/gym.js');
 const copy = () => {
   const data = JSON.parse(JSON.stringify(real));
+  data.walk = real.walk.map(scene => Object.assign({}, scene));
   data.moments.forEach(anchor => anchor.shots.forEach(shot => { delete shot.issues; }));
   return data;
 };
@@ -33,8 +34,112 @@ for (const id of ['play', 'setup', 'coaching']) {
   assert.doesNotMatch(scene.room + scene.items.map(item => item.svg).join(''), /<animate|animation/, id + ': the drawing of the gym moves');
   for (const { flight } of scene.items.filter(item => item.flight)) assert(flight.secs > 0 && flight.way.length > 20 && flight.way.flat().every(Number.isFinite), id + ': a ball has no path');
 }
-assert.doesNotMatch(['moments', 'exploded'].map(name => fs.readFileSync(path.join(ROOT, 'docs/storyboard/' + name + '.css'), 'utf8')).join(''), /animation:[^;}]*infinite/, 'something moves without end in the Moments or the Exploded view');
+assert.doesNotMatch(['moments', 'exploded', 'journey'].map(name => fs.readFileSync(path.join(ROOT, 'docs/storyboard/' + name + '.css'), 'utf8')).join(''), /animation:[^;}]*infinite/, 'something moves without end in the Moments or the Exploded view');
 assert.deepEqual(checked(() => {}), []);
+
+// Follow one text (journey.js): what its made-up people are shown doing is what the club's own code would do.
+const journey = require('../docs/storyboard/journey.js')(gym);
+const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+{
+  const standings = require('../standings.js'), ratings = require('../rating-engine.js'), adj = Object.fromEntries(Object.keys(journey.RATING).map(name => [name, 0]));
+  assert.equal(journey.MATCHES.length, 15, 'everyone plays everyone');
+  assert.equal(new Set(journey.MATCHES.map(m => m.slice(0, 2).sort().join())).size, 15);
+  journey.MATCHES.forEach(([winner, loser]) => { const points = ratings.adjustment(journey.RATING[winner], journey.RATING[loser]); adj[winner] += points; adj[loser] -= points; });
+  assert.deepEqual(journey.AFTER, adj, 'the new ratings');
+  const players = Object.keys(journey.RATING).map(name => {
+    const r = journey.record(name);
+    return { name, rating: journey.RATING[name], preRating: journey.RATING[name], wins: r.w, losses: r.l, gamesWon: r.won, gamesLost: r.lost,
+      matches: journey.MATCHES.filter(m => m.slice(0, 2).includes(name)).map(m => ({ opponent: m[0] === name ? m[1] : m[0], result: m[0] === name ? 'W' : 'L', gamesWon: m[0] === name ? 3 : m[2], gamesLost: m[0] === name ? m[2] : 3 })) };
+  });
+  assert.deepEqual(standings.sortByGroupResult(players).map(p => p.name), journey.ORDER, 'the final order');
+  assert.deepEqual(standings.describeWinner(players), { winner: journey.HERO, text: journey.TIE }, 'the tie-breaker, in the words of the site and the email');
+  const [first, second] = journey.ORDER.map(journey.record);
+  assert.deepEqual([first.w, first.l, second.w, second.l], [4, 1, 4, 1]);
+  assert(second.won - second.lost > first.won - first.lost, 'games alone would have put the other player first');
+  // The messages and buttons are the apps' own.
+  const drawn = [false, true].map(phone => journey.scenes.map(scene => scene.draw(phone)).join('')), plain = text => text.replace(/\\'/g, '’').replace(/'/g, '’');
+  const replies = [...read('apps-script/VoiceAutoReply.js').matchAll(/var VOICE_(?:LINKED|UNLINKED)_REPLY = '(.*)';/g)].map(m => plain(m[1]).replace('{name}', journey.HERO).replace('{when}', 'tonight'));
+  assert.equal(replies.length, 2);
+  assert(read('text.html').includes('body=' + encodeURIComponent(journey.TEXT.replace(/’/g, "'")).replace(/%2C/g, ',')), 'the text the site writes');
+  drawn.forEach(html => {
+    replies.forEach(reply => assert(html.includes(reply), 'not what the club answers: ' + reply));
+    assert.doesNotMatch(html, /undefined|NaN|\[object/);
+    ['Signing in · groups can still change', 'Sheets printed · live scores', 'Final results'].forEach(pill => assert(html.includes(pill) && read('apps-script/PlayerBoard.html').includes(pill), pill));
+  });
+  // The Tonight page counts him 14th, in both scenes that show it, and 36 by the end.
+  const page = journey.scenes.find(scene => scene.id === 'forecast').draw(false);
+  assert.match(page, /5550:5:13 PM/);
+  assert.match(page, /spot ben" data-b="5550:on"/);
+  assert.equal((page.match(/class="spot[^"]*" data-b=/g) || []).length, 36);
+  assert.equal(journey.GROUPS.flat().length, 36);
+  assert.equal(new Set(journey.GROUPS.flat()).size, 36);
+  assert(journey.WINNERS.every(([name], i) => journey.GROUPS[i].includes(name)));
+  // Made-up people only: nobody the club has ever played.
+  const known = new Set((read('data/player-index.json') + read('data/player-aliases.json')).match(/"[^"]+"/g).map(name => name.slice(1, -1).toLowerCase()));
+  journey.GROUPS.flat().forEach(name => assert(!known.has(name.toLowerCase()), name + ' is a real player: give the guide someone else'));
+  const measures = require('../docs/storyboard/usage.js')(null).measures;
+  journey.scenes.forEach(scene => assert(!scene.fact || measures[scene.fact[0]], scene.id + ': no number called ' + (scene.fact || [])[0]));
+  // Its film is the small copy of the logo show: quick to load on a phone.
+  assert(fs.statSync(path.join(ROOT, 'assets/logo-show-short.mp4')).size < 1e6);
+}
+
+// The Exploded view's numbers are public and come from private records: totals, typical times and dates, never a word.
+(function numbers(value, where) {
+  if (value && typeof value === 'object') { Object.entries(value).forEach(([key, one]) => { assert.match(key, /^(\d{4}-\d\d-\d\d|[A-Za-z]{2,18}|\d+)$/, where + key); numbers(one, where + key + '.'); }); return; }
+  assert(value === null || Number.isFinite(value) || /^\d{4}-\d\d(-\d\d)?$/.test(value), 'data/activity.json: ' + where + ' is neither a number nor a date');
+})(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/activity.json'), 'utf8')), '');
+
+// What the logs say is counted the way the guide says it: one night, one text ahead, answered in 40 seconds.
+const { count, clubTime, assemble } = require('./build-activity');
+assert.equal(clubTime('12/23/2026 21:49:39'), Date.parse('2026-12-24T05:49:39Z'));
+assert.equal(clubTime('10/14/2026 21:00:00'), Date.parse('2026-10-15T04:00:00Z'));
+const audit = (event_time, action, entity_id, detail) => ({ event_time, action, entity_id, details_json: JSON.stringify(detail || {}) });
+const tabs = {
+  AuditLog: [audit('12/23/2026 17:00:40', 'voice_auto_reply', 'p1', { sessionDate: '2026-12-23' }), audit('12/23/2026 18:58:00', 'session_saved', 's1', { ms: 900, players: 2 }), audit('12/23/2026 20:00:00', 'follow_mode', 'session-2026-12-23', { minutes: 30 }), audit('12/23/2026 20:30:00', 'follow_mode', 'session-2026-12-23', { minutes: 60 }), audit('12/23/2026 21:00:00', 'session_finalized', 's1'), audit('12/23/2026 21:02:00', 'publish_confirmed', 's1')],
+  Sessions: [{ session_id: 's1', session_date: '2026-12-23', status: 'finalized' }, { session_id: 's2', session_date: '2026-12-29', status: 'active' }],
+  SessionPlayers: [{ session_id: 's1', player_id: 'p1', group_number: '1', starting_rating: '1500' }, { session_id: 's1', player_id: 'p2', group_number: '1', starting_rating: '1440' }, { session_id: 's2', player_id: 'p1', group_number: '1', starting_rating: '1500' }],
+  Matches: [{ session_id: 's1', player_one_id: 'p1', player_two_id: 'p2' }], RatingLedger: [{ session_id: 's1', adjustment: '-8' }], OpenPlay: [],
+  SessionPayments: [{ session_id: 'session-2026-12-23', player_id: 'p1', method: 'credit' }],
+  Players: [{ player_id: 'p1', display_name: 'Ana Reyes', active: 'TRUE' }, { player_id: 'p2', display_name: 'Ben Okafor', active: 'TRUE' }], Aliases: [],
+  VoiceTexts: [{ received_at: String(Date.parse('2026-12-24T01:00:00Z')), subject: 'New text message from Ana Reyes (555) 010-0100' }],
+  'CTTC Desk Logs': [{ what: 'mail_reader_day', session: '2026-12-23', detail: 'gmail_calls=300' }],
+  'CTTC Turnout Logs': [{ what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'turnout_counts', session: '2026-12-23', detail: 'phase=ahead here=0 expected=5' }],
+  CloverMatches: [{ session_id: 'session-2026-12-23', how: 'card' }, { session_id: 'session-2026-12-23', how: 'held' }],
+  ZeffyPayments: [{ paid_on: '10/20/2026', kind: 'purchase', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: 'Ben Okafor' }, { paid_on: '11/20/2026', kind: 'renewal', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: '' }, { paid_on: '12/20/2026', kind: 'renewal', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: '' }],
+  CheckIns: [{ session_date: '12/23/2026', player_id: 'p1', action: 'in', how: 'text', at: '12/23/2026 18:57:10' }, { session_date: '12/23/2026', player_id: 'p1', action: 'in', how: 'directory', at: '12/23/2026 19:20:00' }, { session_date: '12/23/2026', player_id: 'p2', action: 'in', how: 'directory', at: '12/23/2026 19:01:00' }],
+  'Site Visits': [{ date: '2026-12-22', page: 'index', opened: '12' }, { date: '2026-12-23', page: 'index', opened: '8' }, { date: '2026-12-23', page: 'rules', opened: '1' }]
+};
+const counted = count(tabs, '2026-12-25'), activity = assemble(counted.measures, null, '2026-12-25'), latest = name => activity.week[name][activity.weeks.length - 1];
+assert.equal(activity.weeks[0], '2026-09-14');
+assert(activity.weeks.every(date => new Date(date + 'T00:00:00Z').getUTCDay() === 1), 'weeks start on Mondays');
+assert.deepEqual(['nights', 'signins', 'players', 'matches', 'apart', 'ratingMove', 'textedAhead', 'answerSeconds', 'forecastOff', 'projectorHours', 'liveSeconds', 'saveSeconds', 'gmailReads', 'card', 'cardItself', 'signedFromText', 'visitsHome', 'visitsFirst'].map(latest),
+  [1, 2, 2, 1, 60, 8, 1, 40, 3, 1, 120, 0.9, 300, 1, 1, 1, 20, 1]);
+// A pass is active from the payment on, each week it was: from the week of October 19 to now, and never before.
+assert.deepEqual(activity.week.passes.map(Boolean), activity.weeks.map(date => date >= '2026-10-19'));
+assert.equal(latest('passes'), 1);
+assert.equal(latest('passPlayed'), 1);
+// Each arrival once, at its first click, in its 5 minutes.
+assert.deepEqual([counted.arrivals.evening.nights, counted.arrivals.evening.clicked], [1, 1]);
+assert.deepEqual(counted.arrivals.evening.people.map((n, i) => n && counted.arrivals.evening.start + i * 5).filter(Boolean), [18 * 60 + 55, 19 * 60]);
+// Next month the texts of that night are gone from the source: what was counted stays; what the desk keeps is counted anew.
+const later = assemble(count(Object.assign({}, tabs, { VoiceTexts: [], 'CTTC Turnout Logs': [], 'CTTC Desk Logs': [], Matches: [] }), '2027-01-20').measures, JSON.parse(JSON.stringify(activity)), '2027-01-20');
+const then = name => later.week[name][later.weeks.indexOf('2026-12-21')];
+assert.deepEqual(['texts', 'textedAhead', 'answerSeconds', 'forecastOff', 'gmailReads'].map(then), [1, 1, 40, 3, 300]);
+assert.deepEqual([later.months.at(-1), later.weeks.at(-1), later.week.signins.at(-1)], ['2027-01', '2027-01-18', 0]);
+
+// What the page says about them: recent against before, whole weeks only, and when something is no longer used.
+const nightUsage = require('../docs/storyboard/usage.js');
+const weeks = Array.from({ length: 11 }, (_, i) => new Date(Date.parse('2026-10-05') + i * 7 * 86400000).toISOString().slice(0, 10));
+const says = (list, taken) => nightUsage({ taken: taken || '2026-12-16', weeks, months: [], week: { newPlayers: list }, month: {}, arrivals: {} }).measures.newPlayers.week;
+assert.equal(says([5, 10, 10, 10, 10, 10, 20, 20, 20, 20, 1]).trend, 'Up 100% on the 4 weeks before', 'the week still going is left out');
+assert.equal(says([5, 10, 10, 10, 10, 10, 20, 20, 20, 20, 1], '2026-12-20').open, false, 'on its Sunday a week is whole');
+assert.equal(says([5, 20, 20, 20, 20, 20, 10, 10, 10, 10, 1]).arrow, 'down');
+assert.equal(says([5, 20, 20, 20, 20, 21, 20, 20, 20, 21, 1]).trend, 'Steady for 9 weeks');
+assert.equal(says([5, 20, 20, 20, 20, 20, 5, 0, 0, 0, 0]).trend, 'Not used for 3 weeks');
+assert.equal(says([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).trend, 'Not used since counting began');
+assert.equal(says([null, null, null, null, null, null, null, 1, 2, 3, 1]).trend, 'Too new to compare');
+assert.equal(says([null, null, null, null, null, null, null, null, null, null, 4]).recent, null);
+assert.equal(nightUsage(null).apps.desk.words, '', 'nothing is claimed while the numbers are on their way');
 
 // A known issue is written once: fixing it takes it off the moment too, and its words show there.
 assert(shot(real, 'coaching-saturday').issues.some(issue => issue.id === 'lesson-table'));
@@ -70,6 +175,9 @@ assert.match(sync.staleText(list[0]), /its step text-1-prepay changed/);
 list = changed(data => { shot(data, 'play-ahead').title = 'Paid!'; });
 assert.deepEqual(list.map(one => one.id), ['play-ahead']);
 assert.match(sync.staleText(list[0]), /its words changed/);
+list = changed(data => { step(data, 'finish-1-score').summary += ' New.'; }).filter(one => one.kind === 'walk');
+assert.deepEqual(list.map(one => one.id), ['walk-play', 'walk-tie'], 'and each scene of Follow one text that tells it');
+assert.match(checked(data => { data.walk[5].text += ' It costs $99. **Press Nothing**'; }).join(), /walk-arrive: \*\*Press Nothing.*walk-arrive says "\$99"/);
 assert.deepEqual(changed(data => { step(data, 'text-1-prepay').tech.untested.push('Something.'); }), [], 'the technical layer is not on the moment');
 const edited = (file, from, to) => ({ read: name => { const text = fs.readFileSync(path.join(ROOT, name), 'utf8'); if (name !== file) return text; assert(text.includes(from)); return text.replace(from, to); } });
 list = changed(() => {}, edited('turnout-app/Prepay.js', 'function prepaid_(params, now) {', 'function prepaid_(params, now) {\n  if (!params) return;'));
@@ -97,4 +205,4 @@ assert.match(code.drift(measured({ 'pay.js': 600, 'index.html': 500 }), was), /p
 assert.match(code.drift(measured({ 'pay.js': 400, 'index.html': 500, 'new.html': 9 }), was), /new.html is new/);
 assert.match(code.drift(measured({ 'pay.js': 400 }), was), /index.html is gone/);
 
-console.log('Guide sync checks passed: ' + sync.shotsOf(real).length + ' moments and ' + sync.stepsOf(real).length + ' steps say the same thing');
+console.log('Guide sync checks passed: ' + sync.shotsOf(real).length + ' moments, ' + real.walk.length + ' scenes and ' + sync.stepsOf(real).length + ' steps say the same thing');

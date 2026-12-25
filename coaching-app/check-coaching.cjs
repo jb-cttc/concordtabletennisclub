@@ -1640,7 +1640,7 @@ assert.equal(held, 0, 'the lock is always released');
 
 // ---- Coach ids ----
 {
-  for (const badId of ['', 'x', 'f'.repeat(16), annId.toUpperCase(), annId + ' ', '"><script>', undefined]) {
+  for (const badId of ['', 'x', 'f'.repeat(16), 'A' + annId.slice(1).toUpperCase(), annId + ' ', '"><script>', undefined]) {
     assert.equal(run('coachBoard', badId).ok, false, 'no coach: ' + badId);
     assert.equal(propose(badId, [slot('2026-10-16', '19:00', 30)]).ok, false);
   }

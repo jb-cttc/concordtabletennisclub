@@ -41,7 +41,12 @@ function content() {
   const apps = load('apps.js');
   const gym = load('gym.js');
   checkMoments(moments, gym, phases, apps);
+  // The page reads the numbers itself, afresh; here they only have to fit what usage.js says about them.
+  const activity = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'activity.json'), 'utf8'));
+  checkUsage(load('usage.js')(activity), activity, apps, gym);
   const data = { meta, map: club.map, moments, apps, code: code.measure(apps), phases };
+  // Follow one text: checked with the rest, but not part of the data the page and night.json carry (the page has journey.js).
+  Object.defineProperty(data, 'walk', { value: load('journey.js')(gym).scenes });
   const problems = sync.join(data).concat(sync.problems(data, gym));
   if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
   return data;
@@ -97,6 +102,23 @@ function checkMoments(moments, gym, phases, apps) {
   if (problems.length) throw new Error('Storyboard, Moments view:\n- ' + problems.join('\n- '));
 }
 
+// The numbers on the Exploded view (usage.js, from stats.json): every app has them or says it has none, and the walk that
+// follows one text only stops at apps and places that exist.
+function checkUsage(usage, activity, apps, gym) {
+  const ids = apps.groups.flatMap(group => group.apps).map(app => app.id), spots = gym.draw('play').spots, problems = [];
+  ids.forEach(id => { const use = usage.apps[id]; if (!use || ![1, 2, 3].includes(use.size) || !(use.words || use.gap)) problems.push('app ' + id + ' needs its size, and its number or what is not counted'); });
+  const places = new Set(ids.concat(apps.outside.map((one, i) => 'outside' + i))), used = new Set();
+  Object.entries(usage.measures).forEach(([id, m]) => {
+    if (m.group && !places.has(m.app)) problems.push('measure ' + id + ' belongs to ' + m.app + ', which is not an app');
+    [].concat(m.of).flat().filter(name => typeof name === 'string').forEach(name => used.add(name));
+  });
+  Object.keys(activity.week).forEach(name => { if (!used.has(name) && name !== 'zelle') problems.push('data/activity.json counts ' + name + ', which usage.js never shows'); });
+  Object.keys(usage.apps).forEach(id => { if (!ids.includes(id)) problems.push(id + ' is not an app'); });
+  if (usage.outside.length !== apps.outside.length) problems.push('outside must match the list in apps.js');
+  if (/undefined|NaN|null/.test(JSON.stringify([usage.apps, usage.outside]))) problems.push('a number is missing: npm run build:activity');
+  if (problems.length) throw new Error('Storyboard, usage.js:\n- ' + problems.join('\n- '));
+}
+
 // The desk's own colours, font and icons, from apps-script/DeskTheme.html, plus three icons only the guide needs. The colours
 // are set again on each picture (.shot), so the pictures keep them when the page is dark. Only icons in use are sent.
 function theme(used) {
@@ -125,8 +147,8 @@ function page(data) {
   const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
   const pictures = read('pictures.js');
   const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
-    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim() + '\n' + read('exploded.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('exploded.js').trim() + '\n' + read('moments-view.js').trim())
-    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js') + read('exploded.js')));
+    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim() + '\n' + read('exploded.css').trim() + '\n' + read('trends.css').trim() + '\n' + read('journey.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('usage.js').replace('module.exports = function nightUsage', 'function nightUsage').trim() + '\n' + read('trends.js').trim() + '\n' + read('journey.js').replace(/\nif \(typeof module[^\n]*/, '').trim() + '\n' + read('journey-view.js').trim() + '\n' + read('exploded.js').trim() + '\n' + read('moments-view.js').trim())
+    .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js') + read('exploded.js') + read('journey.js')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);
   const body = template.slice(split).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));

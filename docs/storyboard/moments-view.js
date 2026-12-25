@@ -348,7 +348,7 @@
       clearTimeout(timer); clearTimeout(pinTimer);
       empty(); anchor = shot = null;
     }
-    if (exploded) nightExploded.show(m[2]); else nightExploded.hide();
+    if (exploded) nightExploded.show(m[2], m[3]); else nightExploded.hide();
     if (open) {
       if (!was) { window.scrollTo(0, 0); view = null; anchor = shot = null; drawn = ''; empty(); }
       show(m[1], m[2], m[3]);

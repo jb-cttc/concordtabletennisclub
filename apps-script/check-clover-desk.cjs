@@ -52,7 +52,7 @@ context.Date = class extends Date {
   static now() { return clock; }
 };
 vm.createContext(context);
-for (const file of ['Code.js', 'SessionIds.js', 'SessionService.js', 'LinkedNames.js', 'MemberStatus.js', 'PrivatePayments.js', 'ZeffyTracking.js', 'OpenPlay.js', 'CashFlow.js', 'NightFees.js', 'CloverPayments.js']) {
+for (const file of ['Code.js', 'SessionIds.js', 'SessionService.js', 'LinkedNames.js', 'MemberStatus.js', 'PrivatePayments.js', 'ZeffyTracking.js', 'OpenPlay.js', 'CashFlow.js', 'NightFees.js', 'CloverPayments.js', 'PrepayWatch.js']) {
   vm.runInContext(fs.readFileSync(__dirname + '/' + file, 'utf8'), context, { filename: file });
 }
 context.rows_ = name => {
@@ -96,6 +96,11 @@ delete properties.CLOVER_MERCHANT_ID;
 assert.equal(desk(DATE).connected, false);
 assert.match(desk(DATE).problem, /CLOVER_MERCHANT_ID/);
 properties.CLOVER_MERCHANT_ID = 'ABC123DEF4567';
+// Paying ahead on the site is failing tonight (PrepayWatch.js): the section can say so, for that night only.
+properties.CTTC_PREPAY_WATCH = JSON.stringify({ failing: { date: DATE, tries: 3, refs: ['P1', 'P2'] } });
+assert.deepEqual(desk(DATE).prepayTrouble, { tries: 3, people: 2 });
+delete properties.CTTC_PREPAY_WATCH;
+assert.equal(desk(DATE).prepayTrouble, null);
 
 // Dry run: the desk shows what it would do and writes nothing.
 clover.payments = [
