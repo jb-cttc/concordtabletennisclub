@@ -146,7 +146,11 @@ let cloverReply = { code: 200, body: { href: 'https://checkout.clover.com/pay/ab
 const UrlFetchApp = {
   fetch(url, options) {
     if (url === CLOVER_URL) {
-      checkouts.push({ options, payload: JSON.parse(options.payload) });
+      const payload = JSON.parse(options.payload);
+      checkouts.push({ options, payload });
+      // As Clover answered in December 2026.
+      if (!payload.customer) return { getResponseCode: () => 404, getContentText: () => JSON.stringify({ message: 'Customer can\'t be null' }) };
+      if (cloverReply.refuseEmpty && !Object.keys(payload.customer).length) return { getResponseCode: () => cloverReply.refuseEmpty, getContentText: () => JSON.stringify({ message: 'First name is required' }) };
       if (cloverReply.code === 'throw') throw new Error('Address unavailable: ' + url);
       return { getResponseCode: () => cloverReply.code, getContentText: () => JSON.stringify(cloverReply.body) };
     }
@@ -370,13 +374,14 @@ assert.equal(sent.options.method, 'post');
 assert.equal(sent.options.headers.Authorization, 'Bearer tok-secret-123');
 assert.equal(sent.options.headers['X-Clover-Merchant-Id'], 'MERCHANT123');
 assert.deepEqual(sent.payload, {
+  customer: {},
   shoppingCart: { lineItems: [{ name: 'CTTC round robin, Mon Oct 26', price: 1000, unitQty: 1, note: 'Member: Ada Every' }] },
   redirectUrls: {
     success: 'https://concordtabletennisclub.com/pay.html?paid=2026-10-26&ref=' + paidRef,
     failure: 'https://concordtabletennisclub.com/pay.html?prepay=failed',
     cancel: 'https://concordtabletennisclub.com/pay.html?prepay=cancelled'
   }
-}, 'no customer (Clover would lock the name); the line has the name the desk matches on, the night, and the price in cents');
+}, 'an empty customer (with none Clover refuses, and it locks a name it is given); the line has the name the desk matches on, the night, and the price in cents');
 assert.equal(properties['PREPAY_COUNT_2026-10-26'], '1');
 const startedRow = rowsOf('prepay_started')[0];
 assert.equal(startedRow[3], '2026-10-26');
@@ -466,6 +471,23 @@ cache = {};
 cloverReply = { code: 401, body: { message: 'Unauthorized for merchant MERCHANT123' } };
 assert.deepEqual(prepay(ada), { ok: false, reason: 'unavailable', error: 'Card payment is not available right now. You can pay at the desk.' });
 assert.match(rowsOf('prepay_failed').slice(-1)[0][5], /^HTTP 401 /);
+assert.equal(rowsOf('prepay_name_sent').length, 0, 'a bad token is not asked twice');
+// Clover refusing an empty customer: asked once more with the name, and the player still gets the page.
+for (const [name, customer] of [['Ada Every', { firstName: 'Ada', lastName: 'Every' }], ['Prince', { firstName: 'Prince' }]]) {
+  const before = startedCount();
+  cloverReply = { code: 200, refuseEmpty: 400, body: { href: 'https://checkout.clover.com/pay/abc123' } };
+  assert.equal(prepay(Object.assign({}, ada, { name })).ok, true, name);
+  assert.equal(startedCount(), before + 2);
+  const [first, second] = checkouts.slice(-2).map(one => one.payload);
+  assert.deepEqual(second, Object.assign({}, first, { customer }), 'the same checkout, with the name');
+  const warned = rowsOf('prepay_name_sent').slice(-1)[0];
+  assert.equal(warned[5], 'HTTP 400 First name is required');
+  assert.ok(!JSON.stringify(warned).includes(name), 'no name in the log');
+}
+cloverReply = { code: 404, body: { message: 'Not found' } };
+n = startedCount();
+assert.equal(prepay(ada).reason, 'unavailable');
+assert.equal(startedCount(), n + 2, 'twice at most');
 cloverReply = { code: 200, body: { href: 'https://evil.example.com/clover.com/' } };
 assert.equal(prepay(ada).reason, 'unavailable', 'only a Clover address is passed on');
 cloverReply = { code: 'throw' };

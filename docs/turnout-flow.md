@@ -190,6 +190,7 @@ detail`). Read it from GitHub: **Actions > Desk log > Run workflow**, with
 | `prepay_started` | step | A card checkout started for paying ahead: the fee chosen, the amount and the day's count (`kind=member amount=$10 count=3`). `ref` is `P` and a code for the name, never the name |
 | `paid_counted` | step | Someone who paid ahead now counts: `by=card` or `by=venmo` and their zone. `ref` is `P` and a code for the name, never the name |
 | `prepay_failed` | error | Clover refused or could not be reached (`HTTP 401 …`): the player was told to pay at the desk |
+| `prepay_name_sent` | warn | Clover refused a checkout with an empty customer, with its reason, so the app asked once more with the player's name (which Clover then shows locked). `prepay_started` after it means that worked |
 | `prepay_paid` | step | A player came back from Clover having paid (once per checkout) |
 | `prepay_not_set_up` | error | `CLOVER_CHECKOUT_TOKEN` or `CLOVER_MERCHANT_ID` is missing from the Script Properties. At most once in 10 minutes |
 | `prepay_cap_near` / `prepay_cap_reached` | warn / error | 120 checkouts started today; 150 reached, so paying ahead is off until tomorrow |
@@ -248,9 +249,13 @@ before, they were hidden).
    (`api.clover.com/invoicingcheckoutservice/v1/checkouts`) for a checkout
    with one line, *CTTC round robin, Mon Nov 23* (*CTTC open play, Fri Nov
    27* on a Friday), noted with the fee and the
-   name, and answers only Clover's page address. It sends no customer: Clover
-   locks a customer name it is given, and a player's card name can differ from
-   how the desk knows them, so they type their own details on Clover's page.
+   name, and answers only Clover's page address. It sends the customer empty:
+   Clover locks a customer name it is given, and a player's card name can
+   differ from how the desk knows them, so they type their own details on
+   Clover's page. Leaving the customer out altogether is refused (*Customer
+   can't be null*), which stopped every checkout from November 28 to December
+   21, 2026. If Clover refuses the empty one too, the app asks once more with
+   the player's name.
 5. The player pays on Clover's page (no card number reaches the site or
    Google) and Clover sends them back to `pay.html?paid=<date>`: *Paid for
    tonight by card. Just check in at the desk*. Cancelled or declined, the page says
@@ -302,7 +307,8 @@ dashboard, under **Settings > Ecommerce > Hosted Checkout**, leave the
 come back to the pay page. If the token leaks, delete it on Clover's
 Ecommerce API Tokens page, make a new one and replace the property.
 
-**Limits.** One web call to Clover per checkout started. At most 150 a day
+**Limits.** One web call to Clover per checkout started (two when Clover refuses
+the first and the app asks again with the name). At most 150 checkouts a day
 (`PREPAY_COUNT_<date>` in the Script Properties, earlier days removed; who
 paid by card is kept the same way in `PREPAY_PAID_<date>`), with
 `prepay_cap_near` in the log at 120 (`docs/google-limits.md`). A checkout
