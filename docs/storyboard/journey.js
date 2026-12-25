@@ -207,8 +207,8 @@ var nightJourney = (function (gym) {
         return room(t, [0, 0, 1000, 600], [0, 0, 440, 540], {
           wide: [44, 196, 560], tall: [88, 168, 312], keep: function (g) { return !/^(match|spare|runner|writer)$/.test(g[0]) && !g.some(function (x) { return x === 'player' || x === 'writer' || x === 'ball' || x === 'runner'; }); },
           over: function (to, k) {
-            var door = t ? [330, 236] : to('enter', -20, 60), stand = to('runner', 0, FEET), h = Math.round(56 * k);
-            return '<div class="j-pt" data-go="0:' + door + ' 300:' + door + ' 2600:' + stand + '" data-slow="2200">' + person(BEN, h, {}, 'walk') + '<div class="j-name">Ben</div></div>' +
+            var door = t ? [330, 236] : to('enter', -20, 60), along = [to([376, 296]), to([272, 366])], stand = to('runner', 0, FEET), h = Math.round(56 * k);
+            return '<div class="j-pt" data-go="0:' + door + ' 300:' + door + ' 1300:' + along[0] + ' 2200:' + along[1] + ' 2800:' + stand + '" data-slow="1">' + person(BEN, h, {}, 'walk') + '<div class="j-name">Ben</div></div>' +
               say(to('organizer', 0, -4), '3200:in', 'Got your text, Ben!') + say(to('runner', 14, -6), '4700:in', 'Hi! Is cash okay?', 'ben') + say(to('money', 10, 58), '6100:in', '$10, and you’re in', 'low');
           }
         }) + clock(t, [24, 24], [14, 14], '0:6:52 PM');

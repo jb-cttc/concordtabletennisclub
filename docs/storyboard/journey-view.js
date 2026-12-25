@@ -59,7 +59,7 @@ var nightWalk = (function () {
       beats(node.getAttribute('data-go')).forEach(function (one) {
         var far = one[0] - last; last = one[0];
         // Each place is reached at its time: set off that much before.
-        wait(one[0] - far, function () { node.style.transition = far && !calm.matches ? 'transform ' + far + 'ms ' + (slow ? 'cubic-bezier(.4, .1, .4, 1)' : 'cubic-bezier(.5, .05, .3, 1)') : 'none'; node.style.transform = 'translate(' + one[1].split(',').join('px,') + 'px)'; });
+        wait(one[0] - far, function () { node.style.transition = far && !calm.matches ? 'transform ' + far + 'ms ' + (slow ? 'linear' : 'cubic-bezier(.5, .05, .3, 1)') : 'none'; node.style.transform = 'translate(' + one[1].split(',').join('px,') + 'px)'; if (!far) void node.offsetWidth; }); // placed first, or it would set off from the corner
       });
     });
     [].forEach.call(canvas.querySelectorAll('[data-fly]'), function (node) {
