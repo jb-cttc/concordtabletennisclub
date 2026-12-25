@@ -28,21 +28,12 @@
 .ex-with { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 1.4; stroke-dasharray: 2 6; stroke-linecap: round; }
 .ex-say rect { fill: #fff; } .ex-say text { font-size: 13px; font-weight: 550; fill: #14213a; } .ex-say .when { font-weight: 750; fill: #0b57c2; }
 
-/* One text, followed: its way so far, the ball, and the words in a strip of their own under the picture. */
+/* The way into one text's walk (journey.css) and the trends. */
 .ex-starts { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); display: flex; gap: 9px; }
-.ex-start { display: flex; text-decoration: none; align-items: center; gap: 9px; border: 0; border-radius: 99px; padding: 8px 17px 8px 12px; background: #ffd36b; color: #14213a; font: 750 15px var(--font); cursor: pointer; box-shadow: 0 4px 16px #0006; } .ex-start:hover { background: #ffe09a; } .walking .ex-starts { display: none; }
+.ex-start { display: flex; text-decoration: none; align-items: center; gap: 9px; border: 0; border-radius: 99px; padding: 8px 17px 8px 12px; background: #ffd36b; color: #14213a; font: 750 15px var(--font); cursor: pointer; box-shadow: 0 4px 16px #0006; } .ex-start:hover { background: #ffe09a; }
 .ex-all { background: #fff; } .ex-all:hover { background: #e3edfb; } .ex-all u { width: 17px; height: 15px; background: linear-gradient(#2f7fdc, #2f7fdc) 0 100% / 4px 45% no-repeat, linear-gradient(#2f7fdc, #2f7fdc) 50% 100% / 4px 70% no-repeat, linear-gradient(#2f7fdc, #2f7fdc) 100% 100% / 4px 100% no-repeat; }
-.ex-start i, .ex-ball { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffd9a8, #f58220 58%, #c25a08); }
-.ex-ball { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-shadow: 0 0 0 3px #fff, 0 0 20px 7px #ffb45cb0; pointer-events: none; will-change: transform; }
-.ex-trail path { fill: none; stroke: #ffb45c; stroke-width: 1.6; opacity: .38; } .ex-trail .last { stroke-width: 2.8; opacity: 1; }
-.ex.walked .ex-part { opacity: .25; } .ex.walked .ex-part.with { opacity: .72; } .ex.walked .ex-part.on { opacity: 1; } .ex.walked .ex-lines { opacity: .1; } .ex.walked .ex-gym:not(.play) { opacity: .3; } .ex.walked .ex-gym.play { opacity: .94; } .ex.walked .ex-name { opacity: .45; }
-.walking .ex-hold { height: calc(100% - 132px); }
-.ex-walk { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; overflow: hidden; display: flex; align-items: center; gap: 14px 34px; padding: 12px 54px 14px 22px; border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 15.5px; line-height: 1.4; }
-.ex-stop { flex: 1.5 1 0; min-width: 0; } .ex-stop h2 { font-size: 21px; font-weight: 800; } .ex-stop p { color: var(--muted); } .ex-stop p b { color: var(--ink); }
-.ex-fact { flex: 1 1 0; min-width: 0; } .ex-fact b { display: block; font-size: 30px; line-height: 1.1; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; } .ex-fact span { color: var(--muted); }
-.ex-walk .todo { flex: .8 1 0; min-width: 0; font-size: 14px; } .todo { border-left: 3px solid #e59a12; padding-left: 9px; }
-.ex-keys { display: flex; gap: 8px; } .ex-keys button { min-width: 82px; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; background: none; font-weight: 650; } .ex-keys .next { border-color: #0b57c2; background: #0b57c2; color: #fff; } .ex-keys button:disabled { opacity: .4; }
-.ex-far { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #f58220; transform-origin: 0 0; transition: transform .5s; }
+.ex-start i { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffd9a8, #f58220 58%, #c25a08); }
+.todo { border-left: 3px solid #e59a12; padding-left: 9px; }
 
 .ex-sheet { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.4fr) minmax(0, 1.2fr); gap: 6px 26px; max-height: 48%; overflow-y: auto; padding: 15px 52px 15px 20px; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: 0 18px 50px #0008; font-size: 15px; line-height: 1.45; }
 .ex-sheet.top { bottom: auto; top: 12px; }
@@ -55,8 +46,8 @@
 .ex-near { grid-column: 1 / -1; } .ex-near p { display: flex; flex-wrap: wrap; gap: 5px; } .ex-near button { border: 1px solid var(--line-2); background: none; border-radius: 99px; padding: 2px 10px; font-size: 14px; font-weight: 600; } .ex-near button:hover { background: var(--brand-soft); }
 .ex-close { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; font-size: 24px; line-height: 1; color: var(--muted); } .ex-close:hover { background: var(--brand-soft); }
 @media (max-width: 1180px) {
-  .ex-hold, .walking .ex-hold { border-radius: 0; border-width: 1px 0; height: auto; overflow: hidden; } .ex-starts { left: 14px; top: 74px; transform: none; }
-  .ex-walk { position: fixed; z-index: 5; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); height: auto; flex-direction: column; align-items: stretch; gap: 8px; padding: 13px 46px 16px 16px; } .ex-walk > * { flex: none !important; } .ex-keys button { flex: 1; } .ex-fact b { font-size: 25px; } #exploded { height: auto; margin: 0; }
+  .ex-hold { border-radius: 0; border-width: 1px 0; height: auto; overflow: hidden; } .ex-starts { left: 14px; top: 74px; transform: none; }
+  #exploded { height: auto; margin: 0; }
   .ex-sheet, .ex-sheet.top { position: fixed; z-index: 5; top: auto; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 10px; max-height: 44dvh; padding: 14px 48px 14px 16px; }
 }
 @media (min-width: 640px) and (max-width: 1180px) { .ex-sheet, .ex-sheet.top { grid-template-columns: 1fr 1fr; } }

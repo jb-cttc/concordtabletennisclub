@@ -115,21 +115,21 @@
   },
   "play-late": {
    "words": "44458d324f",
-   "print-3-late": "da26bf472a",
+   "print-3-late": "09062fbeef",
    "print-4-remove": "2ae884315d",
    "print-5-labels": "efbead97d1",
    "print-2-share": "7de111ad2c"
   },
   "play-match": {
    "words": "4674cfbc49",
-   "print-1-print": "d2fe13f8e7"
+   "print-1-print": "382f1359c9"
   },
   "play-new": {
    "words": "d732b6aa82",
    "signin-3-new": "9b953649e9"
   },
   "play-notices": {
-   "words": "933f120743",
+   "words": "01f5b4e67b",
    "signin-6-notices": "1d4228cc5f"
   },
   "play-offline": {
@@ -147,8 +147,8 @@
    "signin-4-pay": "5d82ec9c97"
   },
   "play-print": {
-   "words": "16cdff2ac4",
-   "print-1-print": "d2fe13f8e7",
+   "words": "7578b01d45",
+   "print-1-print": "382f1359c9",
    "print-6-table-map": "e4f84ce027"
   },
   "play-results": {
@@ -271,6 +271,79 @@
    "open-2-date": "435c670c86",
    "open-3-load": "9a14ee1d0d",
    "open-5-board-laptop": "92a3b6028d"
+  }
+ },
+ "walk": {
+  "walk-arrive": {
+   "words": "8053c69ff5",
+   "signin-1-rr": "fc417ef4c9",
+   "signin-2-voice": "a961b656e7"
+  },
+  "walk-call": {
+   "words": "10500ee7c8",
+   "print-1-print": "382f1359c9",
+   "print-6-table-map": "e4f84ce027"
+  },
+  "walk-closed": {
+   "words": "4191176a3a",
+   "signin-1-rr": "fc417ef4c9",
+   "print-1-print": "382f1359c9"
+  },
+  "walk-crowd": {
+   "words": "2c23e1dbdf",
+   "signin-1-rr": "fc417ef4c9",
+   "signin-2-voice": "a961b656e7",
+   "signin-4-pay": "5d82ec9c97"
+  },
+  "walk-email": {
+   "words": "a6b682d45c",
+   "finish-3-publish": "0eb3a8c2e9"
+  },
+  "walk-forecast": {
+   "words": "e25f06d419",
+   "text-4-tonight": "ab59513b66"
+  },
+  "walk-match": {
+   "words": "5255f0f0da",
+   "text-3-answer": "59ba3a9c72",
+   "text-5-desk": "b37f4242dc"
+  },
+  "walk-pay": {
+   "words": "b824c824d0",
+   "signin-1-rr": "fc417ef4c9",
+   "signin-4-pay": "5d82ec9c97"
+  },
+  "walk-play": {
+   "words": "e807980de5",
+   "print-1-print": "382f1359c9",
+   "finish-1-score": "de7adb238e"
+  },
+  "walk-print": {
+   "words": "6cfddefb0d",
+   "print-1-print": "382f1359c9"
+  },
+  "walk-publish": {
+   "words": "544d70383d",
+   "finish-2-finalize": "84b5766489",
+   "finish-3-publish": "0eb3a8c2e9"
+  },
+  "walk-relay": {
+   "words": "9b08d1358f",
+   "text-2-read": "ba61cc5d38"
+  },
+  "walk-split": {
+   "words": "60c16319dd",
+   "text-5-desk": "b37f4242dc",
+   "text-4-tonight": "ab59513b66"
+  },
+  "walk-text": {
+   "words": "569336b29f",
+   "text-1-send": "6f534b702a"
+  },
+  "walk-tie": {
+   "words": "f9124ad78b",
+   "finish-1-score": "de7adb238e",
+   "finish-2-finalize": "84b5766489"
   }
  },
  "steps": {

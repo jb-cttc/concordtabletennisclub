@@ -243,9 +243,9 @@ const phases = [
   phase: 'print', title: 'Printing Score Sheets and Later Changes',
   intro: 'Once groups are set, the sheets are printed and handed to each table. From that moment the paper is the source of truth at the tables: nobody already printed should change table, and the order of matches on screen must match the paper.',
   steps: [
-    { id: 'print-1-print', title: 'Print the round robin sheets', who: 'Desk volunteer', when: 'About 7:10 PM',
+    { id: 'print-1-print', title: 'Print the round robin sheets', who: 'Desk volunteer', when: 'About 7:25 PM',
       summary: 'Click **Print RR Sheets**. The desk saves to Google first, fetches each player\'s club and year records, and shows one sheet per group: **Table #** with the group number, the players with rating and records, and the match schedule with boxes for games won.',
-      subtext: 'Printing makes the **print mark**: who was in which group, and the match order on each sheet. Everything after the print is placed relative to it.',
+      subtext: 'The desk stops taking names at about 7:20 PM, prints at about 7:25, and at about 7:28 someone reads each group\'s names out from its sheet at the RR sheets table, so play starts at 7:30. Printing makes the **print mark**: who was in which group, and the match order on each sheet. Everything after the print is placed relative to it.',
       caveats: ['Records that take longer than 8 seconds print as --/--. The sheet is still correct for play.', 'A group of 7 (21 matches) uses tighter rows to fit one page.'],
       exceptions: [
         X('The save before printing fails', 'The print waits for a save; offline, the device copy is used.', 'Reconnect and print again if the sheets must carry records.', 'partial', 'apps-script/Index.html:2109'),
@@ -273,7 +273,7 @@ const phases = [
         limits: ['Other desks refresh about once a minute; the projector within about 10 s.'],
         tests: [T(PB, 'printMarkAcrossDevices', 'A second device learns of the print, follows the rules, and Undo the print reaches it.')], untested: [],
         simulate: 'desk-sim: two devices; print on one, run 70 s, assert the other\'s printedRoster().' } },
-    { id: 'print-3-late', title: 'A late arrival joins after printing', who: 'Desk volunteer', when: 'After 7:10 PM',
+    { id: 'print-3-late', title: 'A late arrival joins after printing', who: 'Desk volunteer', when: 'After 7:25 PM',
       summary: 'Sign them in as usual. They join the group their rating gives them, even if that makes a group of 7 or 8, and nobody else moves. The status says the player was added **as a late add. Nobody else moved**, and the row carries a **Late add** label. That group\'s play order is redrawn as a fresh round robin, so the late add\'s matches spread through the night instead of all coming last; every other group keeps the order on its paper.',
       subtext: 'Reprint only the group the late add joined (**Print labels** names it). A group that gains a player moved in with the arrows is redrawn the same way; a group that only loses a player keeps its printed order.',
       caveats: ['Reprint that one group\'s sheet (**Print labels** names it): its order changed. The scores already entered stay with their matches.'],

@@ -358,6 +358,6 @@ var nightGym = (function () {
     return { room: room, items: items, spots: spots };
   }
 
-  return { draw: draw, wall: wall, away: away, AWAY: AWAY, GROUPS: GROUPS, FLOOR: FLOOR, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
+  return { draw: draw, wall: wall, away: away, figure: figure, AWAY: AWAY, GROUPS: GROUPS, FLOOR: FLOOR, VIEW: { x: 70, y: 50, w: 1006, h: 722 } };
 })();
 if (typeof module !== 'undefined') module.exports = nightGym;

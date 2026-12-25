@@ -3,8 +3,8 @@
 // the gym where it lands. Pick one and only its lines stay: to every picture it has a part in, and to the apps it works
 // with. The address keeps the pick: #gym-exploded-mail. moments-view.js decides when this is open.
 // How big a part is drawn, the number under its name and what is not counted yet come from usage.js, over the numbers in
-// data/activity.json, read when this opens. Their charts, and all of them at once (#gym-exploded-trends), are trends.js. Follow one text
-// (#gym-exploded-walk) sends a ball from stop to stop of its walk: a piece of its own over the picture, which holds still.
+// data/activity.json, read when this opens. Their charts, and all of them at once (#gym-exploded-trends), are trends.js.
+// Follow one text (#gym-exploded-walk) is journey.js, played by journey-view.js in this view's place.
 var nightExploded = (function () {
   'use strict';
   var DATA = JSON.parse(document.getElementById('story-data').textContent), usage = nightUsage(null), asked = false;
@@ -96,7 +96,7 @@ var nightExploded = (function () {
       var mid = (rows[1] + rows[2]) / 2 + 4, big = Math.min(0.56, (rows[2] - rows[1] - 20) / 640), less = big * 0.768;
       gyms = { play: [700, mid, big], setup: [213, mid + 12, less], coaching: [1187, mid + 12, less] };
       // On a low, wide screen it all still fits: the rest is margin, until the words would be too small to read.
-      var fit = Math.max(1400, Math.min(high * w / h, w / (stop < 0 ? 0.8 : 0.6))); // smaller still beside the walk, whose words are apart
+      var fit = Math.max(1400, Math.min(high * w / h, w / 0.8));
       return { w: 1400, h: high, wide: fit, spot: spot, gyms: gyms, inner: [rows[1] + 32, rows[2] - 50], lanes: [rows[0] + 34, rows[2] + 34], small: false };
     }
     // Narrow: one picture under another, each over the parts that mostly belong to it, numbered as in a parts diagram.
@@ -115,15 +115,15 @@ var nightExploded = (function () {
   }
 
   var scenes = {}, art = {}, now = null, picked = '', open = false, svg, sheet, scroller, size = '', entered = false, lit = '';
-  var walk = usage.walk, trends, stop = -1, playing = false, timer = 0, ball, card;
+  var trends, walk;
   function scene(id) { return scenes[id] || (scenes[id] = nightGym.draw(id)); }
   // A spot of a gym's drawing on the stage: the drawing is centred on the middle of its own box.
   function onStage(id, spot) { var g = now.gyms[id], q = scene(id).spots[spot]; return [g[0] + (q[0] - 572.5) * g[2], g[1] + (q[1] - 411) * g[2]]; }
   function move(x, y, s) { return 'translate(' + n(x) + 'px,' + n(y) + 'px)' + (s === undefined ? '' : ' scale(' + s + ')'); }
 
   function build() {
-    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym, by how much it is used"><g class="ex-axis ex-rest"></g><g class="ex-gyms"></g><g class="ex-rest"><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g><g class="ex-trail"></g></g></svg><div class="ex-starts"><button type="button" class="ex-start" data-walk="0"><i></i>Follow one text</button><a class="ex-start ex-all" href="#gym-exploded-trends"><u></u>Trends</a></div><div class="ex-ball" hidden></div></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div><div class="ex-walk" role="region" aria-label="One text, followed through the night" hidden></div><div class="ex-trends" role="region" aria-label="Trends: how much everything is used, each week or month" hidden></div>';
-    scroller = el.firstElementChild; svg = scroller.firstElementChild; sheet = el.children[1]; card = el.children[2]; trends = el.children[3]; ball = scroller.querySelector('.ex-ball');
+    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym, by how much it is used"><g class="ex-axis ex-rest"></g><g class="ex-gyms"></g><g class="ex-rest"><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g></g></svg><div class="ex-starts"><a class="ex-start" href="#gym-exploded-walk"><i></i>Follow one text</a><a class="ex-start ex-all" href="#gym-exploded-trends"><u></u>Trends</a></div></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div><div class="ex-walk" role="region" aria-label="One text, followed through the whole night" hidden></div><div class="ex-trends" role="region" aria-label="Trends: how much everything is used, each week or month" hidden></div>';
+    scroller = el.firstElementChild; svg = scroller.firstElementChild; sheet = el.children[1]; walk = el.children[2]; trends = el.children[3];
     svg.querySelector('.ex-gyms').innerHTML = ORDER.map(function (id) {
       var sc = scene(id), a = anchors[id];
       return '<g class="ex-gym ' + id + '" data-gym="' + id + '" role="link" tabindex="0" aria-label="' + esc(a.name) + ': go into this picture"><g transform="translate(-572.5 -411)"><polygon class="ex-floor" points="505,212 1056,522 640,762 90,444"/>' + sc.room +
@@ -154,9 +154,9 @@ var nightExploded = (function () {
     if (asked) return;
     asked = true;
     fetch('data/activity.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(nightUsage).catch(function () { asked = false; return null; }).then(function (u) {
-      if (u) { usage = u; walk = u.walk; parts.forEach(function (p) { p.use = p.outside ? u.outside[+p.id.slice(7)] : u.apps[p.id]; }); }
-      nightTrends.use(usage); usage.asked = true;
-      words(); if (now) notes(); if (picked) tell(); if (stop >= 0) walkTo(stop); if (!trends.hidden) nightTrends.draw(trends);
+      if (u) { usage = u; parts.forEach(function (p) { p.use = p.outside ? u.outside[+p.id.slice(7)] : u.apps[p.id]; }); }
+      nightTrends.use(usage); nightWalk.use(usage); usage.asked = true;
+      words(); if (now) notes(); if (picked) tell(); if (!trends.hidden) nightTrends.draw(trends);
     });
   }
 
@@ -221,7 +221,7 @@ var nightExploded = (function () {
     svg.setAttribute('viewBox', n((now.w - now.wide) / 2) + ' 0 ' + n(now.wide) + ' ' + n(now.h));
     svg.style.height = Math.floor(now.h * w / now.wide) + 'px';
     el.classList.toggle('narrow', now.small);
-    draw(); notes(); settle(true); trail();
+    draw(); notes(); settle(true);
   }
 
   // ---- One part picked, or pointed at ----
@@ -279,64 +279,11 @@ var nightExploded = (function () {
     sheet.scrollTop = 0;
   }
 
-  // ---- One text, followed from stop to stop ----
-  // Where the ball rests: over a part's towers, or at a place in the play picture.
-  function rest(i) { var w = walk[i]; if (w.gym) { var q = onStage('play', w.gym); return [q[0], q[1] - 9]; } return [now.spot[w.at][0], now.spot[w.at][1] - art[w.at].top * (now.small ? 0.92 : 1) - 9]; }
-  // Its way there: a throw, higher the farther it goes, and never off the top.
-  function way(i) {
-    var a = rest(i - 1), b = rest(i), far = Math.hypot(b[0] - a[0], b[1] - a[1]), top = Math.max(12, Math.min(a[1], b[1]) - Math.min(90, far * 0.28));
-    return 'M' + a.map(n).join(' ') + 'C' + n(a[0] + (b[0] - a[0]) * 0.25) + ' ' + n(top) + ' ' + n(a[0] + (b[0] - a[0]) * 0.75) + ' ' + n(top) + ' ' + b.map(n).join(' ');
-  }
-  function trail() {
-    if (stop < 0) return;
-    var s = '';
-    for (var i = 1; i <= stop; i++) s += '<path' + (i === stop ? ' class="last"' : '') + ' d="' + way(i) + '"/>';
-    svg.querySelector('.ex-trail').innerHTML = s;
-    var k = svg.clientWidth / now.wide, q = rest(stop);
-    ball.style.transform = 'translate(' + n((q[0] - (now.w - now.wide) / 2) * k) + 'px,' + n(q[1] * k) + 'px)';
-  }
-  function walkTo(i, fly) {
-    clearTimeout(timer);
-    stop = i;
-    var w = walk[i], been = {}, last = i === walk.length - 1;
-    walk.slice(0, i).forEach(function (x) { been[x.at || x.part] = 1; });
-    [].forEach.call(svg.querySelectorAll('.ex-part'), function (g) { var id = g.getAttribute('data-part'); g.classList.toggle('on', id === (w.at || w.part)); g.classList.toggle('with', !!been[id]); });
-    trail();
-    var far = 0, path = svg.querySelector('.ex-trail .last');
-    if (fly && path && !calm.matches && ball.animate) {
-      var k = svg.clientWidth / now.wide, left = (now.w - now.wide) / 2, long = path.getTotalLength(), to = [];
-      for (var j = 0; j <= 40; j++) { var q = path.getPointAtLength(long * j / 40); to.push({ transform: 'translate(' + n((q.x - left) * k) + 'px,' + n(q.y * k) + 'px)' }); }
-      far = Math.max(750, Math.min(1500, 550 + long * 1.1));
-      ball.getAnimations().forEach(function (a) { a.cancel(); });
-      ball.animate(to, { duration: far, easing: 'cubic-bezier(.45, .1, .5, 1)' });
-    }
-    if (now.small) window.scrollTo({ top: scroller.getBoundingClientRect().top + window.scrollY + rest(i)[1] - window.innerHeight * 0.3, behavior: fly && !calm.matches ? 'smooth' : 'auto' });
-    if (last) playing = false;
-    card.innerHTML = '<div class="ex-stop"><span class="label">' + (i + 1) + ' of ' + walk.length + (w.at || w.part ? ' · ' + esc(byId[w.at || w.part].name) : ' · ' + (i && !last ? 'At the table' : 'A player')) + '</span><h2>' + esc(w.title) + '</h2><p>' + esc(w.say).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</p></div>' +
-      (w.fact ? '<div class="ex-fact"><b>' + esc(w.fact[0]) + '</b><span>' + esc(w.fact[1]) + '</span></div>' : '') +
-      '<div class="ex-keys"><button type="button" data-walk="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Back</button><button type="button" data-hold>' + (last ? 'Play again' : playing ? 'Pause' : 'Play') + '</button><button type="button" class="next" data-walk="' + (i + 1) + '"' + (last ? ' disabled' : '') + '>Next</button></div>' +
-      '<i class="ex-far" style="transform:scaleX(' + n((i + 1) / walk.length * 100) / 100 + ')"></i><button type="button" class="ex-close" data-close aria-label="Stop following the text">×</button>';
-    if (playing) timer = setTimeout(function () { if (open && stop === i) walkTo(i + 1, true); }, far + 5200);
-  }
-  function walking(on) {
-    if (on === stop >= 0) return;
-    clearTimeout(timer); stop = -1; playing = on && !calm.matches;
-    el.classList.toggle('walking', on); svg.classList.toggle('walked', on);
-    card.hidden = ball.hidden = !on;
-    svg.querySelector('.ex-trail').innerHTML = ''; card.innerHTML = ''; lit = '';
-    if (on) { stop = 0; layout(); light(''); walkTo(0); } else layout();
-  }
-  function hold() {
-    if (stop === walk.length - 1) { playing = !calm.matches; walkTo(0); return; }
-    playing = !playing;
-    if (playing) walkTo(stop + 1, true); else walkTo(stop);
-  }
-
   function pick(id) {
     var hash = '#gym-exploded' + (id ? '-' + id : '');
     if (location.hash !== hash) location.hash = hash;
   }
-  function show(id) {
+  function show(id, scene) {
     var first = !open;
     open = true; el.hidden = false;
     if (first) {
@@ -358,36 +305,39 @@ var nightExploded = (function () {
     nightTrends.hide();
     var all = id === 'trends', was = !trends.hidden;
     trends.hidden = !all; scroller.hidden = all; el.classList.toggle('trends', all);
-    if (all) { walking(false); picked = ''; sheet.hidden = true; if (!was) { window.scrollTo(0, 0); if (usage.asked) nightTrends.draw(trends); } return; }
+    if (id !== 'walk') walking(false);
+    if (all) { picked = ''; sheet.hidden = true; if (!was) { window.scrollTo(0, 0); if (usage.asked) nightTrends.draw(trends); } return; }
+    if (id === 'walk') { picked = ''; light(''); tell(); walking(true, scene); return; }
     if (was) { window.scrollTo(0, 0); layout(); }
-    walking(id === 'walk');
-    if (stop >= 0) { picked = ''; tell(); return; }
     picked = parts.some(function (p) { return p.id === id; }) ? id : '';
     light(picked); tell();
     // Narrow: the picture its line ends in comes into view above the words.
     if (picked && now && now.small) { var p = parts.filter(function (x) { return x.id === picked; })[0]; if (p.home) window.scrollTo({ top: scroller.getBoundingClientRect().top + window.scrollY + now.gyms[p.home][1] - 341 * now.gyms[p.home][2] - 8, behavior: calm.matches ? 'auto' : 'smooth' }); }
+  }
+  // One text's walk takes the place of the picture.
+  function walking(on, scene) {
+    var was = !walk.hidden;
+    if (on === was && !on) return;
+    walk.hidden = !on; scroller.hidden = on; el.classList.toggle('walking', on);
+    if (on) { if (!was) window.scrollTo(0, 0); nightWalk.show(walk, scene); } else { nightWalk.hide(); window.scrollTo(0, 0); layout(); }
   }
   function hide() { if (open) { walking(false); open = false; el.hidden = true; picked = ''; } }
 
   function under(e, what) { var t = e.target.closest && e.target.closest('[data-' + what + ']'); return t && el.contains(t) ? t.getAttribute('data-' + what) : ''; }
   el.addEventListener('click', function (e) {
     if (e.target.closest('[data-close]')) { pick(''); return; }
-    if (e.target.closest('[data-hold]')) { hold(); return; }
-    var to = under(e, 'walk');
-    if (to) { if (stop < 0) pick('walk'); else { playing = false; walkTo(+to, +to > stop); } return; }
-    if (e.target.closest('.ex-trends, .ex-starts') || e.target.closest('.ex-walk') || (stop >= 0 && !under(e, 'part'))) return;
+    if (e.target.closest('.ex-trends, .ex-starts, .ex-walk')) return;
     var p = under(e, 'part'), g = under(e, 'gym');
     if (p) pick(p === picked && !e.target.closest('.ex-sheet') ? '' : p); else if (g && !picked) location.hash = '#gym-' + g; else if (!e.target.closest('.ex-sheet')) pick('');
   });
-  el.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse' && !e.target.closest('.ex-sheet') && svg && stop < 0) light(under(e, 'part') || picked); });
-  el.addEventListener('pointerleave', function () { if (svg && stop < 0) light(picked); });
+  el.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse' && !e.target.closest('.ex-sheet') && svg && walk.hidden) light(under(e, 'part') || picked); });
+  el.addEventListener('pointerleave', function () { if (svg && walk.hidden) light(picked); });
   document.addEventListener('keydown', function (e) {
     if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') pick('');
-    else if (!trends.hidden) return;
-    else if (stop >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); var to = stop + (e.key === 'ArrowRight' ? 1 : -1); playing = false; if (walk[to]) walkTo(to, to > stop); }
+    else if (!trends.hidden || !walk.hidden) return;
     else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('svg.ex')) { e.preventDefault(); var p = under(e, 'part'), g = under(e, 'gym'); if (p) pick(p === picked ? '' : p); else if (g) location.hash = '#gym-' + g; }
   });
-  if (window.ResizeObserver) new ResizeObserver(function () { if (open && svg && size !== scroller.clientWidth + (narrow.matches ? '' : 'x' + scroller.clientHeight)) { layout(); if (stop < 0) light(picked); } }).observe(el);
+  if (window.ResizeObserver) new ResizeObserver(function () { if (open && svg && walk.hidden && size !== scroller.clientWidth + (narrow.matches ? '' : 'x' + scroller.clientHeight)) { layout(); light(picked); } }).observe(el);
   return { show: show, hide: hide };
 })();

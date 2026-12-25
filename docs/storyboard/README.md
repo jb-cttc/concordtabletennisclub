@@ -134,10 +134,18 @@ three pictures, and every app pulled out of them as a part made of its real
 source files, one tower a file, with a line to where it lands in the gym.
 The bigger a part, the more it is used; under its name is a number from the club's
 own logs, and an amber ring marks something nobody records yet. **Follow one text**
-(`#gym-exploded-walk`) sends a ball from a player's phone through every app to the
-results email. Picking a part shows what was counted, what it does in each picture, its longest files and the
+(`#gym-exploded-walk`, or `#gym-exploded-walk-tie` for one scene) is one made-up player's
+whole night in short moving scenes, from the text to the results email. Picking a part shows what was counted, what it does in each picture, its longest files and the
 apps it works with; `#gym-exploded-mail` opens on one.
 
+- [`journey.js`](journey.js) holds the scenes of Follow one text: the words, the steps and
+  apps behind each, and how it is drawn (once for a wide page, once for a phone).
+  [`journey-view.js`](journey-view.js) plays them. `check-guide-sync.js` puts the group's
+  matches through `standings.js` and `rating-engine.js`, compares the messages and the wall's
+  words with the apps', and fails if a made-up name is a real player's. When a step a scene
+  tells changes, `npm run guide -- --stale` lists it as `walk-<scene>`.
+- Its logo show is `assets/logo-show-short.mp4`, a small copy of the film:
+  `node scripts/film-logo-show.js --short` makes it again.
 - Nothing in it is written twice: what an app does and works with comes from the
   Moments and the map, and [`guide-code.js`](../../scripts/lib/guide-code.js)
   finds and measures the files at each build.

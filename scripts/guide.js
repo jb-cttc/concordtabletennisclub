@@ -65,7 +65,10 @@ function find(query, data) {
     phase && '# ' + phase.phase + ': ' + phase.title + '\n' + phase.intro + '\n\n' + list(phase.steps.map(s => s.id + ': ' + s.title + '\n  ' + s.summary))].filter(Boolean);
   if (found.length) return found.join('\n\n');
   const has = value => JSON.stringify(value).toLowerCase().includes(query.toLowerCase());
+  const scene = data.walk.find(s => 'walk-' + s.id === query);
+  if (scene) return '# ' + query + ' (Follow one text, ' + scene.time + '): ' + scene.title + '\n' + scene.text + '\n\nSteps: ' + scene.steps.join(', ');
   const lines = [...steps.filter(has).map(s => 'step ' + s.id + ': ' + s.title), ...shots.filter(one => has(one.shot)).map(one => 'moment ' + one.id + ': ' + one.shot.title),
+    ...data.walk.filter(has).map(s => 'scene walk-' + s.id + ' of Follow one text: ' + s.title),
     ...sync.findingsOf(data).filter(has).map(f => 'known issue ' + f.id + ': ' + f.title), ...data.map.links.filter(has).map(link => 'connection ' + link[0] + ' → ' + link[1] + ': ' + link[2])];
   return lines.length ? lines.join('\n') : 'Nothing in the guide mentions "' + query + '".';
 }

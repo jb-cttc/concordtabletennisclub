@@ -67,7 +67,7 @@ module.exports = function nightUsage(activity) {
     visitsAbout: { name: 'About, Contact and Pictures', group: 'Site pages opened', app: 'outside2', of: 'visitsAbout', unit: 'times a week' },
     visitsGuide: { name: 'This guide', group: 'Site pages opened', app: 'outside3', of: 'visitsGuide', unit: 'times a week' },
 
-    // Said on the walk only.
+    // Said on the walk through one night only (journey.js).
     apart: { of: 'apart' },
     ratingMove: { of: 'ratingMove' }
   };
@@ -125,7 +125,7 @@ module.exports = function nightUsage(activity) {
     m.counted = m.week.values.some(function (v) { return v !== null; });
   });
   function number(id) { var m = measures[id]; return m.week.recent === null ? '' : m.say(m.week.recent); }
-  function fact(id, words) { return number(id) ? [number(id), words] : null; }
+  function fact(id, words) { return id && number(id) ? [number(id), words] : null; }
 
   // ---- The apps ----
   var opens = 'How often this page is opened, with nothing about who.';
@@ -168,23 +168,5 @@ module.exports = function nightUsage(activity) {
     use.charts = [use.main].concat(use.also || []).filter(function (id) { return id && measures[id].counted; });
   });
 
-  // One text, from a phone to the results email. at: an app's part, or gym: a place in the play picture. to: where the ball
-  // goes next is the next stop. fact: the number for this stop, over the last 4 weeks.
-  var walk = [
-    { gym: 'left-b2', title: 'A player texts the club', say: '“Joining tonight”, to the club’s one number, from wherever they are.', fact: fact('textedAhead', 'sign-ups texted ahead each night') },
-    { at: 'texts', title: 'Google Voice takes it', say: 'One number for players, volunteers and coaches. Voice passes every text on to the club’s Gmail.', fact: fact('texts', 'texts of every kind each week') },
-    { at: 'mail', title: 'The mail reader finds it', say: 'One reader looks for every app: each minute in the four hours before sign-up closes.', fact: fact('gmailReads', 'Gmail reads on a typical day, of the 20,000 Google allows') },
-    { at: 'texts', title: 'The answer goes back', say: '“Received - you’re on the list!” A number it does not know is asked for a name.', fact: fact('answerSeconds', 'from the text to its answer, typically') },
-    { at: 'tonight', title: 'It counts on the Tonight page', say: 'Everyone can see how many are coming, by rating, before they leave home.', fact: fact('forecastOff', 'people between the forecast and who came, typically') },
-    { at: 'desk', title: 'One click signs them in', say: 'The text waits under Voice signups. The organizer clicks **RR** when they walk in.', fact: fact('signedFromText', 'of sign-ins are one click on a text') || fact('signins', 'sign-ins on a typical night') },
-    { gym: 'board', part: 'projector', title: 'Their name is on the wall', say: 'The projector’s computer asks the desk what changed every 10 seconds.', fact: fact('projectorHours', 'hours on the wall each night') },
-    { gym: 'left-b2', title: 'They play someone near their level', say: 'Groups go by rating, so most matches are close ones.', fact: fact('apart', 'rating points between the two players, typically') },
-    { at: 'desk', title: 'The score goes in', say: 'From the group’s paper sheet to the desk. The wall shows it a moment later.', fact: fact('matches', 'matches scored each night') },
-    { at: 'records', title: 'Finalize works out the ratings', say: 'Every change is kept in the club’s records, with its time.', fact: fact('ratingMove', 'points up or down for one player’s night, typically') },
-    { at: 'publish', title: 'The night is published', say: 'GitHub reads the finished night, checks it and builds the site’s pages again.', fact: fact('liveSeconds', 'from Finalize to live, typically') },
-    { at: 'results', title: 'The whole night is on the site', say: 'Every group, score and rating, and a page for each player.', fact: fact('visitsResults', 'times a week someone opens the results') || fact('players', 'different players each week') },
-    { at: 'email', title: 'The results are emailed', say: 'Each table’s winner, the biggest movers and a link to the rest, to everyone who signed up for it.', fact: fact('emailed', 'subscribers') },
-    { gym: 'left-b2', title: 'And back to their phone', say: 'It started as a text. For everyone who signed up for the email, it ends as the night’s results.', fact: fact('emailSeconds', 'from Finalize to the email, typically') }
-  ];
-  return { ready: !!activity, through: file.taken ? day(file.taken) + ', ' + file.taken.slice(0, 4) : '', measures: measures, apps: apps, outside: outside, walk: walk, arrivals: file.arrivals, day: day, monthName: function (key) { return MONTHS[+key.slice(5, 7) - 1]; } };
+  return { ready: !!activity, through: file.taken ? day(file.taken) + ', ' + file.taken.slice(0, 4) : '', measures: measures, apps: apps, outside: outside, fact: fact, arrivals: file.arrivals, day: day, monthName: function (key) { return MONTHS[+key.slice(5, 7) - 1]; } };
 };
