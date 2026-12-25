@@ -167,9 +167,11 @@ const context = {
   safeAudit_: (...args) => audits.push(args),
   // The hourly copy of who holds a Zeffy pass on the special nights (FreeNightPasses.js, checked in check-volunteers.cjs):
   // here a quiet run, counted.
-  publishFreeNightPasses_: () => { passCopies += 1; return null; }
+  publishFreeNightPasses_: () => { passCopies += 1; return null; },
+  prepayWatch_: () => { prepayLooks += 1; return null; } // check-prepay-watch.cjs
 };
 let passCopies = 0;
+let prepayLooks = 0;
 const make = (...args) => { const item = (args[0] === 'zeffy' ? message('Play pass', args[1], args[2], 'Zeffy <contact@communication.mailer.zeffy.com>') : voice(...args)); item.when = new Date(args[args.length - 1]).toISOString(); return item; };
 let cache = {};
 let zeffyRows = [];
@@ -586,4 +588,5 @@ assert.equal(context.voiceBodyText_('<https://voice.google.com>\n\nHi\n  there \
 }
 
 assert.ok(passCopies > 0, 'each mail job run offers the hourly copy of Zeffy passes');
+assert.ok(prepayLooks > 0, 'and a look at whether paying ahead by card works');
 console.log('Mail reader checks passed');

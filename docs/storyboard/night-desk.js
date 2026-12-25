@@ -123,7 +123,7 @@ const phases = [
   steps: [
     { id: 'signin-1-rr', title: 'Sign a player in to the round robin', who: 'Desk volunteer', when: 'From about 6:45 PM',
       summary: 'Search the directory and click **RR** beside the name. The player joins the roster and the groups rebuild by rating in groups of 6 (or 5 where the numbers do not divide), with last week\'s winners moved up. The row shows **In RR**.',
-      subtext: 'Before printing, every sign-in can move other players between groups. That is intended: the board says "Signing in · groups can still change".',
+      subtext: 'Before printing, every sign-in can move other players between groups. That is intended: the board says "Signing in · groups can still change". The time of the click, and whether it was from their text, a payment or the directory, goes to the private CheckIns tab in the background: the Trends page shows the busiest minutes from it.',
       caveats: ['Choosing 5, 6 or 7 under **Players per group** rebuilds like **Rebuild by rating**.', 'On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.', '**Open** puts the player on Open Play / Coaching instead of the round robin.', 'The **Equalizer** is an optional version of the round robin, on a Saturday if the club runs one. The **Event** switch at the desk chooses it: the same sign-in, payments and printer, with head starts for lower-rated players and its own ratings (docs/equalizer-operations.md).'],
       exceptions: [
         X('Someone was already moved by hand', 'The desk no longer rebuilds: a new player slots in by rating without reshuffling anyone, and promoted players are never bumped down.', 'Use **Rebuild by rating** if a clean rebuild is wanted; it asks first.', 'handled', 'apps-script/Organizer.html:104'),
@@ -131,10 +131,10 @@ const phases = [
       screen: { kind: 'desk', highlight: ['directory', 'groups'], note: 'The directory with RR and Open buttons, and the groups rebuilding.' },
       tech: {
         entry: [E(I, 1184, 'addToRoster', 'Refuses while locked, pending recovery or following.'), E(I, 1152, 'organize', 'O.organize then O.applyPromotions, then setGroups.'), E(O, 61, 'organize', 'Sort by rating, cut into sizes from sizeGroups.'), E(O, 28, 'sizeGroups', 'Fewest groups of the preferred size or one smaller; on 7, sizeCapped keeps Groups 1-3 at 6 or fewer.'), E(O, 74, 'applyPromotions', 'Each winner one group up; the overfull group passes its lowest non-winner down.'), E(I, 1114, 'keepArrangement', 'arrangedByHand() or playAfterPrint() switches to insert.')],
-        state: ['state.roster', 'state.groups', 'state.promotions'], writes: ['saveSessionDraft (autosave, Sessions, SessionPlayers, Matches)'], reads: [],
-        invariants: ['Before print and with no hand moves, groups equal Rebuild by rating.', 'On groups of 7, Rebuild and sign-ins before print never put more than 6 in Groups 1-3.', 'After a hand move, a sign-in moves nobody already placed.', 'A promoted player is never bumped below the group they were promoted to.'],
+        state: ['state.roster', 'state.groups', 'state.promotions'], writes: ['saveSessionDraft (autosave, Sessions, SessionPlayers, Matches)', 'logCheckIns (CheckIns, in batches)'], reads: [],
+        invariants: ['The check-in list never slows down or fails a sign-in or a save, and has each click once.', 'Before print and with no hand moves, groups equal Rebuild by rating.', 'On groups of 7, Rebuild and sign-ins before print never put more than 6 in Groups 1-3.', 'After a hand move, a sign-in moves nobody already placed.', 'A promoted player is never bumped below the group they were promoted to.'],
         limits: [],
-        tests: [T('apps-script/check-organizer.cjs', '', 'Sizes, promotions, insert; 459 real groups cross-checked.'), T(PB, 'roundRobinNight', 'Sign-ins on the desk reach the board.')],
+        tests: [T('apps-script/check-organizer.cjs', '', 'Sizes, promotions, insert; 459 real groups cross-checked.'), T('apps-script/check-check-ins.cjs', '', 'Each click once with its own time, after a lost answer or on a laptop whose clock is wrong.'), T(PB, 'roundRobinNight', 'Sign-ins on the desk reach the board.')],
         untested: [],
         simulate: 'desk-sim: `tab.addPlayer(id)` for 30 players; assert groupsNow() equals O.organize + applyPromotions on the same roster.' } },
     { id: 'signin-2-voice', title: 'Add players who texted in', who: 'Desk volunteer', when: 'Through the evening',
@@ -464,7 +464,7 @@ const phases = [
         untested: [], simulate: 'check-cash-flow.cjs.' } },
     { id: 'finish-3-publish', title: 'Results publish to the club site', who: 'Timer', when: 'About 2 minutes after finalize',
       summary: 'The desk shows a countdown; after about 2 minutes (or at once with **Publish now**) Google starts the GitHub workflow, which reads the finalized night from the Sheet, commits the site\'s data files ("Update session data"), and the results and new ratings appear on the site. The results email follows.',
-      subtext: 'The 2-minute hold is the window to catch a mistake and reopen before the world sees it.',
+      subtext: 'The 2-minute hold is the window to catch a mistake and reopen before the world sees it. Once the results email has run, the desk log says how many subscribers it reached, how many it missed and why, and how long it took.',
       caveats: ['Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good: a wrong score is then fixed with **Correct a result**.'],
       exceptions: [
         X('Someone clicks the lock while publishing is running', 'Refused: **This night is being published to the club site right now, so it can no longer be reopened here...** (Before Nov 11, 2026 it was allowed, and every later publication then failed.)', 'Wait for the site to list the night, then fix a score with **Correct a result** (step finish-5-correct). If the run failed and the site never lists it, the lock works again 30 minutes after publishing started.', 'handled', 'apps-script/SessionService.js:638'),
@@ -472,7 +472,7 @@ const phases = [
       screen: { kind: 'desk', highlight: ['publish-panel'], note: 'The publish countdown with Publish now.' },
       tech: {
         entry: [E('apps-script/PublishTimer.js', 7, 'PUBLISH_HOLD_MS', '2 minutes.'), E('apps-script/PublishTimer.js', 98, 'dispatchWorkflow_', 'Starts update-data.yml.'), E('apps-script/PublishTimer.js', 191, 'advancePublish_', 'scheduled → dispatched → done.'), E(S, 626, 'sessionOnSite_', 'Reopen guard: is it on the site yet?'), E(S, 638, 'reopenBlockedByPublish_', 'Reopen guard: is it being published (dispatched in the last 30 minutes, or past the site step)?')],
-        state: ['CTTC_PENDING_PUBLISH { state, dispatchedAt }'], writes: ['GitHub: data/*.json commits'], reads: ['site data/sessions.json'],
+        state: ['CTTC_PENDING_PUBLISH { state, dispatchedAt }'], writes: ['GitHub: data/*.json commits', 'Desk log: email_sent, email_partly_failed, email_failed'], reads: ['site data/sessions.json', '.cache/email-log.json'],
         invariants: ['A night cannot be reopened from the moment publishing starts.', 'What the site shows equals the finalized rows.', 'A night the site already shows changes only through a recorded correction (ResultCorrections), and only while no later night is on the site.'],
         limits: ['Publish check every 3 minutes; GitHub Actions run time.'],
         tests: [T('apps-script/check-publish-timer.cjs', '', 'The hold, Publish now, the timer.'), T('scripts/check-finalized-publication.js', '', 'A changed published night is refused unless ResultCorrections leads to it and no later night is published.'), T('apps-script/check-reopen-session.cjs', '', 'Reopen guards, including each publishing state: refused while dispatched or emailing, allowed in the hold, after a failed run (30 min) and for another night.')],

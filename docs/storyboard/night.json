@@ -4344,433 +4344,6 @@
    }
   ]
  },
- "usage": {
-  "from": "Sep 30",
-  "through": "Dec 23",
-  "year": "2026",
-  "apps": {
-   "home": {
-    "size": 2,
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   "visit": {
-    "size": 1,
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   "join": {
-    "size": 1,
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   "tonight": {
-    "size": 2,
-    "short": "Forecast off by 4",
-    "facts": [
-     [
-      "4 people",
-      "how far its last forecast is from who came, on a typical night"
-     ],
-     [
-      "25",
-      "nights forecast"
-     ]
-    ],
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   "pay": {
-    "size": 1,
-    "short": "Pilot: 1 checkout",
-    "facts": [
-     [
-      "1",
-      "card checkout opened"
-     ],
-     [
-      "8",
-      "tries Clover refused"
-     ]
-    ],
-    "gap": "A refused checkout is logged, but nobody is told. An alert would catch it the same day."
-   },
-   "volunteer": {
-    "size": 2,
-    "short": "51 spots filled ahead",
-    "facts": [
-     [
-      "51",
-      "volunteer spots filled for the nights ahead"
-     ]
-    ],
-    "gap": "How many nights were fully staffed. A count kept each night would show whether it is getting better."
-   },
-   "coaching": {
-    "size": 2,
-    "short": "22 lessons since Dec 3",
-    "facts": [
-     [
-      "22",
-      "lessons confirmed since Dec 3"
-     ]
-    ],
-    "gap": "Its log keeps only the last 300 lines, about three weeks. A monthly total would last."
-   },
-   "results": {
-    "size": 3,
-    "short": "296 nights",
-    "facts": [
-     [
-      "296",
-      "round robins since 2024"
-     ],
-     [
-      "452",
-      "players with a page"
-     ]
-    ],
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   "email": {
-    "size": 2,
-    "short": "14 subscribers",
-    "facts": [
-     [
-      "14",
-      "subscribers, up from 4 in September"
-     ],
-     [
-      "285",
-      "emails sent, over 31 nights"
-     ],
-     [
-      "4 minutes",
-      "from Finalize to the email, typically"
-     ]
-    ],
-    "gap": "How many it went to is only in GitHub’s run logs, which are deleted after 90 days. A line in the desk log would keep it."
-   },
-   "desk": {
-    "size": 3,
-    "short": "950 sign-ins",
-    "facts": [
-     [
-      "950",
-      "sign-ins by 142 players, over 31 nights"
-     ],
-     [
-      "2,303",
-      "matches in 163 groups"
-     ],
-     [
-      "3,367",
-      "saves, 2.5 seconds each, typically"
-     ]
-    ],
-    "gap": "Whether a sign-in came from a text or at the desk, and when. It would show when the line builds up, and how much texting ahead shortens it."
-   },
-   "projector": {
-    "size": 3,
-    "short": "62 hours on the wall",
-    "facts": [
-     [
-      "62 hours",
-      "following the desk from its own computer, over 20 nights"
-     ]
-    ],
-    "gap": "Which layouts are shown, and whether the pictures play smoothly on that computer."
-   },
-   "cash": {
-    "size": 1,
-    "gap": "How often it is opened. One line in the desk log each time would tell."
-   },
-   "voladmin": {
-    "size": 1,
-    "short": "Used 2 times",
-    "facts": [
-     [
-      "2",
-      "changes sent"
-     ]
-    ]
-   },
-   "coachadmin": {
-    "size": 1,
-    "short": "Used 2 times",
-    "facts": [
-     [
-      "2",
-      "actions taken"
-     ]
-    ]
-   },
-   "texts": {
-    "size": 3,
-    "short": "472 texts",
-    "facts": [
-     [
-      "472",
-      "texts since Oct 20"
-     ],
-     [
-      "259",
-      "sign-ups ahead, about 1 for every 3 sign-ins"
-     ],
-     [
-      "46 seconds",
-      "from a text to its answer, typically"
-     ]
-    ],
-    "gap": "Whether an answer reached the phone. Google Voice does not say."
-   },
-   "mail": {
-    "size": 2,
-    "short": "359 reads a day",
-    "facts": [
-     [
-      "359",
-      "Gmail reads on a typical day, of the 20,000 Google allows"
-     ]
-    ]
-   },
-   "whatsapp": {
-    "size": 1,
-    "short": "WhatsApp’s own app"
-   },
-   "clover": {
-    "size": 2,
-    "short": "106 cards matched",
-    "facts": [
-     [
-      "73",
-      "card payments matched to a player by itself"
-     ],
-     [
-      "33",
-      "matched by hand at the desk"
-     ]
-    ]
-   },
-   "venmo": {
-    "size": 1,
-    "short": "15 payments read",
-    "facts": [
-     [
-      "15",
-      "payment emails read"
-     ]
-    ]
-   },
-   "zeffy": {
-    "size": 1,
-    "short": "83 emails read",
-    "facts": [
-     [
-      "83",
-      "play pass emails read"
-     ]
-    ]
-   },
-   "records": {
-    "size": 2,
-    "short": "5,528 changes kept",
-    "facts": [
-     [
-      "5,528",
-      "changes kept, each with its time"
-     ],
-     [
-      "950",
-      "ratings worked out, 16 points up or down, typically"
-     ]
-    ],
-    "gap": "When a match starts and ends. It would show how long matches take and which tables wait."
-   },
-   "publish": {
-    "size": 2,
-    "short": "Live in 2 min 11 s",
-    "facts": [
-     [
-      "2 min 11 s",
-      "from Finalize to results on the site, typically"
-     ],
-     [
-      "31 of 31",
-      "nights published"
-     ]
-    ]
-   },
-   "usatt": {
-    "size": 1,
-    "gap": "When it last looked, and what changed."
-   },
-   "summary": {
-    "size": 1,
-    "short": "22 since Dec 3",
-    "facts": [
-     [
-      "22",
-      "morning emails since Dec 3"
-     ]
-    ]
-   }
-  },
-  "outside": [
-   {
-    "short": "1 meeting so far",
-    "facts": [
-     [
-      "1",
-      "meeting run with it so far"
-     ]
-    ]
-   },
-   {
-    "short": "Opened 11 times",
-    "facts": [
-     [
-      "11",
-      "times the email list was opened"
-     ]
-    ]
-   },
-   {
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   },
-   {
-    "gap": "Visits to this page. A daily count, with nothing about who, would show whether people find it."
-   }
-  ],
-  "walk": [
-   {
-    "gym": "left-b2",
-    "title": "A player texts the club",
-    "say": "“Joining tonight”, to the club’s one number, from wherever they are.",
-    "fact": [
-     "259",
-     "sign-ups texted ahead over 25 nights: about 1 for every 3 sign-ins"
-    ]
-   },
-   {
-    "at": "texts",
-    "title": "Google Voice takes it",
-    "say": "One number for players, volunteers and coaches. Voice passes every text on to the club’s Gmail.",
-    "fact": [
-     "472",
-     "texts of every kind since Oct 20"
-    ]
-   },
-   {
-    "at": "mail",
-    "title": "The mail reader finds it",
-    "say": "One reader looks for every app: each minute in the four hours before sign-up closes.",
-    "fact": [
-     "359",
-     "Gmail reads on a typical day, of the 20,000 Google allows"
-    ]
-   },
-   {
-    "at": "texts",
-    "title": "The answer goes back",
-    "say": "“Received - you’re on the list!” A number it does not know is asked for a name.",
-    "fact": [
-     "46 seconds",
-     "from the text to its answer, typically"
-    ]
-   },
-   {
-    "at": "tonight",
-    "title": "It counts on the Tonight page",
-    "say": "Everyone can see how many are coming, by rating, before they leave home.",
-    "fact": [
-     "4 people",
-     "how far the forecast is from who came, typically"
-    ]
-   },
-   {
-    "at": "desk",
-    "title": "One click signs them in",
-    "say": "The text waits under Voice signups. The organizer clicks **RR** when they walk in.",
-    "fact": [
-     "950",
-     "sign-ins over 31 nights"
-    ],
-    "gap": "The desk does not record which of these came from a text."
-   },
-   {
-    "gym": "board",
-    "part": "projector",
-    "title": "Their name is on the wall",
-    "say": "The projector’s computer asks the desk what changed every 10 seconds.",
-    "fact": [
-     "62 hours",
-     "on the wall, over 20 nights"
-    ]
-   },
-   {
-    "gym": "left-b2",
-    "title": "They play someone near their level",
-    "say": "Groups go by rating, so most matches are close ones.",
-    "fact": [
-     "102 points",
-     "between the two players’ ratings, typically"
-    ],
-    "gap": "Nothing records when a match starts or ends."
-   },
-   {
-    "at": "desk",
-    "title": "The score goes in",
-    "say": "From the group’s paper sheet to the desk. The wall shows it a moment later.",
-    "fact": [
-     "2,303",
-     "matches scored"
-    ]
-   },
-   {
-    "at": "records",
-    "title": "Finalize works out the ratings",
-    "say": "Every change is kept in the club’s records, with its time.",
-    "fact": [
-     "16 points",
-     "up or down for one player’s night, typically"
-    ]
-   },
-   {
-    "at": "publish",
-    "title": "The night is published",
-    "say": "GitHub reads the finished night, checks it and builds the site’s pages again.",
-    "fact": [
-     "2 min 11 s",
-     "from Finalize to live, typically"
-    ]
-   },
-   {
-    "at": "results",
-    "title": "The whole night is on the site",
-    "say": "Every group, score and rating, and a page for each player.",
-    "fact": [
-     "296",
-     "nights to look up, back to 2024"
-    ],
-    "gap": "Nothing counts how many people look."
-   },
-   {
-    "at": "email",
-    "title": "The results are emailed",
-    "say": "Each table’s winner, the biggest movers and a link to the rest, to everyone who signed up for it.",
-    "fact": [
-     "14",
-     "subscribers, up from 4 in September"
-    ]
-   },
-   {
-    "gym": "left-b2",
-    "title": "And back to their phone",
-    "say": "It started as a text. For everyone who signed up for the email, it ends as the night’s results.",
-    "fact": [
-     "4 minutes",
-     "from Finalize to the email, typically"
-    ]
-   }
-  ]
- },
  "code": {
   "apps": {
    "home": {
@@ -4785,7 +4358,7 @@
      ],
      [
       "navtoggle.js",
-      171
+      191
      ],
      [
       "index.js",
@@ -4844,6 +4417,10 @@
       234
      ],
      [
+      "turnout-app/Visits.js",
+      70
+     ],
+     [
       "tonight-launch.js",
       66
      ],
@@ -4854,7 +4431,7 @@
     ],
     "checks": [
      1,
-     608
+     643
     ]
    },
    "pay": {
@@ -4865,7 +4442,7 @@
      ],
      [
       "turnout-app/Prepay.js",
-      217
+      220
      ],
      [
       "scripts/pay-lock.js",
@@ -4996,12 +4573,12 @@
       269
      ],
      [
-      "scripts/build-session-email.js",
-      233
+      "scripts/send-session-email.js",
+      260
      ],
      [
-      "scripts/send-session-email.js",
-      230
+      "scripts/build-session-email.js",
+      233
      ],
      [
       "unsubscribe.html",
@@ -5041,7 +4618,7 @@
     "files": [
      [
       "apps-script/Index.html",
-      6357
+      6429
      ],
      [
       "apps-script/EqualizerRules.js",
@@ -5124,6 +4701,14 @@
       105
      ],
      [
+      "apps-script/PrepayWatch.js",
+      105
+     ],
+     [
+      "apps-script/CheckIns.js",
+      78
+     ],
+     [
       "apps-script/MemberStatus.js",
       74
      ],
@@ -5145,19 +4730,19 @@
      ]
     ],
     "checks": [
-     49,
-     11472
+     51,
+     11628
     ]
    },
    "projector": {
     "files": [
      [
       "apps-script/PlayerBoard.html",
-      2429
+      2458
      ],
      [
       "apps-script/PlayerBoardIntro.html",
-      682
+      700
      ]
     ],
     "checks": [
@@ -5169,11 +4754,11 @@
     "files": [
      [
       "apps-script/Cash.html",
-      835
+      837
      ],
      [
       "apps-script/CashFlow.js",
-      584
+      590
      ],
      [
       "cash.html",
@@ -5257,7 +4842,7 @@
     "files": [
      [
       "apps-script/MailReader.js",
-      533
+      536
      ]
     ],
     "checks": [
@@ -5276,7 +4861,7 @@
     "files": [
      [
       "apps-script/CloverPayments.js",
-      1621
+      1623
      ],
      [
       "apps-script/Clover.html",
@@ -5332,7 +4917,7 @@
      ],
      [
       "apps-script/SessionIds.js",
-      150
+      173
      ],
      [
       "scripts/desk-log.js",
@@ -5364,7 +4949,7 @@
      ],
      [
       "scripts/desk-preview.js",
-      685
+      686
      ],
      [
       "scripts/fetch-and-parse.js",
@@ -5379,20 +4964,20 @@
       362
      ],
      [
+      "apps-script/PublishTimer.js",
+      297
+     ],
+     [
+      "scripts/build-activity.js",
+      281
+     ],
+     [
       "scripts/publish-finalized-sessions.js",
       277
      ],
      [
-      "apps-script/PublishTimer.js",
-      254
-     ],
-     [
       ".github/workflows/update-data.yml",
-      189
-     ],
-     [
-      "scripts/guide-stats.js",
-      175
+      201
      ],
      [
       "scripts/check-data.js",
@@ -5485,7 +5070,7 @@
     ],
     "checks": [
      26,
-     3773
+     3846
     ]
    },
    "usatt": {
@@ -5625,7 +5210,11 @@
      ],
      [
       "docs/storyboard/template.html",
-      397
+      398
+     ],
+     [
+      "docs/storyboard/exploded.js",
+      393
      ],
      [
       "docs/storyboard/moments-view.js",
@@ -5636,28 +5225,32 @@
       363
      ],
      [
-      "docs/storyboard/exploded.js",
-      361
-     ],
-     [
       "docs/storyboard/night-club.js",
       343
+     ],
+     [
+      "scripts/build-storyboard.js",
+      296
      ],
      [
       "docs/storyboard/pictures.css",
       294
      ],
      [
-      "scripts/build-storyboard.js",
-      289
-     ],
-     [
       "docs/storyboard/pictures.js",
       229
      ],
      [
+      "docs/storyboard/usage.js",
+      190
+     ],
+     [
       "scripts/lib/guide-sync.js",
       189
+     ],
+     [
+      "docs/storyboard/trends.js",
+      122
      ],
      [
       "docs/storyboard/moments.css",
@@ -5672,16 +5265,16 @@
       80
      ],
      [
-      "docs/storyboard/usage.js",
-      69
-     ],
-     [
       "docs/storyboard/exploded.css",
-      63
+      65
      ],
      [
       "scripts/lib/guide-code.js",
       60
+     ],
+     [
+      "docs/storyboard/trends.css",
+      28
      ]
     ],
     "checks": [
@@ -6340,10 +5933,10 @@
       },
       {
        "when": "Clover or the setup fails, or 150 checkouts were started today",
-       "happens": "*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why.",
+       "happens": "*Card payment is not available right now* (or *not available right now* for the cap); nothing is charged, and the turnout log says why. Within 10 minutes the desk's Cashless payments says paying ahead is not working, and the club account gets an email (one a day while it lasts, and one when it works again).",
        "handling": "Pay at the desk.",
        "status": "handled",
-       "evidence": "turnout-app/Prepay.js:45"
+       "evidence": "apps-script/PrepayWatch.js"
       },
       {
        "when": "The page was left open from another day, or shows an old price",
@@ -6420,7 +6013,8 @@
        "cttc-pay-name (the phone remembers the name)"
       ],
       "writes": [
-       "Turnout log: prepay_started, paid_counted, prepay_failed, prepay_cap_near, prepay_cap_reached"
+       "Turnout log: prepay_started, prepay_paid, paid_counted, prepay_failed, prepay_cap_near, prepay_cap_reached",
+       "Desk log: prepay_alert_failed, prepay_working_again"
       ],
       "reads": [
        "site data/player-index.json, data/closures.json",
@@ -6450,6 +6044,11 @@
         "file": "apps-script/check-clover-payments.cjs",
         "case": "",
         "covers": "The desk matching a paid-ahead payment by the name picked."
+       },
+       {
+        "file": "apps-script/check-prepay-watch.cjs",
+        "case": "",
+        "covers": "A failure is in the desk log, on the desk and in one email a day; working again is said once."
        },
        {
         "file": "scripts/check-pay-page.js",
@@ -8343,7 +7942,7 @@
      "who": "Desk volunteer",
      "when": "From about 6:45 PM",
      "summary": "Search the directory and click **RR** beside the name. The player joins the roster and the groups rebuild by rating in groups of 6 (or 5 where the numbers do not divide), with last week's winners moved up. The row shows **In RR**.",
-     "subtext": "Before printing, every sign-in can move other players between groups. That is intended: the board says \"Signing in · groups can still change\".",
+     "subtext": "Before printing, every sign-in can move other players between groups. That is intended: the board says \"Signing in · groups can still change\". The time of the click, and whether it was from their text, a payment or the directory, goes to the private CheckIns tab in the background: the Trends page shows the busiest minutes from it.",
      "caveats": [
       "Choosing 5, 6 or 7 under **Players per group** rebuilds like **Rebuild by rating**.",
       "On **7**, Groups 1–3 (tables 1–3) hold at most 6 and the other groups up to 7, the larger groups at the bottom: 39 players are 6, 6, 6, 7, 7, 7.",
@@ -8419,10 +8018,12 @@
        "state.promotions"
       ],
       "writes": [
-       "saveSessionDraft (autosave, Sessions, SessionPlayers, Matches)"
+       "saveSessionDraft (autosave, Sessions, SessionPlayers, Matches)",
+       "logCheckIns (CheckIns, in batches)"
       ],
       "reads": [],
       "invariants": [
+       "The check-in list never slows down or fails a sign-in or a save, and has each click once.",
        "Before print and with no hand moves, groups equal Rebuild by rating.",
        "On groups of 7, Rebuild and sign-ins before print never put more than 6 in Groups 1-3.",
        "After a hand move, a sign-in moves nobody already placed.",
@@ -8434,6 +8035,11 @@
         "file": "apps-script/check-organizer.cjs",
         "case": "",
         "covers": "Sizes, promotions, insert; 459 real groups cross-checked."
+       },
+       {
+        "file": "apps-script/check-check-ins.cjs",
+        "case": "",
+        "covers": "Each click once with its own time, after a lost answer or on a laptop whose clock is wrong."
        },
        {
         "file": "apps-script/check-player-board.cjs",
@@ -10551,7 +10157,7 @@
      "who": "Timer",
      "when": "About 2 minutes after finalize",
      "summary": "The desk shows a countdown; after about 2 minutes (or at once with **Publish now**) Google starts the GitHub workflow, which reads the finalized night from the Sheet, commits the site's data files (\"Update session data\"), and the results and new ratings appear on the site. The results email follows.",
-     "subtext": "The 2-minute hold is the window to catch a mistake and reopen before the world sees it.",
+     "subtext": "The 2-minute hold is the window to catch a mistake and reopen before the world sees it. Once the results email has run, the desk log says how many subscribers it reached, how many it missed and why, and how long it took.",
      "caveats": [
       "Reopen during the 2-minute hold if a correction is needed. Once publishing starts, the lock refuses, and once the site lists the night it refuses for good: a wrong score is then fixed with **Correct a result**."
      ],
@@ -10615,10 +10221,12 @@
        "CTTC_PENDING_PUBLISH { state, dispatchedAt }"
       ],
       "writes": [
-       "GitHub: data/*.json commits"
+       "GitHub: data/*.json commits",
+       "Desk log: email_sent, email_partly_failed, email_failed"
       ],
       "reads": [
-       "site data/sessions.json"
+       "site data/sessions.json",
+       ".cache/email-log.json"
       ],
       "invariants": [
        "A night cannot be reopened from the moment publishing starts.",

@@ -232,6 +232,7 @@ const rpc = {
   },
   getDeskStamps: function (date) { return stamps[date] || { s: '', p: '', e: '' }; },
   logFollowMode: function () { return true; },
+  logCheckIns: function () { return true; },
   noteDeskEvent: function (date, event) { stamps[date] = Object.assign({ s: '', p: '', e: '' }, stamps[date], { ev: event }); return true; },
   requestFollowLogo: function (date) { const at = Date.now(); stamps[date] = Object.assign({ s: '', p: '', e: '' }, stamps[date], { logo: at }); return { at: at }; },
   setFollowNotices: function (date, notices) { const sent = { items: (notices && notices.items || []).slice(0, 4), calendar: !!(notices && notices.calendar), at: Date.now() }; stamps[date] = Object.assign({ s: '', p: '', e: '' }, stamps[date], { notices: sent }); return sent; },

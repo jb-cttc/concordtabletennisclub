@@ -38,27 +38,61 @@ assert.deepEqual(checked(() => {}), []);
 
 // The Exploded view's numbers are public and come from private records: totals, typical times and dates, never a word.
 (function numbers(value, where) {
-  if (value && typeof value === 'object') { Object.entries(value).forEach(([key, one]) => { assert.match(key, /^(\d{4}-\d\d-\d\d|[A-Za-z]{2,14}|\d+)$/, where + key); numbers(one, where + key + '.'); }); return; }
-  assert(Number.isFinite(value) || /^\d{4}-\d\d-\d\d$/.test(value), 'docs/storyboard/stats.json: ' + where + ' is neither a number nor a date');
-})(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/storyboard/stats.json'), 'utf8')), '');
+  if (value && typeof value === 'object') { Object.entries(value).forEach(([key, one]) => { assert.match(key, /^(\d{4}-\d\d-\d\d|[A-Za-z]{2,18}|\d+)$/, where + key); numbers(one, where + key + '.'); }); return; }
+  assert(value === null || Number.isFinite(value) || /^\d{4}-\d\d(-\d\d)?$/.test(value), 'data/activity.json: ' + where + ' is neither a number nor a date');
+})(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/activity.json'), 'utf8')), '');
+
 // What the logs say is counted the way the guide says it: one night, one text ahead, answered in 40 seconds.
-const { count, clubTime } = require('./guide-stats');
+const { count, clubTime, assemble } = require('./build-activity');
 assert.equal(clubTime('12/23/2026 21:49:39'), Date.parse('2026-12-24T05:49:39Z'));
 assert.equal(clubTime('10/14/2026 21:00:00'), Date.parse('2026-10-15T04:00:00Z'));
 const audit = (event_time, action, entity_id, detail) => ({ event_time, action, entity_id, details_json: JSON.stringify(detail || {}) });
-const counted = count({
-  AuditLog: [audit('12/23/2026 17:00:40', 'voice_auto_reply', 'p1', { sessionDate: '2026-12-23' }), audit('12/23/2026 21:00:00', 'session_finalized', 's1'), audit('12/23/2026 21:02:00', 'publish_confirmed', 's1'), audit('12/23/2026 20:00:00', 'session_saved', 's1', { ms: 900 }), audit('12/23/2026 20:00:00', 'follow_mode', 's1', { minutes: 30 }), audit('12/23/2026 21:00:00', 'follow_mode', 's1', { minutes: 60 })],
+const tabs = {
+  AuditLog: [audit('12/23/2026 17:00:40', 'voice_auto_reply', 'p1', { sessionDate: '2026-12-23' }), audit('12/23/2026 18:58:00', 'session_saved', 's1', { ms: 900, players: 2 }), audit('12/23/2026 20:00:00', 'follow_mode', 'session-2026-12-23', { minutes: 30 }), audit('12/23/2026 20:30:00', 'follow_mode', 'session-2026-12-23', { minutes: 60 }), audit('12/23/2026 21:00:00', 'session_finalized', 's1'), audit('12/23/2026 21:02:00', 'publish_confirmed', 's1')],
   Sessions: [{ session_id: 's1', session_date: '2026-12-23', status: 'finalized' }, { session_id: 's2', session_date: '2026-12-29', status: 'active' }],
   SessionPlayers: [{ session_id: 's1', player_id: 'p1', group_number: '1', starting_rating: '1500' }, { session_id: 's1', player_id: 'p2', group_number: '1', starting_rating: '1440' }, { session_id: 's2', player_id: 'p1', group_number: '1', starting_rating: '1500' }],
-  Matches: [{ session_id: 's1', player_one_id: 'p1', player_two_id: 'p2' }], RatingLedger: [{ session_id: 's1', adjustment: '-8' }],
-  Players: [{ player_id: 'p1', display_name: 'Ana Reyes' }, { player_id: 'p2', display_name: 'Ben Okafor' }], Aliases: [],
+  Matches: [{ session_id: 's1', player_one_id: 'p1', player_two_id: 'p2' }], RatingLedger: [{ session_id: 's1', adjustment: '-8' }], OpenPlay: [],
+  SessionPayments: [{ session_id: 'session-2026-12-23', player_id: 'p1', method: 'credit' }],
+  Players: [{ player_id: 'p1', display_name: 'Ana Reyes', active: 'TRUE' }, { player_id: 'p2', display_name: 'Ben Okafor', active: 'TRUE' }], Aliases: [],
   VoiceTexts: [{ received_at: String(Date.parse('2026-12-24T01:00:00Z')), subject: 'New text message from Ana Reyes (555) 010-0100' }],
-  'CTTC Desk Logs': [{ what: 'mail_reader_day', detail: 'gmail_calls=300' }],
+  'CTTC Desk Logs': [{ what: 'mail_reader_day', session: '2026-12-23', detail: 'gmail_calls=300' }],
   'CTTC Turnout Logs': [{ what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'text_counted', session: '2026-12-23', ref: 'S1' }, { what: 'turnout_counts', session: '2026-12-23', detail: 'phase=ahead here=0 expected=5' }],
-  CloverMatches: [{ how: 'card' }, { how: 'held' }], VenmoPayments: [], ZeffyPayments: [], Subscribers: [{ email: 'ana@example.com' }, { email: '' }]
-}).numbers;
-assert.deepEqual([counted.desk.nights, counted.desk.signins, counted.desk.matches, counted.desk.apart], [1, 2, 1, 60]);
-assert.deepEqual([counted.texts.ahead, counted.texts.answerSeconds, counted.tonight.off, counted.projector.hours, counted.publish.liveSeconds, counted.clover.itself, counted.email.subscribers], [1, 40, 3, 1, 120, 1, 1]);
+  CloverMatches: [{ session_id: 'session-2026-12-23', how: 'card' }, { session_id: 'session-2026-12-23', how: 'held' }],
+  ZeffyPayments: [{ paid_on: '10/20/2026', kind: 'purchase', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: 'Ben Okafor' }, { paid_on: '11/20/2026', kind: 'renewal', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: '' }, { paid_on: '12/20/2026', kind: 'renewal', payer_name: 'Ben Okafor', payer_email: 'ben@example.com', participant_name: '' }],
+  CheckIns: [{ session_date: '12/23/2026', player_id: 'p1', action: 'in', how: 'text', at: '12/23/2026 18:57:10' }, { session_date: '12/23/2026', player_id: 'p1', action: 'in', how: 'directory', at: '12/23/2026 19:20:00' }, { session_date: '12/23/2026', player_id: 'p2', action: 'in', how: 'directory', at: '12/23/2026 19:01:00' }],
+  'Site Visits': [{ date: '2026-12-22', page: 'index', opened: '12' }, { date: '2026-12-23', page: 'index', opened: '8' }, { date: '2026-12-23', page: 'rules', opened: '1' }]
+};
+const counted = count(tabs, '2026-12-25'), activity = assemble(counted.measures, null, '2026-12-25'), latest = name => activity.week[name][activity.weeks.length - 1];
+assert.equal(activity.weeks[0], '2026-09-14');
+assert(activity.weeks.every(date => new Date(date + 'T00:00:00Z').getUTCDay() === 1), 'weeks start on Mondays');
+assert.deepEqual(['nights', 'signins', 'players', 'matches', 'apart', 'ratingMove', 'textedAhead', 'answerSeconds', 'forecastOff', 'projectorHours', 'liveSeconds', 'saveSeconds', 'gmailReads', 'card', 'cardItself', 'signedFromText', 'visitsHome', 'visitsFirst'].map(latest),
+  [1, 2, 2, 1, 60, 8, 1, 40, 3, 1, 120, 0.9, 300, 1, 1, 1, 20, 1]);
+// A pass is active from the payment on, each week it was: from the week of October 19 to now, and never before.
+assert.deepEqual(activity.week.passes.map(Boolean), activity.weeks.map(date => date >= '2026-10-19'));
+assert.equal(latest('passes'), 1);
+assert.equal(latest('passPlayed'), 1);
+// Each arrival once, at its first click, in its 5 minutes.
+assert.deepEqual([counted.arrivals.evening.nights, counted.arrivals.evening.clicked], [1, 1]);
+assert.deepEqual(counted.arrivals.evening.people.map((n, i) => n && counted.arrivals.evening.start + i * 5).filter(Boolean), [18 * 60 + 55, 19 * 60]);
+// Next month the texts of that night are gone from the source: what was counted stays; what the desk keeps is counted anew.
+const later = assemble(count(Object.assign({}, tabs, { VoiceTexts: [], 'CTTC Turnout Logs': [], 'CTTC Desk Logs': [], Matches: [] }), '2027-01-20').measures, JSON.parse(JSON.stringify(activity)), '2027-01-20');
+const then = name => later.week[name][later.weeks.indexOf('2026-12-21')];
+assert.deepEqual(['texts', 'textedAhead', 'answerSeconds', 'forecastOff', 'gmailReads'].map(then), [1, 1, 40, 3, 300]);
+assert.deepEqual([later.months.at(-1), later.weeks.at(-1), later.week.signins.at(-1)], ['2027-01', '2027-01-18', 0]);
+
+// What the page says about them: recent against before, whole weeks only, and when something is no longer used.
+const nightUsage = require('../docs/storyboard/usage.js');
+const weeks = Array.from({ length: 11 }, (_, i) => new Date(Date.parse('2026-10-05') + i * 7 * 86400000).toISOString().slice(0, 10));
+const says = (list, taken) => nightUsage({ taken: taken || '2026-12-16', weeks, months: [], week: { newPlayers: list }, month: {}, arrivals: {} }).measures.newPlayers.week;
+assert.equal(says([5, 10, 10, 10, 10, 10, 20, 20, 20, 20, 1]).trend, 'Up 100% on the 4 weeks before', 'the week still going is left out');
+assert.equal(says([5, 10, 10, 10, 10, 10, 20, 20, 20, 20, 1], '2026-12-20').open, false, 'on its Sunday a week is whole');
+assert.equal(says([5, 20, 20, 20, 20, 20, 10, 10, 10, 10, 1]).arrow, 'down');
+assert.equal(says([5, 20, 20, 20, 20, 21, 20, 20, 20, 21, 1]).trend, 'Steady for 9 weeks');
+assert.equal(says([5, 20, 20, 20, 20, 20, 5, 0, 0, 0, 0]).trend, 'Not used for 3 weeks');
+assert.equal(says([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).trend, 'Not used since counting began');
+assert.equal(says([null, null, null, null, null, null, null, 1, 2, 3, 1]).trend, 'Too new to compare');
+assert.equal(says([null, null, null, null, null, null, null, null, null, null, 4]).recent, null);
+assert.equal(nightUsage(null).apps.desk.words, '', 'nothing is claimed while the numbers are on their way');
 
 // A known issue is written once: fixing it takes it off the moment too, and its words show there.
 assert(shot(real, 'coaching-saturday').issues.some(issue => issue.id === 'lesson-table'));

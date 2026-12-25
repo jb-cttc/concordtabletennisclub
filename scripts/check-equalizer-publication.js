@@ -172,6 +172,11 @@ function tables() {
       assert.deepEqual(sent.map(line => line.split(' ')[0]).sort(), ['a@example.test', 'club@example.test'], 'the subscriber, and a copy for the club');
       assert.ok(sent.every(line => / CTTC Equalizer Results/.test(line)), 'the round robin is not sent again');
       assert.equal(JSON.parse(await fs.readFile(path.join(cache, 'last-emailed-equalizer.json'), 'utf8')).date, DATE);
+      const record = async () => JSON.parse(await fs.readFile(path.join(cache, 'email-log.json'), 'utf8')).sends;
+      const [skipped, equalizer] = [(await record()).find(one => one.kind === 'round robin'), (await record()).find(one => one.kind === 'equalizer')];
+      assert.equal(skipped && skipped.result, 'already sent');
+      assert.deepEqual([equalizer.date, equalizer.result, equalizer.subscribers, equalizer.delivered, equalizer.failed], [DATE, 'sent', 1, 1, 0], 'the record the desk reads back');
+      assert.doesNotMatch(JSON.stringify(await record()), /@/, 'counts, never an address');
       const second = run();
       assert.match(second, /Equalizer 2026-11-07 was already emailed; skipping/, 'and never twice');
       assert.equal((await fs.readFile(log, 'utf8')).trim().split('\n').length, 2);

@@ -51,6 +51,29 @@ The desk shares the round robin's sheets-printed mark (`saveSessionPrint`): one
 page call per print, and the mark rides along with the desk's existing
 `getAppState` load and refresh, so it adds no calls, only the settings read above.
 
+**Logs and trends** (December 2026) add no timer, no Gmail read and no regular
+email:
+
+- *Check-in list* (`CheckIns.js`): the desk page sends who was signed in and when
+  in batches, at most one page call every 45 seconds while people arrive (about 10
+  to 15 a night), apart from the saves. It waits on the document lock, never the
+  script lock score saves use. One desk log line a batch.
+- *Pay ahead watch* (`PrepayWatch.js`): inside the mail reader's own runs, at most
+  every 10 minutes (about 80 short looks at the last 80 log rows a day, under half
+  a minute of timer time in all). When paying ahead fails it emails the club
+  account, at most once in 20 hours, and once when it works again (`GmailApp`).
+- *Results email record* (`PublishTimer.js`): one more GitHub web request per
+  results email.
+- *Projector use*: carried by the `follow_mode` lines already sent every 30
+  minutes, plus one line for each use of Projector Controls.
+- *Site page counts* (`turnout-app/Visits.js`): one page call when a page of the
+  site is opened, with one settings read and one write, and 1 to 15 Sheet rows a
+  day. Counting stops at 5,000 a day (10,000 of the 50,000 settings operations) and
+  the turnout log says so (`visits_cap_reached`).
+- *Weekly and monthly numbers* (`scripts/build-activity.js`): counted on GitHub
+  after each publish with the service account; one page call each to the coaching
+  log and the volunteer calendar.
+
 **Venmo payments** (December 2026, [Venmo payments](venmo-payments.md)) add no
 Gmail search and no timer: Venmo's emails come in the mail reader's one search
 (`from:venmo.com` joined its query), and each new one costs about 5 Gmail calls

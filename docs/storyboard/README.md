@@ -147,15 +147,23 @@ apps it works with; `#gym-exploded-mail` opens on one.
   into a picture where no time gives it a part.
 - `check:storyboard` asks for a new build when a file is added, removed or
   changes length by more than a fifth, not at every edit.
-- **The numbers are counted, never typed.** `npm run guide:stats`
-  ([`guide-stats.js`](../../scripts/guide-stats.js)) reads the desk Sheet, the apps
-  and GitHub's run logs (read only) and writes [`stats.json`](stats.json); then
-  `npm run build:storyboard`. The file is public: totals, typical times and dates
-  only, which the check enforces. Run it now and then: at least every 90 days, as
-  GitHub deletes the logs that say how many people an email went to.
-- [`usage.js`](usage.js) has the words around the numbers, each part's size, what
-  is not counted yet, and the stops of the walk. When something starts being
-  logged, count it in `guide-stats.js` and take its `gap` out.
+- **The numbers are counted, never typed, and keep themselves up to date.** The
+  *Update Data and Deploy* workflow runs `npm run build:activity`
+  ([`build-activity.js`](../../scripts/build-activity.js)) after every published
+  night: it reads the desk Sheet and the apps (read only) and writes
+  [`data/activity.json`](../../data/activity.json), one value a week and a month
+  for each measure. The page reads that file when it opens, so new numbers need no
+  build. A week once counted stays in the file after its source has dropped the
+  rows. The file is public: totals, typical times and dates only, which the check
+  enforces.
+- **Weeks and months, never totals to date.** [`usage.js`](usage.js) names each
+  measure, says which app it belongs to, and works out the recent value (the last 4
+  whole weeks), the change against the 4 before, and *Idle for 3 weeks* when a tool
+  is no longer used. To follow something new, log it, count it in
+  `build-activity.js` and name it in `usage.js`; the build fails when one is
+  missing. A measure with nothing counted yet shows in amber until its first week.
+- [`trends.js`](trends.js) and [`trends.css`](trends.css) draw the charts, in each
+  part's panel and all together at `#gym-exploded-trends`.
 - [`exploded.js`](exploded.js) and [`exploded.css`](exploded.css) draw it. On a
   wide page `ROWS` says where each part stands; keep the lanes clear so no line
   runs through a name. Narrow pages number the parts instead.

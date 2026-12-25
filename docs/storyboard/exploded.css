@@ -9,7 +9,7 @@
 .ex .name { font-size: 15px; font-weight: 700; fill: #fff; } .ex .size { font-size: 13px; fill: #b9c9e6; } .ex .key { font-size: 13px; fill: #dbe6f8; } .ex .head { font-size: 18px; font-weight: 750; fill: #fff; letter-spacing: -.01em; }
 .ex-part .name, .ex-part .size { paint-order: stroke; stroke: #0f2a55; stroke-width: 4px; stroke-linejoin: round; }
 .ex-part.s3 .name { font-size: 17px; font-weight: 800; } .ex-part.s3 .size { font-size: 14px; fill: #dbe6f8; } .ex-part.s1 .name { font-size: 13.5px; font-weight: 650; fill: #dbe6f8; }
-.ex-part .size.todo { fill: #ffc65c; } .ex .gap { fill: #0c2347; stroke: #ffc65c; stroke-width: 2.2; }
+.ex-part .size.todo { fill: #ffc65c; } .ex .gap { fill: #0c2347; stroke: #ffc65c; stroke-width: 2.2; } .ex-part:not(.uncounted) .gap { display: none; }
 .ex-part.out { opacity: .55; } .ex-part.out .name { font-size: 13px; font-weight: 600; } .ex-part.out .size { font-size: 12px; } .ex-part.out .size.todo { fill: #b9c9e6; }
 .ex-axis path { fill: none; stroke: #ffffff30; stroke-width: 1.3; stroke-dasharray: 5 6; } .ex-rule { fill: none; stroke: #ffffff30; stroke-width: 1; }
 .ex-lines path { fill: none; stroke-width: 1.5; opacity: .85; }
@@ -29,7 +29,9 @@
 .ex-say rect { fill: #fff; } .ex-say text { font-size: 13px; font-weight: 550; fill: #14213a; } .ex-say .when { font-weight: 750; fill: #0b57c2; }
 
 /* One text, followed: its way so far, the ball, and the words in a strip of their own under the picture. */
-.ex-start { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; border: 0; border-radius: 99px; padding: 8px 17px 8px 12px; background: #ffd36b; color: #14213a; font: 750 15px var(--font); cursor: pointer; box-shadow: 0 4px 16px #0006; } .ex-start:hover { background: #ffe09a; } .walking .ex-start { display: none; }
+.ex-starts { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); display: flex; gap: 9px; }
+.ex-start { display: flex; text-decoration: none; align-items: center; gap: 9px; border: 0; border-radius: 99px; padding: 8px 17px 8px 12px; background: #ffd36b; color: #14213a; font: 750 15px var(--font); cursor: pointer; box-shadow: 0 4px 16px #0006; } .ex-start:hover { background: #ffe09a; } .walking .ex-starts { display: none; }
+.ex-all { background: #fff; } .ex-all:hover { background: #e3edfb; } .ex-all u { width: 17px; height: 15px; background: linear-gradient(#2f7fdc, #2f7fdc) 0 100% / 4px 45% no-repeat, linear-gradient(#2f7fdc, #2f7fdc) 50% 100% / 4px 70% no-repeat, linear-gradient(#2f7fdc, #2f7fdc) 100% 100% / 4px 100% no-repeat; }
 .ex-start i, .ex-ball { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffd9a8, #f58220 58%, #c25a08); }
 .ex-ball { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-shadow: 0 0 0 3px #fff, 0 0 20px 7px #ffb45cb0; pointer-events: none; will-change: transform; }
 .ex-trail path { fill: none; stroke: #ffb45c; stroke-width: 1.6; opacity: .38; } .ex-trail .last { stroke-width: 2.8; opacity: 1; }
@@ -49,11 +51,11 @@
 .ex-where p { display: flex; flex-wrap: wrap; gap: 1px 10px; padding: 1px 0; } .ex-where b { color: var(--ink); } .ex-where a { font-weight: 600; text-decoration: none; } .ex-where a:hover { text-decoration: underline; } .ex-where i { font-style: normal; }
 .ex-code a { display: grid; grid-template-columns: minmax(0, 1fr) 70px 46px; gap: 8px; align-items: center; text-decoration: none; font-size: 14px; } .ex-code a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ex-code a:hover span { text-decoration: underline; }
 .ex-code i { height: 7px; border-radius: 3px; background: var(--brand); opacity: .55; } .ex-code a b { text-align: right; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } .ex-code p { font-size: 14px; }
-.ex-facts p:not(.todo) { padding: 1px 0; } .ex-facts p b { color: var(--ink); font-variant-numeric: tabular-nums; } .ex-facts .todo { margin-top: 6px; }
+.ex-facts p b { color: var(--ink); font-variant-numeric: tabular-nums; } .ex-fact1 { padding-bottom: 7px; } .ex-facts > a { font-weight: 600; } .ex-facts .todo { margin-top: 6px; }
 .ex-near { grid-column: 1 / -1; } .ex-near p { display: flex; flex-wrap: wrap; gap: 5px; } .ex-near button { border: 1px solid var(--line-2); background: none; border-radius: 99px; padding: 2px 10px; font-size: 14px; font-weight: 600; } .ex-near button:hover { background: var(--brand-soft); }
 .ex-close { position: absolute; right: 10px; top: 9px; width: 34px; height: 34px; border: 0; border-radius: 9px; background: none; font-size: 24px; line-height: 1; color: var(--muted); } .ex-close:hover { background: var(--brand-soft); }
 @media (max-width: 1180px) {
-  .ex-hold, .walking .ex-hold { border-radius: 0; border-width: 1px 0; height: auto; overflow: hidden; } .ex-start { left: 14px; top: 74px; transform: none; }
+  .ex-hold, .walking .ex-hold { border-radius: 0; border-width: 1px 0; height: auto; overflow: hidden; } .ex-starts { left: 14px; top: 74px; transform: none; }
   .ex-walk { position: fixed; z-index: 5; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); height: auto; flex-direction: column; align-items: stretch; gap: 8px; padding: 13px 46px 16px 16px; } .ex-walk > * { flex: none !important; } .ex-keys button { flex: 1; } .ex-fact b { font-size: 25px; } #exploded { height: auto; margin: 0; }
   .ex-sheet, .ex-sheet.top { position: fixed; z-index: 5; top: auto; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr; gap: 10px; max-height: 44dvh; padding: 14px 48px 14px 16px; }
 }

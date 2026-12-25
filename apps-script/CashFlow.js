@@ -497,6 +497,12 @@ function cashTargetsFrom_(rows) {
   return targets;
 }
 
+// Cash Flow says so once it is on screen, a line in the desk log: whether the page is still used (the guide's Trends).
+function logCashOpened() {
+  appendAudit_('page_opened', 'database', 'cash', { page: 'cash' });
+  return true;
+}
+
 function getCashTargets() {
   return cashTargetsFrom_(cashRows_('CashTargets'));
 }

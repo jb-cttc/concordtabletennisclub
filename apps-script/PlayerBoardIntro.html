@@ -581,10 +581,28 @@
     show.canvas = null;
     if (lose) lose.loseContext();
   }
+  // How the shows went on this computer, for the projector's log line: as the film or drawn live, pictures a second, how
+  // many of the film's were lost, and how many were stopped or failed before the end.
+  var went, drew;
+  function clear() { went = { logoFilm: 0, logoLive: 0, logoCut: 0, logoCant: 0 }; drew = { frames: 0, seconds: 0, film: 0, lost: 0 }; }
+  clear();
+  function note(show) {
+    var film = show.film && show.film.getVideoPlaybackQuality ? show.film.getVideoPlaybackQuality() : null;
+    went[show.film ? 'logoFilm' : 'logoLive'] += 1;
+    if (!show.told || (show.film ? show.film.currentTime : show.t) < T.reveal) went.logoCut += 1;
+    drew.frames += show.frames; drew.seconds += show.t;
+    // The film's own count runs on from show to show.
+    if (film && film.totalVideoFrames) { drew.film = film.totalVideoFrames; drew.lost = film.droppedVideoFrames; }
+  }
+  function log(afresh) {
+    if (afresh) clear();
+    return Object.assign({}, went, { logoFps: drew.seconds > 1 ? drew.frames / drew.seconds : 0, logoLostPct: drew.film ? drew.lost / drew.film * 100 : 0 });
+  }
   function stop() {
     if (!now) return;
     var show = now;
     now = null;
+    note(show);
     cancelAnimationFrame(show.frame);
     clearInterval(show.guard);
     document.removeEventListener('keydown', show.skip, true);
@@ -600,7 +618,7 @@
   // Calls reveal once, when the board underneath should be ready to be seen. False: it cannot play here.
   function play(reveal) {
     stop();
-    if (document.hidden || !motion()) return false;
+    if (document.hidden || !motion()) { went.logoCant += 1; return false; }
     var show = { canvas: null, film: null, stage: null, t: 0, last: 0, slow: 0, frames: 0, told: false };
     function tell() { if (show.told) return; show.told = true; reveal(); }
     function finish() { if (now !== show) return; stop(); tell(); }
@@ -664,7 +682,7 @@
     }
 
     var film = filmReady() && (kept() === 'film' || !hasChip());
-    if (!film && !drawn()) { if (!filmReady()) return false; film = true; }
+    if (!film && !drawn()) { if (!filmReady()) { went.logoCant += 1; return false; } film = true; }
     now = show;
     document.addEventListener('keydown', show.skip, true);
     // Frames stop while a print window is open over this one, or the window is covered. The show waits (a frame never
@@ -677,6 +695,6 @@
   }
   // Not on a computer that draws it smoothly, which has no use for the film.
   if (kept() !== 'live' && motion()) setTimeout(fetchFilm, 2000);
-  window.cttcBoardIntro = { play: play, stop: stop, playing: function () { return !!now; }, times: T, still: function (el, t) { var s = el.cttcStage || (el.cttcStage = stage(el)); s.draw(t); } };
+  window.cttcBoardIntro = { play: play, stop: stop, playing: function () { return !!now; }, log: log, times: T, still: function (el, t) { var s = el.cttcStage || (el.cttcStage = stage(el)); s.draw(t); } };
 })();
 </script>

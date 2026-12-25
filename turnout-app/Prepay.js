@@ -74,6 +74,7 @@ function prepay_(params, now) {
   var ref = 'P' + code_(CTTCTurnout.nameKey(name));
   var paidRef = Utilities.getUuid().replace(/-/g, '');
   var response;
+  var asked = Date.now();
   try {
     response = UrlFetchApp.fetch(PREPAY_CLOVER, {
       method: 'post',
@@ -97,7 +98,7 @@ function prepay_(params, now) {
   try {
     CacheService.getScriptCache().put('prepay-ref:' + paidRef, JSON.stringify({ date: clock.date, key: CTTCTurnout.nameKey(name) }), PREPAY_REF_SECONDS);
   } catch (error) { /* the payment still works; it counts on the Tonight page once the desk adds the player */ }
-  log_('step', 'prepay_started', clock.date, ref, 'kind=' + kind + ' amount=$' + dollars + ' count=' + count);
+  log_('step', 'prepay_started', clock.date, ref, 'kind=' + kind + ' amount=$' + dollars + ' count=' + count + ' ms=' + (Date.now() - asked));
   return { ok: true, href: href, amount: dollars };
 }
 
@@ -116,6 +117,8 @@ function prepaid_(params, now) {
     minutes: Number(Utilities.formatDate(now, TZ, 'H')) * 60 + Number(Utilities.formatDate(now, TZ, 'm'))
   };
   var hours = CTTCTurnout.night(clock.date);
+  // Paid: the last line of a checkout that worked, once (PrepayWatch.js on the desk reads it too).
+  if (kept && kept.key && kept.date === clock.date) logOnce_('prepay-paid:' + ref, LOG_REPEAT_SECONDS, 'step', 'prepay_paid', clock.date, 'P' + code_(kept.key), '');
   if (!kept || !kept.key || kept.date !== clock.date || !hours || clock.minutes >= hours.closes) return no;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return no;

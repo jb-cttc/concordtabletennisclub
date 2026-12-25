@@ -1464,6 +1464,33 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
   }
   document.addEventListener('visibilitychange', keepAwake);
   beats.push(setInterval(keepAwake, 30000));
+  // How this screen was used, for the desk log of a night this board follows (logFollowMode in SessionIds.js): every 15
+  // seconds, what it shows is looked at once. No names, and nothing is sent from here.
+  var USAGE_MS = 15000;
+  var used = {}, usedAt = Date.now();
+  function useScreen() {
+    var on = tour.on || tour.wait ? 'tableMapMin' : !model || !model.panels.length || note.on ? 'signinMin' : model.finals ? 'otherMin' : { wall: 'wallMin', carousel: 'carouselMin', spot: 'spotlightMin' }[S.concept] || 'otherMin';
+    // A computer that slept in between has nothing to say about that time.
+    var minutes = Math.min(Date.now() - usedAt, USAGE_MS * 5) / 60000;
+    usedAt = Date.now();
+    function add(key, yes) { if (yes) used[key] = (used[key] || 0) + minutes; }
+    if (document.hidden) { add('coveredMin', true); return; }
+    add(on, true);
+    add('fullScreenMin', !!document.fullscreenElement);
+    add('maySleepMin', !lock);
+  }
+  // afresh: count from here (a night's following begins).
+  function usage(afresh) {
+    useScreen();
+    if (afresh) used = {};
+    var logo = window.cttcBoardIntro && window.cttcBoardIntro.log ? window.cttcBoardIntro.log(afresh) : {};
+    return Object.assign({}, used, logo, { wide: Math.round(window.screen.width * (window.devicePixelRatio || 1)), high: Math.round(window.screen.height * (window.devicePixelRatio || 1)) });
+  }
+  beats.push(setInterval(useScreen, USAGE_MS));
+  window.addEventListener('error', function (event) {
+    used.pageErrors = (used.pageErrors || 0) + 1;
+    try { if (desk && !desk.closed && desk.cttcDesk) desk.cttcDesk.report('page error', 'Player board: ' + (event && event.message || 'error') + (event && event.lineno ? ' (line ' + event.lineno + ')' : '')); } catch (error) { /* the desk is closed */ }
+  });
   keepAwake();
   document.getElementById('bc-full').addEventListener('click', function () {
     var el = document.documentElement;
@@ -1542,7 +1569,7 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     beats.forEach(function (id) { clearInterval(id); });
     beats = [];
   }
-  window.cttcBoardPage = { version: VERSION, show: show, attach: attach, stop: stopTimers, retire: retire, setFollow: setFollow, applySettings: applySettings, refreshNow: refreshNow, playLogo: playLogo };
+  window.cttcBoardPage = { version: VERSION, show: show, attach: attach, stop: stopTimers, retire: retire, setFollow: setFollow, applySettings: applySettings, refreshNow: refreshNow, playLogo: playLogo, usage: usage };
 })();
 </script>
 <script>
@@ -2415,6 +2442,8 @@ body { margin: 0; background: #050b17; overflow: hidden; font-family: var(--font
     followChanged: function (on, message) { if (alive() && win.cttcBoardPage.setFollow) win.cttcBoardPage.setFollow(on, message); },
     // The main desk's Projector Controls choice reaching a following board: false while no board window is up.
     followScreen: function (choice) { return alive() && win.cttcBoardPage.applySettings ? win.cttcBoardPage.applySettings(choice) : false; },
+    // What the board window saw since following began, for the following desk's log line.
+    usage: function (afresh) { try { return alive() && win.cttcBoardPage.usage ? win.cttcBoardPage.usage(afresh) : {}; } catch (error) { return {}; } },
     // The logo button in Projector Controls: true once it plays; false when no board is open or it cannot play here.
     playLogo: function () { return alive() && win.cttcBoardPage.playLogo ? win.cttcBoardPage.playLogo() : false; },
     // Refresh projector reaching a following board: a full redraw from the desk's state, with a message if any.

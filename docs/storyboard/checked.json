@@ -61,7 +61,7 @@
   },
   "play-ahead": {
    "words": "cf4e70ca00",
-   "text-1-prepay": "aca836e01c",
+   "text-1-prepay": "1a17929fa1",
    "text-4-tonight": "ab59513b66"
   },
   "play-all": {
@@ -93,7 +93,7 @@
   },
   "play-email": {
    "words": "e3e7aab91c",
-   "finish-3-publish": "c26626f37c"
+   "finish-3-publish": "0eb3a8c2e9"
   },
   "play-final": {
    "words": "0dd1c04313",
@@ -106,7 +106,7 @@
   },
   "play-groups": {
    "words": "a55e436cd7",
-   "signin-1-rr": "459c94392c",
+   "signin-1-rr": "fc417ef4c9",
    "signin-5-move": "a6b89856ae"
   },
   "play-join": {
@@ -153,7 +153,7 @@
   },
   "play-results": {
    "words": "42c6e4ec37",
-   "finish-3-publish": "c26626f37c"
+   "finish-3-publish": "0eb3a8c2e9"
   },
   "play-rules": {
    "words": "ee8e5c19a3",
@@ -174,7 +174,7 @@
   },
   "play-signin": {
    "words": "24af2bb28b",
-   "signin-1-rr": "459c94392c",
+   "signin-1-rr": "fc417ef4c9",
    "staff-5-desk": "cbd1792291"
   },
   "play-text": {
@@ -284,12 +284,12 @@
    "apps-script/PlayerBoard.html showStrip": "ac4c51535c"
   },
   "board-3-follow": {
-   "apps-script/Index.html followCheck": "57f419c109",
+   "apps-script/Index.html followCheck": "dce9b5867d",
    "apps-script/SessionIds.js getDeskStamps": "98cb0852fd",
    "apps-script/SessionIds.js touchDeskSession_": "120555e11e"
   },
   "board-4-release": {
-   "apps-script/SessionIds.js requestFollowRefresh": "d9c05b4054",
+   "apps-script/SessionIds.js requestFollowRefresh": "70f6223022",
    "apps-script/Index.html DESK_BUILD": "449c71a14b",
    "apps-script/PlayerBoard.html VERSION": "449616b260"
   },
@@ -367,7 +367,7 @@
   "finish-3-publish": {
    "apps-script/PublishTimer.js PUBLISH_HOLD_MS": "eec47d9a24",
    "apps-script/PublishTimer.js dispatchWorkflow_": "aa38fd6071",
-   "apps-script/PublishTimer.js advancePublish_": "8b62e1794c",
+   "apps-script/PublishTimer.js advancePublish_": "76cce833e5",
    "apps-script/SessionService.js sessionOnSite_": "06e5fb4dc4",
    "apps-script/SessionService.js reopenBlockedByPublish_": "72e38664de"
   },
@@ -408,7 +408,7 @@
   },
   "open-5-board-laptop": {
    "apps-script/PlayerBoard.html open": "97d18be477",
-   "apps-script/Index.html startFollow": "19d10a71cb"
+   "apps-script/Index.html startFollow": "78d4a529d9"
   },
   "open-6-help": {
    "apps-script/DeskTips.html HELP": "c25489e1ce",
@@ -441,7 +441,7 @@
    "apps-script/Index.html buildMatches": "afb2dfd6f3"
   },
   "print-4-remove": {
-   "apps-script/Index.html removeFromRoster": "b477e545a2",
+   "apps-script/Index.html removeFromRoster": "178eaed94c",
    "apps-script/Index.html setGroups": "b34e016133",
    "apps-script/PlayerBoard.html groupsByNumber": "69082daf7e",
    "apps-script/PlayerBoard.html changedGroups": "522a82a4ec"
@@ -456,7 +456,7 @@
    "apps-script/PlayerBoard.html tourCheck": "eca5996916",
    "apps-script/PlayerBoard.html tourStart": "1b5b8acbf8",
    "apps-script/PlayerBoard.html introStart": "af9ad2c510",
-   "apps-script/PlayerBoardIntro.html play": "7c1a23adc7",
+   "apps-script/PlayerBoardIntro.html play": "a0d54c0cf2",
    "apps-script/PlayerBoard.html floorSVG": "cdefe94486",
    "apps-script/PlayerBoard.html FLOOR": "ccfdc3320d",
    "apps-script/PlayerBoard.html tourFill": "a7a12c71b4",
@@ -481,7 +481,7 @@
    "apps-script/Index.html applyCopy": "69ec415b70"
   },
   "signin-1-rr": {
-   "apps-script/Index.html addToRoster": "471e54e06f",
+   "apps-script/Index.html addToRoster": "2027dc571d",
    "apps-script/Index.html organize": "b8e967156f",
    "apps-script/Organizer.html organize": "92581c9431",
    "apps-script/Organizer.html sizeGroups": "b58e60a48c",
@@ -489,7 +489,7 @@
    "apps-script/Index.html keepArrangement": "57f6d8f2b7"
   },
   "signin-2-voice": {
-   "apps-script/MailReader.js mailJob_": "01618cf8cf",
+   "apps-script/MailReader.js mailJob_": "cd567ad3ba",
    "apps-script/MailReader.js MAIL_DAY_EVERY_MS_": "0e816a1f4a"
   },
   "signin-3-new": {
@@ -512,7 +512,7 @@
    "apps-script/VenmoPayments.js getVenmoDesk": "f50ca0eaf1",
    "apps-script/CloverPayments.js cloverNamed_": "47e18d876a",
    "apps-script/VenmoPayments.js setVenmoMatching": "bd57e81c6d",
-   "apps-script/Index.html paymentSource": "363a95fa7c",
+   "apps-script/Index.html paymentSource": "125978bee7",
    "apps-script/Index.html draw": "cc41fc910f"
   },
   "signin-5-move": {
@@ -523,8 +523,8 @@
    "apps-script/Index.html suggestNotices": "9f686c0348",
    "apps-script/Index.html sendNotices": "7e58be1ce6",
    "apps-script/Index.html noticesFor": "78d18f9828",
-   "apps-script/Index.html followNotices": "e8eaaafed2",
-   "apps-script/SessionIds.js setFollowNotices": "f28f16d332",
+   "apps-script/Index.html followNotices": "779a29ba57",
+   "apps-script/SessionIds.js setFollowNotices": "5e4ae3a941",
    "apps-script/SessionIds.js cleanNotices_": "22b7e36646",
    "apps-script/PlayerBoard.html noticesHTML": "86c434c937",
    "apps-script/PlayerBoard.html noteCheck": "37205137cc"
@@ -564,10 +564,10 @@
   "text-1-prepay": {
    "pay.js returned": "701c0c7121",
    "turnout-app/Code.js doGet": "599efd8a29",
-   "turnout-app/Prepay.js prepay_": "8463e18481",
+   "turnout-app/Prepay.js prepay_": "0d314a7a2a",
    "turnout-app/Prepay.js prepayOpen_": "c95249bdea",
    "turnout-app/Prepay.js prepayFee_": "0d695c0bc6",
-   "turnout-app/Prepay.js prepaid_": "715e3e3960",
+   "turnout-app/Prepay.js prepaid_": "1a198ba12c",
    "pay.js countPaid": "f1cea0f77e"
   },
   "text-1-send": {
@@ -575,7 +575,7 @@
    "apps-script/VoiceSuggestions.js VOICE_COMMAND_": "fee2f4c6a7"
   },
   "text-2-read": {
-   "apps-script/MailReader.js mailJob_": "01618cf8cf",
+   "apps-script/MailReader.js mailJob_": "cd567ad3ba",
    "apps-script/MailReader.js mailCadence_": "8da26cb82d",
    "apps-script/MailReader.js recordMail_": "85567d5842",
    "apps-script/MailReader.js venmo": "1fe3e209d9"

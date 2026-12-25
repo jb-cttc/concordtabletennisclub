@@ -41,9 +41,10 @@ function content() {
   const apps = load('apps.js');
   const gym = load('gym.js');
   checkMoments(moments, gym, phases, apps);
-  const usage = load('usage.js')(JSON.parse(fs.readFileSync(path.join(DIR, 'stats.json'), 'utf8')));
-  checkUsage(usage, apps, gym);
-  const data = { meta, map: club.map, moments, apps, usage, code: code.measure(apps), phases };
+  // The page reads the numbers itself, afresh; here they only have to fit what usage.js says about them.
+  const activity = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'activity.json'), 'utf8'));
+  checkUsage(load('usage.js')(activity), activity, apps, gym);
+  const data = { meta, map: club.map, moments, apps, code: code.measure(apps), phases };
   const problems = sync.join(data).concat(sync.problems(data, gym));
   if (problems.length) throw new Error('The two views of the guide, or the guide and the apps, disagree:\n- ' + problems.join('\n- '));
   return data;
@@ -101,16 +102,22 @@ function checkMoments(moments, gym, phases, apps) {
 
 // The numbers on the Exploded view (usage.js, from stats.json): every app has them or says it has none, and the walk that
 // follows one text only stops at apps and places that exist.
-function checkUsage(usage, apps, gym) {
+function checkUsage(usage, activity, apps, gym) {
   const ids = apps.groups.flatMap(group => group.apps).map(app => app.id), spots = gym.draw('play').spots, problems = [];
-  ids.forEach(id => { const use = usage.apps[id]; if (!use || ![1, 2, 3].includes(use.size) || !(use.short || use.gap)) problems.push('app ' + id + ' needs its size, and its number or what is not counted'); });
+  ids.forEach(id => { const use = usage.apps[id]; if (!use || ![1, 2, 3].includes(use.size) || !(use.words || use.gap)) problems.push('app ' + id + ' needs its size, and its number or what is not counted'); });
+  const places = new Set(ids.concat(apps.outside.map((one, i) => 'outside' + i))), used = new Set();
+  Object.entries(usage.measures).forEach(([id, m]) => {
+    if (m.group && !places.has(m.app)) problems.push('measure ' + id + ' belongs to ' + m.app + ', which is not an app');
+    [].concat(m.of).flat().filter(name => typeof name === 'string').forEach(name => used.add(name));
+  });
+  Object.keys(activity.week).forEach(name => { if (!used.has(name) && name !== 'zelle') problems.push('data/activity.json counts ' + name + ', which usage.js never shows'); });
   Object.keys(usage.apps).forEach(id => { if (!ids.includes(id)) problems.push(id + ' is not an app'); });
   if (usage.outside.length !== apps.outside.length) problems.push('outside must match the list in apps.js');
   usage.walk.forEach(stop => {
     if (stop.at ? !ids.includes(stop.at) : !spots[stop.gym]) problems.push('the walk stops at ' + (stop.at || stop.gym) + ', which does not exist');
     if (stop.part && !ids.includes(stop.part)) problems.push('the walk lights ' + stop.part + ', which does not exist');
   });
-  if (/undefined|NaN|null/.test(JSON.stringify(usage))) problems.push('a number is missing: npm run guide:stats');
+  if (/undefined|NaN|null/.test(JSON.stringify([usage.apps, usage.outside, usage.walk.map(stop => stop.fact || '')]))) problems.push('a number is missing: npm run build:activity');
   if (problems.length) throw new Error('Storyboard, usage.js:\n- ' + problems.join('\n- '));
 }
 
@@ -142,7 +149,7 @@ function page(data) {
   const read = file => fs.readFileSync(path.join(DIR, file), 'utf8');
   const pictures = read('pictures.js');
   const template = read('template.html').replace('/*PICTURES*/', () => pictures.trim()).replace('/*PICTURES_CSS*/', () => read('pictures.css').trim())
-    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim() + '\n' + read('exploded.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('exploded.js').trim() + '\n' + read('moments-view.js').trim())
+    .replace('/*MOMENTS_CSS*/', () => read('moments.css').trim() + '\n' + read('exploded.css').trim() + '\n' + read('trends.css').trim()).replace('/*GYM*/', () => read('gym.js').trim()).replace('/*MOMENTS_VIEW*/', () => read('usage.js').replace('module.exports = function nightUsage', 'function nightUsage').trim() + '\n' + read('trends.js').trim() + '\n' + read('exploded.js').trim() + '\n' + read('moments-view.js').trim())
     .replace('/*THEME*/', () => theme(read('template.html') + pictures + read('pictures.css') + read('moments-view.js') + read('exploded.js')));
   const split = template.indexOf('</style>') + '</style>'.length;
   const head = template.slice(0, split);

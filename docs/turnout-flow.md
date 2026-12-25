@@ -190,6 +190,7 @@ detail`). Read it from GitHub: **Actions > Desk log > Run workflow**, with
 | `prepay_started` | step | A card checkout started for paying ahead: the fee chosen, the amount and the day's count (`kind=member amount=$10 count=3`). `ref` is `P` and a code for the name, never the name |
 | `paid_counted` | step | Someone who paid ahead now counts: `by=card` or `by=venmo` and their zone. `ref` is `P` and a code for the name, never the name |
 | `prepay_failed` | error | Clover refused or could not be reached (`HTTP 401 …`): the player was told to pay at the desk |
+| `prepay_paid` | step | A player came back from Clover having paid (once per checkout) |
 | `prepay_not_set_up` | error | `CLOVER_CHECKOUT_TOKEN` or `CLOVER_MERCHANT_ID` is missing from the Script Properties. At most once in 10 minutes |
 | `prepay_cap_near` / `prepay_cap_reached` | warn / error | 120 checkouts started today; 150 reached, so paying ahead is off until tomorrow |
 
@@ -312,3 +313,28 @@ page lasts 15 minutes; one never paid costs nothing.
 | *Card payment is not available right now* | `prepay_not_set_up` or `prepay_failed` in the log: the properties, the token (401) or Clover itself. |
 | Card button grayed out on a round robin day or Friday | Its tip says why: after 8:30 PM, a closed night in `closures.json`, or Saturday's round robin has ended. If the page could not read `closures.json`, the button works and the app decides. |
 | A player who paid ahead is not Credit ✓ | The name they picked or typed is not exactly one player (or alias), or the fee they chose is not theirs: the payment is waiting in the desk's Clover section. |
+
+## Pay ahead alerts
+
+The desk's mail reader watches these lines (`apps-script/PrepayWatch.js`). When a
+checkout fails, the desk log says so (`prepay_alert_failed`), the desk's Cashless
+payments shows *Paying ahead by card is not working on the site*, and the club
+account gets one `[CTTC desk]` email a day while it lasts, then one when a
+checkout works again.
+
+## How often each page of the site is opened
+
+So the club can see which pages people use, `navtoggle.js` tells this app the
+name of the page 3 seconds after it opens (`doPost`, `Visits.js`).
+
+- **What is kept:** one number per page per day, in the desk Sheet's
+  `Site Visits` tab. Nothing else.
+- **What is never sent or kept:** who, where from, which device, the time of day,
+  which player's page it was, or the order pages were read in. There is no cookie,
+  nothing is stored on the visitor's device, and no tracking company is involved:
+  the request goes to the club's own app at Google, which the Tonight page already
+  uses.
+- **Not counted:** browsers that ask sites not to track, reloads and Back, robots,
+  the pay and unsubscribe pages, the desk and the admin pages.
+- Changing the list of pages: `VISIT_PAGES` in `Visits.js`; the check fails when
+  it differs from the pages that send.

@@ -69,7 +69,7 @@
     "build:storyboard": "node scripts/build-storyboard.js",
     "check:storyboard": "node scripts/check-guide-sync.js && node scripts/build-storyboard.js --check",
     "guide": "node scripts/guide.js",
-    "guide:stats": "node scripts/guide-stats.js"
+    "build:activity": "node scripts/build-activity.js"
   },
   "dependencies": {
     "nodemailer": "^9.0.5"

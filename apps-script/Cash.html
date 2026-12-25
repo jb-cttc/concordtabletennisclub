@@ -259,6 +259,8 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
       runner[name].apply(runner, args);
     });
   }
+  // Counted once the page is in use, never in its way (npm run desk:google only looks, and is not counted).
+  if (!navigator.webdriver) setTimeout(function () { request('logCashOpened').catch(function () { /* not counted */ }); }, 8000);
   // google.script.run leaves out object fields that are null, so the page sees undefined: test for none with == null.
   function message(error) { return error && error.message || String(error || 'Unknown error'); }
   function setStatus(text, kind) {

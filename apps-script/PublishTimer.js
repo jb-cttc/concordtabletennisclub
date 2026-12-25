@@ -207,14 +207,57 @@ function advancePublish_(pending) {
       pending.state = 'emailed';
       savePending_(pending);
       deletePublishTriggers_();
+      noteEmail_(pending, true);
     } else if (outcome === 'failure') {
       pending.state = 'email_failed';
       pending.message = 'The email step did not finish successfully. Check the GitHub Actions run, or use Try again.';
       savePending_(pending);
       deletePublishTriggers_();
+      noteEmail_(pending, false);
     }
   }
   return pending;
+}
+
+// What became of the results email, once, in the desk log. scripts/send-session-email.js writes each send to
+// .cache/email-log.json (counts only) before its run ends; this reads it back: email_sent with how many subscribers, how
+// many it reached, how many it did not and why (the mail server's codes), how long the send took and how long after
+// Finalize; email_partly_failed when it missed someone; email_failed when nothing went out. run is GitHub's run number.
+var EMAIL_LOG_PATH = '.cache/email-log.json';
+function noteEmail_(pending, ok) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var once = 'email-noted:' + pending.sessionId + ':' + pending.emailDispatchedAt;
+    // The open page and the backup timer can both see the run finish.
+    if (cache.get(once)) return;
+    cache.put(once, '1', 21600);
+    var sent = emailRecord_(pending);
+    var details = { waitedS: Math.round((Date.now() - pending.emailDispatchedAt) / 1000) };
+    if (sent) {
+      ['subscribers', 'delivered', 'failed', 'seconds', 'run'].forEach(function (key) { if (typeof sent[key] === 'number') details[key] = sent[key]; });
+      if (pending.dueAt) details.afterFinalizeS = Math.max(0, Math.round((Date.parse(sent.at) - (pending.dueAt - PUBLISH_HOLD_MS)) / 1000));
+      var codes = Object.keys(sent.reasons || {}).map(function (code) { return code + ' x' + sent.reasons[code]; }).join(', ');
+      if (codes) details.reasons = codes;
+      if (sent.result !== 'sent' && sent.result !== 'already sent') details.message = 'Results email: ' + sent.result + (sent.stoppedAt ? ' at ' + sent.stoppedAt : '');
+    } else {
+      details.message = ok ? 'The run finished, but its record of the email could not be read.' : 'The run failed before it recorded a send.';
+    }
+    appendAudit_(!ok || (sent && !sent.delivered) ? 'email_failed' : sent && sent.failed ? 'email_partly_failed' : 'email_sent', 'session', pending.sessionId, details);
+  } catch (error) { console.error('Could not record the results email: ' + error); }
+}
+
+// This session's entry from the run just asked for, or null.
+function emailRecord_(pending) {
+  try {
+    var headers = githubHeaders_(githubToken_());
+    headers.Accept = 'application/vnd.github.raw+json';
+    var response = UrlFetchApp.fetch('https://api.github.com/repos/' + PUBLISH_REPO + '/contents/' + EMAIL_LOG_PATH + '?ref=main', { headers: headers, muteHttpExceptions: true });
+    if (response.getResponseCode() !== 200) return null;
+    var kind = /-equalizer$/.test(pending.sessionId) ? 'equalizer' : 'round robin';
+    return (JSON.parse(response.getContentText()).sends || []).filter(function (entry) {
+      return entry.kind === kind && entry.date === pending.sessionDate && Date.parse(entry.at) >= pending.emailDispatchedAt - 5000;
+    }).pop() || null;
+  } catch (error) { return null; }
 }
 
 function getPublishState() {

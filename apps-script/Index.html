@@ -580,6 +580,53 @@
     } catch (error) { deskLogSending = false; }
   }
   window.addEventListener('online', function () { sendDeskLog(); });
+  // When each player was signed in and how, for the CheckIns tab (logCheckIns in CheckIns.js). A click only adds a line to
+  // this device's list; the list goes to Google in one call about 45 seconds after its first line, apart from the saves,
+  // which never wait on it. Offline, or if a send fails, it stays here and goes later, with the time of the click. Only
+  // tonight's own date: adding someone to a past night is a correction, not an arrival.
+  var checkInKey = 'cttc-check-ins-v1';
+  var CHECK_IN_WAIT = 45000;
+  var checkInTimer = null;
+  var checkInSending = false;
+  function readCheckIns() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(checkInKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch (error) { return []; }
+  }
+  // action: 'in' or 'out'; event: 'rr', 'equalizer' or 'open'; source: where the click was, as addToRoster is told.
+  function noteCheckIn(playerId, action, event, source) {
+    try {
+      var night = loadedDate || date.value;
+      if (night !== today()) return;
+      var how = /^voice/i.test(source || '') ? 'text' : /payment$/i.test(source || '') ? 'payment' : /^volunteer/i.test(source || '') ? 'volunteer' : /^new player/i.test(source || '') ? 'new player' : 'directory';
+      localStorage.setItem(checkInKey, JSON.stringify(readCheckIns().concat([{
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9), date: night, playerId: String(playerId), action: action, event: event, how: how, at: Date.now()
+      }]).slice(-300)));
+      queueCheckIns(CHECK_IN_WAIT);
+    } catch (error) { /* without device storage a check-in is not listed; the sign-in itself is not affected */ }
+  }
+  function queueCheckIns(wait) {
+    if (!checkInTimer) checkInTimer = setTimeout(function () { checkInTimer = null; sendCheckIns(); }, wait);
+  }
+  function sendCheckIns() {
+    var entries = readCheckIns();
+    if (checkInSending || !entries.length || navigator.onLine === false) return;
+    checkInSending = true;
+    google.script.run
+      .withSuccessHandler(function () {
+        checkInSending = false;
+        var sent = entries.map(function (entry) { return entry.id; });
+        try { localStorage.setItem(checkInKey, JSON.stringify(readCheckIns().filter(function (entry) { return sent.indexOf(entry.id) < 0; }))); } catch (error) { /* sent again later; written once */ }
+        if (readCheckIns().length) queueCheckIns(CHECK_IN_WAIT);
+      })
+      .withFailureHandler(function () { checkInSending = false; queueCheckIns(5 * 60000); })
+      .logCheckIns(entries, Date.now());
+  }
+  window.addEventListener('online', function () { queueCheckIns(CHECK_IN_WAIT); });
+  // What this device still had when its page was last closed.
+  if (readCheckIns().length) queueCheckIns(CHECK_IN_WAIT);
+  window.cttcCheckIn = noteCheckIn;
   // The net under everything else: any call to Google that fails or times out, and any error in the page itself, is
   // reported, even where no code above expected it. The same problem is reported at most every 10 minutes, so a desk
   // that is offline for a while sends one report, not one per retry.
@@ -1184,6 +1231,7 @@
   function addToRoster(id, source) {
     if (state.event === 'equalizer') {
       if (!byId[id] || !eqDesk.add(id)) return false;
+      noteCheckIn(id, 'in', 'equalizer', source);
       state.roster = eqDesk.roster();
       render();
       var lateGroup = /Group (\d+) \(late add\)/.exec(eqDesk.where(id));
@@ -1196,6 +1244,7 @@
     var keep = keepArrangement();
     var stay = playAfterPrint();
     state.roster.push(id);
+    noteCheckIn(id, 'in', 'rr', source);
     if (keep) setGroups(O.insert(groupArrays(), id, state.roster, player, state.promotions, groupSize(), stay), KEEP_NUMBERS);
     else organize();
     persistDeviceDraft();
@@ -1208,6 +1257,7 @@
   function removeFromRoster(id) {
     if (state.event === 'equalizer') {
       if (!eqDesk.remove(id)) return false;
+      noteCheckIn(id, 'out', 'equalizer');
       state.roster = eqDesk.roster();
       render();
       setStatus(player(id).name + ' removed from the Equalizer.');
@@ -1216,6 +1266,7 @@
     if (state.roster.indexOf(id) < 0 || locked() || pendingRecovery || follow.on) return false;
     var keep = keepArrangement();
     state.roster = state.roster.filter(function (other) { return other !== id; });
+    noteCheckIn(id, 'out', 'rr');
     delete state.promotions[id];
     if (keep) setGroups(groupArrays().map(function (ids) { return ids.filter(function (other) { return other !== id; }); }), KEEP_NUMBERS);
     else organize();
@@ -2567,7 +2618,10 @@
   // This page's code fingerprint (deskBuild_ in Code.js), compared with the main desk's on Refresh projector.
   var DESK_BUILD = /^[0-9a-f]+$/.test('<?= deskBuild ?>') ? '<?= deskBuild ?>' : '';
   var OLD_CODE = 'This laptop is running an older version of the desk than the main desk. Reload this page on this laptop (Ctrl+R, or Cmd+R on a Mac), then click Player board.';
-  var follow = { on: false, busy: false, stamps: null, timer: null, startedAt: 0, lastCheck: 0, lastOk: 0, lastChange: 0, lastRead: 0, loggedAt: 0, checks: 0, reads: 0, stamplessReads: 0, note: '' };
+  var follow = { on: false, busy: false, stamps: null, timer: null, startedAt: 0, lastCheck: 0, lastOk: 0, lastChange: 0, lastRead: 0, loggedAt: 0, checks: 0, reads: 0, stamplessReads: 0, missed: 0, drops: 0, longestDropS: 0, slowestS: 0, refreshes: 0, screens: 0, notices: 0, note: '' };
+  var FOLLOW_COUNTS = ['checks', 'reads', 'stamplessReads', 'missed', 'drops', 'longestDropS', 'slowestS', 'refreshes', 'screens', 'notices'];
+  // The main desk not reached for this long is a drop, worth a line in the log.
+  var FOLLOW_DROP_MS = 30000;
   var followBar = document.getElementById('follow-bar');
   function followBlocked() {
     if (!loadedDate) return 'Load the night first, then turn on follow mode.';
@@ -2576,7 +2630,9 @@
     return '';
   }
   function followLog(status) {
-    var stats = { minutes: (Date.now() - follow.startedAt) / 60000, checks: follow.checks, reads: follow.reads, stamplessReads: follow.stamplessReads, status: status };
+    // With what the board window saw: the minutes on each screen, whether the screen could sleep, how the logo show played.
+    var stats = Object.assign({}, window.cttcPlayerBoard && window.cttcPlayerBoard.usage ? window.cttcPlayerBoard.usage() : {}, { minutes: (Date.now() - follow.startedAt) / 60000, status: status });
+    FOLLOW_COUNTS.forEach(function (key) { stats[key] = follow[key]; });
     follow.loggedAt = Date.now();
     call('logFollowMode', loadedDate || date.value, stats).catch(function () { /* usage only */ });
   }
@@ -2584,7 +2640,9 @@
     if (follow.on) return '';
     var blocked = followBlocked();
     if (blocked) { setStatus(blocked, 'error'); return blocked; }
-    Object.assign(follow, { on: true, busy: false, stamps: null, screenAt: 0, refreshAt: null, logoAt: null, startedAt: Date.now(), lastCheck: 0, lastOk: Date.now(), lastChange: Date.now(), lastRead: 0, loggedAt: Date.now(), checks: 0, reads: 0, stamplessReads: 0, note: '' });
+    Object.assign(follow, { on: true, busy: false, stamps: null, screenAt: 0, refreshAt: null, logoAt: null, startedAt: Date.now(), lastCheck: 0, lastOk: Date.now(), lastChange: Date.now(), lastRead: 0, loggedAt: Date.now(), missedBefore: 0, note: '' });
+    FOLLOW_COUNTS.forEach(function (key) { follow[key] = 0; });
+    if (window.cttcPlayerBoard && window.cttcPlayerBoard.usage) window.cttcPlayerBoard.usage(true);
     clearTimeout(autoSyncTimer);
     clearInterval(follow.timer);
     follow.timer = setInterval(function () { followCheck(false); }, FOLLOW_MS);
@@ -2615,6 +2673,9 @@
     try {
       var stamps = await call('getDeskStamps', sessionDate);
       if (!follow.on || sessionDate !== loadedDate) return;
+      var silent = Date.now() - follow.lastOk - (every - FOLLOW_MS);
+      if (follow.missed !== follow.missedBefore && silent >= FOLLOW_DROP_MS) { follow.drops += 1; follow.longestDropS = Math.max(follow.longestDropS, silent / 1000); }
+      follow.missedBefore = follow.missed;
       follow.lastOk = Date.now();
       var before = follow.stamps;
       var areas = [];
@@ -2632,6 +2693,7 @@
       if (stamps && follow.refreshAt === null) follow.refreshAt = refresh ? refresh.at : 0;
       else if (refresh && refresh.at !== follow.refreshAt) {
         follow.refreshAt = refresh.at;
+        follow.refreshes += 1;
         refreshing = true;
         areas = ['s', 'p', 'e', 'd'];
         follow.screenAt = 0;
@@ -2639,7 +2701,7 @@
       }
       // The main desk's Projector Controls choice, once per choice (and again when follow mode starts).
       var screen = stamps && stamps.screen;
-      if (screen && screen.at !== follow.screenAt && window.cttcPlayerBoard && window.cttcPlayerBoard.followScreen && window.cttcPlayerBoard.followScreen(screen)) follow.screenAt = screen.at;
+      if (screen && screen.at !== follow.screenAt && window.cttcPlayerBoard && window.cttcPlayerBoard.followScreen && window.cttcPlayerBoard.followScreen(screen)) { follow.screenAt = screen.at; follow.screens += 1; }
       // The logo button on the main desk, once per click (not one from before this desk started following). It only plays
       // over the board: nothing is read, and the night's checks keep their pace.
       if (stamps) {
@@ -2660,7 +2722,9 @@
       if (areas.length) {
         if (!force) follow.lastChange = Date.now();
         follow.lastRead = Date.now();
+        var readAt = Date.now();
         await followRead(sessionDate, areas, force || refreshing);
+        follow.slowestS = Math.max(follow.slowestS, (Date.now() - readAt) / 1000);
         // A full load opens on the event that has players; the main desk's own choice wins.
         if (follow.on && sessionDate === loadedDate) followEvent(event);
         if (refreshing && follow.on) {
@@ -2670,6 +2734,7 @@
       }
       if (follow.on && locked()) stopFollow('finalized', 'The night is finalized: the board shows the final results, and follow mode is off.');
     } catch (error) {
+      follow.missed += 1;
       follow.note = 'Google not reached at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '; trying again.';
     } finally {
       follow.busy = false;
@@ -2985,6 +3050,7 @@
   function followNotices(sessionDate, sent) {
     if (!sent || (shownNotices && shownNotices.date === sessionDate && shownNotices.at === sent.at)) return;
     shownNotices = Object.assign({ date: sessionDate }, sent);
+    follow.notices += 1;
     if (window.cttcPlayerBoard) window.cttcPlayerBoard.changed();
   }
   window.cttcNotices = { forBoard: noticesFor, suggest: suggestNotices };
@@ -4413,7 +4479,7 @@ function paymentSource(S) {
   }
 
   function addArrival(id, where) {
-    var added = where === 'open' ? window.cttcOpenPlay && window.cttcOpenPlay.add(id) : window.cttcDesk && window.cttcDesk.add(id, S.name + ' payment');
+    var added = where === 'open' ? window.cttcOpenPlay && window.cttcOpenPlay.add(id, S.name + ' payment') : window.cttcDesk && window.cttcDesk.add(id, S.name + ' payment');
     if (added && where !== 'open') {
       // Highlighted where it landed, without scrolling, as a Voice signup is.
       var row = groups.querySelector('[data-move="' + CSS.escape(id) + '"]');
@@ -4553,6 +4619,10 @@ function paymentSource(S) {
     });
     // Venmo emails that say someone paid but could not be read: checked in the Venmo app instead.
     var unread = state.unreadable ? state.unreadable + ' Venmo email' + (state.unreadable === 1 ? '' : 's') + ' on this date could not be read: check the Venmo app.' : '';
+    if (state.prepayTrouble) {
+      var tries = state.prepayTrouble.people || state.prepayTrouble.tries;
+      unread = 'Paying ahead by card is not working on the site: ' + tries + (tries === 1 ? ' player was' : ' players were') + ' told to pay at the desk instead. Nobody was charged.' + (unread ? ' ' + unread : '');
+    }
     if (view.live) say(unread, 'clover-problem');
     else say(S.dryRun + (state.items.length ? state.items.length + ' ' + S.name + ' payment' + (state.items.length === 1 ? '' : 's') : 'No ' + S.name + ' payments') + ' on this date.' + (unread ? ' ' + unread : ''), 'clover-off');
     draw();
@@ -4861,8 +4931,9 @@ function paymentSource(S) {
     openFailures = 0;
   }
   // Puts a player in Open Play on this device at once and syncs it in the background, as the directory's Open button does.
-  function addOpen(playerId) {
+  function addOpen(playerId, source) {
     if (open.indexOf(playerId) >= 0) return false;
+    window.cttcCheckIn(playerId, 'in', 'open', source);
     setOpen(playerId, true);
     renderOpen();
     outbox.enqueue(openKey(date.value, playerId), 'setOpenPlayParticipant', [date.value, playerId, true]);
@@ -4880,6 +4951,7 @@ function paymentSource(S) {
     if (!button) return;
     var playerId = button.getAttribute('data-open-remove');
     if (open.indexOf(playerId) < 0) return;
+    window.cttcCheckIn(playerId, 'out', 'open');
     setOpen(playerId, false);
     renderOpen();
     outbox.enqueue(openKey(date.value, playerId), 'setOpenPlayParticipant', [date.value, playerId, false]);

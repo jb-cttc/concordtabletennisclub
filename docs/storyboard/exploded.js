@@ -2,11 +2,12 @@
 // (apps.js) is a part standing on a plate, built of its real source files, one tower a file, with a line to the place in
 // the gym where it lands. Pick one and only its lines stay: to every picture it has a part in, and to the apps it works
 // with. The address keeps the pick: #gym-exploded-mail. moments-view.js decides when this is open.
-// How big a part is drawn, the number under its name and what is not counted yet come from usage.js. Follow one text
+// How big a part is drawn, the number under its name and what is not counted yet come from usage.js, over the numbers in
+// data/activity.json, read when this opens. Their charts, and all of them at once (#gym-exploded-trends), are trends.js. Follow one text
 // (#gym-exploded-walk) sends a ball from stop to stop of its walk: a piece of its own over the picture, which holds still.
 var nightExploded = (function () {
   'use strict';
-  var DATA = JSON.parse(document.getElementById('story-data').textContent);
+  var DATA = JSON.parse(document.getElementById('story-data').textContent), usage = nightUsage(null), asked = false;
   var el = document.getElementById('exploded');
   var MAIN = 'https://github.com/jb-cttc/concordtabletennisclub/blob/main/';
   var C = 0.866;
@@ -38,11 +39,11 @@ var nightExploded = (function () {
   DATA.moments.forEach(function (a) { anchors[a.id] = a; });
   DATA.apps.groups.forEach(function (g, i) {
     g.apps.forEach(function (a) {
-      var p = byId[a.id] = { id: a.id, name: a.name, what: a.what, group: g.name, use: DATA.usage.apps[a.id], k: SIZE[DATA.usage.apps[a.id].size], look: LOOK[i], at: a.at, home: Object.keys(a.at)[0], note: a.note, code: DATA.code.apps[a.id], times: [], with: {} };
+      var p = byId[a.id] = { id: a.id, name: a.name, what: a.what, group: g.name, use: usage.apps[a.id], k: SIZE[usage.apps[a.id].size], look: LOOK[i], at: a.at, home: Object.keys(a.at)[0], note: a.note, code: DATA.code.apps[a.id], times: [], with: {} };
       parts.push(p);
     });
   });
-  DATA.apps.outside.forEach(function (o, i) { parts.push({ id: 'outside' + i, name: o.short, what: o.name + '. ' + o.why, use: DATA.usage.outside[i], k: 0.55, look: GREY, at: {}, home: '', outside: true, code: DATA.code.outside[i], times: [], with: {} }); });
+  DATA.apps.outside.forEach(function (o, i) { parts.push({ id: 'outside' + i, name: o.short, what: o.name + '. ' + o.why, use: usage.outside[i], k: 0.55, look: GREY, at: {}, home: '', outside: true, code: DATA.code.outside[i], times: [], with: {} }); });
   // Numbered in the order the narrow page lists them.
   DATA.moments.forEach(function (a) { parts.forEach(function (p) { if (p.home === a.id) p.no = total.no = (total.no || 0) + 1; }); });
   parts.forEach(function (p) { p.lines = sum(p.code.files); total.files += p.code.files.length; total.lines += p.lines; total.checks += p.code.checks[1]; });
@@ -57,7 +58,7 @@ var nightExploded = (function () {
     });
   });
   DATA.map.links.forEach(function (l) { byId[l[5][0]].with[l[5][1]] = 1; byId[l[5][1]].with[l[5][0]] = 1; });
-  parts.forEach(function (p) { p.size = p.code.files.length ? count(p.code.files.length, 'file') + ' · ' + near(p.lines) + ' lines' : p.note; p.short = p.use.short || 'Not counted yet'; });
+  parts.forEach(function (p) { p.size = p.code.files.length ? count(p.code.files.length, 'file') + ' · ' + near(p.lines) + ' lines' : p.note; });
   // What it does at the place its line ends: the time that points there, else its first in that picture.
   function lands(p, a) {
     var here = p.times.filter(function (t) { return t.anchor.id === a; });
@@ -114,15 +115,15 @@ var nightExploded = (function () {
   }
 
   var scenes = {}, art = {}, now = null, picked = '', open = false, svg, sheet, scroller, size = '', entered = false, lit = '';
-  var walk = DATA.usage.walk, stop = -1, playing = false, timer = 0, ball, card;
+  var walk = usage.walk, trends, stop = -1, playing = false, timer = 0, ball, card;
   function scene(id) { return scenes[id] || (scenes[id] = nightGym.draw(id)); }
   // A spot of a gym's drawing on the stage: the drawing is centred on the middle of its own box.
   function onStage(id, spot) { var g = now.gyms[id], q = scene(id).spots[spot]; return [g[0] + (q[0] - 572.5) * g[2], g[1] + (q[1] - 411) * g[2]]; }
   function move(x, y, s) { return 'translate(' + n(x) + 'px,' + n(y) + 'px)' + (s === undefined ? '' : ' scale(' + s + ')'); }
 
   function build() {
-    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym, by how much it is used"><g class="ex-axis ex-rest"></g><g class="ex-gyms"></g><g class="ex-rest"><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g><g class="ex-trail"></g></g></svg><button type="button" class="ex-start" data-walk="0"><i></i>Follow one text</button><div class="ex-ball" hidden></div></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div><div class="ex-walk" role="region" aria-label="One text, followed through the night" hidden></div>';
-    scroller = el.firstElementChild; svg = scroller.firstElementChild; sheet = el.children[1]; card = el.children[2]; ball = scroller.querySelector('.ex-ball');
+    el.innerHTML = '<div class="ex-hold"><svg class="ex" aria-label="Every app around the three pictures of the gym, by how much it is used"><g class="ex-axis ex-rest"></g><g class="ex-gyms"></g><g class="ex-rest"><g class="ex-lines"></g><g class="ex-parts"></g><g class="ex-notes"></g><g class="ex-words"></g><g class="ex-trail"></g></g></svg><div class="ex-starts"><button type="button" class="ex-start" data-walk="0"><i></i>Follow one text</button><a class="ex-start ex-all" href="#gym-exploded-trends"><u></u>Trends</a></div><div class="ex-ball" hidden></div></div><div class="ex-sheet" id="ex-sheet" role="region" aria-label="The app picked" hidden></div><div class="ex-walk" role="region" aria-label="One text, followed through the night" hidden></div><div class="ex-trends" role="region" aria-label="Trends: how much everything is used, each week or month" hidden></div>';
+    scroller = el.firstElementChild; svg = scroller.firstElementChild; sheet = el.children[1]; card = el.children[2]; trends = el.children[3]; ball = scroller.querySelector('.ex-ball');
     svg.querySelector('.ex-gyms').innerHTML = ORDER.map(function (id) {
       var sc = scene(id), a = anchors[id];
       return '<g class="ex-gym ' + id + '" data-gym="' + id + '" role="link" tabindex="0" aria-label="' + esc(a.name) + ': go into this picture"><g transform="translate(-572.5 -411)"><polygon class="ex-floor" points="505,212 1056,522 640,762 90,444"/>' + sc.room +
@@ -130,12 +131,33 @@ var nightExploded = (function () {
     }).join('');
     svg.querySelector('.ex-parts').innerHTML = parts.map(function (p) {
       var a = art[p.id] = plate(p), x = n(a.half + 9);
-      return '<g class="ex-part' + (p.outside ? ' out' : ' s' + p.use.size) + '" data-part="' + p.id + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(p.name + ', ' + p.short) + '"><g class="in"><rect x="' + n(-a.half - 4) + '" y="' + n(-a.top - 4) + '" width="' + n(a.half + 150) + '" height="' + n(a.top + a.low + 8) + '" fill="#0000"/>' + a.svg +
-        '<text class="name" x="' + x + '" y="1">' + esc(p.name) + '</text><text class="size' + (p.use.short ? '' : ' todo') + '" x="' + x + '" y="' + (p.use.size === 3 ? 19 : 17) + '">' + esc(p.short) + '</text>' +
-        // What nobody records yet: an amber mark on the plate's near corner.
-        (p.use.gap && !p.outside ? '<circle class="gap" cx="' + n(a.half * 0.62) + '" cy="' + n(a.low * 0.72) + '" r="4.5"/>' : '') +
+      return '<g class="ex-part' + (p.outside ? ' out' : ' s' + p.use.size) + '" data-part="' + p.id + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(p.name) + '"><g class="in"><rect x="' + n(-a.half - 4) + '" y="' + n(-a.top - 4) + '" width="' + n(a.half + 150) + '" height="' + n(a.top + a.low + 8) + '" fill="#0000"/>' + a.svg +
+        '<text class="name" x="' + x + '" y="1">' + esc(p.name) + '</text><text class="size" x="' + x + '" y="' + (p.use.size === 3 ? 19 : 17) + '"></text>' +
+        // What nobody counts yet: an amber mark on the plate's near corner.
+        (p.outside ? '' : '<circle class="gap" cx="' + n(a.half * 0.62) + '" cy="' + n(a.low * 0.72) + '" r="4.5"/>') +
         (p.outside ? '' : '<g class="no" transform="translate(' + n(-a.half * 0.72) + ' ' + n(a.low * 0.72) + ')"><circle r="8" fill="' + p.look[3] + '"/><text text-anchor="middle" y="3.6">' + p.no + '</text></g>') + '</g></g>';
     }).join('');
+    words();
+    nightTrends.listen(el);
+  }
+  // The number under each name, once it is in.
+  function words() {
+    [].forEach.call(svg.querySelectorAll('.ex-part'), function (g, i) {
+      var p = parts[i], use = p.use, line = g.querySelector('.size'), arrow = { up: ' ▲', down: ' ▼' }[use.arrow] || '';
+      line.textContent = (use.words || '') + arrow; line.classList.toggle('todo', !!use.gap && !use.charts.length);
+      g.classList.toggle('uncounted', !!use.gap);
+      g.setAttribute('aria-label', p.name + (use.words ? ', ' + use.words : '') + ({ up: ', going up', down: ', going down' }[use.arrow] || ''));
+    });
+  }
+  // Counted again after every club night (scripts/build-activity.js), so read afresh. Without it the view still works.
+  function ask() {
+    if (asked) return;
+    asked = true;
+    fetch('data/activity.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(nightUsage).catch(function () { asked = false; return null; }).then(function (u) {
+      if (u) { usage = u; walk = u.walk; parts.forEach(function (p) { p.use = p.outside ? u.outside[+p.id.slice(7)] : u.apps[p.id]; }); }
+      nightTrends.use(usage); usage.asked = true;
+      words(); if (now) notes(); if (picked) tell(); if (stop >= 0) walkTo(stop); if (!trends.hidden) nightTrends.draw(trends);
+    });
   }
 
   // Lines: straight out of the rows, then to the place in the gym.
@@ -162,15 +184,15 @@ var nightExploded = (function () {
   function notes() {
     var s = '', w = now.w, g = now.gyms, o = now.spot.outside0;
     function text(x, y, cls, words, end) { return '<text class="' + cls + '" x="' + n(x) + '" y="' + n(y) + '"' + (end ? ' text-anchor="end"' : '') + '>' + esc(words) + '</text>'; }
-    var apps = count(Object.keys(byId).length, 'app'), real = 'Counted from the club’s own logs, ' + DATA.usage.from + ' to ' + DATA.usage.through + '.';
+    var apps = count(Object.keys(byId).length, 'app'), real = usage.ready ? 'Last 4 weeks, through ' + usage.through + '. ▲▼ against the 4 before.' : usage.asked ? 'The numbers did not load.' : '';
     if (now.small) {
-      s += text(14, 24, 'head', apps + ', and how much they are used') + text(14, 44, 'size', real) + text(14, 61, 'size', 'Bigger: used more. Amber ring: not all counted yet.') + text(14, o[1] - 52, 'key', 'Outside a club night');
+      s += text(14, 24, 'head', apps + ', and how much each is used') + text(14, 44, 'size', real) + text(14, 61, 'size', 'Amber ring: not counted yet.') + text(14, o[1] - 52, 'key', 'Outside a club night');
     } else {
-      s += text(14, 25, 'head', apps + ', and how much each is used') + text(w - 14, 24, 'size', real + ' Bigger: used more. Each tower: one file of code.', true);
+      s += text(14, 25, 'head', apps + ', and how much each is used') + text(w - 14, 24, 'size', real, true);
       s += '<path class="ex-rule" d="M1101 ' + n(o[1] - 34) + 'V' + n(now.h - 14) + '"/>' + text(1112, o[1] - 46, 'key', 'Outside a club night');
       // The key sits in the empty corner between the play and the coaching pictures.
       DATA.apps.groups.forEach(function (x, i) { var y = g.coaching[1] + 341 * g.coaching[2] - 70 + i * 18; s += '<rect x="966" y="' + n(y) + '" width="10" height="10" rx="2.5" fill="' + LOOK[i][1] + '"/>' + text(982, y + 9, 'key', x.name); });
-      s += '<circle class="gap" cx="971" cy="' + n(g.coaching[1] + 341 * g.coaching[2] + 9) + '" r="4.5"/>' + text(982, g.coaching[1] + 341 * g.coaching[2] + 13, 'key', 'Something not counted yet');
+      s += '<circle class="gap" cx="971" cy="' + n(g.coaching[1] + 341 * g.coaching[2] + 9) + '" r="4.5"/>' + text(982, g.coaching[1] + 341 * g.coaching[2] + 13, 'key', 'Not counted yet');
     }
     ORDER.forEach(function (id) {
       var a = anchors[id], c = g[id], bw = Math.max(a.name.length * 7.9, a.when.length * 6.6) + 26;
@@ -240,8 +262,11 @@ var nightExploded = (function () {
     if (!p) return;
     var top = !now.small && now.spot[p.id][1] > now.h / 2, files = p.code.files, most = files.length ? files[0][1] : 1;
     sheet.className = 'ex-sheet' + (top ? ' top' : '');
-    sheet.innerHTML = '<div class="ex-about"><h2>' + esc(p.name) + '</h2><p>' + esc(p.what) + '</p>' + (p.times.length ? '<a class="ex-go" href="#gym-' + p.times[0].anchor.id + '-' + p.times[0].shot.id + '-' + p.id + '">Follow it through the night</a>' : '') + '</div>' +
-      (p.use.facts || p.use.gap ? '<div class="ex-facts"><span class="label">What was counted</span>' + (p.use.facts || []).map(function (f) { return '<p><b>' + esc(f[0]) + '</b> ' + esc(f[1]) + '</p>'; }).join('') + (p.use.gap ? '<p class="todo"><b>Not counted yet.</b> ' + esc(p.use.gap) + '</p>' : '') + '</div>' : '') +
+    sheet.innerHTML = '<div class="ex-about"><h2>' + esc(p.name) + '</h2><p>' + esc(p.what) + '</p>' + (p.times.length ? '<a class="ex-go" href="#gym-' + p.times[0].anchor.id + '-' + p.times[0].shot.id + '-' + p.id + '">Follow it through the night</a>' : '') + (p.use.arrivals && usage.arrivals.evening ? nightTrends.curve(usage.arrivals.evening, 'Sign-ins on an evening.') : '') + '</div>' +
+      (p.use.charts.length || p.use.gap ? '<div class="ex-facts"><span class="label">Each week</span>' + p.use.charts.map(function (id, i) {
+        var m = usage.measures[id];
+        return '<div class="ex-fact1"><p>' + esc(m.name) + ' <b>' + esc(m.week.recent === null ? '' : m.say(m.week.recent)) + '</b> ' + (m.week.recent === null ? 'First week still going' : esc(m.unit)) + '</p>' + (i ? '' : nightTrends.chart(m, 'week')) + '<p>' + (i ? nightTrends.said(m, 'week').replace(' on the 4 weeks before', '') : nightTrends.said(m, 'week')) + '</p></div>';
+      }).join('') + (p.use.charts.length ? '<a href="#gym-exploded-trends">All trends</a>' : '') + (p.use.gap ? '<p class="todo"><b>Not counted yet.</b> ' + esc(p.use.gap) + '</p>' : '') + '</div>' : '') +
       (p.times.length ? '<div class="ex-where"><span class="label">Where it has a part</span>' + DATA.moments.map(function (a) {
         var seen = {}, mine = p.times.filter(function (t) { return t.anchor === a && !seen[t.shot.id] && (seen[t.shot.id] = 1); });
         return mine.length ? '<p><b>' + esc(a.name) + '</b>' + mine.slice(0, 5).map(function (t) { return '<a href="#gym-' + a.id + '-' + t.shot.id + '">' + esc(t.shot.label) + '</a>'; }).join('') + (mine.length > 5 ? '<i>and ' + (mine.length - 5) + ' more</i>' : '') + '</p>' : '';
@@ -288,7 +313,7 @@ var nightExploded = (function () {
     if (now.small) window.scrollTo({ top: scroller.getBoundingClientRect().top + window.scrollY + rest(i)[1] - window.innerHeight * 0.3, behavior: fly && !calm.matches ? 'smooth' : 'auto' });
     if (last) playing = false;
     card.innerHTML = '<div class="ex-stop"><span class="label">' + (i + 1) + ' of ' + walk.length + (w.at || w.part ? ' · ' + esc(byId[w.at || w.part].name) : ' · ' + (i && !last ? 'At the table' : 'A player')) + '</span><h2>' + esc(w.title) + '</h2><p>' + esc(w.say).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</p></div>' +
-      '<div class="ex-fact"><b>' + esc(w.fact[0]) + '</b><span>' + esc(w.fact[1]) + '</span></div>' + (w.gap ? '<p class="todo"><b>Not counted yet.</b> ' + esc(w.gap) + '</p>' : '') +
+      (w.fact ? '<div class="ex-fact"><b>' + esc(w.fact[0]) + '</b><span>' + esc(w.fact[1]) + '</span></div>' : '') +
       '<div class="ex-keys"><button type="button" data-walk="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Back</button><button type="button" data-hold>' + (last ? 'Play again' : playing ? 'Pause' : 'Play') + '</button><button type="button" class="next" data-walk="' + (i + 1) + '"' + (last ? ' disabled' : '') + '>Next</button></div>' +
       '<i class="ex-far" style="transform:scaleX(' + n((i + 1) / walk.length * 100) / 100 + ')"></i><button type="button" class="ex-close" data-close aria-label="Stop following the text">×</button>';
     if (playing) timer = setTimeout(function () { if (open && stop === i) walkTo(i + 1, true); }, far + 5200);
@@ -317,6 +342,7 @@ var nightExploded = (function () {
     if (first) {
       window.scrollTo(0, 0);
       if (!svg) build();
+      ask();
       // It opens packed together and comes apart; straight to the end when the address already names a part.
       entered = !!id || calm.matches;
       svg.classList.toggle('packed', !entered); svg.classList.toggle('opening', !entered);
@@ -329,6 +355,11 @@ var nightExploded = (function () {
         setTimeout(function () { entered = true; svg.classList.remove('opening'); }, 900);
       }
     }
+    nightTrends.hide();
+    var all = id === 'trends', was = !trends.hidden;
+    trends.hidden = !all; scroller.hidden = all; el.classList.toggle('trends', all);
+    if (all) { walking(false); picked = ''; sheet.hidden = true; if (!was) { window.scrollTo(0, 0); if (usage.asked) nightTrends.draw(trends); } return; }
+    if (was) { window.scrollTo(0, 0); layout(); }
     walking(id === 'walk');
     if (stop >= 0) { picked = ''; tell(); return; }
     picked = parts.some(function (p) { return p.id === id; }) ? id : '';
@@ -344,7 +375,7 @@ var nightExploded = (function () {
     if (e.target.closest('[data-hold]')) { hold(); return; }
     var to = under(e, 'walk');
     if (to) { if (stop < 0) pick('walk'); else { playing = false; walkTo(+to, +to > stop); } return; }
-    if (e.target.closest('.ex-walk') || (stop >= 0 && !under(e, 'part'))) return;
+    if (e.target.closest('.ex-trends, .ex-starts') || e.target.closest('.ex-walk') || (stop >= 0 && !under(e, 'part'))) return;
     var p = under(e, 'part'), g = under(e, 'gym');
     if (p) pick(p === picked && !e.target.closest('.ex-sheet') ? '' : p); else if (g && !picked) location.hash = '#gym-' + g; else if (!e.target.closest('.ex-sheet')) pick('');
   });
@@ -353,6 +384,7 @@ var nightExploded = (function () {
   document.addEventListener('keydown', function (e) {
     if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') pick('');
+    else if (!trends.hidden) return;
     else if (stop >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); var to = stop + (e.key === 'ArrowRight' ? 1 : -1); playing = false; if (walk[to]) walkTo(to, to > stop); }
     else if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('svg.ex')) { e.preventDefault(); var p = under(e, 'part'), g = under(e, 'gym'); if (p) pick(p === picked ? '' : p); else if (g) location.hash = '#gym-' + g; }
   });

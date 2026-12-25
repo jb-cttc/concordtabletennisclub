@@ -206,4 +206,38 @@ add.click();
 assert.equal(textPrompted, 1);
 assert.equal(textPage(DESKTOP, TEXT + '?home-screen').document.querySelector('.home-screen-sheet'), null, 'a computer has no Home Screen');
 
+// The page count (the end of navtoggle.js): a page says its own name once it has been open 3 seconds, and nothing about who.
+function opened(address, setUp, body) {
+  const dom = new JSDOM('<!doctype html>' + (body || '<body>') + '</body>', { url: address, referrer: 'https://www.example.com/search', runScripts: 'outside-only', resources: new ResourceLoader({ userAgent: DESKTOP }) });
+  const sent = [], waits = [], { window } = dom;
+  window.fetch = (url, options) => { sent.push({ url, options }); return Promise.resolve(); };
+  window.setTimeout = (fn, ms) => { waits.push(ms); if (ms === 3000) fn(); return 1; };
+  Object.defineProperty(window.document, 'readyState', { value: 'complete', configurable: true });
+  Object.defineProperty(window.document, 'visibilityState', { value: 'visible', configurable: true });
+  if (setUp) setUp(window);
+  window.document.cookie = 'mine=1'; window.localStorage.setItem('mine', '1');
+  window.eval(script);
+  assert.equal(window.document.cookie, 'mine=1', 'no cookie is set');
+  assert.equal(window.localStorage.length, 1, 'and nothing is kept on the device');
+  return sent;
+}
+const [visit, ...others] = opened('https://concordtabletennisclub.com/player.html?p=ada-every#ratings');
+assert.equal(others.length, 0);
+assert.equal(visit.options.body, 'player', 'the page, never whose player page it was');
+assert.deepEqual([visit.options.credentials, visit.options.referrerPolicy, visit.options.mode], ['omit', 'no-referrer', 'no-cors']);
+assert.doesNotMatch(visit.url, /\?/);
+assert.equal(opened('https://concordtabletennisclub.com/')[0].options.body, 'index');
+const uncounted = [
+  ['asked not to be tracked', window => Object.defineProperty(window.navigator, 'globalPrivacyControl', { value: true })],
+  ['asked not to be tracked, the older way', window => Object.defineProperty(window.navigator, 'doNotTrack', { value: '1' })],
+  ['a robot', window => Object.defineProperty(window.navigator, 'webdriver', { value: true })],
+  ['a reload', window => { window.performance.getEntriesByType = () => [{ type: 'reload' }]; }],
+  ['Back', window => { window.performance.getEntriesByType = () => [{ type: 'back_forward' }]; }]
+];
+uncounted.forEach(([why, setUp]) => assert.equal(opened('https://concordtabletennisclub.com/', setUp).length, 0, why));
+assert.equal(opened('http://localhost:8000/index.html').length, 0, 'a copy being tried out');
+assert.equal(opened('https://concordtabletennisclub.com/unsubscribe.html', null, '<body data-uncounted>').length, 0);
+assert.match(site.read('unsubscribe.html'), /<body[^>]* data-uncounted/, 'whether someone unsubscribes is nobody\'s business');
+assert.doesNotMatch(site.read('pay.html'), /navtoggle\.js/, 'nor who pays');
+
 console.log('Home Screen checks passed');

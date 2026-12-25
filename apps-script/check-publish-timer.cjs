@@ -16,6 +16,7 @@ let runs = [];
 let onSite = false;
 let sessionStatus = 'finalized';
 
+const noticed = {};
 const ctx = {
   Date: MockDate,
   PropertiesService: { getScriptProperties: () => ({
@@ -24,6 +25,7 @@ const ctx = {
     deleteProperty: key => { delete props[key]; }
   }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  CacheService: { getScriptCache: () => ({ get: key => noticed[key] || null, put: (key, value) => { noticed[key] = value; } }) },
   ScriptApp: {
     getProjectTriggers: () => triggers.slice(),
     deleteTrigger: trigger => { triggers.splice(triggers.indexOf(trigger), 1); },
@@ -129,7 +131,19 @@ assert.equal(ctx.getPublishState().state, 'email_dispatched', 'an older run does
 runs = [run(startedAt + 1000, 'in_progress', null), run(startedAt - 3600000, 'completed', 'success')];
 assert.equal(ctx.getPublishState().state, 'email_dispatched', 'still running');
 runs = [run(startedAt + 1000, 'completed', 'success')];
+// What the send did, from the record it leaves (scripts/send-session-email.js), once in the desk log: numbers and codes only.
+const sentRecord = more => ({ code: 200, body: JSON.stringify({ sends: [{ at: new Date(startedAt - 86400000).toISOString(), kind: 'round robin', date: '2026-10-05', result: 'sent', delivered: 1 }, Object.assign({ at: new Date(startedAt + 60000).toISOString(), kind: 'round robin', date: '2026-10-05', result: 'sent', subscribers: 14, delivered: 14, failed: 0, reasons: {}, seconds: 9, run: 321 }, more)] }) });
+nextResponse = sentRecord({ delivered: 13, failed: 1, reasons: { 550: 1 } });
 assert.equal(ctx.getPublishState().state, 'emailed');
+const noted = () => audits.filter(entry => /^email_(sent|partly_failed|failed)$/.test(entry[0]));
+assert.equal(noted().length, 1);
+assert.equal(noted()[0][0], 'email_partly_failed', 'one address was missed');
+const { waitedS, afterFinalizeS, ...figures } = plain(noted()[0][2]);
+assert.deepEqual(figures, { subscribers: 14, delivered: 13, failed: 1, seconds: 9, run: 321, reasons: '550 x1' });
+assert.ok(waitedS >= 0 && afterFinalizeS >= 0);
+ctx.getPublishState();
+assert.equal(noted().length, 1, 'said once');
+nextResponse = { code: 204, body: '' };
 assert.equal(triggers.length, 0, 'nothing left to check once it is done');
 
 // A failed email run is reported and can be retried.
@@ -144,6 +158,8 @@ runs = [run(now + 1000, 'completed', 'failure')];
 state = plain(ctx.getPublishState());
 assert.equal(state.state, 'email_failed');
 assert.match(state.message, /did not finish successfully/);
+assert.equal(noted().pop()[0], 'email_failed');
+assert.match(noted().pop()[2].message, /failed before it recorded a send/);
 runs = [];
 assert.equal(ctx.sendEmailNow('s1').state, 'email_dispatched', 'Try again sends it again');
 assert.equal(dispatches().length, 3);
@@ -238,8 +254,11 @@ assert.match(workflow, /id: deployment_retry\n\s+if: steps\.deployment\.outcome 
 assert.ok(!/id: deployment_retry\n[^\n]*\n?\s+continue-on-error/.test(workflow), 'a second failure still fails the run');
 assert.match(workflow, /url: \$\{\{ steps\.deployment\.outputs\.page_url \|\| steps\.deployment_retry\.outputs\.page_url \}\}/);
 assert.match(workflow, /send_email:\n\s+description:[^\n]*\n\s+type: boolean\n\s+default: false/, 'emailing is off unless requested');
-const emailGate = "if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.send_email == 'true')";
+const emailGate = "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.send_email == 'true')";
 assert.equal(workflow.split(emailGate).length - 1, 2, 'both the email step and the sent-marker step use the gate');
+assert.match(workflow, /name: Commit sent marker\n\s+if: \$\{\{ !cancelled\(\) && /, 'a failed send still leaves its record');
+assert.match(workflow, /name: Count the club's activity\n\s+continue-on-error: true\n/, 'the guide\'s numbers never hold up the results');
+assert.ok(workflow.indexOf('npm run build:activity') < workflow.indexOf('name: Commit generated data') && /FILES="[^"]*data\/activity\.json/.test(workflow), 'and go out with them');
 assert.ok(!/github\.event_name == 'push'/.test(workflow), 'a push never emails');
 assert.ok(!/cron: "30 [56] \* \* 2,4"/.test(workflow), 'no 10:30 PM run that could publish inside the hold');
 assert.match(workflow, /cron: "45 6 \* \* 2,4"/);

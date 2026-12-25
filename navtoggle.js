@@ -169,3 +169,23 @@
   if (steps && textPage) showSteps('text');
   if (btn) btn.addEventListener('click', function (event) { event.stopPropagation(); chooser(); });
 }());
+
+(function () {
+  // Counts that this page was opened: the page's name and nothing else, so the club can see which pages people use. No
+  // cookie, nothing kept on the device, nothing about who, where from or what else was read (turnout-app/Visits.js keeps
+  // one number per page per day). Not sent when the browser asks sites not to track, on a reload or Back, or by a robot.
+  // It goes after the page has finished loading, and nothing waits for it.
+  var COUNT_URL = 'https://script.google.com/macros/s/AKfycbyhCXunOPJi54n5HQTTiRuvyTs-pSUvmirVHk7sxqS4WAlxvLmSHfdqCrI0fYimh6dXPQ/exec';
+  if (window.location.hostname !== 'concordtabletennisclub.com' || !document.body || document.body.hasAttribute('data-uncounted')) return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || navigator.webdriver || /bot|crawl|spider|preview/i.test(navigator.userAgent) || !window.fetch) return;
+  var opened = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (opened && opened.type !== 'navigate') return;
+  var page = (window.location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
+  function send() {
+    setTimeout(function () {
+      if (document.visibilityState === 'hidden') return;
+      fetch(COUNT_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: page }).catch(function () { /* not counted */ });
+    }, 3000);
+  }
+  if (document.readyState === 'complete') send(); else window.addEventListener('load', send);
+}());

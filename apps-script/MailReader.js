@@ -93,6 +93,9 @@ function mailJob_(event) {
     // Hourly: who holds a Zeffy pass on the special nights ahead, for the volunteer app's free spots (Volunteers.js).
     var passes = publishFreeNightPasses_();
     if (passes) result.passes = passes;
+    // Every 10 minutes: whether paying ahead by card is failing (PrepayWatch.js).
+    var prepay = prepayWatch_(now);
+    if (prepay) result.prepay = prepay;
     return result;
   });
 }

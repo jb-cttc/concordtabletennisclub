@@ -62,6 +62,7 @@ function requestFollowRefresh(sessionDate, build) {
   validateSessionDate_(sessionDate);
   var mark = { at: Date.now(), build: /^[0-9a-f]{1,32}$/.test(String(build || '')) ? String(build) : '' };
   CacheService.getScriptCache().put(deskRefreshKey_(sessionDate), JSON.stringify(mark), 21600);
+  noteProjectorControl_(sessionDate, 'refresh');
   return mark;
 }
 // The logo button in Projector Controls: a following board plays the logo show, and nothing else. It is not a print:
@@ -73,6 +74,7 @@ function requestFollowLogo(sessionDate) {
   validateSessionDate_(sessionDate);
   var at = Date.now();
   CacheService.getScriptCache().put(deskLogoKey_(sessionDate), String(at), DESK_LOGO_FRESH_MS_ / 1000);
+  noteProjectorControl_(sessionDate, 'logo');
   return { at: at };
 }
 function setFollowScreen(sessionDate, choice) {
@@ -82,6 +84,7 @@ function setFollowScreen(sessionDate, choice) {
   // The time makes the same choice made again (after a change on the projector itself) count as new.
   clean.at = Date.now();
   CacheService.getScriptCache().put(deskScreenKey_(sessionDate), JSON.stringify(clean), 21600);
+  noteProjectorControl_(sessionDate, 'screen', clean.concept ? { layout: clean.concept } : {});
   return clean;
 }
 // Club notices from the main desk (Projector Controls, Index.html): up to 4 short notices and whether to show the gym
@@ -106,6 +109,7 @@ function setFollowNotices(sessionDate, notices) {
   var clean = cleanNotices_(notices);
   clean.at = Date.now();
   CacheService.getScriptCache().put(deskNoticesKey_(sessionDate), JSON.stringify(clean), 21600);
+  noteProjectorControl_(sessionDate, 'notices', { notices: clean.items.length, calendar: clean.calendar });
   return clean;
 }
 // After a desk action on a session id: the round robin's or the Equalizer's area (a switch between them, both).
@@ -115,12 +119,31 @@ function touchDeskSession_(sessionId, both) {
   if (both || !isEqualizerSessionId_(sessionId)) touchDesk_('s', day);
   if (both || isEqualizerSessionId_(sessionId)) touchDesk_('e', day);
 }
-// A following desk's usage, every 30 minutes and when it stops, as a desk log step (not a problem).
+// A button pressed on the main desk's Projector Controls, once it is on its way: one desk log line, so a projector that
+// did not follow can be told from a button nobody pressed. Never the words of a notice, only how many.
+function noteProjectorControl_(sessionDate, control, extra) {
+  try { appendAudit_('projector_control', 'session', 'session-' + sessionDate, Object.assign({ control: control }, extra || {})); } catch (error) { /* a log line only */ }
+}
+// A following desk's usage, every 30 minutes and when it stops, as a desk log step (not a problem). All counted since it
+// started following, so a night's last line is the whole night:
+//   checks, reads, stamplessReads; missed: checks Google did not answer; drops, longestDropS: times the main desk could not
+//   be reached for 30 seconds or more; slowestS: the slowest read of a change.
+//   From the board window (usage in PlayerBoard.html): minutes on each screen (carouselMin ... signinMin), fullScreenMin,
+//   coveredMin (minimized or behind another window), maySleepMin (the browser would not hold the screen on), its size,
+//   logoFilm and logoLive (logo shows played as the film or drawn live), logoFps, logoLostPct (frames the film lost),
+//   logoCut (stopped or failed before the end), logoCant (could not play here), and pageErrors.
+var FOLLOW_NUMBERS_ = ['minutes', 'checks', 'reads', 'stamplessReads', 'missed', 'drops', 'longestDropS', 'slowestS', 'refreshes', 'screens', 'notices',
+  'wallMin', 'carouselMin', 'spotlightMin', 'tableMapMin', 'signinMin', 'otherMin', 'fullScreenMin', 'coveredMin', 'maySleepMin', 'wide', 'high',
+  'logoFilm', 'logoLive', 'logoFps', 'logoLostPct', 'logoCut', 'logoCant', 'pageErrors'];
 function logFollowMode(sessionDate, stats) {
   validateSessionDate_(sessionDate);
   stats = stats || {};
   var clean = {};
-  ['minutes', 'checks', 'reads', 'stamplessReads'].forEach(function (key) { clean[key] = Math.max(0, Math.round(Number(stats[key]) || 0)); });
+  FOLLOW_NUMBERS_.forEach(function (key, i) {
+    var value = Math.min(1e6, Math.max(0, Math.round(Number(stats[key]) || 0)));
+    // Past the first four, only what happened: a line stays short enough to read.
+    if (value || i < 4) clean[key] = value;
+  });
   clean.status = /^(on|stopped|finalized|timed out)$/.test(String(stats.status)) ? String(stats.status) : 'on';
   appendAudit_('follow_mode', 'session', 'session-' + sessionDate, clean);
   return true;
