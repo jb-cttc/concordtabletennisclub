@@ -81,11 +81,6 @@ tables.SessionPlayers = ['p1', 'p2', 'p3', 'p4', 'p6'].map(id => ({ session_id: 
   .concat(['p1', 'p4', 'p5'].map(id => ({ session_id: 'session-' + NEXT, player_id: id })));
 properties.CLOVER_API_TOKEN = 'test-token';
 properties.CLOVER_MERCHANT_ID = 'ABC123DEF4567';
-// Paying ahead on the site is failing tonight (PrepayWatch.js): the section can say so, for that night only.
-properties.CTTC_PREPAY_WATCH = JSON.stringify({ failing: { date: DATE, tries: 3, refs: ['P1', 'P2'] } });
-assert.deepEqual(desk(DATE).prepayTrouble, { tries: 3, people: 2 });
-delete properties.CTTC_PREPAY_WATCH;
-assert.equal(desk(DATE).prepayTrouble, null);
 
 const at = (date, minute) => Date.parse(date + 'T00:00:00Z') + 86400000 + 2 * 3600000 + minute * 60000;
 const payment = (id, date, minute, dollars, card, extra) => Object.assign({
@@ -101,6 +96,11 @@ delete properties.CLOVER_MERCHANT_ID;
 assert.equal(desk(DATE).connected, false);
 assert.match(desk(DATE).problem, /CLOVER_MERCHANT_ID/);
 properties.CLOVER_MERCHANT_ID = 'ABC123DEF4567';
+// Paying ahead on the site is failing tonight (PrepayWatch.js): the section can say so, for that night only.
+properties.CTTC_PREPAY_WATCH = JSON.stringify({ failing: { date: DATE, tries: 3, refs: ['P1', 'P2'] } });
+assert.deepEqual(desk(DATE).prepayTrouble, { tries: 3, people: 2 });
+delete properties.CTTC_PREPAY_WATCH;
+assert.equal(desk(DATE).prepayTrouble, null);
 
 // Dry run: the desk shows what it would do and writes nothing.
 clover.payments = [
