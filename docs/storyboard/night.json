@@ -6070,8 +6070,7 @@
        }
       ],
       "untested": [
-       "That Clover keeps the checkout's line (name and note) on the payment's order, which the desk reads to know who paid ahead: confirm with the first real payment.",
-       "That Clover accepts the empty customer its guide asks for (one with a name worked on November 23, 2026): start one checkout on /dev without paying."
+       "That Clover keeps the checkout's line (name and note) on the payment's order, which the desk reads to know who paid ahead: confirm with the first real payment."
       ],
       "simulate": "check-pay-page.js (fake turnout app) and check-turnout-app.cjs (fake Clover); for real, one paid and refunded checkout from the pay page against the /dev turnout app."
      },

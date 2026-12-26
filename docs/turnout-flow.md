@@ -254,7 +254,8 @@ before, they were hidden).
    differ from how the desk knows them, so they type their own details on
    Clover's page. Leaving the customer out altogether is refused (*Customer
    can't be null*), which stopped every checkout from November 28 to December
-   21, 2026. If Clover refuses the empty one too, the app asks once more with
+   21, 2026. (Checked on December 26, 2026: Clover opens its page with the name boxes empty.)
+   If Clover refuses the empty one too, the app asks once more with
    the player's name.
 5. The player pays on Clover's page (no card number reaches the site or
    Google) and Clover sends them back to `pay.html?paid=<date>`: *Paid for
