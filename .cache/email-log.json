@@ -1,0 +1,23 @@
+{
+  "sends": [
+    {
+      "at": "2026-12-27T01:33:36.561Z",
+      "kind": "round robin",
+      "date": "2026-12-26",
+      "result": "sent",
+      "subscribers": 14,
+      "delivered": 14,
+      "failed": 0,
+      "reasons": {},
+      "seconds": 15,
+      "run": 399
+    },
+    {
+      "at": "2026-12-27T01:33:37.166Z",
+      "kind": "equalizer",
+      "date": "2026-11-07",
+      "result": "already sent",
+      "run": 399
+    }
+  ]
+}
