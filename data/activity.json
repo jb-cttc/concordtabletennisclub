@@ -1,5 +1,5 @@
 {
- "taken": "2026-12-26",
+ "taken": "2026-12-27",
  "weeks": ["2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21"],
  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
  "week": {
@@ -27,19 +27,28 @@
   "passPlayed": [null, null, 6, 17, 20, 19, 23, 23, 22, 21, 20, 23, 6, 16, 17],
   "saveSeconds": [null, null, null, null, 2.5, 2.4, 2.7, 2.6, 2.4, 3, 2.6, 2.4, 2.1, 2.5, 2.3],
   "problems": [null, null, null, null, 10, 5, 17, 53, 75, 36, 17, 13, 2, 13, 15],
-  "gmailReads": [null, null, null, null, null, null, null, null, null, 372, 374, 350, 278, 377, 276],
+  "gmailReads": [null, null, null, null, null, null, null, null, null, 372, 374, 350, 278, 377, 538.5],
   "projectorHours": [null, null, null, null, null, null, null, 5.7, 10.8, 8.6, 8.3, 9.7, 2.9, 9.6, 9.3],
   "liveSeconds": [null, null, 93, 56.5, 254, 189, 55, 181, 160, 131, 95, 163, 136, 137, 52],
   "signedFromText": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 9],
-  "signedFromPayment": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+  "signedFromPayment": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0],
   "volunteerAdmin": [null, null, null, null, null, null, null, null, null, 1, 1, 0, 0, 0, 0],
   "coachAdmin": [null, null, null, null, null, null, null, null, null, null, null, null, null, 2, 0],
   "emailList": [null, null, null, null, null, null, null, null, 4, 4, 0, 0, 0, 0, 3],
   "cashOpened": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
-  "lessons": [null, null, null, null, null, null, null, null, null, null, null, 7, 7, 6, 3],
+  "visitsHome": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 38],
+  "visitsFirst": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 3],
+  "visitsJoin": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2],
+  "visitsTonight": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 7],
+  "visitsResults": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 119],
+  "visitsCoaching": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 11],
+  "visitsText": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0],
+  "visitsAbout": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 5],
+  "visitsGuide": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0],
+  "lessons": [null, null, null, null, null, null, null, null, null, null, null, 7, 7, 6, 5],
   "volunteers": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 3],
   "emailed": [null, null, 4, 5, 6, 7, 9, 9, 9, 10, 10, 10, 11, 13, 14],
-  "emailSeconds": [null, null, 303, 141.5, 328.5, 405, 109, 348, 326, 230, 283, 360, 294, 195, 162]
+  "emailSeconds": [null, null, 303, 141.5, 328.5, 405, 109, 348, 326, 230, 283, 360, 294, 195, 151]
  },
  "month": {
   "nights": [1, 9, 13, 9],
@@ -66,7 +75,7 @@
   "passPlayed": [6, 24, 26, 23],
   "saveSeconds": [null, 2.5, 2.6, 2.3],
   "problems": [null, 32, 183, 41],
-  "gmailReads": [null, null, 436.5, 341],
+  "gmailReads": [null, null, 436.5, 345.5],
   "projectorHours": [null, null, 36.3, 28.4],
   "liveSeconds": [93, 65, 160, 136],
   "signedFromText": [null, null, null, 9],
@@ -75,10 +84,19 @@
   "coachAdmin": [null, null, null, 2],
   "emailList": [null, null, 8, 3],
   "cashOpened": [null, null, null, null],
+  "visitsHome": [null, null, null, 38],
+  "visitsFirst": [null, null, null, 3],
+  "visitsJoin": [null, null, null, 2],
+  "visitsTonight": [null, null, null, 7],
+  "visitsResults": [null, null, null, 119],
+  "visitsCoaching": [null, null, null, 11],
+  "visitsText": [null, null, null, 0],
+  "visitsAbout": [null, null, null, 5],
+  "visitsGuide": [null, null, null, 0],
   "lessons": [null, null, null, 22],
   "volunteers": [null, null, null, 3],
   "emailed": [4, 9, 10, 14],
-  "emailSeconds": [303, 134, 326, 207]
+  "emailSeconds": [303, 134, 326, 195]
  },
  "arrivals": {
   "evening": {
@@ -134,6 +152,7 @@
   "2026-12-16": [13, 187],
   "2026-12-19": [13, 230],
   "2026-12-21": [13, 219],
-  "2026-12-23": [14, 105]
+  "2026-12-23": [14, 105],
+  "2026-12-26": [14, 151]
  }
 }
