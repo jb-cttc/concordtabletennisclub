@@ -2848,6 +2848,28 @@ const movedStep = grids.Log.slice(1).find(line => /^moved from [0-9A-F]{6}$/.tes
 assert.ok(movedStep && movedStep[2] === 'step:pending', 'a move logs the new booking with the code it came from');
 assert.ok(grids.Log.slice(1).some(line => line[2] === 'step:expired'), 'the sweep logs an expiry as a step');
 assert.match(story.runs.checkTexts.mail, /^q=\d+ late=\d+/, 'the last minute check shows the same mail counts as the status read-out');
+// ?counts: how much coaching there has been, by the lesson's own date, as totals. Only confirmed lessons, once their day has come;
+// one student with two lessons is one student, and has a first lesson once.
+{
+  const kept = [grids.Requests.slice(1), clock, cache], blank = grids.Requests[1];
+  const lesson = (date, start, minutes, name, status = 'confirmed', coach = 'c1') => grids.Requests[0].map((head, i) =>
+    ({ date, start, minutes: String(minutes), student_name: name, student_label: 'Student ' + name[0], status, coach_id: coach })[head] || (head === 'request_id' ? 'r' + date + start : blank[i]));
+  clock = Date.parse('2026-10-31T19:00:00Z');
+  cache = {};
+  grids.Requests.splice(1, Infinity, lesson('2026-10-30', '19:00', 60, 'Sam Student'), lesson('2026-10-30', '20:00', 30, 'sam  student'), lesson('2026-10-23', '19:00', 30, 'Sam Student'),
+    lesson('2026-10-31', '15:00', 30, 'Uma Student', 'confirmed', 'c2'), lesson('2026-10-31', '16:00', 30, 'Pia Student', 'cancelled'), lesson('2026-10-30', '21:00', 30, 'Pia Student', 'pending'), lesson('2026-11-06', '19:00', 30, 'Pia Student'));
+  const answered = context.doGet({ parameter: { counts: '' } });
+  assert.equal(answered.type, 'JSON');
+  assert.doesNotMatch(answered.text, PRIVATE);
+  assert.doesNotMatch(answered.text, /Student [A-Z]|c1/, 'not even the public labels');
+  assert.deepEqual(JSON.parse(answered.text), {
+    ok: true, today: '2026-10-31',
+    nights: { '2026-10-23': { students: 1, coaches: 1, lessons: 1, minutes: 25, first: 1 }, '2026-10-30': { students: 1, coaches: 1, lessons: 2, minutes: 75, first: 0 }, '2026-10-31': { students: 1, coaches: 1, lessons: 1, minutes: 25, first: 1 } },
+    weeks: { '2026-10-19': { students: 1, coaches: 1 }, '2026-10-26': { students: 2, coaches: 2 } }, months: { '2026-10': { students: 2, coaches: 2 } }
+  });
+  grids.Requests.splice(1, Infinity, ...kept[0]);
+  [, clock, cache] = kept;
+}
 for (let read = 3; read < context.MAX_LOG_READS_PER_MINUTE; read += 1) context.doGet({ parameter: { log: '' } });
 assert.deepEqual(JSON.parse(context.doGet({ parameter: { log: '' } }).text), { ok: false, message: 'Too many reads. Try again in a minute.' }, 'reads are limited');
 assert.notEqual(context.doGet({}).getContent, undefined, 'without ?log the page is served as before');

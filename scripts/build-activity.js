@@ -3,14 +3,16 @@
 // What the club and its apps did, week by week and month by month, for the Club Night Guide's Exploded view and its
 // Trends (docs/storyboard/usage.js has the words). Counted again after every published night by the "Update Data and
 // Deploy" workflow, so the page keeps itself up to date. Sources: the desk's private Sheet (read only), the coaching app's
-// public log, the volunteer calendar, and .cache/email-log.json (what each results email did).
+// public counts, the volunteer calendar, and .cache/email-log.json (what each results email did).
 //
 // The file is public: totals, typical times and dates only, never a name (scripts/check-guide-sync.js fails on anything
 // else). Some sources keep only their latest rows (texts, the apps' logs), so a week once counted is kept in the file and
 // never goes down for lack of rows. A source that does not answer keeps its last numbers. Needs GOOGLE_... (service account).
 //
-// { taken, weeks: [Mondays], months: ['2026-10'], week: { measure: [one value a week] }, month: { measure: [...] },
-//   arrivals, volunteers, sends }. null: not counted yet that week; 0: counted, and nothing happened.
+// { taken, weeks: [Mondays], months: ['2026-10'], nights: [dates], week: { measure: [one value a week] }, month: { measure: [...] },
+//   night: { measure: [one value a night] }, arrivals, volunteers, sends }. null: not counted yet that week, or not kept that
+//   night (nobody ran the desk); 0: counted, and nothing happened. usage.js adds the nights up by day of the week, so Mondays
+//   and Wednesdays never mix with Fridays and Saturdays; only different people have to be counted here for each.
 
 'use strict';
 
@@ -33,9 +35,13 @@ const COACHING = 'apps-script/MailReader.js', STAFFING = 'staffing-app/Index.htm
 
 const day = time => new Date(time).toLocaleDateString('en-CA', { timeZone: ZONE });
 const minute = time => { const [h, m] = new Date(time).toLocaleTimeString('en-GB', { timeZone: ZONE }).split(':'); return h * 60 + +m; };
+// What is kept night by night, and which of it only the desk knows.
+const EACH_NIGHT = ['signins', 'openPlay', 'matches', 'newPlayers', 'card', 'venmo', 'cash', 'textedAhead', 'coached', 'lessons', 'lessonMinutes'];
+const AT_DESK = EACH_NIGHT.slice(0, 8);
 const addDays = (date, days) => new Date(Date.parse(date + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
 const weekday = date => new Date(date + 'T00:00:00Z').getUTCDay();
 const weekOf = date => addDays(date, -((weekday(date) + 6) % 7));
+const early = date => weekday(date) >= 1 && weekday(date) <= 4; // the week's Monday and Wednesday, not its Friday and Saturday
 const monthOf = date => date.slice(0, 7);
 // The Sheet shows its times on the club's clock: 12/23/2026 21:49:39.
 function clubTime(text) {
@@ -67,14 +73,21 @@ const HOW = {
   // A day's value is its entries added up; the week's is its highest day.
   peak: list => Math.max(...Object.values(list.reduce((days, one) => { days[one[0]] = (days[one[0]] || 0) + one[1]; return days; }, {}))),
   different: list => new Set(list.map(one => one[1])).size,
+  // Who came on a Saturday (or Friday) and on no Monday or Wednesday, in a week or month that had both.
+  late: list => {
+    const part = first => new Set(list.filter(one => early(one[0]) === first).map(one => one[1])), other = part(true), here = part(false);
+    return other.size && here.size ? [...here].filter(id => !other.has(id)).length : null;
+  },
   typical: list => middle(list.map(one => one[1]))
 };
+const itself = date => date;
 // The value for each bucket from the measure's first day on; before that null. before: what the file held.
 function buckets(measure, keys, keyOf, before, taken) {
   const by = {}, first = measure.since || measure.list.map(one => one[0]).sort()[0];
   measure.list.forEach(one => { const key = keyOf(one[0]); (by[key] = by[key] || []).push(one); });
   return keys.map((key, i) => {
-    const had = before && before[key] !== undefined ? before[key] : null, end = i + 1 < keys.length ? keys[i + 1] : '9999';
+    // A night ends with itself ('2026-12-26~' sorts after its own date and before the next); a week or month where the next begins.
+    const had = before && before[key] !== undefined ? before[key] : null, end = keyOf === itself ? key + '~' : i + 1 < keys.length ? keys[i + 1] : '9999';
     let value = by[key] ? HOW[measure.how](by[key]) : first && (end === '9999' ? taken : end) > first && measure.how !== 'typical' ? 0 : null;
     // Older rows may be gone from the source: what was counted then stays.
     if (had !== null && (value === null || (measure.pruned && measure.how !== 'typical' && had > value))) value = had;
@@ -103,6 +116,8 @@ function count(tabs, taken) {
   each('nights', 'different', Object.values(night).map(date => [date, date]));
   each('signins', 'sum', players.map(row => [night[row.session_id], 1]));
   each('players', 'different', players.map(row => [night[row.session_id], row.player_id]));
+  each('playersMW', 'different', players.filter(row => early(night[row.session_id])).map(row => [night[row.session_id], row.player_id]));
+  each('lateOnly', 'late', players.map(row => [night[row.session_id], row.player_id]).concat(tabs.OpenPlay.map(row => [dateOf(row.session_date), row.player_id])));
   each('newPlayers', 'sum', of('player_created').map(row => [day(row.at), 1]));
   each('matches', 'sum', mine('Matches').map(row => [night[row.session_id], 1]));
   each('openPlay', 'sum', tabs.OpenPlay.map(row => [dateOf(row.session_date), 1]));
@@ -227,9 +242,14 @@ function arrivals(audit, night, once, taken) {
 
 const appUrl = file => { const text = fs.readFileSync(path.join(ROOT, file), 'utf8'); return /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(file === COACHING ? text.slice(text.indexOf('coaching')) : text)[0]; };
 const answer = async (url, options) => (await fetch(url, Object.assign({ signal: AbortSignal.timeout(30000) }, options))).json();
-async function lessons() {
-  const lines = (await answer(appUrl(COACHING) + '?log')).lines;
-  return { how: 'sum', pruned: true, since: day(lines.map(line => line.at).sort()[0]), list: lines.filter(line => line.kind === 'step:confirmed').map(line => [day(line.at), 1]) };
+// Coaching, by the lesson's own date: the app adds it up and sends totals (countsView_ in coaching-app/Code.js). Different
+// people cannot be added up from its nights, so it says how many there were each week and month too.
+function coaching(counts) {
+  if (!counts.ok) throw new Error(counts.message || 'no counts');
+  const list = (part, name, day) => Object.entries(counts[part]).map(([key, one]) => [key + day, one[name]]);
+  const added = name => ({ how: 'sum', list: list('nights', name, '') });
+  const people = name => Object.assign(added(name), { week: list('weeks', name, ''), month: list('months', name, '-01') });
+  return { lessons: added('lessons'), lessonMinutes: added('minutes'), newCoached: added('first'), coached: people('students'), coachesTaught: people('coaches') };
 }
 // { night: volunteer spots filled }. The calendar clears a night once it is over, so the most ever seen for it is kept.
 async function volunteers(before, taken) {
@@ -248,14 +268,27 @@ function sends(before, finalizedAt) {
   return kept;
 }
 
-function assemble(measures, before, taken) {
-  const { weeks, months } = rows(FIRST_PASSES, taken), out = { taken, weeks, months, week: {}, month: {} };
-  const had = (part, keys, name) => before && before[part][name] ? Object.fromEntries(before[keys].map((key, i) => [key, before[part][name][i]])) : null;
+// The club's nights: each one the desk ran or a lesson was held on, and, since coaching began, each Friday and Saturday the
+// gym was open: a Friday nobody booked is a Friday with no lessons.
+function clubNights(measures, before, taken, closed) {
+  const dates = new Set(before && before.nights || []), held = (measures.lessons || { list: [] }).list.map(one => one[0]).sort();
+  ['signins', 'openPlay', 'lessons'].forEach(name => ((measures[name] || {}).list || []).forEach(one => dates.add(one[0])));
+  for (let date = held[0]; date && date <= taken; date = addDays(date, 1)) if (weekday(date) >= 5 && closed[date] !== 'full') dates.add(date);
+  return [...dates].sort();
+}
+
+function assemble(measures, before, taken, closed) {
+  const { weeks, months } = rows(FIRST_PASSES, taken), nights = clubNights(measures, before, taken, closed || {}), out = { taken, weeks, months, nights, week: {}, month: {}, night: {} };
+  const had = (part, keys, name) => before && before[part] && before[part][name] ? Object.fromEntries(before[keys].map((key, i) => [key, before[part][name][i]])) : null;
   new Set(Object.keys(measures).concat(before ? Object.keys(before.week) : [])).forEach(name => {
     const measure = measures[name] || { how: 'typical', list: [] };
-    out.week[name] = buckets(measure, weeks, weekOf, had('week', 'weeks', name), taken);
-    out.month[name] = buckets(Object.assign({}, measure, { since: measure.since && monthOf(measure.since) }), months, monthOf, had('month', 'months', name), monthOf(taken) + '-99');
+    const of = part => Object.assign({}, measure, { list: measure[part] || measure.list });
+    out.week[name] = buckets(of('week'), weeks, weekOf, had('week', 'weeks', name), taken);
+    out.month[name] = buckets(Object.assign(of('month'), { since: measure.since && monthOf(measure.since) }), months, monthOf, had('month', 'months', name), monthOf(taken) + '-99');
+    if (EACH_NIGHT.includes(name)) out.night[name] = buckets(measure, nights, itself, had('night', 'nights', name), taken);
   });
+  // A night with nobody on the desk's lists is not a night when nobody came: the desk was not used.
+  nights.forEach((date, i) => { if (!out.night.signins[i] && !out.night.openPlay[i]) AT_DESK.forEach(name => { if (out.night[name]) out.night[name][i] = null; }); });
   return out;
 }
 
@@ -266,16 +299,16 @@ async function main() {
   // A tab made on first use may not exist yet.
   const tab = async name => { try { return table(await fetchSheetRows(id, "'" + name + "'!A:Z", mail, key.replace(/\\n/g, '\n'))); } catch (error) { if (['CheckIns', 'Site Visits'].includes(name) && /Unable to parse range/.test(error.message)) return []; throw error; } };
   const kept = (name, work, last) => work().catch(error => { console.warn('Kept the last ' + name + ': ' + String(error.message).split('\n')[0].slice(0, 140)); return last; });
-  const [tabs, coach, spots] = await Promise.all([Promise.all(TABS.map(async name => [name, await tab(name)])).then(Object.fromEntries), kept('lessons', lessons), kept('volunteers', () => volunteers(before && before.volunteers, taken), before && before.volunteers || {})]);
+  const [tabs, coach, spots] = await Promise.all([Promise.all(TABS.map(async name => [name, await tab(name)])).then(Object.fromEntries), kept('lessons', async () => coaching(await answer(appUrl(COACHING) + '?counts'))), kept('volunteers', () => volunteers(before && before.volunteers, taken), before && before.volunteers || {})]);
   const { measures, finalizedAt, arrivals: arrive } = count(tabs, taken), sent = sends(before && before.sends, finalizedAt);
-  if (coach) measures.lessons = coach;
+  Object.assign(measures, coach);
   measures.volunteers = { how: 'sum', list: Object.entries(spots).filter(one => one[0] <= taken) };
   measures.emailed = { how: 'peak', list: Object.entries(sent).map(([date, one]) => [date, one[0]]) };
   measures.emailSeconds = { how: 'typical', list: Object.entries(sent).map(([date, one]) => [date, one[1]]) };
-  const all = Object.assign(assemble(measures, before, taken), { arrivals: arrive, volunteers: spots, sends: sent });
+  const all = Object.assign(assemble(measures, before, taken, JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'closures.json'), 'utf8')).days), { arrivals: arrive, volunteers: spots, sends: sent });
   fs.writeFileSync(FILE, JSON.stringify(all, null, 1).replace(/\[[^[\]{}]*\]/g, list => list.replace(/\s+/g, ' ').replace('[ ', '[').replace(' ]', ']')) + '\n');
   console.log('Wrote data/activity.json: ' + all.weeks.length + ' weeks through ' + taken + ', ' + Object.keys(all.week).length + ' measures.');
 }
 
-module.exports = { count, clubTime, assemble };
+module.exports = { count, coaching, clubTime, assemble };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

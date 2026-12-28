@@ -72,7 +72,7 @@ email:
   the turnout log says so (`visits_cap_reached`).
 - *Weekly and monthly numbers* (`scripts/build-activity.js`): counted on GitHub
   after each publish with the service account; one page call each to the coaching
-  log and the volunteer calendar.
+  app's counts (`?counts`, one read of its Requests tab) and the volunteer calendar.
 
 **Venmo payments** (December 2026, [Venmo payments](venmo-payments.md)) add no
 Gmail search and no timer: Venmo's emails come in the mail reader's one search

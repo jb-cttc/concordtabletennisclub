@@ -201,6 +201,13 @@ the log holds:
   for a move, `moved from <old code>`.
 - **Skipped checks**: kind `check-skipped`.
 
+`?counts` instead of `?log` answers with how much coaching there has been: for each
+night, week and month, how many lessons, minutes, students and coaches, and how many
+students had their first lesson. A lesson counts on its own date, once that day has
+come, if it is confirmed. Totals only, never a name or a label. The Club Night
+Guide's Trends reads it (`scripts/build-activity.js`), and the two addresses share
+one limit of 20 reads a minute.
+
 `?log=<code>` shows only that booking's lines, plus a `booking` summary
 (`code`, `date`, `start`, `status`, `waitingOn`, `deadline`) from the private
 Sheet; it finds bookings made in the last 60 days. The log keeps the latest

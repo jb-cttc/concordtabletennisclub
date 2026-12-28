@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "91f10023c752c273a64fa0a0b0319e50902c37f5",
+  "commit": "5c7ed5a2eb1272932d452717b6fa2da45e65f456",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -4486,7 +4486,7 @@
     "files": [
      [
       "coaching-app/Code.js",
-      4598
+      4642
      ],
      [
       "coaching-app/Index.html",
@@ -4511,7 +4511,7 @@
     ],
     "checks": [
      1,
-     3267
+     3289
     ]
    },
    "results": {
@@ -4964,12 +4964,12 @@
       362
      ],
      [
-      "apps-script/PublishTimer.js",
-      297
+      "scripts/build-activity.js",
+      314
      ],
      [
-      "scripts/build-activity.js",
-      281
+      "apps-script/PublishTimer.js",
+      297
      ],
      [
       "scripts/publish-finalized-sessions.js",
@@ -5070,7 +5070,7 @@
     ],
     "checks": [
      26,
-     3896
+     3936
     ]
    },
    "usatt": {
@@ -5241,6 +5241,10 @@
       294
      ],
      [
+      "docs/storyboard/usage.js",
+      245
+     ],
+     [
       "docs/storyboard/pictures.js",
       229
      ],
@@ -5249,16 +5253,12 @@
       207
      ],
      [
-      "docs/storyboard/usage.js",
-      172
+      "docs/storyboard/trends.js",
+      176
      ],
      [
       "docs/storyboard/journey-view.js",
       137
-     ],
-     [
-      "docs/storyboard/trends.js",
-      122
      ],
      [
       "docs/storyboard/journey.css",
@@ -5286,7 +5286,7 @@
      ],
      [
       "docs/storyboard/trends.css",
-      28
+      39
      ]
     ],
     "checks": [
@@ -6508,7 +6508,7 @@
        "happens": "The hourly sweep disables them and hides their times. Their card on **Coach Admin** moves under *Not offered on the coaching page* and says why: *USATT certification pending*, not on the club's coach list, or not in the coaching page's table.",
        "handling": "For a Pending coach the club wants offered: **Offer while pending** (Review, then Confirm). GitHub's data update lists them on the coaching page as Pending in about 10 minutes; **Sync now** then offers them at once. **Stop offering until certified** ends it, and the exception ends by itself once USATT certifies them; **Re-check USATT now** picks up a new certification without waiting. A coach off the club's coach list (CLUB_COACHES and coaching.html) comes back only by a reviewed pull request, never through the Sheet.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:608"
+       "evidence": "docs/coaching-flow.md:615"
       },
       {
        "when": "A coach has a new mobile number",
@@ -6535,19 +6535,19 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1753,
+        "line": 1754,
         "symbol": "coachPropose",
         "note": "Times and rates, sent to the coach to confirm."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1469,
+        "line": 1470,
         "symbol": "cleanRate_",
         "note": "A rate is whole dollars, $1 to $500, or none."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2738,
+        "line": 2739,
         "symbol": "syncClubCoaches_",
         "note": "Matches the CoachList tab the desk writes."
        },
@@ -6565,7 +6565,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 542,
+        "line": 543,
         "symbol": "closedNights_",
         "note": "The closed nights, read from that copy."
        },
@@ -6577,13 +6577,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1544,
+        "line": 1545,
         "symbol": "setupSteps_",
         "note": "The setup checklist behind the green ✓."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1054,
+        "line": 1055,
         "symbol": "adminPhone_",
         "note": "Coach Admin sets a mobile number, after a preview."
        },
@@ -6717,28 +6717,28 @@
        "happens": "Their *Lesson confirmed* email tells them to reply and the club will cancel it.",
        "handling": "**Cancel for the coach** on Coach Admin: the student gets *Lesson cancelled by your coach* (and a text if they get texts), the coach a note that it is done, and the time opens again. (Until late November 2026 the club had no control for this.)",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:1395"
+       "evidence": "coaching-app/Code.js:1396"
       },
       {
        "when": "The coach changes a rate while the student is booking",
        "happens": "Nothing is sent. The page says *Coach …'s rate for a 50 minute lesson is now $… Nothing was sent. Please check it and press Send request again.* and shows the new rate; a request already made keeps the rate its student agreed to.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "coaching-app/Code.js:834"
+       "evidence": "coaching-app/Code.js:835"
       },
       {
        "when": "The student cancels or moves",
        "happens": "A request the coach has not answered yet is cancelled at once from **Mine** (**Cancel my request**), and the coach is told there is no need to answer. A confirmed lesson is cancelled at once too (**Cancel this lesson**): the student's *Coaching lesson cancelled* email has an **UNDO** button that puts it back while the time is free, until the lesson starts (at most 3 days), and the coach is told either way. A move is confirmed by email YES and takes effect only if the new time is still open.",
        "handling": "Nothing to do.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:236"
+       "evidence": "docs/coaching-flow.md:243"
       },
       {
        "when": "The student cancelled by mistake",
        "happens": "They reply **UNDO** to the cancellation email (the button fills it in). The lesson is back on as it was, and both get *Lesson back on*. If another student booked the time first, the lesson has started or the coach no longer offers it, the student is emailed why and it stays cancelled. (Before late November 2026 a cancel waited for an emailed YES, and students who took asking for the cancel as the cancel left lessons booked.)",
        "handling": "Nothing to do; `?log=CODE` shows `reply:student-u:undo` and whether it was applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:247"
+       "evidence": "docs/coaching-flow.md:254"
       }
      ],
      "screen": {
@@ -6764,7 +6764,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 793,
+        "line": 794,
         "symbol": "requestSlot",
         "note": "Saves the request as pending, with the rate the student confirmed, and asks the coach."
        },
@@ -6776,13 +6776,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1525,
+        "line": 1526,
         "symbol": "rateRow_",
         "note": "The Rate row in the student's emails."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 645,
+        "line": 646,
         "symbol": "openTime_",
         "note": "An open time by its key: one slot, or two back-to-back 30-minute slots joined by + as one hour (new requests and moves)."
        },
@@ -6800,7 +6800,7 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2521,
+        "line": 2522,
         "symbol": "sweep",
         "note": "Hourly: expiries, reminders, retries, the public Sheet."
        }
@@ -6931,7 +6931,7 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 2905,
+        "line": 2906,
         "symbol": "remindLessons_",
         "note": "One email per student and per coach about tomorrow's confirmed lessons."
        },
@@ -6943,13 +6943,13 @@
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 584,
+        "line": 585,
         "symbol": "cancelClosed_",
         "note": "Cancels what is booked on a closed night, first thing in each sweep."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 572,
+        "line": 573,
         "symbol": "cancelForClosure_",
         "note": "One request or lesson: cancelled_by closure."
        }
@@ -7026,7 +7026,7 @@
        "happens": "Their USATT certification lapsed, or the club stopped offering them on Coach Admin. The lesson stays booked (the student still expects it), but the desk leaves it off **Open Play / Coaching**.",
        "handling": "Coach Admin's control center marks it **Stuck** before the night: offer the coach again on their card, or **Cancel for the coach** (the student is told). **Stop offering until certified** warns about booked lessons before it is confirmed.",
        "status": "partial",
-       "evidence": "coaching-app/Code.js:1237"
+       "evidence": "coaching-app/Code.js:1238"
       },
       {
        "when": "The coaching Sheet cannot be read",
@@ -7173,14 +7173,14 @@
        "happens": "The booking shows **Stuck** with the message not sent.",
        "handling": "**Run the sweep and the check** (it sends what is due), or **Resend** the email; after 3 days the sweep stops retrying and only Resend sends it.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:665"
+       "evidence": "docs/coaching-flow.md:672"
       },
       {
        "when": "A booked lesson's coach is no longer offered",
        "happens": "The lesson stays booked but leaves the desk's list for the night; a request waiting for that coach cannot be accepted and will expire.",
        "handling": "It shows **Stuck**, with what to do: offer the coach again on their card, or **Cancel for the coach**. Accept, Decline and Remind are not offered, since the coach's YES cannot be applied.",
        "status": "handled",
-       "evidence": "docs/coaching-flow.md:633"
+       "evidence": "docs/coaching-flow.md:640"
       },
       {
        "when": "The coaching app has not got this release yet",
@@ -7199,31 +7199,31 @@
       "entry": [
        {
         "file": "coaching-app/Code.js",
-        "line": 1100,
+        "line": 1101,
         "symbol": "adminOverview_",
         "note": "Every lesson and request from 14 days ago, the waiting lists of times, health, day counts and the latest Log lines."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1166,
+        "line": 1167,
         "symbol": "lessonOverview_",
         "note": "One booking's steps, what is stuck, and the controls that fit."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 1265,
+        "line": 1266,
         "symbol": "adminAct_",
         "note": "A control: preview, then done, logged as club-action:<kind>."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 2576,
+        "line": 2577,
         "symbol": "dayCounts_",
         "note": "The day counts shared with the daily summary."
        },
        {
         "file": "coaching-app/Code.js",
-        "line": 3559,
+        "line": 3560,
         "symbol": "answer_",
         "note": "A coach's YES or NO; channel club for one the club applies."
        },
