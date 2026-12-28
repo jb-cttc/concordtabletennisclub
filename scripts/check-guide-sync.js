@@ -90,7 +90,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 })(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/activity.json'), 'utf8')), '');
 
 // What the logs say is counted the way the guide says it: one night, one text ahead, answered in 40 seconds.
-const { count, clubTime, assemble } = require('./build-activity');
+const { count, coaching, clubTime, assemble } = require('./build-activity');
 assert.equal(clubTime('12/23/2026 21:49:39'), Date.parse('2026-12-24T05:49:39Z'));
 assert.equal(clubTime('10/14/2026 21:00:00'), Date.parse('2026-10-15T04:00:00Z'));
 const audit = (event_time, action, entity_id, detail) => ({ event_time, action, entity_id, details_json: JSON.stringify(detail || {}) });
@@ -127,8 +127,48 @@ const then = name => later.week[name][later.weeks.indexOf('2026-12-21')];
 assert.deepEqual(['texts', 'textedAhead', 'answerSeconds', 'forecastOff', 'gmailReads'].map(then), [1, 1, 40, 3, 300]);
 assert.deepEqual([later.months.at(-1), later.weeks.at(-1), later.week.signins.at(-1)], ['2027-01', '2027-01-18', 0]);
 
-// What the page says about them: recent against before, whole weeks only, and when something is no longer used.
+// Everything the counter can count has its words, before its first number reaches the file and stops the guide from building.
 const nightUsage = require('../docs/storyboard/usage.js');
+{
+  const shown = new Set(Object.values(nightUsage(null).measures).flatMap(m => [].concat(m.of).flat()).concat('zelle'));
+  const counts = [...read('scripts/build-activity.js').matchAll(/\beach\('(\w+)'(?!\s*\+)|\bmeasures\.(\w+) = /g)].map(m => m[1] || m[2]).concat(Object.keys(coaching({ ok: true, nights: {}, weeks: {}, months: {} })));
+  assert(counts.length > 40);
+  counts.filter(name => name !== 'visits').forEach(name => assert(shown.has(name), 'build-activity.js counts ' + name + ', which usage.js never shows'));
+}
+
+// Mondays and Wednesdays apart from Fridays and Saturdays, and who came each day: round robin, open play and coaching.
+{
+  const club = Object.assign({}, tabs, {
+    Sessions: [['s1', '2026-11-16'], ['s2', '2026-11-18'], ['s3', '2026-11-21'], ['s4', '2026-11-28']].map(([session_id, session_date]) => ({ session_id, session_date, status: 'finalized' })),
+    SessionPlayers: [['s1', 'p1'], ['s1', 'p2'], ['s2', 'p1'], ['s3', 'p2'], ['s3', 'p3'], ['s3', 'p4'], ['s4', 'p3']].map(([session_id, player_id]) => ({ session_id, player_id, starting_rating: '1500' })),
+    Matches: [], RatingLedger: [], CheckIns: [], OpenPlay: [{ session_date: '11/21/2026', player_id: 'p5' }]
+  });
+  const lessons = coaching({ ok: true, nights: { '2026-11-06': { lessons: 1, minutes: 25, students: 1, coaches: 1, first: 1 }, '2026-11-20': { lessons: 3, minutes: 100, students: 2, coaches: 1, first: 1 }, '2026-11-21': { lessons: 1, minutes: 50, students: 1, coaches: 1, first: 0 } },
+    weeks: { '2026-11-02': { students: 1, coaches: 1 }, '2026-11-16': { students: 2, coaches: 1 } }, months: { '2026-11': { students: 2, coaches: 1 } } });
+  const built = assemble(Object.assign(count(club, '2026-11-29').measures, lessons), null, '2026-11-29', { '2026-11-13': 'full' });
+  // Every Friday and Saturday the gym was open since coaching began, booked or not; never the closed one.
+  assert.deepEqual(built.nights, ['2026-11-06', '2026-11-07', '2026-11-14', '2026-11-16', '2026-11-18', '2026-11-20', '2026-11-21', '2026-11-27', '2026-11-28']);
+  assert.deepEqual(built.night.coached, [1, 0, 0, 0, 0, 2, 1, 0, 0]);
+  assert.deepEqual(built.night.signins, [null, null, null, 2, 1, null, 3, null, 1], 'a night the desk was not used is not a night when nobody came');
+  assert.deepEqual(built.night.openPlay, [null, null, null, null, null, null, 1, null, 0]);
+  const at = name => built.week[name][built.weeks.indexOf('2026-11-16')];
+  assert.deepEqual(['players', 'playersMW', 'lateOnly', 'coached', 'lessons', 'lessonMinutes'].map(at), [4, 2, 3, 2, 4, 150], 'a student with a lesson both days is one player coached');
+  assert.equal(built.month.coached.at(-1), 2);
+  assert.equal(built.week.lateOnly.at(-1), null, 'with no Monday or Wednesday that week, only came on a Saturday says nothing');
+  const { came, measures } = nightUsage(built), w = built.weeks.indexOf('2026-11-16');
+  assert.deepEqual(came.days.map(day => day.week.values[w]), [2, 1, 2, 5]);
+  assert.deepEqual(came.days[3].kinds.week[w], [3, 1, 1]);
+  assert.deepEqual([came.all.week.values[w], came.all.kinds.week[w]], [10, [6, 1, 3]]);
+  assert.deepEqual(came.days[0].week.values.slice(w), [2, null], 'no Monday, no column');
+  assert.equal(came.days[3].month.values.at(-1), 1.5, 'a month is its typical night: 0, 0, 5 and 1 came');
+  assert.deepEqual([measures.signinsMW.week.values[w], measures.signins6.week.values[w], measures.playersMW.week.values[w + 1]], [1.5, 3, null]);
+  // The coaching app does not answer the next time: its nights stay as they were.
+  const next = assemble(count(club, '2026-11-29').measures, JSON.parse(JSON.stringify(built)), '2026-11-29', {});
+  assert.deepEqual([next.nights, next.night.coached, next.week.coached], [built.nights, built.night.coached, built.week.coached]);
+  assert.throws(() => coaching({ ok: false, message: 'Too many reads.' }), /Too many reads/);
+}
+
+// What the page says about them: recent against before, whole weeks only, and when something is no longer used.
 const weeks = Array.from({ length: 11 }, (_, i) => new Date(Date.parse('2026-10-05') + i * 7 * 86400000).toISOString().slice(0, 10));
 const says = (list, taken) => nightUsage({ taken: taken || '2026-12-16', weeks, months: [], week: { newPlayers: list }, month: {}, arrivals: {} }).measures.newPlayers.week;
 assert.equal(says([5, 10, 10, 10, 10, 10, 20, 20, 20, 20, 1]).trend, 'Up 100% on the 4 weeks before', 'the week still going is left out');

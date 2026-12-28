@@ -170,8 +170,22 @@ apps it works with; `#gym-exploded-mail` opens on one.
   is no longer used. To follow something new, log it, count it in
   `build-activity.js` and name it in `usage.js`; the build fails when one is
   missing. A measure with nothing counted yet shows in amber until its first week.
+- **Mondays and Wednesdays never mix with Fridays and Saturdays.** The file also
+  keeps each club night on its own (`nights` and `night`), and `usage.js` adds them
+  up by day of the week: a measure ending in `MW`, `FS` or a day's number (`6` is
+  Saturday). Only different people cannot be added up, so `build-activity.js` counts
+  those for each. *Who came* stacks round robin, open play and coaching for each day,
+  or for the whole week. A coaching student who also plays that night counts in both
+  (it happened once in the first three months).
+- **An empty list is not an empty gym.** A night the desk was not used is `null`,
+  never 0. Friday open play has never been signed in at the desk (December 2026), so
+  Fridays show lessons only and the page says so. Signing players in with **Open** on
+  a Friday makes them, and the right words, appear by themselves.
+- **Coaching counts lessons on the day they are held**, from the coaching app's
+  `?counts` address (totals only): confirmed, and not cancelled.
 - [`trends.js`](trends.js) and [`trends.css`](trends.css) draw the charts, in each
-  part's panel and all together at `#gym-exploded-trends`.
+  part's panel and all together at `#gym-exploded-trends`. Blue is the round robin and
+  any plain count, green open play, orange coaching, everywhere.
 - [`exploded.js`](exploded.js) and [`exploded.css`](exploded.css) draw it. On a
   wide page `ROWS` says where each part stands; keep the lanes clear so no line
   runs through a name. Narrow pages number the parts instead.

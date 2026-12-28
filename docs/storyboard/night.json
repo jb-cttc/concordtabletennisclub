@@ -4486,7 +4486,7 @@
     "files": [
      [
       "coaching-app/Code.js",
-      4598
+      4642
      ],
      [
       "coaching-app/Index.html",
@@ -4511,7 +4511,7 @@
     ],
     "checks": [
      1,
-     3267
+     3289
     ]
    },
    "results": {
@@ -4964,12 +4964,12 @@
       362
      ],
      [
-      "apps-script/PublishTimer.js",
-      297
+      "scripts/build-activity.js",
+      314
      ],
      [
-      "scripts/build-activity.js",
-      281
+      "apps-script/PublishTimer.js",
+      297
      ],
      [
       "scripts/publish-finalized-sessions.js",
@@ -5070,7 +5070,7 @@
     ],
     "checks": [
      26,
-     3896
+     3936
     ]
    },
    "usatt": {
@@ -5241,6 +5241,10 @@
       294
      ],
      [
+      "docs/storyboard/usage.js",
+      245
+     ],
+     [
       "docs/storyboard/pictures.js",
       229
      ],
@@ -5249,16 +5253,12 @@
       207
      ],
      [
-      "docs/storyboard/usage.js",
-      172
+      "docs/storyboard/trends.js",
+      176
      ],
      [
       "docs/storyboard/journey-view.js",
       137
-     ],
-     [
-      "docs/storyboard/trends.js",
-      122
      ],
      [
       "docs/storyboard/journey.css",
@@ -5286,7 +5286,7 @@
      ],
      [
       "docs/storyboard/trends.css",
-      28
+      39
      ]
     ],
     "checks": [

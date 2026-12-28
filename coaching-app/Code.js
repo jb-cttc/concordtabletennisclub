@@ -194,6 +194,7 @@ function doPost(e) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.log !== undefined) return logView_(String(e.parameter.log).trim().toUpperCase());
+  if (e && e.parameter && e.parameter.counts !== undefined) return countsView_();
   var output = HtmlService.createTemplateFromFile('Index').evaluate();
   var initial = initialData_();
   if (initial) output.setContent(output.getContent().replace('var INITIAL = null;', 'var INITIAL = ' + scriptJson_(initial) + ';'));
@@ -4570,11 +4571,7 @@ function trimLog_() {
 // for what it was about and who got it: never a name, address, number or id from the private Sheet. Read at most
 // MAX_LOG_READS_PER_MINUTE times a minute.
 function logView_(code) {
-  var cache = CacheService.getScriptCache();
-  var key = 'log-reads:' + Math.floor(Date.now() / 60000);
-  var reads = Number(cache.get(key) || 0) + 1;
-  cache.put(key, String(reads), 120);
-  var body = reads > MAX_LOG_READS_PER_MINUTE ? { ok: false, message: 'Too many reads. Try again in a minute.' } : {
+  var body = tooManyReads_() || {
     ok: true,
     runs: { checkTexts: lastRun_('checkTexts'), sweep: lastRun_('sweep') },
     booking: /^[0-9A-F]{6}$/.test(code) ? bookingSummary_(code) : undefined,
@@ -4582,6 +4579,53 @@ function logView_(code) {
       return { at: entry.at, channel: entry.channel, kind: entry.kind, ref: entry.ref === '-' ? '-' : refCode_(entry.ref), to: entry.to, detail: entry.detail };
     }).filter(function (line) { return !/^[0-9A-F]{6}$/.test(code) || line.ref === code; }).slice(-LOG_SHOWN)
   };
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ?log and ?counts together are read at most MAX_LOG_READS_PER_MINUTE times a minute. The answer to give past that, or null.
+function tooManyReads_() {
+  var cache = CacheService.getScriptCache();
+  var key = 'log-reads:' + Math.floor(Date.now() / 60000);
+  var reads = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(reads), 120);
+  return reads > MAX_LOG_READS_PER_MINUTE ? { ok: false, message: 'Too many reads. Try again in a minute.' } : null;
+}
+
+// The web app's address with ?counts: how much coaching there has been, for the Club Night Guide's Trends
+// (scripts/build-activity.js reads it after each published night). Anyone can open it, so it holds totals and dates only. A
+// lesson counts on its own date, once that day has come, if it is confirmed and was not cancelled. A student is one person
+// however many lessons they have; first is how many had never had a lesson before that night.
+function countsView_() {
+  var body = tooManyReads_();
+  if (!body) {
+    var today = pacificNow_().date;
+    var seen = {};
+    body = { ok: true, today: today, nights: {}, weeks: {}, months: {} };
+    var into = function (part, key, student, coach) {
+      var one = body[part][key] || (body[part][key] = { students: {}, coaches: {} });
+      one.students[student] = one.coaches[coach] = true;
+      return one;
+    };
+    rows_('Requests').filter(function (request) {
+      return request.status === 'confirmed' && validDate_(request.date) && request.date <= today;
+    }).sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); }).forEach(function (request) {
+      var student = nameKey_(request.student_name) || request.student_label;
+      var night = into('nights', request.date, student, request.coach_id);
+      into('weeks', addDays_(request.date, -((weekday_(request.date) + 6) % 7)), student, request.coach_id);
+      into('months', request.date.slice(0, 7), student, request.coach_id);
+      night.lessons = (night.lessons || 0) + 1;
+      night.minutes = (night.minutes || 0) + lessonMinutes_(request.minutes);
+      night.first = (night.first || 0) + (seen[student] ? 0 : 1);
+      seen[student] = true;
+    });
+    ['nights', 'weeks', 'months'].forEach(function (part) {
+      Object.keys(body[part]).forEach(function (key) {
+        var one = body[part][key];
+        one.students = Object.keys(one.students).length;
+        one.coaches = Object.keys(one.coaches).length;
+      });
+    });
+  }
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
