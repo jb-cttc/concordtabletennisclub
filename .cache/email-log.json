@@ -18,6 +18,25 @@
       "date": "2026-11-07",
       "result": "already sent",
       "run": 399
+    },
+    {
+      "at": "2026-12-29T06:14:50.331Z",
+      "kind": "round robin",
+      "date": "2026-12-28",
+      "result": "sent",
+      "subscribers": 14,
+      "delivered": 14,
+      "failed": 0,
+      "reasons": {},
+      "seconds": 12,
+      "run": 407
+    },
+    {
+      "at": "2026-12-29T06:14:51.010Z",
+      "kind": "equalizer",
+      "date": "2026-11-07",
+      "result": "already sent",
+      "run": 407
     }
   ]
 }
