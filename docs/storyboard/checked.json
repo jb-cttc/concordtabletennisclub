@@ -122,7 +122,7 @@
   },
   "play-match": {
    "words": "4674cfbc49",
-   "print-1-print": "382f1359c9"
+   "print-1-print": "d35ac21b01"
   },
   "play-new": {
    "words": "d732b6aa82",
@@ -148,7 +148,7 @@
   },
   "play-print": {
    "words": "7578b01d45",
-   "print-1-print": "382f1359c9",
+   "print-1-print": "d35ac21b01",
    "print-6-table-map": "e4f84ce027"
   },
   "play-results": {
@@ -281,13 +281,13 @@
   },
   "walk-call": {
    "words": "10500ee7c8",
-   "print-1-print": "382f1359c9",
+   "print-1-print": "d35ac21b01",
    "print-6-table-map": "e4f84ce027"
   },
   "walk-closed": {
    "words": "4191176a3a",
    "signin-1-rr": "fc417ef4c9",
-   "print-1-print": "382f1359c9"
+   "print-1-print": "d35ac21b01"
   },
   "walk-crowd": {
    "words": "2c23e1dbdf",
@@ -315,12 +315,12 @@
   },
   "walk-play": {
    "words": "e807980de5",
-   "print-1-print": "382f1359c9",
+   "print-1-print": "d35ac21b01",
    "finish-1-score": "de7adb238e"
   },
   "walk-print": {
    "words": "6cfddefb0d",
-   "print-1-print": "382f1359c9"
+   "print-1-print": "d35ac21b01"
   },
   "walk-publish": {
    "words": "544d70383d",
@@ -498,7 +498,7 @@
   },
   "ops-3-precheck": {},
   "print-1-print": {
-   "apps-script/Print.html print": "e0dfabc287",
+   "apps-script/Print.html print": "0ca466e959",
    "apps-script/Print.html tournamentSheets": "32a870dd90",
    "apps-script/PlayerBoard.html printed": "8a2b9c1844",
    "apps-script/PlayerBoard.html sheetOrder": "838e3c82ac"
@@ -590,7 +590,7 @@
   },
   "signin-5-move": {
    "apps-script/Index.html move": "d69312743e",
-   "apps-script/Index.html rebuildQuestion": "3b3db19fdd"
+   "apps-script/Index.html rebuildQuestion": "c34cd44930"
   },
   "signin-6-notices": {
    "apps-script/Index.html suggestNotices": "9f686c0348",
