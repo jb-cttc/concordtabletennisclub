@@ -749,7 +749,7 @@ in the Apps Script project under Project Settings, Script properties, as
 GitHub tokens run out on the date chosen when they are made. GitHub names the date on every reply, so
 the desk knows it: about once a day the first desk to load asks (one small
 request), and from 29 days before the date a bar under the status line says when
-the token runs out, with links to GitHub's tokens page and the desk's settings.
+the token runs out, with links to GitHub's tokens page and the desk's settings in Google.
 If GitHub no longer accepts the token (expired or deleted), the bar is red instead. To renew: make a
 new token as above, replace the value of `CTTC_GITHUB_TOKEN`, and click **Check
 token** on the bar (or just load the desk again). The bar clears itself once the

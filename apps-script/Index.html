@@ -2229,8 +2229,8 @@
     var when = token.daysLeft <= 0 ? 'today' : token.daysLeft === 1 ? 'tomorrow' : 'in ' + token.daysLeft + ' days, on ' + shortDate(token.expiresOn);
     var link = function (url, label) { return url ? '<a class="small" href="' + esc(url) + '" target="_blank" rel="noopener">' + label + '</a>' : ''; };
     tokenBar.innerHTML = '<strong>' + (expiring ? 'The publishing token runs out ' + when + '.' : token.state === 'missing' ? 'Publishing is not connected.' : 'The publishing token has stopped working.') + '</strong>' +
-      '<span class="hint">Regenerate the token on GitHub, save it as CTTC_GITHUB_TOKEN in the desk settings, then click Check token.</span>' +
-      '<span class="token-steps">' + link('https://github.com/settings/personal-access-tokens', '1. GitHub tokens') + link(token.settingsUrl, '2. Desk settings') + '<button id="check-token" class="small" type="button">Check token</button></span>';
+      '<span class="hint">Regenerate the token on GitHub, save it as CTTC_GITHUB_TOKEN in Google, then click Check token.</span>' +
+      '<span class="token-steps">' + link('https://github.com/settings/personal-access-tokens', '1. GitHub tokens') + link(token.settingsUrl, '2. Google settings') + '<button id="check-token" class="small" type="button">Check token</button></span>';
   }
   tokenBar.addEventListener('click', async function (e) {
     var button = e.target.closest('#check-token');
@@ -2240,10 +2240,10 @@
     try {
       var token = await call('checkPublishToken', true);
       renderToken(token);
-      if (token.state === 'missing') setStatus('No publishing token is saved in the desk settings yet.', 'error');
+      if (token.state === 'missing') setStatus('No publishing token is saved in Google yet.', 'error');
       else if (!token.asked) setStatus('GitHub did not answer, so the token could not be checked. Try again in a few minutes.', 'error');
-      else if (token.state === 'rejected') setStatus('GitHub does not accept the saved token. Save the new one in the desk settings, then check again.', 'error');
-      else if (token.state === 'expiring') setStatus('The saved token still runs out ' + longDate(token.expiresOn) + '. Save the new one in the desk settings, then check again.', 'error');
+      else if (token.state === 'rejected') setStatus('GitHub does not accept the saved token. Save the new one in Google, then check again.', 'error');
+      else if (token.state === 'expiring') setStatus('The saved token still runs out ' + longDate(token.expiresOn) + '. Save the new one in Google, then check again.', 'error');
       else setStatus('The publishing token works' + (token.expiresOn ? ' until ' + longDate(token.expiresOn) : ' and has no end date') + '.');
     } catch (error) {
       setStatus(error.message, 'error');
