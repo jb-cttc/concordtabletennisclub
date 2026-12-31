@@ -15,7 +15,7 @@
   "apart": [null, null, 113, 97, 92, 111, 93, 99, 100, 115, 108.5, 98, 230, 82, 115, 114.5],
   "ratingMove": [null, null, 10, 18, 16, 13, 18, 14, 13, 15, 15, 20, 6, 20.5, 15, 13],
   "textedAhead": [null, null, null, null, null, 18, 32, 25, 31, 32, 28, 37, 6, 27, 32, 19],
-  "texts": [null, null, null, null, null, 34, 59, 53, 53, 57, 49, 56, 21, 51, 49, 36],
+  "texts": [null, null, null, null, null, 34, 59, 53, 53, 57, 49, 56, 21, 51, 49, 37],
   "answerSeconds": [null, null, null, null, null, 40.5, 48, 39.5, 38, 52, 51, 44, 44.5, 47, 42, 48],
   "forecastOff": [null, null, null, null, null, 12, 10, 3, 6, 3, 2, 3, 4, 4, 8, 2.5],
   "card": [null, null, null, null, 11, 16, 31, 22, 25, 19, 22, 19, 3, 15, 14, 23],
@@ -32,7 +32,7 @@
   "problems": [null, null, null, null, 10, 5, 17, 53, 75, 36, 17, 13, 2, 13, 15, 16],
   "gmailReads": [null, null, null, null, null, null, null, null, null, 372, 576, 350, 278, 377, 289, 798],
   "projectorHours": [null, null, null, null, null, null, null, 5.7, 10.8, 8.6, 8.3, 9.7, 2.9, 9.6, 9.3, 6.1],
-  "liveSeconds": [null, null, 93, 56.5, 254, 189, 55, 181, 160, 131, 95, 163, 136, 137, 52, 105],
+  "liveSeconds": [null, null, 93, 56.5, 254, 189, 55, 181, 160, 131, 95, 163, 136, 137, 52, 11258],
   "signedFromText": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 9, 13],
   "signedFromPayment": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0, 0],
   "volunteerAdmin": [null, null, null, null, null, null, null, null, null, 1, 1, 0, 0, 0, 0, 0],
@@ -55,7 +55,7 @@
   "coachesTaught": [null, null, null, 2, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 1, 0],
   "volunteers": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, 3, 12],
   "emailed": [null, null, 4, 5, 6, 7, 9, 9, 9, 10, 10, 10, 11, 13, 14, 14],
-  "emailSeconds": [null, null, 303, 141.5, 328.5, 405, 109, 348, 326, 230, 283, 360, 294, 195, 151, 178]
+  "emailSeconds": [null, null, 303, 141.5, 328.5, 405, 109, 348, 326, 230, 283, 360, 294, 195, 151, 10708]
  },
  "month": {
   "nights": [1, 9, 13, 11],
@@ -69,7 +69,7 @@
   "apart": [113, 96.5, 106, 108],
   "ratingMove": [10, 16, 15, 16],
   "textedAhead": [null, 50, 133, 104],
-  "texts": [null, 90, 232, 196],
+  "texts": [null, 90, 232, 197],
   "answerSeconds": [null, 47, 45.5, 44.5],
   "forecastOff": [null, 10, 3, 4],
   "card": [null, 58, 93, 69],
@@ -86,7 +86,7 @@
   "problems": [null, 32, 183, 57],
   "gmailReads": [null, null, 838, 345.5],
   "projectorHours": [null, null, 36.3, 34.6],
-  "liveSeconds": [93, 65, 160, 120.5],
+  "liveSeconds": [93, 65, 160, 136],
   "signedFromText": [null, null, null, 22],
   "signedFromPayment": [null, null, null, 0],
   "volunteerAdmin": [null, null, 2, 0],
@@ -109,7 +109,7 @@
   "coachesTaught": [null, 2, 3, 3],
   "volunteers": [null, null, null, 15],
   "emailed": [4, 9, 10, 14],
-  "emailSeconds": [303, 134, 326, 192]
+  "emailSeconds": [303, 134, 326, 195]
  },
  "night": {
   "signins": [23, 29, 35, null, null, 39, 25, null, null, 32, 40, null, null, 44, 40, null, 11, 39, 34, null, 20, 43, 36, 17, 38, 38, null, 17, 40, 28, null, 15, 41, 42, null, 15, null, 19, 32, 34, null, 20, 36, 28, null, 26, 37, 38],
@@ -182,6 +182,7 @@
   "2026-12-21": [13, 219],
   "2026-12-23": [14, 105],
   "2026-12-26": [14, 151],
-  "2026-12-28": [14, 178]
+  "2026-12-28": [14, 178],
+  "2026-12-30": [14, 21238]
  }
 }
