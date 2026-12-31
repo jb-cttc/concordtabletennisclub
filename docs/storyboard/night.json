@@ -1,6 +1,6 @@
 {
  "meta": {
-  "commit": "da627f083a7e234c3b53aebd4b18e9de019bd1c6",
+  "commit": "807e4c43c727924df249ab59b4624dc98059cf72",
   "intro": "A night at the club, from the volunteers who sign up days ahead to open and close, the players who text in and the coaches who book tables, through the round robin desk and the projector, to results on the site: what each person does, what the screen shows, what can go wrong, and how the tools behind it work.",
   "source": "Read from the repository at commit `{commit}`: the desk in apps-script/, its tests and simulator, and docs/round-robin-operations.md. Findings marked \"reproduced\" were run in the repository simulator (scripts/lib/desk-sim.js) or measured in a real browser on the local preview; the scripts that reproduce them are in docs/storyboard/repro/. Every repository file reference opens that line on GitHub.",
   "findingsNote": "Items noticed while walking a night through the code, most important first, each with how it was confirmed. None stops the club from running; each is a candidate for a future improvement."
@@ -10196,7 +10196,7 @@
       {
        "when": "The GitHub token is missing or about to run out",
        "happens": "From 29 days before the token's last day, a bar under the status line says when it runs out; it is red once GitHub refuses the token. The scheduled run still publishes, hours later.",
-       "handling": "The club account makes a new token on GitHub, saves it in the desk settings and clicks **Check token**. The bar goes once the new token is seen.",
+       "handling": "The club account makes a new token on GitHub, saves it in Google and clicks **Check token**. The bar goes once the new token is seen.",
        "status": "handled",
        "evidence": "apps-script/PublishTimer.js:85"
       }
