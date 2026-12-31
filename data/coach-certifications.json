@@ -3,8 +3,10 @@
   "showWhilePending": [],
   "coaches": {
     "Dominic Chan": {
-      "status": "USATT Certification Active",
-      "level": "Coaching Level 1"
+      "status": "USATT Certification Pending",
+      "level": null,
+      "hidden": true,
+      "contact": "<a href=\"mailto:dominicchan@sbcglobal.net\">dominicchan@sbcglobal.net</a>"
     },
     "Fuqun (Bill) Xing": {
       "status": "USATT Certification Pending",
