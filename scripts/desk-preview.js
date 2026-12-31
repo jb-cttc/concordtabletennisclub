@@ -682,5 +682,5 @@ http.createServer(function (request, response) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : '';
   response.setHeader('content-type', 'text/html; charset=utf-8');
   const view = url.searchParams.get('view');
-  response.end(view === 'cash' ? cashPage() : view === 'volunteers' ? stub + fs.readFileSync(path.join(DESK, 'VolunteerAdminPage.html'), 'utf8') : page(date));
+  response.end(view === 'cash' ? cashPage() : view === 'volunteers' ? stub + fs.readFileSync(path.join(DESK, 'VolunteerAdminPage.html'), 'utf8') + fs.readFileSync(path.join(DESK, 'Ask.html'), 'utf8') : page(date));
 }).listen(PORT, function () { console.log('Desk preview (in-memory, not Google): http://localhost:' + PORT + '/?date=2026-09-28 and the cash flow page at http://localhost:' + PORT + '/?view=cash'); });

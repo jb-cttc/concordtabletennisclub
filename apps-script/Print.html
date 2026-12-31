@@ -300,8 +300,12 @@
     if (window.cttcDesk.equalizerPrint && window.cttcDesk.equalizerPrint()) return window.cttcEqualizerPrint(window.cttcDesk.equalizerPrint());
     var desk = window.cttcDesk.print();
     if (!desk.groups.length) return;
-    if (window.cttcDesk.needsPrintSave() && confirm('Save draft changes before printing RR sheets?')) {
-      if (!await window.cttcDesk.saveDraft() && !confirm('Google save was not confirmed. Print this device draft anyway?')) return;
+    if (window.cttcDesk.needsPrintSave()) {
+      var choice = await window.cttcAsk({ title: 'Save before printing?', lines: ['The latest changes are not in Google Sheets yet.'], ok: 'Save and print', other: 'Print without saving' });
+      if (!choice) return;
+      if (choice === true && !await window.cttcDesk.saveDraft() && !await window.cttcAsk({ title: 'Print anyway?', lines: ['Google Sheets did not confirm the save. The sheets would show this device\'s copy.'], ok: 'Print anyway' })) return;
+      desk = window.cttcDesk.print();
+      if (!desk.groups.length) return;
     }
     var ids = desk.groups.reduce(function (all, group) { return all.concat(group.playerIds); }, []);
     var result = { records: {}, missing: ids.length };

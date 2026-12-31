@@ -53,8 +53,8 @@ const context = {
     getElementById: function (id) { return id === 'print-root' ? root : id === 'print-sheets' ? button : status; },
     body: { classList: { add: function () {}, remove: function () {} } }
   },
-  confirm: function (message) { prompts += 1; return message.includes('Print this device draft') ? printChoice : saveChoice; },
   window: {
+    cttcAsk: async function (question) { prompts += 1; return question.title === 'Print anyway?' ? printChoice : saveChoice; },
     CTTCOrganizer: { sheetAdjustment: function () { return ''; } },
     cttcRequest: async function (name, ids, date) {
       assert.equal(name, 'getPlayerRecordsForPrint');
@@ -95,7 +95,10 @@ async function check() {
   dirty = true;
   saveChoice = false;
   await listeners.click();
-  assert.equal(saveCalls, 0);
+  assert.equal(classes.has('previewing'), false, 'Cancel prints nothing');
+  saveChoice = 'other';
+  await listeners.click();
+  assert.equal(saveCalls, 0, 'Print without saving');
   assert.equal(classes.has('previewing'), true);
   root.children[0].children[0].click();
 
@@ -115,7 +118,7 @@ async function check() {
   await listeners.click();
   assert.equal(saveCalls, 3);
   assert.equal(classes.has('previewing'), true);
-  assert.equal(prompts, 6);
+  assert.equal(prompts, 7);
   root.children[0].children[0].click();
   recordsAvailable = false;
   await listeners.click();

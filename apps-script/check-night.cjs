@@ -649,7 +649,7 @@ const cases = {
     assert.match(summary(tab), /rebalance recommended/, 'a group of 7 at the top tables is flagged');
     tab.confirmAnswer = () => false;
     tab.click(tab.$('[data-group-size="5"]'));
-    assert.match(tab.confirms.pop(), /groups of 5 \(or 4\)\? Manual moves are replaced/);
+    assert.match(tab.confirms.pop(), /groups of 5 \(or 4\)\?\s+Manual moves are replaced/);
     assert.deepEqual(sizes(tab), [5, 7, 6, 7]);
     assert.equal(pressed(tab), '7');
     tab.confirmAnswer = () => true;

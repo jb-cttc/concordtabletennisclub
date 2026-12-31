@@ -81,7 +81,8 @@ const context = {
   pendingSwitch: () => false,
   setGroups: arrays => { context.state.groups = arrays.map((playerIds, index) => ({ groupNumber: index + 1, playerIds })); },
   setStatus: message => { context.status = message; },
-  confirm: () => true,
+  ask: async () => true,
+  shortDate: value => value,
   lockBusy: '',
   renderFinalizeButton: () => {},
   reports: [],
@@ -119,119 +120,132 @@ assert.equal(context.state.matches[0].playerOneGames, 3);
 assert.equal(context.pendingRecovery, null);
 assert.equal(classes.has('draft-pending'), false);
 
-// A copy older than Google's version is never restored by itself, but it can be chosen on purpose.
-context.state.session.revision = 5;
-context.offerDeviceDraft(context.date.value);
-assert.equal(context.canRecoverDraft(context.pendingRecovery, context.state.session), false, 'newer Sheet revision blocks plain recovery');
-assert.equal(context.recoverButton.hidden, false, 'a stale copy can still be chosen');
-assert.equal(context.recoverButton.textContent, "Use this device's copy");
-assert.equal(context.discardButton.textContent, "Keep Google's version");
-assert.match(context.draftMessage.textContent, /Google Sheets: 0 players, 0 of 0 matches scored\. This device: 1 player, 1 of 1 match scored\. They differ in 1 match result and the groups\. Google Sheets changed after this copy was made.*Choose which to keep\./);
-assert.match(context.draftMessage.textContent, /Finalize and the other buttons are paused until you choose/);
-assert.equal(context.exportButton.hidden, false, 'conflicting device copy stays downloadable');
-assert.equal(context.reports.pop().kind, 'device copy not restorable', 'a copy that needs a choice is reported');
-context.confirm = () => false;
-controls.recover();
-assert.notEqual(context.pendingRecovery, null, 'declining to replace Google keeps the choice open');
-controls.discard();
-assert.equal(stored.has(key), true, 'declining to discard keeps the copy');
-context.confirm = () => true;
-controls.discard();
-assert.equal(stored.has(key), false);
-assert.equal(classes.has('draft-pending'), false);
-
-// Choosing the stale copy loads it at Google's revision, so it syncs over Google's version.
-stored.set(key, original);
-context.state.roster = [];
-context.state.matches = [];
-context.offerDeviceDraft(context.date.value);
-controls.recover();
-assert.deepEqual(Array.from(context.state.roster), ['player-example']);
-assert.equal(context.pendingRecovery, null);
-assert.equal(JSON.parse(stored.get(key)).revision, 5, 'the chosen copy now builds on Google\'s revision');
-assert.match(context.status, /replaces Google Sheets' version/);
-
-// A finalized session is never replaced by a device copy.
-context.state.session = { revision: 6, status: 'finalized', groups: [], matches: [] };
-stored.set(key, original);
-context.offerDeviceDraft(context.date.value);
-assert.equal(context.recoverButton.hidden, true);
-assert.match(context.draftMessage.textContent, /already finalized in Google Sheets/);
-controls.recover();
-assert.notEqual(context.pendingRecovery, null, 'the recover action refuses over a finalized session');
-controls.discard();
-
-// A copy Google already holds (a save that arrived after its reply was lost) goes quietly.
-context.state.session = {
-  revision: 9, status: 'active', groups: [{ groupNumber: 1, players: [{ playerId: 'player-example' }] }],
-  matches: [{ playerOneId: 'player-example', playerTwoId: 'player-other', playerOneGames: 3, playerTwoGames: 1, forfeit: false, forfeitedBy: null, wonBy: null }]
-};
-stored.set(key, original);
-context.reports.length = 0;
-context.offerDeviceDraft(context.date.value);
-assert.equal(stored.has(key), false, 'an identical copy is dropped');
-assert.equal(context.pendingRecovery, null);
-assert.equal(context.draftNotice.hidden, true, 'and nothing asks the desk to choose');
-assert.equal(context.reports.length, 0);
-
-// Copies that differ only in what contentKey ignores are kept: a promotion, or which group number holds whom.
-const twoGroups = { version: 1, date: '2026-10-07', revision: 3, roster: ['p1', 'p2'], groups: [{ groupNumber: 1, playerIds: ['p1'] }, { groupNumber: 2, playerIds: ['p2'] }], matches: [], promotions: { p2: { fromGroup: 3 } } };
-const serverTwo = (first, second, promoted) => ({ revision: 9, status: 'active', groups: [{ groupNumber: 1, players: [{ playerId: first }] }, { groupNumber: 2, players: [{ playerId: second, promotionFromGroup: promoted }] }], matches: [] });
-context.state.session = serverTwo('p1', 'p2', 3);
-stored.set(key, JSON.stringify(twoGroups));
-context.offerDeviceDraft(context.date.value);
-assert.equal(stored.has(key), false, 'same groups, numbering and promotions: identical');
-context.state.session = serverTwo('p1', 'p2', null);
-stored.set(key, JSON.stringify(twoGroups));
-context.offerDeviceDraft(context.date.value);
-assert.equal(stored.has(key), true, 'a promotion only on this device is not dropped');
-assert.match(context.draftMessage.textContent, /They differ in promotions\./);
-context.state.session = serverTwo('p2', 'p1', 3);
-context.offerDeviceDraft(context.date.value);
-assert.match(context.draftMessage.textContent, /They differ in the groups and promotions\./, 'swapped group numbers are a difference');
-context.clearDeviceDraft(context.date.value);
-
-context.state.session = null;
-context.state.roster = ['player-example'];
-context.persistDeviceDraft();
-context.state.session = { revision: 1, status: 'draft', groups: [], matches: [] };
-context.offerDeviceDraft(context.date.value);
-assert.equal(context.recoverButton.hidden, false, 'empty session created before a lost response can recover');
-context.state.session.groups = [{ groupNumber: 1, players: [{ playerId: 'player-example' }] }];
-assert.equal(context.canRecoverDraft(context.pendingRecovery, context.state.session), false, 'nonempty server session blocks recovery');
-
-stored.set(key, '{broken');
-context.offerDeviceDraft(context.date.value);
-assert.equal(context.recoverButton.hidden, true, 'unreadable copy cannot be restored');
-assert.equal(context.exportButton.hidden, false, 'unreadable copy can be downloaded');
-context.persistDeviceDraft();
-assert.equal(stored.get(key), '{broken', 'unreadable copy must not be overwritten');
-
-const saveStart = html.indexOf('  async function save(');
-const saveEnd = html.indexOf('  async function finalize()', saveStart);
-assert.ok(saveStart > 0 && saveEnd > saveStart, 'save functions must exist');
 let googleCalls = 0;
 let probeCalls = 0;
 let probeSuccess;
 let probeFailure;
 let saveTimeout;
-context.pendingRecovery = null;
-context.state.session = null;
-context.state.roster = ['player-example'];
-context.saveNeedsReload = false;
-context.saveInFlight = false;
-context.call = function () { googleCalls += 1; return new Promise(function () {}); };
-context.google = { script: { run: {
-  withSuccessHandler: function (handler) { probeSuccess = handler; return this; },
-  withFailureHandler: function (handler) { probeFailure = handler; return this; },
-  checkDeskConnection: function () { probeCalls += 1; }
-} } };
-context.printState = function () { return JSON.stringify(context.state); };
-context.render = function () {};
-context.setTimeout = function (handler) { saveTimeout = handler; return 1; };
-context.clearTimeout = function () {};
-stored.delete(key);
-vm.runInContext(html.slice(saveStart, saveEnd), context);
+
+async function checkCopies() {
+  // A copy older than Google's version is never restored by itself, but it can be chosen on purpose.
+  context.state.session.revision = 5;
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(context.canRecoverDraft(context.pendingRecovery, context.state.session), false, 'newer Sheet revision blocks plain recovery');
+  assert.equal(context.recoverButton.hidden, false, 'a stale copy can still be chosen');
+  assert.equal(context.recoverButton.textContent, "Use this device's copy");
+  assert.equal(context.discardButton.textContent, "Keep Google's version");
+  assert.match(context.draftMessage.textContent, /Google Sheets: 0 players, 0 of 0 matches scored\. This device: 1 player, 1 of 1 match scored\. They differ in 1 match result and the groups\. Google Sheets changed after this copy was made.*Choose which to keep\./);
+  assert.match(context.draftMessage.textContent, /Finalize and the other buttons are paused until you choose/);
+  assert.equal(context.exportButton.hidden, false, 'conflicting device copy stays downloadable');
+  assert.equal(context.reports.pop().kind, 'device copy not restorable', 'a copy that needs a choice is reported');
+  context.ask = async () => false;
+  await controls.recover();
+  assert.notEqual(context.pendingRecovery, null, 'declining to replace Google keeps the choice open');
+  await controls.discard();
+  assert.equal(stored.has(key), true, 'declining to discard keeps the copy');
+  context.ask = async () => true;
+  await controls.discard();
+  assert.equal(stored.has(key), false);
+  assert.equal(classes.has('draft-pending'), false);
+
+  // Choosing the stale copy loads it at Google's revision, so it syncs over Google's version.
+  stored.set(key, original);
+  context.state.roster = [];
+  context.state.matches = [];
+  context.offerDeviceDraft(context.date.value);
+  await controls.recover();
+  assert.deepEqual(Array.from(context.state.roster), ['player-example']);
+  assert.equal(context.pendingRecovery, null);
+  assert.equal(JSON.parse(stored.get(key)).revision, 5, 'the chosen copy now builds on Google\'s revision');
+  assert.match(context.status, /replaces Google Sheets' version/);
+
+  // The page keeps running while the question is open: a copy that is no longer the one asked about is left alone.
+  stored.set(key, original);
+  context.offerDeviceDraft(context.date.value);
+  const other = { date: context.date.value, groups: [], roster: [], matches: [] };
+  context.ask = async () => { context.pendingRecovery = other; return true; };
+  await controls.discard();
+  assert.equal(stored.has(key), true, 'a different copy than the one asked about is not deleted');
+  assert.equal(context.pendingRecovery, other);
+  context.ask = async () => true;
+
+  // A finalized session is never replaced by a device copy.
+  context.state.session = { revision: 6, status: 'finalized', groups: [], matches: [] };
+  stored.set(key, original);
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(context.recoverButton.hidden, true);
+  assert.match(context.draftMessage.textContent, /already finalized in Google Sheets/);
+  await controls.recover();
+  assert.notEqual(context.pendingRecovery, null, 'the recover action refuses over a finalized session');
+  await controls.discard();
+
+  // A copy Google already holds (a save that arrived after its reply was lost) goes quietly.
+  context.state.session = {
+    revision: 9, status: 'active', groups: [{ groupNumber: 1, players: [{ playerId: 'player-example' }] }],
+    matches: [{ playerOneId: 'player-example', playerTwoId: 'player-other', playerOneGames: 3, playerTwoGames: 1, forfeit: false, forfeitedBy: null, wonBy: null }]
+  };
+  stored.set(key, original);
+  context.reports.length = 0;
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(stored.has(key), false, 'an identical copy is dropped');
+  assert.equal(context.pendingRecovery, null);
+  assert.equal(context.draftNotice.hidden, true, 'and nothing asks the desk to choose');
+  assert.equal(context.reports.length, 0);
+
+  // Copies that differ only in what contentKey ignores are kept: a promotion, or which group number holds whom.
+  const twoGroups = { version: 1, date: '2026-10-07', revision: 3, roster: ['p1', 'p2'], groups: [{ groupNumber: 1, playerIds: ['p1'] }, { groupNumber: 2, playerIds: ['p2'] }], matches: [], promotions: { p2: { fromGroup: 3 } } };
+  const serverTwo = (first, second, promoted) => ({ revision: 9, status: 'active', groups: [{ groupNumber: 1, players: [{ playerId: first }] }, { groupNumber: 2, players: [{ playerId: second, promotionFromGroup: promoted }] }], matches: [] });
+  context.state.session = serverTwo('p1', 'p2', 3);
+  stored.set(key, JSON.stringify(twoGroups));
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(stored.has(key), false, 'same groups, numbering and promotions: identical');
+  context.state.session = serverTwo('p1', 'p2', null);
+  stored.set(key, JSON.stringify(twoGroups));
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(stored.has(key), true, 'a promotion only on this device is not dropped');
+  assert.match(context.draftMessage.textContent, /They differ in promotions\./);
+  context.state.session = serverTwo('p2', 'p1', 3);
+  context.offerDeviceDraft(context.date.value);
+  assert.match(context.draftMessage.textContent, /They differ in the groups and promotions\./, 'swapped group numbers are a difference');
+  context.clearDeviceDraft(context.date.value);
+
+  context.state.session = null;
+  context.state.roster = ['player-example'];
+  context.persistDeviceDraft();
+  context.state.session = { revision: 1, status: 'draft', groups: [], matches: [] };
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(context.recoverButton.hidden, false, 'empty session created before a lost response can recover');
+  context.state.session.groups = [{ groupNumber: 1, players: [{ playerId: 'player-example' }] }];
+  assert.equal(context.canRecoverDraft(context.pendingRecovery, context.state.session), false, 'nonempty server session blocks recovery');
+
+  stored.set(key, '{broken');
+  context.offerDeviceDraft(context.date.value);
+  assert.equal(context.recoverButton.hidden, true, 'unreadable copy cannot be restored');
+  assert.equal(context.exportButton.hidden, false, 'unreadable copy can be downloaded');
+  context.persistDeviceDraft();
+  assert.equal(stored.get(key), '{broken', 'unreadable copy must not be overwritten');
+
+  const saveStart = html.indexOf('  async function save(');
+  const saveEnd = html.indexOf('  async function finalize()', saveStart);
+  assert.ok(saveStart > 0 && saveEnd > saveStart, 'save functions must exist');
+  context.pendingRecovery = null;
+  context.state.session = null;
+  context.state.roster = ['player-example'];
+  context.saveNeedsReload = false;
+  context.saveInFlight = false;
+  context.call = function () { googleCalls += 1; return new Promise(function () {}); };
+  context.google = { script: { run: {
+    withSuccessHandler: function (handler) { probeSuccess = handler; return this; },
+    withFailureHandler: function (handler) { probeFailure = handler; return this; },
+    checkDeskConnection: function () { probeCalls += 1; }
+  } } };
+  context.printState = function () { return JSON.stringify(context.state); };
+  context.render = function () {};
+  context.setTimeout = function (handler) { saveTimeout = handler; return 1; };
+  context.clearTimeout = function () {};
+  stored.delete(key);
+  vm.runInContext(html.slice(saveStart, saveEnd), context);
+}
 
 async function checkSave() {
   const deviceResult = await context.save();
@@ -494,4 +508,4 @@ async function checkAutoSync() {
   console.log('Automatic sync checks passed');
 }
 
-checkSave().then(checkAutoSync).catch(function (error) { console.error(error); process.exitCode = 1; });
+checkCopies().then(checkSave).then(checkAutoSync).catch(function (error) { console.error(error); process.exitCode = 1; });

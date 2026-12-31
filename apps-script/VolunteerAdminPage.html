@@ -1008,7 +1008,7 @@ body{accent-color:var(--brand);-webkit-font-smoothing:antialiased}
     }, function (error) { say((error.message || String(error)) + ' Nothing may have been saved: reload before trying again.', 'error'); });
     drawFoot();
   });
-  $('clear').addEventListener('click', function () { if (count() && !confirm('Discard all ' + count() + ' changes?')) return; bucket = { newPlayers: [], changes: [] }; note = ''; changed(); });
+  $('clear').addEventListener('click', async function () { if (count() && !await window.cttcAsk({ title: 'Discard ' + (count() === 1 ? 'this change' : 'all ' + count() + ' changes') + '?', lines: ['Nothing has been sent or saved yet.'], ok: 'Discard', danger: true })) return; bucket = { newPlayers: [], changes: [] }; note = ''; changed(); });
   $('bucketOpen').addEventListener('click', function () { $('drawer').hidden = false; drawDrawer(); });
   $('drawerClose').addEventListener('click', function () { $('drawer').hidden = true; });
   $('find').addEventListener('input', render);

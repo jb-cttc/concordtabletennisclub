@@ -502,7 +502,14 @@ window.CTTCEqualizerDesk = function (desk) {
       desk.setStatus('Still saving the last results to Google Sheets. Try again in a moment.', 'error');
       return;
     }
-    if (!desk.confirm('Finalize this Equalizer and update every player’s rating?\n\nEach player (both partners in doubles) gains or gives 8 EQ rating points a match; round robin ratings do not change. Until it is published you can click the lock to reopen and correct it.')) return;
+    if (!await desk.ask({
+      title: 'Finalize this Equalizer?',
+      lines: [
+        'Each player (both partners in doubles) gains or gives 8 EQ rating points a match. Round robin ratings do not change.',
+        'Until it is published, you can click the lock to reopen and correct it.'
+      ],
+      ok: 'Finalize'
+    })) return;
     var stop = desk.busyStatus('Finalizing the Equalizer...');
     try {
       var fresh = await desk.call('getEqualizerState', eq.date);
@@ -529,7 +536,7 @@ window.CTTCEqualizerDesk = function (desk) {
     }
   }
   async function reopen() {
-    if (!desk.confirm('Reopen this Equalizer?\n\nIts rating changes are reversed and the results can be corrected. Finalize it again afterwards.')) return;
+    if (!await desk.ask({ title: 'Reopen this Equalizer?', lines: ['Its rating changes are reversed and the results can be corrected. Finalize it again afterwards.'], ok: 'Reopen Equalizer' })) return;
     var stop = desk.busyStatus('Reopening the Equalizer...');
     try {
       var state = await desk.call('reopenEqualizer', eq.date, eq.session.revision);

@@ -14,6 +14,7 @@ var VOLUNTEER_ADMIN_MAX_NEW_ = 10;
 
 function volunteerAdminPage_() {
   return HtmlService.createHtmlOutputFromFile('VolunteerAdminPage')
+    .append(include('Ask'))
     .setTitle('CTTC Volunteer Admin')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

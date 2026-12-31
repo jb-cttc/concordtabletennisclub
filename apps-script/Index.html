@@ -328,6 +328,7 @@
   setTimeout(function () { render(); flush(); }, 0);
 })();
 </script>
+<?!= include('Ask') ?>
 <?!= include('Standings') ?>
 <?!= include('Organizer') ?>
 <?!= include('EqualizerRulesPage') ?>
@@ -395,6 +396,9 @@
   var collapsedGroups = {};
   var context = document.getElementById('promotion-context');
 
+  // Questions are asked in the desk's own window (Ask.html), never the browser's confirm().
+  var ask = window.cttcAsk;
+
   // ---- The Equalizer (Equalizer.html) and the Round robin | Equalizer switch ----
   var eqDesk = window.CTTCEqualizerDesk({
     player: function (id) { return byId[id]; },
@@ -405,7 +409,7 @@
     busyStatus: busyStatus,
     sentence: sentence,
     reportDeskProblem: reportDeskProblem,
-    confirm: function (text) { return confirm(text); },
+    ask: ask,
     // After an Equalizer finalize or reopen: the directory's EQ ratings from Google.
     refreshRatings: function () {
       call('listPlayers').then(function (list) {
@@ -1000,7 +1004,7 @@
     if (!recoverable) reportDeskProblem('device copy not restorable', draftMessage.textContent, { copyRevision: pendingRecovery.revision == null ? null : pendingRecovery.revision });
     return '';
   }
-  recoverButton.addEventListener('click', function () {
+  recoverButton.addEventListener('click', async function () {
     var draft = pendingRecovery;
     if (!draft) return;
     var replacing = !canRecoverDraft(draft, state.session);
@@ -1009,7 +1013,19 @@
       showDraftNotice('The device copy contains players no longer in the directory. Download it for review.', false);
       return;
     }
-    if (replacing && !confirm('Use this device\'s copy of ' + draft.date + ' and replace what Google Sheets has?\n\nGoogle Sheets: ' + (state.session ? copySummary(sessionGroupIds(state.session), state.session.matches || []) : 'no session') + '\nThis device: ' + copySummary(draftGroupIds(draft), draft.matches) + '\n' + copyDifferences(draft, state.session).trim() + '\n\nGoogle\'s version is overwritten when this copy syncs.')) return;
+    if (replacing) {
+      var sure = await ask({
+        title: 'Use this device\'s copy of ' + shortDate(draft.date) + '?',
+        lines: [
+          'Google Sheets: ' + (state.session ? copySummary(sessionGroupIds(state.session), state.session.matches || []) : 'no session') + '.',
+          'This device: ' + copySummary(draftGroupIds(draft), draft.matches) + '.' + copyDifferences(draft, state.session),
+          'Google\'s version is overwritten when this copy syncs.'
+        ],
+        ok: 'Use this device\'s copy',
+        danger: true
+      });
+      if (!sure || pendingRecovery !== draft || !canAdoptDraft(draft, state.session)) return;
+    }
     state.roster = draft.roster.slice();
     state.promotions = draft.promotions || {};
     state.matches = draft.matches;
@@ -1029,12 +1045,17 @@
     link.click();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
-  discardButton.addEventListener('click', function () {
-    if (!pendingRecovery) return;
-    var question = canAdoptDraft(pendingRecovery, state.session) && !canRecoverDraft(pendingRecovery, state.session)
-      ? 'Keep Google Sheets\' version of ' + pendingRecovery.date + ' and delete this device\'s copy? Download it first if you might need it. This cannot be undone.'
-      : 'Discard the unsynced device copy for ' + pendingRecovery.date + '? This cannot be undone.';
-    if (confirm(question)) clearDeviceDraft(pendingRecovery.date);
+  discardButton.addEventListener('click', async function () {
+    var draft = pendingRecovery;
+    if (!draft) return;
+    var keepGoogle = canAdoptDraft(draft, state.session) && !canRecoverDraft(draft, state.session);
+    var sure = await ask({
+      title: keepGoogle ? 'Keep Google\'s version of ' + shortDate(draft.date) + '?' : 'Discard this device\'s copy of ' + shortDate(draft.date) + '?',
+      lines: [(keepGoogle ? 'This device\'s copy is deleted. Download it first if you might need it.' : 'Its changes never reached Google Sheets.') + ' This cannot be undone.'],
+      ok: keepGoogle ? 'Keep Google\'s version' : 'Discard copy',
+      danger: true
+    });
+    if (sure && pendingRecovery === draft) clearDeviceDraft(draft.date);
   });
 
   // numbers: each array's group number (from Google, a device copy or a merge), or KEEP_NUMBERS for arrays that are
@@ -1166,9 +1187,16 @@
     var byHand = arrangedByHand();
     var scored = scoringStarted();
     var printed = sheetsPrinted();
-    if (!byHand && !scored && !printed) return '';
-    return what + '?' + (printed ? ' The sheets are already printed, so players may change groups.' : '') + (byHand ? ' Manual moves are replaced; promotions are reapplied.' : '') +
-      (scored ? ' Scores already entered stay only for players who stay in the same group together.' : '');
+    if (!byHand && !scored && !printed) return null;
+    return {
+      title: what + '?',
+      lines: [
+        printed ? 'The sheets are already printed, so players may change groups.' : '',
+        byHand ? 'Manual moves are replaced; promotions are reapplied.' : '',
+        scored ? 'Scores already entered stay only for players who stay in the same group together.' : ''
+      ],
+      ok: 'Rebuild groups'
+    };
   }
 
   // Players moved up with the arrows, by the group they started in (an index), for the Player board's ▲. A rebuild by
@@ -2008,9 +2036,20 @@
       var section = typeof window !== 'undefined' && window[source[0]];
       var open = section && section.openCount ? section.openCount() : null;
       if (!open || !(open.payments || open.credit)) return '';
-      return '\n\n' + source[1] + ': ' + [open.payments ? open.payments + ' ' + source[2] + ' payment' + (open.payments === 1 ? '' : 's') + ' still to match' : '', open.credit ? open.credit + ' player' + (open.credit === 1 ? '' : 's') + ' marked ' + source[3] + ' with no ' + source[2] + ' payment' : ''].filter(Boolean).join(', and ') + '. They stay in Cashless payments, to match after finalizing too.';
-    }).join('');
-    if (!confirm('Finalize this session and update every player rating?\n\nThe session locks and publishes to the club site in 2 minutes, and the results email goes out 2 minutes after the site shows it. Until publishing you can click the lock button to reopen and correct it, or use Publish now to go out immediately.' + cardNote)) return;
+      return source[1] + ': ' + [open.payments ? open.payments + ' ' + source[2] + ' payment' + (open.payments === 1 ? '' : 's') + ' still to match' : '', open.credit ? open.credit + ' player' + (open.credit === 1 ? '' : 's') + ' marked ' + source[3] + ' with no ' + source[2] + ' payment' : ''].filter(Boolean).join(', and ') + '. They stay in Cashless payments, to match after finalizing too.';
+    });
+    var asked = printState();
+    var sure = await ask({
+      title: 'Finalize this session?',
+      lines: [
+        'Every player\'s rating is updated and the session locks.',
+        'It publishes to the club site in 2 minutes, and the results email goes out 2 minutes after the site shows it. Until it publishes, you can click the lock button to reopen and correct it.'
+      ].concat(cardNote),
+      ok: 'Finalize'
+    });
+    if (!sure) return;
+    // The page kept running while the question was open: only what was on screen when it was asked is finalized.
+    if (printState() !== asked) { setStatus('Not finalized: the groups or scores changed while the question was open. Check them, then finalize again.', 'error'); return; }
     var stopClock = busyStatus('Finalizing ratings...');
     try {
       state.session = await call('finalizeSession', saved.sessionId, saved.revision);
@@ -2059,9 +2098,23 @@
 
   async function reopen() {
     if (lockBusy) return;
-    if (!confirm('Reopen this session?\n\nThis will:\n• unlock the session so scores can be edited again\n• reverse every rating change from this session, using the rating ledger\n\nAfter you make your adjustments, click Finalize RR Results again to re-apply the rating changes.\n\nAre you sure?')) return;
     lockBusy = 'reopen';
     renderFinalizeButton();
+    try {
+      if (await ask({
+        title: 'Reopen this session?',
+        lines: [
+          'Its scores can be edited again, and every rating change it made is reversed.',
+          'When you are done, click Finalize RR Results again to update the ratings.'
+        ],
+        ok: 'Reopen session'
+      })) await reopenSteps();
+    } finally {
+      lockBusy = '';
+      renderFinalizeButton();
+    }
+  }
+  async function reopenSteps() {
     var stopClock = busyStatus('Reopening session...');
     var reopenedRevision = state.session.revision + 1;
     try {
@@ -2082,9 +2135,6 @@
         setStatus('Not reopened: ' + sentence(error.message) + (outcome === 'unknown' ? ' Google Sheets could not be reached to double-check, so reload the page before trying again.' : ''), 'error');
         if (!/\(Reference [0-9A-F]{8}\)/.test(error.message)) reportDeskProblem('reopen failed', error.message, { checked: outcome });
       }
-    } finally {
-      lockBusy = '';
-      renderFinalizeButton();
     }
   }
 
@@ -2168,6 +2218,8 @@
   }
   function renderPublish() {
     var info = publish.info;
+    // The timer ran out while "Publish now?" was open: it is happening anyway, so the question goes.
+    if (publish.asking && (!info || info.state !== publish.asking)) ask.close();
     // The round robin's or the Equalizer's publish, whichever this date finalized (the Equalizer's id ends -equalizer).
     var equalizerPublish = !!info && /-equalizer$/.test(String(info.sessionId || ''));
     var finalized = equalizerPublish ? eqDesk.locked() : !!state.session && state.session.status === 'finalized';
@@ -2216,10 +2268,19 @@
     var info = publish.info;
     if (!button || !info || !info.sessionId) return;
     var name = button.dataset.call;
-    var question = name === 'sendEmailNow'
-      ? 'Send the results email to the distribution list now?'
-      : 'Publish this session to the club site now?\n\nOnce it is published it can no longer be reopened here.';
-    if (!confirm(question)) return;
+    var question = name === 'sendEmailNow' ? {
+      title: 'Email the results now?',
+      lines: ['They go to everyone on the results email list.'],
+      ok: 'Send now'
+    } : {
+      title: 'Publish these results now?',
+      lines: ['They go on the club website for everyone to see.', 'After that this session can no longer be reopened.' + (/-equalizer$/.test(String(info.sessionId)) ? '' : ' A wrong score can still be fixed with Correct a result.')],
+      ok: 'Publish now'
+    };
+    publish.asking = info.state;
+    var sure = await ask(question);
+    publish.asking = null;
+    if (!sure) return;
     button.disabled = true;
     try { publishApply(await call(name, info.sessionId)); }
     catch (error) { setStatus(error.message, 'error'); button.disabled = false; }
@@ -2422,22 +2483,22 @@
   });
   document.getElementById('load').addEventListener('click', load);
   date.addEventListener('change', load);
-  document.getElementById('rebuild').addEventListener('click', function () {
+  document.getElementById('rebuild').addEventListener('click', async function () {
     if (pendingRecovery) return;
     var question = rebuildQuestion('Rebuild groups by rating');
-    if (question && !confirm(question)) return;
+    if (question && (!await ask(question) || pendingRecovery || locked())) return;
     organize();
     persistDeviceDraft();
     setStatus('Groups rebuilt by rating' + (Object.keys(state.promotions).length ? ' with ' + Object.keys(state.promotions).length + ' promotion(s)' : '') + '.');
   });
-  document.getElementById('group-size').addEventListener('click', function (event) {
+  document.getElementById('group-size').addEventListener('click', async function (event) {
     var button = event.target.closest('[data-group-size]');
     if (!button || pendingRecovery || locked()) return;
     var size = Number(button.getAttribute('data-group-size'));
     if (size === groupSize()) return;
     var range = groupSizeRange(size);
-    var question = state.roster.length ? rebuildQuestion('Rebuild groups by rating in ' + range) : '';
-    if (question && !confirm(question)) return;
+    var question = state.roster.length ? rebuildQuestion('Rebuild groups by rating in ' + range) : null;
+    if (question && (!await ask(question) || pendingRecovery || locked())) return;
     setGroupSize(size);
     if (!state.roster.length) {
       render();
@@ -2448,15 +2509,15 @@
     persistDeviceDraft();
     setStatus('Groups rebuilt by rating in ' + range + (Object.keys(state.promotions).length ? ' with ' + Object.keys(state.promotions).length + ' promotion(s)' : '') + '.');
   });
-  document.getElementById('clear-roster').addEventListener('click', function () {
+  document.getElementById('clear-roster').addEventListener('click', async function () {
     if (state.event === 'equalizer') {
-      if (!confirm('Remove everyone from the ' + shortDate(date.value) + ' Equalizer?')) return;
+      if (!await ask({ title: 'Remove everyone from the ' + shortDate(date.value) + ' Equalizer?', ok: 'Remove everyone', danger: true })) return;
       if (eqDesk.clear()) { state.roster = []; render(); setStatus('Equalizer cleared.'); }
       return;
     }
     if (pendingRecovery) return;
     var undoPrint = sheetsPrinted();
-    if (!confirm('Remove everyone from the ' + shortDate(date.value) + ' RR draft?' + (undoPrint ? ' This also undoes the sheets print, on every device.' : ''))) return;
+    if (!await ask({ title: 'Remove everyone from the ' + shortDate(date.value) + ' round robin?', lines: [undoPrint ? 'This also undoes the sheets print, on every device.' : ''], ok: 'Remove everyone', danger: true }) || pendingRecovery || locked()) return;
     if (undoPrint) window.cttcPlayerBoard.forgetPrint();
     state.roster = [];
     state.promotions = {};
@@ -5746,9 +5807,9 @@ function paymentSource(S) {
     loadFailed = !ready;
     showStep();
   });
-  launcher.addEventListener('click', function () {
+  launcher.addEventListener('click', async function () {
     if (open) return;
-    if (window.cttcDesk.needsPrintSave() && !confirm('Load the September 23 example? Unsaved roster or score changes will be lost.')) return;
+    if (window.cttcDesk.needsPrintSave() && (!await window.cttcAsk({ title: 'Load the September 23 example?', lines: ['Unsaved roster or score changes will be lost.'], ok: 'Load example', danger: true }) || open)) return;
     stepIndex = 0;
     ready = false;
     loadFailed = false;
