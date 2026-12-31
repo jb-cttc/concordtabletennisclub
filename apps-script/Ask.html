@@ -1,0 +1,83 @@
+<style>
+/* The desk's own question window (cttcAsk below). It carries its own button styles, so a page without DeskTheme.html
+   (Volunteer Admin) shows it the same way; colours are the theme's variables, which both pages define. */
+.ask{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--panel);color:var(--ink);box-shadow:0 16px 45px #0006;font:15px/1.5 var(--font)}
+.ask::backdrop{background:rgba(8,20,44,.6)}
+.ask-card{padding:22px 22px 18px}
+.ask h2{margin:0 0 10px;font:700 21px/1.25 var(--font);letter-spacing:-.01em;overflow-wrap:anywhere}
+.ask p{margin:0 0 10px;color:var(--ink);overflow-wrap:anywhere}
+.ask footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.ask button{min-height:42px;padding:8px 16px;border:1px solid var(--line-2);border-radius:var(--radius-s);background:var(--panel);color:var(--ink);font:600 15px var(--font);cursor:pointer}
+.ask button:hover{border-color:var(--brand);background:var(--brand-soft)}
+.ask button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.ask .ask-ok{border-color:var(--brand);background:var(--brand);color:#fff}
+.ask .ask-ok:hover{border-color:var(--brand-2);background:var(--brand-2)}
+.ask.ask-danger .ask-ok,.ask.ask-danger .ask-ok:hover{border-color:var(--bad);background:var(--bad)}
+@media(max-width:480px){.ask footer{flex-direction:column-reverse}.ask button{width:100%}}
+</style>
+<script>
+// Asks a yes-or-no question in the desk's own window. The browser's confirm() heads its popup with "An embedded page at
+// n-...script.googleusercontent.com says", which nobody at the desk can read, and a page cannot change that heading.
+//
+//   if (!await cttcAsk({ title: 'Publish these results now?', lines: ['...'], ok: 'Publish now' })) return;
+//
+// title: the question. lines: a paragraph each. ok: the button that does it, named for what it does. danger: ok removes
+// something for good, so it is red and Cancel has the focus. other: a second way to go ahead, between Cancel and ok.
+// Resolves to true for ok, 'other' for other, and false for Cancel, Escape or a click outside.
+//
+// Unlike confirm(), the page keeps running while the question is open (saves, timers, other windows), so a caller checks
+// again that what it asked about still holds. cttcAsk.close() withdraws a question that no longer applies.
+(function () {
+  var dialog = null;
+  var answer = null;
+  function finish(value) {
+    if (!answer) return;
+    var resolve = answer;
+    answer = null;
+    if (dialog.open) dialog.close();
+    resolve(value);
+  }
+  function build() {
+    dialog = document.createElement('dialog');
+    dialog.className = 'ask';
+    dialog.setAttribute('aria-labelledby', 'ask-title');
+    dialog.setAttribute('aria-describedby', 'ask-lines');
+    dialog.innerHTML = '<div class="ask-card"><h2 id="ask-title"></h2><div id="ask-lines"></div>' +
+      '<footer><button type="button" class="ask-cancel">Cancel</button><button type="button" class="ask-other"></button><button type="button" class="ask-ok"></button></footer></div>';
+    dialog.querySelector('.ask-cancel').addEventListener('click', function () { finish(false); });
+    dialog.querySelector('.ask-other').addEventListener('click', function () { finish('other'); });
+    dialog.querySelector('.ask-ok').addEventListener('click', function () { finish(true); });
+    // Only the backdrop: the card fills the window itself.
+    dialog.addEventListener('click', function (event) { if (event.target === dialog) finish(false); });
+    dialog.addEventListener('close', function () { finish(false); });
+    // Escape answers this question, not the window or tour behind it.
+    dialog.addEventListener('keydown', function (event) { event.stopPropagation(); });
+    document.body.appendChild(dialog);
+  }
+  window.cttcAsk = function (question) {
+    var lines = (question.lines || []).filter(Boolean);
+    // One question at a time.
+    if (answer) return Promise.resolve(false);
+    if (!window.HTMLDialogElement || !window.HTMLDialogElement.prototype.showModal) {
+      return Promise.resolve(window.confirm([question.title].concat(lines).join('\n\n')) ? true : question.other ? 'other' : false);
+    }
+    if (!dialog) build();
+    dialog.classList.toggle('ask-danger', !!question.danger);
+    dialog.querySelector('h2').textContent = question.title;
+    dialog.querySelector('#ask-lines').replaceChildren.apply(dialog.querySelector('#ask-lines'), lines.map(function (line) {
+      var paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      return paragraph;
+    }));
+    dialog.querySelector('.ask-ok').textContent = question.ok;
+    dialog.querySelector('.ask-other').textContent = question.other || '';
+    dialog.querySelector('.ask-other').hidden = !question.other;
+    return new Promise(function (resolve) {
+      answer = resolve;
+      dialog.showModal();
+      dialog.querySelector(question.danger ? '.ask-cancel' : '.ask-ok').focus();
+    });
+  };
+  window.cttcAsk.close = function () { finish(false); };
+})();
+</script>

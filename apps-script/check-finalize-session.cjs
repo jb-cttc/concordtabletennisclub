@@ -267,7 +267,10 @@ const page = {
   loadedDate: '2026-10-07',
   lockBusy: '',
   O: { matchState: () => 'complete' },
-  confirm: () => true,
+  ask: async question => { page.asked.push(question.title); return page.answer(); },
+  asked: [],
+  answer: () => true,
+  printState: () => JSON.stringify(page.state.matches),
   render: () => {},
   refreshPublish: () => {},
   renderFinalizeButton: () => { page.buttonStates.push(page.lockBusy); },
@@ -281,7 +284,7 @@ const page = {
 vm.createContext(page);
 vm.runInContext(slice('  async function finalize() {', '  window.cttcDesk = {'), page);
 const run = async (finalizeReply, appStateReply) => {
-  Object.assign(page, { calls: [], reports: [], buttonStates: [], loads: 0, status: '', statusType: '' });
+  Object.assign(page, { calls: [], reports: [], buttonStates: [], asked: [], loads: 0, status: '', statusType: '' });
   page.call = (name, ...args) => {
     page.calls.push(name);
     if (name === 'finalizeSession' || name === 'reopenSession') return finalizeReply(args);
@@ -336,6 +339,26 @@ async function checkPage() {
   await page.finalize();
   assert.match(page.status, /^Not finalized: Google did not respond\. Google Sheets could not be reached to double-check, so reload the page before trying again\.$/);
   assert.deepEqual(page.reports, ['finalize failed: Google did not respond']);
+
+  // What is finalized is what was on screen when the question was asked: the page keeps running while it is open.
+  page.state.session = { sessionId: SESSION, status: 'active', revision: 4 };
+  await run(() => Promise.reject(new Error('must not be asked')));
+  page.answer = () => { page.state.matches = [{ playerOneGames: 3 }]; return true; };
+  await page.finalize();
+  assert.deepEqual(page.asked, ['Finalize this session?']);
+  assert.deepEqual(page.calls, [], 'a score changed while the question was open: nothing reaches Google');
+  assert.match(page.status, /^Not finalized: the groups or scores changed while the question was open/);
+  assert.equal(page.lockBusy, '');
+  page.state.matches = [];
+
+  // Cancel changes nothing, for finalizing and for reopening, and leaves the button working.
+  page.answer = () => false;
+  await page.finalize();
+  await page.reopen();
+  assert.deepEqual(page.asked.slice(1), ['Finalize this session?', 'Reopen this session?']);
+  assert.deepEqual(page.calls, []);
+  assert.equal(page.lockBusy, '');
+  page.answer = () => true;
 
   // Reopening has the same guard and the same check.
   page.state.session = { sessionId: SESSION, status: 'finalized', revision: 5 };

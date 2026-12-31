@@ -745,7 +745,17 @@ repository permission **Actions: Read and write** (nothing else), and save it
 in the Apps Script project under Project Settings, Script properties, as
 `CTTC_GITHUB_TOKEN`. Never put it in the repository or a chat. Then run
 `checkPublishSetup` from the editor to confirm the token can see the workflow.
-Rotate the token when it expires.
+
+GitHub tokens run out on the date chosen when they are made. GitHub names the date on every reply, so
+the desk knows it: about once a day the first desk to load asks (one small
+request), and from 29 days before the date a bar under the status line says when
+the token runs out, with links to GitHub's tokens page and the desk's settings in Google.
+If GitHub no longer accepts the token (expired or deleted), the bar is red instead. To renew: make a
+new token as above, replace the value of `CTTC_GITHUB_TOKEN`, and click **Check
+token** on the bar (or just load the desk again). The bar clears itself once the
+new token's date is far enough away, and the reminder starts again before that
+one runs out. Check token proves the date and that GitHub accepts the token, not its
+**Actions: Read and write** permission: only the next publish shows that.
 
 Clicking the lock asks for confirmation and then **reopens** the session:
 every rating change from that session is reversed from the ledger, the ledger

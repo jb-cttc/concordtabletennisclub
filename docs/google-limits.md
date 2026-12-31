@@ -64,6 +64,10 @@ email:
   account, at most once in 20 hours, and once when it works again (`GmailApp`).
 - *Results email record* (`PublishTimer.js`): one more GitHub web request per
   results email.
+- *Publishing token reminder* (`checkPublishToken` in `PublishTimer.js`): one GitHub
+  web request about once a day, from the first desk to load that day, plus one for
+  each **Check token** click. No timer. Each publish state read reads one more script
+  property, and a check writes one.
 - *Projector use*: carried by the `follow_mode` lines already sent every 30
   minutes, plus one line for each use of Projector Controls.
 - *Site page counts* (`turnout-app/Visits.js`): one page call when a page of the

@@ -34,8 +34,14 @@ const ctx = {
   UrlFetchApp: { fetch: (url, options) => {
     requests.push({ url, options: options || {} });
     if (url.includes('/runs?')) return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ workflow_runs: runs }) };
-    return { getResponseCode: () => nextResponse.code, getContentText: () => nextResponse.body };
+    if (nextResponse.code === 'down') throw new Error('Address unavailable');
+    return { getResponseCode: () => nextResponse.code, getContentText: () => nextResponse.body, getHeaders: () => nextResponse.headers || {} };
   } },
+  Utilities: {
+    DigestAlgorithm: { SHA_256: 'sha256' },
+    computeDigest: (algorithm, value) => [...require('node:crypto').createHash(algorithm).update(value).digest()].map(byte => (byte > 127 ? byte - 256 : byte)),
+    formatDate: (date, zone) => new Date(date).toLocaleDateString('en-CA', { timeZone: zone })
+  },
   appendAudit_: (action, type, id, details) => { audits.push([action, id, details]); },
   findRow_: (sheet, key, value) => (value === 's1' ? { session_id: 's1', status: sessionStatus } : null),
   sessionOnSite_: () => { if (onSite === 'error') throw new Error('offline'); return onSite; }
@@ -243,6 +249,59 @@ assert.equal(requests[0].options.method, undefined, 'the check is a read, not a 
 assert.ok(!requests[0].url.endsWith('/dispatches'));
 nextResponse = { code: 404, body: '' };
 assert.equal(ctx.checkPublishSetup().ok, false);
+
+// The token reminder: GitHub names the date a token runs out, and the desk shows it from 29 days before.
+const TOKEN_RUNS_OUT = '2027-12-30 08:00:00 UTC';
+const github = (code, expires) => { nextResponse = { code, body: '{}', headers: expires ? { 'Github-Authentication-Token-Expiration': expires } : {} }; };
+const token = () => plain(ctx.getPublishState()).token;
+reset();
+assert.equal(token().state, 'missing');
+assert.equal(ctx.checkPublishToken(true).state, 'missing');
+assert.equal(requests.length, 0, 'nothing to ask GitHub about');
+props.CTTC_GITHUB_TOKEN = TOKEN;
+now = Date.parse('2027-11-30T20:00:00-08:00');
+github(200, TOKEN_RUNS_OUT);
+assert.deepEqual(token(), { state: 'unknown', due: true }, 'a token not looked at yet says nothing and is due');
+assert.equal(requests.length, 0, 'loading the publish state never waits on GitHub');
+assert.deepEqual([ctx.checkPublishToken(false).state, ctx.checkPublishToken(false).state], ['ok', 'ok']);
+assert.equal(requests.length, 1, 'asked once, not again the same day');
+assert.equal(requests[0].options.method, undefined, 'a read: it starts nothing');
+assert.deepEqual(token(), { state: 'ok', due: false, expiresOn: '2027-12-30', daysLeft: 30 }, 'November 30: not yet');
+now = Date.parse('2027-12-01T00:05:00-08:00');
+assert.deepEqual([token().state, token().daysLeft], ['expiring', 29], 'December 1: the reminder starts, with no new question to GitHub');
+now = Date.parse('2027-12-01T18:30:00-08:00');
+assert.equal(token().due, true, 'due again the next evening');
+ctx.checkPublishToken(false);
+assert.equal(requests.length, 2);
+assert.equal(ctx.checkPublishToken(true).asked, true);
+assert.equal(requests.length, 3, 'Check token asks at once');
+assert.equal(audits.filter(entry => entry[0] === 'publish_token').length, 1, 'the desk log hears only what changed');
+// GitHub not answering says nothing about the token.
+for (const code of ['down', 500, 403]) {
+  github(code);
+  const unanswered = plain(ctx.checkPublishToken(true));
+  assert.deepEqual([unanswered.asked, unanswered.state], [false, 'expiring'], String(code));
+}
+// A new token is noticed by itself, whatever was known about the old one, and clears the reminder.
+props.CTTC_GITHUB_TOKEN = 'github_pat_new_value';
+assert.deepEqual(token(), { state: 'unknown', due: true });
+github(200, '2028-12-29 00:00:00 -0800');
+assert.deepEqual([ctx.checkPublishToken(false).state, token().state, token().expiresOn], ['ok', 'ok', '2028-12-29']);
+assert.deepEqual(plain(audits.at(-1)), ['publish_token', 'github token', { accepted: true, expiresOn: '2028-12-29' }]);
+// One GitHub refuses is said at once, whatever its date; one past its date needs no question.
+github(401);
+assert.deepEqual([ctx.checkPublishToken(true).state, token().state], ['rejected', 'rejected']);
+github(200, '2028-12-29 00:00:00 -0800');
+assert.equal(ctx.checkPublishToken(true).state, 'ok');
+now = Date.parse('2028-12-29T00:00:01-08:00');
+assert.equal(token().state, 'rejected');
+// A token without an end date never reminds.
+github(200);
+assert.deepEqual([ctx.checkPublishToken(true).state, token().expiresOn], ['ok', undefined]);
+// Neither the token nor its mark reaches the page or the log.
+const mark = JSON.parse(props.CTTC_GITHUB_TOKEN_CHECK).mark;
+assert.ok(![JSON.stringify(ctx.getPublishState()), JSON.stringify(audits), props.CTTC_GITHUB_TOKEN_CHECK].some(text => text.includes('github_pat_new_value')));
+assert.ok(!(JSON.stringify(ctx.getPublishState()) + JSON.stringify(audits)).includes(mark));
 
 // The workflow: the desk can start it, only an explicit send_email (or the fallback schedule) emails, and the
 // scheduled fallback stays later than the hold.

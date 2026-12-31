@@ -30,7 +30,8 @@ const context = {
     if (next instanceof Error) throw next;
     return { getResponseCode: () => (next === 500 ? 500 : 200), getContentText: () => JSON.stringify(next) };
   } },
-  HtmlService: { createHtmlOutputFromFile: name => { assert.equal(name, 'VolunteerAdminPage'); const page = { setTitle: () => page, addMetaTag: () => page, setXFrameOptionsMode: () => page }; return page; }, XFrameOptionsMode: { ALLOWALL: 1 } },
+  HtmlService: { createHtmlOutputFromFile: name => { assert.equal(name, 'VolunteerAdminPage'); const page = { append: () => page, setTitle: () => page, addMetaTag: () => page, setXFrameOptionsMode: () => page }; return page; }, XFrameOptionsMode: { ALLOWALL: 1 } },
+  include: name => { assert.equal(name, 'Ask'); return ''; },
   WAKE_TAB_: 'AppWake',
   wakeKey_: () => 'w'.repeat(64),
   listPlayers: () => players.map(row => ({ playerId: row.player_id, name: row.display_name, currentRating: 1500 })),
