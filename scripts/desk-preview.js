@@ -77,6 +77,9 @@ seedSession('2026-09-23'); // the desk tour's example night
 // Publishing countdown stand-in: a short hold (PREVIEW_PUBLISH_SECONDS, default 20) instead of 2 minutes.
 const HOLD_MS = Number(process.env.PREVIEW_PUBLISH_SECONDS || 20) * 1000;
 let publishing = null;
+// PREVIEW_TOKEN=expiring or rejected shows the token reminder; its second Check token finds a new token.
+let tokenPreview = { state: process.env.PREVIEW_TOKEN || 'ok', due: false, daysLeft: 12, expiresOn: '2027-12-30', settingsUrl: 'https://script.google.com/' };
+let tokenChecks = 0;
 function publishPayload() {
   const now = Date.now();
   if (publishing && publishing.state === 'dispatched' && now > publishing.doneAt) {
@@ -84,7 +87,7 @@ function publishPayload() {
     publishing.emailDueAt = now + HOLD_MS;
   }
   if (publishing && publishing.state === 'email_dispatched' && now > publishing.doneAt) publishing.state = 'emailed';
-  const base = { now, tokenSet: !process.env.PREVIEW_NO_TOKEN, holdMinutes: 15 };
+  const base = { now, tokenSet: !process.env.PREVIEW_NO_TOKEN, holdMinutes: 15, token: tokenPreview };
   return publishing ? Object.assign({ message: '' }, publishing, base) : Object.assign({ state: 'none' }, base);
 }
 
@@ -289,6 +292,11 @@ const rpc = {
   },
   reopenSession: function (id) { sessions[id].status = 'active'; sessions[id].revision += 1; publishing = null; return sessions[id]; },
   getPublishState: function () { return publishPayload(); },
+  checkPublishToken: function () {
+    tokenChecks += 1;
+    if (tokenChecks > 1) tokenPreview = { state: 'ok', due: false, daysLeft: 377, expiresOn: '2028-12-29' };
+    return Object.assign({ asked: true }, tokenPreview);
+  },
   logDeskEvents: function (entries) { entries.forEach(function (entry) { console.log('Desk problem reported:', JSON.stringify(entry)); }); return true; },
   publishNow: function () { if (publishing && (publishing.state === 'pending' || publishing.state === 'failed')) { publishing.state = 'dispatched'; publishing.doneAt = Date.now() + 6000; } return publishPayload(); },
   sendEmailNow: function () { if (publishing && publishing.state === 'email_pending') { publishing.state = 'email_dispatched'; publishing.doneAt = Date.now() + 6000; } return publishPayload(); },

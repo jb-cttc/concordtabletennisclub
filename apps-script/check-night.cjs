@@ -1001,6 +1001,49 @@ const cases = {
     assert.equal(sim.googleSession(world, DATE).groups.length, 0, 'the empty round robin reached Google');
     assert.equal(tab.syncNote(), '', 'nothing is left waiting or refused');
     assert.deepEqual(tab.errors, []);
+  },
+
+  // The publishing token's reminder (tokenState_ in PublishTimer.js): a fresh page asks GitHub once, shows the bar while
+  // the token runs out soon, and drops it as soon as a new one is saved, by Check token or by itself on the next load.
+  async tokenReminder() {
+    const world = sim.createWorld({ seed: 71 });
+    let expires = '2026-11-02 08:00:00 UTC';
+    let asked = 0;
+    const siteFetch = world.server.context.UrlFetchApp.fetch;
+    world.server.context.UrlFetchApp.fetch = url => {
+      if (!/^https:\/\/api\.github\.com\//.test(url)) return siteFetch(url);
+      asked += 1;
+      return { getResponseCode: () => 200, getContentText: () => '{}', getHeaders: () => ({ 'Github-Authentication-Token-Expiration': expires }) };
+    };
+    world.server.properties.CTTC_GITHUB_TOKEN = 'first-token';
+    const device = world.device();
+    const tab = device.open();
+    await run(world, 15000);
+    const bar = tab.$('#token-bar');
+    assert.equal(asked, 1);
+    assert.equal(bar.hidden, false, 'a fresh page shows it without anything being pressed');
+    assert.match(bar.textContent, /runs out in 19 days, on Nov 2\./);
+    assert.doesNotMatch(bar.innerHTML, /first-token/);
+    tab.click(tab.$('#check-token'));
+    await run(world, 15000);
+    assert.equal(asked, 2);
+    assert.match(tab.status(), /still runs out Monday, November 2, 2026/);
+    assert.equal(bar.hidden, false, 'the same token does not clear it');
+    assert.equal(tab.$('#check-token').disabled, false, 'and it can be checked again');
+    world.server.properties.CTTC_GITHUB_TOKEN = 'second-token';
+    expires = '2027-10-14 08:00:00 UTC';
+    tab.click(tab.$('#check-token'));
+    await run(world, 15000);
+    assert.equal(bar.hidden, true, 'a new, longer token clears it');
+    assert.match(tab.status(), /works until Thursday, October 14, 2027/);
+
+    // Saved without Check token: the next page to load notices by itself.
+    expires = '2026-10-20 08:00:00 UTC';
+    world.server.properties.CTTC_GITHUB_TOKEN = 'third-token';
+    const phone = world.device().open();
+    await run(world, 15000);
+    assert.equal(phone.$('#token-bar').hidden, false);
+    assert.deepEqual(tab.errors.concat(phone.errors), []);
   }
 };
 

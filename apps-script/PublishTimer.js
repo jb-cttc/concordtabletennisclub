@@ -66,7 +66,7 @@ function cancelPublish_(sessionId) {
 }
 
 function publishStatePayload_(pending) {
-  var base = { now: Date.now(), tokenSet: !!githubToken_(), holdMinutes: PUBLISH_HOLD_MS / 60000 };
+  var base = { now: Date.now(), tokenSet: !!githubToken_(), holdMinutes: PUBLISH_HOLD_MS / 60000, token: tokenState_() };
   if (!pending) return Object.assign({ state: 'none' }, base);
   return Object.assign({
     state: pending.state,
@@ -294,4 +294,83 @@ function checkPublishSetup() {
   if (response.getResponseCode() !== 200) return { ok: false, message: githubErrorMessage_(response.getResponseCode()) };
   var workflow = JSON.parse(response.getContentText());
   return { ok: workflow.state === 'active', message: 'Connected to "' + workflow.name + '" (' + workflow.state + '). Running it also needs the Actions: Read and write permission.' };
+}
+
+// ---- When the GitHub token runs out ----
+// GitHub names a token's expiry date on every reply to it. The desk asks once a day (one small request, when a desk page
+// loads and the last look is old) and shows a reminder from TOKEN_WARN_DAYS before that date, or at once if GitHub no
+// longer accepts the token. What GitHub said is kept with a mark of the token it was said about, so a new token is
+// noticed by itself and the reminder goes. Only dates and states reach the page: never the token or its mark.
+var TOKEN_CHECK_KEY = 'CTTC_GITHUB_TOKEN_CHECK';
+var TOKEN_CHECK_MS = 20 * 60 * 60 * 1000; // Once a day, even when the desk opens a little earlier than the day before.
+var TOKEN_WARN_DAYS = 29; // A token that ends December 30 is mentioned from December 1.
+
+function tokenMark_(token) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token).slice(0, 8).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+// What GitHub last said about the token in use now, or null when that token has not been looked at yet.
+function tokenCheck_(token) {
+  try {
+    var saved = JSON.parse(PropertiesService.getScriptProperties().getProperty(TOKEN_CHECK_KEY) || 'null');
+    return saved && saved.mark === tokenMark_(token) ? saved : null;
+  } catch (error) { return null; }
+}
+
+function pacificDay_(ms) { return Utilities.formatDate(new Date(ms), 'America/Los_Angeles', 'yyyy-MM-dd'); }
+
+// state: 'missing', 'unknown' (not looked at yet), 'ok', 'expiring' or 'rejected' (expired, deleted or wrong).
+// due: time to ask GitHub again. Never throws: publishing does not wait on a reminder.
+function tokenState_() {
+  try {
+    var token = githubToken_();
+    if (!token) return { state: 'missing', due: false, settingsUrl: scriptSettingsUrl_() };
+    var check = tokenCheck_(token);
+    if (!check) return { state: 'unknown', due: true };
+    var result = { state: 'ok', due: Date.now() - check.at >= TOKEN_CHECK_MS };
+    if (check.expiresAt) {
+      result.expiresOn = pacificDay_(check.expiresAt);
+      result.daysLeft = Math.round((Date.parse(result.expiresOn) - Date.parse(pacificDay_(Date.now()))) / 86400000);
+      if (result.daysLeft <= TOKEN_WARN_DAYS) result.state = 'expiring';
+    }
+    if (check.rejected || (check.expiresAt && Date.now() >= check.expiresAt)) result.state = 'rejected';
+    if (result.state !== 'ok') result.settingsUrl = scriptSettingsUrl_();
+    return result;
+  } catch (error) { return { state: 'unknown', due: false }; }
+}
+
+function scriptSettingsUrl_() {
+  try { return 'https://script.google.com/home/projects/' + ScriptApp.getScriptId() + '/settings'; } catch (error) { return ''; }
+}
+
+// "2027-12-30 08:00:00 UTC" or "2027-12-30 00:00:00 -0800"; null when GitHub names no date (a token without one).
+function tokenExpiry_(headers) {
+  var name = Object.keys(headers || {}).filter(function (key) { return key.toLowerCase() === 'github-authentication-token-expiration'; })[0];
+  var found = name && /^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) (?:UTC|([+-]\d\d):?(\d\d))$/.exec(String(headers[name]).trim());
+  return found ? Date.parse(found[1] + 'T' + found[2] + (found[3] ? found[3] + ':' + found[4] : 'Z')) : null;
+}
+
+// Asks GitHub about the token when it is time to, or at once when force is true (Check token). Reads only: it starts nothing.
+// asked: GitHub answered just now. An answer that says nothing about the token (GitHub down) leaves what was known.
+function checkPublishToken(force) {
+  var token = githubToken_();
+  var before = tokenState_();
+  if (!token || !(force === true || before.due)) return before;
+  var code = 0;
+  var expiresAt = null;
+  try {
+    var response = UrlFetchApp.fetch(workflowUrl_(), { headers: githubHeaders_(token), muteHttpExceptions: true });
+    code = response.getResponseCode();
+    expiresAt = tokenExpiry_(response.getHeaders());
+  } catch (error) { /* GitHub could not be reached */ }
+  if (code !== 200 && code !== 401 && !expiresAt) return Object.assign(before, { asked: false });
+  var known = tokenCheck_(token);
+  var check = { mark: tokenMark_(token), at: Date.now(), expiresAt: expiresAt, rejected: code === 401 };
+  // GitHub does not repeat the date once it refuses the token.
+  if (check.rejected && known) check.expiresAt = known.expiresAt;
+  PropertiesService.getScriptProperties().setProperty(TOKEN_CHECK_KEY, JSON.stringify(check));
+  if (!known || known.rejected !== check.rejected || known.expiresAt !== check.expiresAt) {
+    safeAudit_('publish_token', 'desk', 'github token', { accepted: !check.rejected, expiresOn: check.expiresAt ? pacificDay_(check.expiresAt) : 'no date given' });
+  }
+  return Object.assign(tokenState_(), { asked: true });
 }

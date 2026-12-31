@@ -39,6 +39,7 @@
 <div id="status" class="statusbar busy">Loading player directory...</div>
 <div id="draft-recovery" class="draft-recovery" role="status" aria-live="polite" hidden><span id="draft-message"></span><div class="draft-actions"><button id="recover-draft" class="small" type="button" hidden>Recover draft</button><button id="export-draft" class="small" type="button" hidden>Download copy</button><button id="discard-draft" class="small remove" type="button" hidden>Discard device copy</button></div></div>
 <div id="publish-bar" class="publish-bar" hidden></div>
+<div id="token-bar" class="publish-bar token-bar" role="status" hidden></div>
 <div id="follow-bar" class="follow-bar" role="status" hidden><span id="follow-text"></span><button id="stop-follow" class="small" type="button">Stop following</button></div>
 <div id="free-night" class="free-night" role="status" hidden><span class="free-night-icon" aria-hidden="true"></span><div><strong></strong><small>Nothing to collect: just check people in. Coaches still charge for their lessons.</small></div></div>
 <nav id="phone-tabs" aria-label="Parts of the desk"><button type="button" data-pane="people" aria-pressed="true">Check-in</button><button type="button" data-pane="groups" aria-pressed="false">Groups</button><button type="button" data-pane="scores" aria-pressed="false">Scores</button></nav>
@@ -96,7 +97,7 @@
   document.addEventListener('click', capture, true);
   document.addEventListener('change', capture, true);
   var READ_TIMEOUT_MS = 30000;
-  var READS = { getAppState: 1, listPlayers: 1, listArchivedPlayers: 1, getOpenPlayParticipants: 1, getPrivatePaymentOverview: 1, getMemberStatuses: 1, listVoiceSuggestions: 1, listVolunteers: 1, getPublishState: 1, getCoachingParticipants: 1, getPlayerDetails: 1, getCloverDesk: 1, getVenmoDesk: 1, listPlayerAliases: 1, getDeskStamps: 1, getFollowState: 1 };
+  var READS = { getAppState: 1, listPlayers: 1, listArchivedPlayers: 1, getOpenPlayParticipants: 1, getPrivatePaymentOverview: 1, getMemberStatuses: 1, listVoiceSuggestions: 1, listVolunteers: 1, getPublishState: 1, checkPublishToken: 1, getCoachingParticipants: 1, getPlayerDetails: 1, getCloverDesk: 1, getVenmoDesk: 1, listPlayerAliases: 1, getDeskStamps: 1, getFollowState: 1 };
   window.cttcRequest = function (name) {
     var args = [].slice.call(arguments, 1);
     var control = action;
@@ -2208,7 +2209,48 @@
     publish.offset = info.now - Date.now();
     publish.dueSent = false;
     renderPublish();
+    renderToken(info.token);
   }
+  // The reminder that the publishing token runs out soon (tokenState_ in PublishTimer.js), whatever date is open. Google
+  // knows the date; about once a day the first desk to load has it asked again, and a new token clears the bar.
+  var tokenBar = document.getElementById('token-bar');
+  var tokenAskedAt = 0;
+  function renderToken(token) {
+    if (!token) return;
+    if (token.due && Date.now() - tokenAskedAt > 3600000) {
+      tokenAskedAt = Date.now();
+      call('checkPublishToken', false).then(renderToken).catch(function () { /* a later load asks again */ });
+    }
+    var show = /^(missing|expiring|rejected)$/.test(token.state);
+    tokenBar.hidden = !show;
+    if (!show) return;
+    var expiring = token.state === 'expiring';
+    tokenBar.className = 'publish-bar token-bar' + (expiring ? '' : ' failed');
+    var when = token.daysLeft <= 0 ? 'today' : token.daysLeft === 1 ? 'tomorrow' : 'in ' + token.daysLeft + ' days, on ' + shortDate(token.expiresOn);
+    var link = function (url, label) { return url ? '<a class="small" href="' + esc(url) + '" target="_blank" rel="noopener">' + label + '</a>' : ''; };
+    tokenBar.innerHTML = '<strong>' + (expiring ? 'The publishing token runs out ' + when + '.' : token.state === 'missing' ? 'Publishing is not connected.' : 'The publishing token has stopped working.') + '</strong>' +
+      '<span class="hint">' + (expiring ? 'After that, results publish hours late.' : 'Results publish hours late until it is replaced.') + ' To renew it (club account): make a new token on GitHub, save it as CTTC_GITHUB_TOKEN in the desk settings, then click Check token.</span>' +
+      '<span class="token-steps">' + link('https://github.com/settings/personal-access-tokens', '1. GitHub tokens') + link(token.settingsUrl, '2. Desk settings') + '<button id="check-token" class="small" type="button">Check token</button></span>';
+  }
+  tokenBar.addEventListener('click', async function (e) {
+    var button = e.target.closest('#check-token');
+    if (!button) return;
+    button.disabled = true;
+    button.textContent = 'Checking\u2026';
+    try {
+      var token = await call('checkPublishToken', true);
+      renderToken(token);
+      if (token.state === 'missing') setStatus('No publishing token is saved in the desk settings yet.', 'error');
+      else if (!token.asked) setStatus('GitHub did not answer, so the token could not be checked. Try again in a few minutes.', 'error');
+      else if (token.state === 'rejected') setStatus('GitHub does not accept the saved token. Save the new one in the desk settings, then check again.', 'error');
+      else if (token.state === 'expiring') setStatus('The saved token still runs out ' + longDate(token.expiresOn) + '. Save the new one in the desk settings, then check again.', 'error');
+      else setStatus('The publishing token works' + (token.expiresOn ? ' until ' + longDate(token.expiresOn) : ' and has no end date') + '.');
+    } catch (error) {
+      setStatus(error.message, 'error');
+      button.disabled = false;
+      button.textContent = 'Check token';
+    }
+  });
   async function refreshPublish() {
     try { publishApply(await call('getPublishState')); } catch (error) { publishBar.hidden = true; }
   }
@@ -3226,6 +3268,7 @@
 .publish-bar.done{border-color:var(--ok-line);background:var(--ok-soft)}
 .publish-bar.failed{border-color:var(--bad-line);background:var(--bad-soft)}
 .publish-bar .hint{margin:0;flex:1 1 240px}
+.token-steps{display:flex;flex-wrap:wrap;gap:8px}.token-steps a{text-decoration:none}
 .publish-clock{font:700 19px/1 var(--font);font-variant-numeric:tabular-nums}
 .match{grid-template-columns:minmax(90px,1fr) auto 14px auto minmax(90px,1fr);column-gap:10px}
 .match .dash{text-align:center;color:var(--muted)}
