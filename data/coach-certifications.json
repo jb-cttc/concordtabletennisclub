@@ -1,12 +1,10 @@
 {
   "source": "https://coaches.usatt.org/",
-  "showWhilePending": [
-    "Dominic Chan"
-  ],
+  "showWhilePending": [],
   "coaches": {
     "Dominic Chan": {
-      "status": "USATT Certification Pending",
-      "level": null
+      "status": "USATT Certification Active",
+      "level": "Coaching Level 1"
     },
     "Fuqun (Bill) Xing": {
       "status": "USATT Certification Pending",
